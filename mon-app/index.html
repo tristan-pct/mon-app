@@ -9,54 +9,86 @@
   <link rel="apple-touch-icon" href="icon.png">
   <style>
     :root, [data-theme="dark"] {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --input-bg: #0f172a;
-      --border: #334155;
+      --bg: #0b1120;
+      --card: #162032;
+      --glass: rgba(15, 23, 42, 0.82);
+      --input-bg: #0b1120;
+      --border: #2a3950;
       --text: #f8fafc;
       --muted: #94a3b8;
       --primary: #38bdf8;
+      --primary-soft: rgba(56, 189, 248, 0.14);
       --ok: #22c55e;
       --warn: #f59e0b;
       --danger: #ef4444;
-      --header-bg: linear-gradient(135deg, #0f172a, #1e3a8a);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
     }
     [data-theme="sun"] {
       --bg: #f1f5f9;
       --card: #ffffff;
+      --glass: rgba(255, 255, 255, 0.88);
       --input-bg: #f8fafc;
       --border: #cbd5e1;
       --text: #0f172a;
       --muted: #475569;
       --primary: #0284c7;
+      --primary-soft: rgba(2, 132, 199, 0.12);
       --ok: #16a34a;
       --warn: #d97706;
       --danger: #dc2626;
-      --header-bg: linear-gradient(135deg, #ffffff, #e0f2fe);
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       margin: 0;
-      padding: 0 0 94px 0;
+      padding: 0 0 96px 0;
       background: var(--bg);
       color: var(--text);
-      transition: background 0.2s, color 0.2s;
+      transition: background 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
     }
 
-    /* Header */
+    /* Chiffres à chasse fixe */
+    .num, .kpi-val, .header-score-val, .circle-score span, .zone-alt, .zone-pace, .stepper input {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Notification Toast */
+    .toast {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translate(-50%, -130%);
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--primary);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      z-index: 1200;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translate(-50%, 14px); }
+
+    /* Header Glassmorphism */
     header {
-      background: var(--header-bg);
-      padding: 12px 16px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 11px 16px;
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
       z-index: 100;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.18);
     }
     .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    header h1 { margin: 0; font-size: 1.05rem; display: flex; align-items: center; gap: 6px; }
+    header h1 { margin: 0; font-size: 1.02rem; font-weight: 800; letter-spacing: -0.2px; display: flex; align-items: center; gap: 6px; }
     .header-actions { display: flex; align-items: center; gap: 6px; }
 
     .header-score-container {
@@ -67,36 +99,71 @@
       padding: 4px 10px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      min-width: 76px;
+      min-width: 72px;
       cursor: pointer;
     }
-    .header-score-val { font-size: 1.25rem; font-weight: 800; line-height: 1.1; }
-    .header-score-label { font-size: 0.55rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-top: 1px; }
+    .header-score-val { font-size: 1.18rem; font-weight: 800; line-height: 1.1; }
+    .header-score-label { font-size: 0.54rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
 
-    .profile-bar { display: flex; gap: 6px; margin-top: 8px; align-items: center; }
-    .profile-bar select { padding: 6px 10px; font-size: 0.84rem; background: var(--input-bg); border-color: var(--border); flex: 1; }
+    .header-subbar { display: flex; gap: 8px; margin-top: 9px; align-items: center; }
+    .profile-pill {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .quick-field-btn {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
     .icon-btn {
       background: var(--input-bg);
       border: 1px solid var(--border);
       color: var(--text);
-      border-radius: 8px;
-      padding: 6px 9px;
-      font-size: 0.85rem;
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 0.88rem;
       cursor: pointer;
     }
-    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn:active, .profile-pill:active, .quick-field-btn:active { transform: scale(0.96); }
 
-    .container { padding: 14px; max-width: 660px; margin: 0 auto; }
-    .tab-content { display: none; opacity: 0; transform: translateY(6px); transition: opacity 0.22s ease, transform 0.22s ease; }
-    .tab-content.active { display: block; opacity: 1; transform: translateY(0); }
+    .container { padding: 14px; max-width: 660px; margin: 0 auto; min-height: calc(100vh - 160px); }
+    .tab-content { display: none; animation: fadeSlide 0.24s ease forwards; }
+    .tab-content.active { display: block; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
-    .card { background: var(--card); border-radius: 14px; padding: 15px; margin-bottom: 14px; border: 1px solid var(--border); }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
     .card h2 {
       margin: 0 0 12px;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       color: var(--primary);
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -106,23 +173,47 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .field { margin-bottom: 10px; }
-    label { display: block; font-size: 0.73rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
     input, select {
       width: 100%;
       padding: 9px 10px;
-      border-radius: 8px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--input-bg);
       color: var(--text);
       font-size: 0.88rem;
+      transition: border-color 0.2s;
     }
     input:focus, select:focus { outline: none; border-color: var(--primary); }
     input[type="range"] { padding: 0; accent-color: var(--primary); cursor: pointer; }
 
+    /* Accordéons (Affichage progressif) */
+    details.accordion {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-top: 8px;
+    }
+    details.accordion summary {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.accordion summary::-webkit-details-marker { display: none; }
+    details.accordion summary::after { content: "▾"; color: var(--primary); transition: transform 0.2s; }
+    details.accordion[open] summary::after { transform: rotate(180deg); }
+    details.accordion .acc-body { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+
     /* Stepper tactile -/+ */
     .stepper { display: flex; align-items: center; gap: 4px; }
     .stepper button {
-      width: 34px;
+      width: 32px;
       height: 36px;
       border-radius: 8px;
       border: 1px solid var(--border);
@@ -134,26 +225,27 @@
       flex-shrink: 0;
     }
     .stepper button:active { background: var(--primary); color: #0f172a; }
-    .stepper input { text-align: center; padding: 8px 4px; font-weight: 700; }
+    .stepper input { text-align: center; padding: 8px 2px; font-weight: 700; }
 
     /* Sélecteur RPE visuel */
     .rpe-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-top: 4px; }
     .rpe-btn {
       padding: 8px 0;
-      border-radius: 6px;
+      border-radius: 7px;
       border: 1px solid var(--border);
       background: var(--input-bg);
       color: var(--text);
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
+      transition: transform 0.12s;
     }
-    .rpe-btn.active { border-color: transparent; color: #ffffff; transform: scale(1.05); }
+    .rpe-btn.active { border-color: transparent; color: #ffffff; transform: scale(1.06); }
 
     .btn {
       width: 100%;
       padding: 11px;
-      border-radius: 8px;
+      border-radius: 10px;
       border: none;
       background: var(--primary);
       color: #ffffff;
@@ -163,25 +255,26 @@
     }
     [data-theme="dark"] .btn { color: #0f172a; }
     .btn-secondary { background: var(--input-bg); color: var(--text); border: 1px solid var(--border); }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 0.74rem; padding: 5px 9px; border-radius: 6px; cursor: pointer; }
+    .btn-danger { background: rgba(239, 68, 68, 0.14); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.4); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 0.73rem; padding: 5px 9px; border-radius: 7px; cursor: pointer; }
 
     /* Presets altitudes */
     .preset-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
     .preset-btn {
       padding: 7px 4px;
-      border-radius: 8px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--input-bg);
       color: var(--text);
-      font-size: 0.7rem;
+      font-size: 0.69rem;
       font-weight: 600;
       cursor: pointer;
       text-align: center;
       line-height: 1.25;
     }
-    .preset-btn span { display: block; color: var(--primary); font-weight: 800; font-size: 0.75rem; }
+    .preset-btn span { display: block; color: var(--primary); font-weight: 800; font-size: 0.74rem; }
 
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.67rem; font-weight: 700; text-transform: uppercase; }
     .badge-ok { background: rgba(34,197,94,0.16); color: var(--ok); border: 1px solid rgba(34,197,94,0.35); }
     .badge-warn { background: rgba(245,158,11,0.16); color: var(--warn); border: 1px solid rgba(245,158,11,0.35); }
     .badge-danger { background: rgba(239,68,68,0.16); color: var(--danger); border: 1px solid rgba(239,68,68,0.35); }
@@ -190,17 +283,27 @@
     .gauge-fill { height: 100%; transition: width 0.35s ease, background-color 0.3s; }
 
     /* Aptitude Banner */
-    .aptitude-banner { display: flex; align-items: center; gap: 14px; background: var(--card); border-radius: 14px; padding: 15px; margin-bottom: 14px; border: 1px solid var(--border); }
+    .aptitude-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
     .circle-score { position: relative; width: 72px; height: 72px; border-radius: 50%; background: conic-gradient(var(--score-color, var(--ok)) calc(var(--score-pct, 0) * 1%), var(--input-bg) 0); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .circle-score::after { content: ""; position: absolute; width: 58px; height: 58px; border-radius: 50%; background: var(--card); }
     .circle-score span { position: relative; z-index: 2; font-size: 1.25rem; font-weight: 800; }
 
     /* Phases & Zones */
     .phase-pills { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 10px; }
-    .phase-btn { padding: 8px 4px; border-radius: 8px; border: 1px solid var(--border); background: var(--input-bg); color: var(--muted); font-size: 0.73rem; font-weight: 600; cursor: pointer; text-align: center; }
-    .phase-btn.active { background: rgba(56,189,248,0.16); border-color: var(--primary); color: var(--primary); }
+    .phase-btn { padding: 8px 4px; border-radius: 9px; border: 1px solid var(--border); background: var(--input-bg); color: var(--muted); font-size: 0.73rem; font-weight: 600; cursor: pointer; text-align: center; }
+    .phase-btn.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
 
-    .zone-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 8px; background: var(--input-bg); margin-bottom: 8px; border: 1px solid var(--border); border-left: 4px solid var(--primary); }
+    .zone-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--input-bg); margin-bottom: 8px; border: 1px solid var(--border); border-left: 4px solid var(--primary); }
     .zone-row.z1 { border-left-color: #94a3b8; }
     .zone-row.z2 { border-left-color: #22c55e; }
     .zone-row.z3 { border-left-color: #eab308; }
@@ -213,10 +316,20 @@
     .zone-pace { font-size: 0.74rem; font-weight: 600; }
     .zone-plain { font-size: 0.69rem; color: var(--muted); text-decoration: line-through; }
 
-    /* Checklist interactive */
-    .check-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; background: var(--input-bg); border-radius: 8px; margin-bottom: 6px; border: 1px solid var(--border); cursor: pointer; font-size: 0.8rem; }
-    .check-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--ok); margin: 0; }
+    /* Checklist & Empty State */
+    .check-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; background: var(--input-bg); border-radius: 9px; margin-bottom: 6px; border: 1px solid var(--border); cursor: pointer; font-size: 0.79rem; }
+    .check-item input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--ok); margin: 0; flex-shrink: 0; }
     .check-item.done span { text-decoration: line-through; color: var(--muted); }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px 14px;
+      background: var(--input-bg);
+      border-radius: 12px;
+      border: 1px dashed var(--border);
+    }
+    .empty-state-icon { font-size: 2rem; margin-bottom: 6px; }
+    .empty-state p { font-size: 0.78rem; color: var(--muted); margin: 0 0 12px; line-height: 1.4; }
 
     .rec-item { background: var(--input-bg); padding: 11px 12px; border-radius: 10px; margin-bottom: 9px; border: 1px solid var(--border); border-left: 4px solid var(--primary); }
     .rec-item h3 { margin: 0 0 4px; font-size: 0.84rem; }
@@ -226,10 +339,53 @@
     .kpi-val { font-size: 1.05rem; font-weight: 800; color: var(--primary); }
     .kpi-lbl { font-size: 0.62rem; color: var(--muted); margin-top: 2px; text-transform: uppercase; }
 
-    .log-item { display: flex; justify-content: space-between; align-items: center; background: var(--input-bg); padding: 9px 11px; border-radius: 8px; margin-bottom: 6px; font-size: 0.76rem; border: 1px solid var(--border); }
-    .chart-box { background: var(--input-bg); border-radius: 10px; padding: 10px; border: 1px solid var(--border); margin-bottom: 10px; }
+    .log-item { display: flex; justify-content: space-between; align-items: center; background: var(--input-bg); padding: 9px 11px; border-radius: 9px; margin-bottom: 6px; font-size: 0.76rem; border: 1px solid var(--border); }
+    .chart-box { background: var(--input-bg); border-radius: 11px; padding: 10px; border: 1px solid var(--border); margin-bottom: 10px; }
     .chart-legend { display: flex; justify-content: center; gap: 12px; font-size: 0.68rem; color: var(--muted); margin-top: 6px; flex-wrap: wrap; }
-    .chart-tooltip { margin-top: 8px; padding: 7px 10px; border-radius: 6px; background: var(--card); border: 1px solid var(--border); font-size: 0.74rem; text-align: center; color: var(--text); }
+    .chart-tooltip { margin-top: 8px; padding: 7px 10px; border-radius: 8px; background: var(--card); border: 1px solid var(--border); font-size: 0.74rem; text-align: center; }
+
+    /* Bottom Sheets (Tiroirs coulissants) */
+    .sheet-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(3px);
+      z-index: 900;
+    }
+    .sheet-backdrop.open { display: block; }
+    .bottom-sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-width: 660px;
+      margin: 0 auto;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      padding: 12px 18px 28px;
+      z-index: 950;
+      transform: translateY(105%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.35);
+      max-height: 82vh;
+      overflow-y: auto;
+    }
+    .bottom-sheet.open { transform: translateY(0); }
+    .sheet-handle { width: 38px; height: 4px; background: var(--border); border-radius: 999px; margin: 0 auto 14px; }
+    .profile-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .profile-row.selected { border-color: var(--primary); background: var(--primary-soft); }
 
     /* Overlay Mode Terrain Grand Format */
     .field-overlay {
@@ -237,16 +393,16 @@
       position: fixed;
       inset: 0;
       background: var(--bg);
-      z-index: 999;
+      z-index: 1000;
       padding: 18px;
       overflow-y: auto;
     }
     .field-overlay.open { display: block; }
     .field-zone-big {
       padding: 14px 16px;
-      border-radius: 12px;
+      border-radius: 14px;
       background: var(--card);
-      border: 2px solid var(--border);
+      border: 1px solid var(--border);
       border-left-width: 8px;
       margin-bottom: 12px;
       display: flex;
@@ -254,53 +410,67 @@
       align-items: center;
     }
 
+    /* Navigation Basse Glassmorphism + Indicateur Coulissant */
     nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: var(--card);
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
       display: flex;
-      justify-content: space-around;
       padding: 6px 0 10px 0;
       z-index: 100;
     }
-    nav button { background: none; border: none; color: var(--muted); font-size: 0.69rem; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding: 4px 6px; flex: 1; }
+    .nav-indicator {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 25%;
+      height: 3px;
+      background: var(--primary);
+      border-radius: 0 0 4px 4px;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    nav button { background: none; border: none; color: var(--muted); font-size: 0.69rem; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding: 4px 6px; flex: 1; transition: color 0.2s; }
     nav button.active { color: var(--primary); font-weight: 700; }
     nav span.icon { font-size: 1.15rem; }
 
     @media print {
       body { background: #ffffff; color: #0f172a; padding: 0; }
-      header, nav, .profile-bar, .no-print, .field-overlay { display: none !important; }
+      header, nav, .no-print, .field-overlay, .bottom-sheet, .sheet-backdrop, .toast { display: none !important; }
       .tab-content { display: block !important; opacity: 1 !important; transform: none !important; }
       .card, .aptitude-banner, .zone-row, .rec-item, .kpi-box, .chart-box { background: #f8fafc !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
     }
   </style>
 </head>
 <body>
+  <div id="toast" class="toast"></div>
+
   <header>
     <div class="header-top">
-      <div>
-        <h1>🏔️ Passeport Altitude</h1>
-        <div id="header-sub" style="font-size:0.72rem; color:var(--muted); margin-top:1px;">Cockpit Hypoxique & Performance</div>
-      </div>
+      <h1>🏔️ Passeport Altitude</h1>
       <div class="header-actions">
         <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Mode Soleil / Nuit">☀️</button>
-        <div class="header-score-container" onclick="switchTab('tab-dash', document.getElementById('nav-dash-btn'))">
+        <button class="icon-btn" onclick="openSheet('exportSheet')" title="Partager & Exporter">📤</button>
+        <div class="header-score-container" onclick="switchTabByIndex(3)">
           <span class="header-score-val" id="headerScoreVal">--%</span>
           <span class="header-score-label">Aptitude</span>
         </div>
       </div>
     </div>
-    <div class="profile-bar">
-      <select id="profileSelector" onchange="switchProfile(this.value)"></select>
-      <button class="icon-btn" onclick="createNewProfile()" title="Nouvel athlète">➕</button>
-      <button class="icon-btn" onclick="deleteCurrentProfile()" title="Supprimer ce profil">🗑️</button>
+    <div class="header-subbar">
+      <button class="profile-pill" onclick="openSheet('profileSheet')">
+        <span>👤 <span id="currentProfileName">Tristan P.</span></span>
+        <span style="color:var(--muted); font-size:0.75rem;">Profils ▾</span>
+      </button>
+      <button class="quick-field-btn" onclick="openFieldMode()">⚡ Vue Séance</button>
     </div>
   </header>
 
-  <div class="container">
+  <div class="container" id="swipeArea">
     <!-- ONGLET 1 : PASSEPORT, BIOLOGIE & CHECKLIST -->
     <div id="tab-profil" class="tab-content active">
       <div class="card">
@@ -350,7 +520,7 @@
 
       <div class="card">
         <h2>Bilan Sanguin Pré-Stage (J-21 à J-14)</h2>
-        <div class="grid-3">
+        <div class="grid-2">
           <div class="field">
             <label>Ferritine (ng/mL)</label>
             <input type="number" id="ferritin" value="65" oninput="saveAndCompute()">
@@ -359,25 +529,31 @@
             <label>Hémoglobine (g/dL)</label>
             <input type="number" step="0.1" id="hb" value="14.8" oninput="saveAndCompute()">
           </div>
-          <div class="field">
-            <label>Sat. Transf. (%)</label>
+        </div>
+        <div class="grid-2">
+          <div class="field" style="margin-bottom:0;">
+            <label>Coef. Sat. Transferrine (%)</label>
             <input type="number" id="cst" value="28" oninput="saveAndCompute()">
           </div>
-        </div>
-        <div class="grid-3">
           <div class="field" style="margin-bottom:0;">
-            <label>CRP (mg/L)</label>
+            <label>CRP Inflammation (mg/L)</label>
             <input type="number" step="0.1" id="crp" value="1.2" oninput="saveAndCompute()">
           </div>
-          <div class="field" style="margin-bottom:0;">
-            <label>Réticulocytes (%)</label>
-            <input type="number" step="0.1" id="retic" value="1.1" oninput="saveAndCompute()">
-          </div>
-          <div class="field" style="margin-bottom:0;">
-            <label>sTfR (mg/L)</label>
-            <input type="number" step="0.1" id="stfr" value="1.4" oninput="saveAndCompute()">
-          </div>
         </div>
+
+        <details class="accordion">
+          <summary>Marqueurs érythropoïétiques avancés (Rétic., sTfR)</summary>
+          <div class="acc-body grid-2">
+            <div class="field" style="margin-bottom:0;">
+              <label>Réticulocytes (%)</label>
+              <input type="number" step="0.1" id="retic" value="1.1" oninput="saveAndCompute()">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>sTfR (mg/L)</label>
+              <input type="number" step="0.1" id="stfr" value="1.4" oninput="saveAndCompute()">
+            </div>
+          </div>
+        </details>
       </div>
 
       <div class="card">
@@ -398,21 +574,21 @@
         </div>
 
         <div class="chart-box" style="padding:8px;">
-          <svg id="mountainSvg" viewBox="0 0 320 95" style="width:100%; height:95px; display:block;"></svg>
-          <div id="pio2Readout" style="text-align:center; font-size:0.74rem; font-weight:700; color:var(--primary); margin-top:4px;"></div>
+          <svg id="mountainSvg" viewBox="0 0 320 102" style="width:100%; height:102px; display:block;"></svg>
+          <div id="pio2Readout" class="num" style="text-align:center; font-size:0.73rem; font-weight:700; color:var(--primary); margin-top:4px;"></div>
         </div>
 
         <div class="field">
           <div style="display:flex; justify-content:space-between;">
             <label>Altitude de Sommeil / Vie (Stimulus EPO)</label>
-            <strong style="color:var(--primary); font-size:0.84rem;" id="sleepAltVal">1850 m</strong>
+            <strong class="num" style="color:var(--primary); font-size:0.84rem;" id="sleepAltVal">1850 m</strong>
           </div>
           <input type="range" id="sleepAlt" min="1000" max="3000" step="50" value="1850" oninput="saveAndCompute()">
         </div>
         <div class="field" style="margin-bottom:6px;">
           <div style="display:flex; justify-content:space-between;">
             <label>Altitude d'Entraînement (Zones)</label>
-            <strong style="color:var(--ok); font-size:0.84rem;" id="trainAltVal">1850 m</strong>
+            <strong class="num" style="color:var(--ok); font-size:0.84rem;" id="trainAltVal">1850 m</strong>
           </div>
           <input type="range" id="trainAlt" min="0" max="2800" step="50" value="1850" oninput="saveAndCompute()">
         </div>
@@ -441,16 +617,13 @@
       </div>
 
       <div class="card">
-        <h2>
-          <span>Zones Recalibrées</span>
-          <button class="btn-outline no-print" onclick="openFieldMode()">☀️ Vue Séance</button>
-        </h2>
+        <h2>Zones Recalibrées par Phase</h2>
         <div class="phase-pills">
           <button class="phase-btn active" id="phase-1" onclick="setPhase(1)">J1–J5 (Aigu)</button>
           <button class="phase-btn" id="phase-2" onclick="setPhase(2)">J6–J12 (Trans.)</button>
           <button class="phase-btn" id="phase-3" onclick="setPhase(3)">J13+ (Acclim.)</button>
         </div>
-        <div id="altDropInfo" style="font-size:0.76rem; color:var(--muted); margin-bottom:10px; text-align:center;"></div>
+        <div id="altDropInfo" class="num" style="font-size:0.76rem; color:var(--muted); margin-bottom:10px; text-align:center;"></div>
         <div id="zonesList"></div>
       </div>
     </div>
@@ -501,20 +674,9 @@
           </div>
         </div>
 
-        <div class="grid-2">
-          <div class="field">
-            <label>Durée séance (min)</label>
-            <input type="number" id="logDur" value="90" min="0" max="600">
-          </div>
-          <div class="field">
-            <label>Score Lake Louise (MAM 0–12)</label>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px;">
-              <select id="llsHead" title="Céphalées"><option value="0">Tête: 0</option><option value="1">Tête: 1</option><option value="2">Tête: 2</option><option value="3">Tête: 3</option></select>
-              <select id="llsSleep" title="Sommeil"><option value="0">Sommeil: 0</option><option value="1">Sommeil: 1</option><option value="2">Sommeil: 2</option><option value="3">Sommeil: 3</option></select>
-              <select id="llsFatigue" title="Fatigue"><option value="0">Fatigue: 0</option><option value="1">Fatigue: 1</option><option value="2">Fatigue: 2</option><option value="3">Fatigue: 3</option></select>
-              <select id="llsDizzy" title="Vertiges"><option value="0">Vertige: 0</option><option value="1">Vertige: 1</option><option value="2">Vertige: 2</option><option value="3">Vertige: 3</option></select>
-            </div>
-          </div>
+        <div class="field">
+          <label>Durée séance (min)</label>
+          <input type="number" id="logDur" value="90" min="0" max="600">
         </div>
 
         <div class="field">
@@ -523,29 +685,63 @@
           <div class="rpe-grid" id="rpeButtons"></div>
         </div>
 
+        <details class="accordion" style="margin-bottom:12px;">
+          <summary>
+            <span>Questionnaire Mal Aigu des Montagnes (Lake Louise)</span>
+            <span class="badge badge-ok" id="llsLiveBadge">0 / 12</span>
+          </summary>
+          <div class="acc-body grid-2">
+            <div>
+              <label>Céphalées (0–3)</label>
+              <select id="llsHead" onchange="updateLlsPreview()"><option value="0">0 — Aucune</option><option value="1">1 — Légère</option><option value="2">2 — Modérée</option><option value="3">3 — Sévère</option></select>
+            </div>
+            <div>
+              <label>Sommeil (0–3)</label>
+              <select id="llsSleep" onchange="updateLlsPreview()"><option value="0">0 — Normal</option><option value="1">1 — Peu réparateur</option><option value="2">2 — Réveils fréquents</option><option value="3">3 — Insomnie</option></select>
+            </div>
+            <div>
+              <label>Fatigue / Faiblesse (0–3)</label>
+              <select id="llsFatigue" onchange="updateLlsPreview()"><option value="0">0 — Aucune</option><option value="1">1 — Légère</option><option value="2">2 — Modérée</option><option value="3">3 — Épuisement</option></select>
+            </div>
+            <div>
+              <label>Vertiges / Étourdissements (0–3)</label>
+              <select id="llsDizzy" onchange="updateLlsPreview()"><option value="0">0 — Aucun</option><option value="1">1 — Légers</option><option value="2">2 — Modérés</option><option value="3">3 — Sévères</option></select>
+            </div>
+          </div>
+        </details>
+
         <button class="btn" onclick="addLog()">+ Enregistrer la journée</button>
       </div>
 
       <div class="card">
         <h2>Courbe Tactile d'Acclimatation</h2>
-        <div class="chart-box">
-          <svg id="acclimChart" viewBox="0 0 320 130" style="width:100%; height:130px; display:block;"></svg>
-          <div class="chart-legend">
-            <span style="color:#38bdf8;">● SpO2 (%)</span>
-            <span style="color:#f59e0b;">● FC Repos (bpm)</span>
-            <span style="color:#94a3b8;">▮ Charge sRPE</span>
+        <div id="emptyLogsState" class="empty-state">
+          <div class="empty-state-icon">📈</div>
+          <p>Aucune journée enregistrée pour ce profil. Saisissez votre premier relevé matinal ou testez le rendu avec un stage simulé.</p>
+          <button class="btn btn-secondary" style="width:auto; padding:8px 14px;" onclick="loadSampleStage()">✨ Charger un exemple de stage (7 jours)</button>
+        </div>
+
+        <div id="filledLogsState" style="display:none;">
+          <div class="chart-box">
+            <svg id="acclimChart" viewBox="0 0 320 135" style="width:100%; height:135px; display:block;"></svg>
+            <div class="chart-legend">
+              <span style="color:#38bdf8;">● SpO2 (%)</span>
+              <span style="color:#f59e0b;">● FC Repos</span>
+              <span style="color:#22c55e;">--- FCR Plaine</span>
+              <span style="color:#94a3b8;">▮ sRPE</span>
+            </div>
+            <div class="chart-tooltip" id="chartTooltip">Touchez un point du graphique pour inspecter la journée.</div>
           </div>
-          <div class="chart-tooltip" id="chartTooltip">Touchez un point du graphique pour inspecter la journée.</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:0.78rem; color:var(--muted);">Journal quotidien</strong>
+            <button class="btn-outline" onclick="clearLogs()">Vider</button>
+          </div>
+          <div id="logsList"></div>
         </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <strong style="font-size:0.78rem; color:var(--muted);">Historique quotidien</strong>
-          <button class="btn-outline" onclick="clearLogs()">Vider</button>
-        </div>
-        <div id="logsList"></div>
       </div>
     </div>
 
-    <!-- ONGLET 4 : BILAN, DOSE HYPOXIQUE & EXPORT -->
+    <!-- ONGLET 4 : BILAN & DOSE HYPOXIQUE -->
     <div id="tab-dash" class="tab-content">
       <div class="aptitude-banner">
         <div class="circle-score" id="aptitudeCircle" style="--score-pct: 82; --score-color: var(--ok);">
@@ -561,7 +757,7 @@
       <div class="card">
         <h2>
           <span>Dose Hypoxique (Garvican-Lewis)</span>
-          <span class="badge badge-ok" id="kmhBadge">0 km·h</span>
+          <span class="badge badge-ok num" id="kmhBadge">0 km·h</span>
         </h2>
         <div class="gauge-bar">
           <div id="kmhGauge" class="gauge-fill" style="width:0%; background:var(--primary);"></div>
@@ -627,22 +823,35 @@
         <h2>Prescriptions & Alertes Terrain</h2>
         <div id="recommendationsList"></div>
       </div>
+    </div>
+  </div>
 
-      <div class="card no-print">
-        <h2>Partage Coach & Exports</h2>
-        <div class="grid-2" style="margin-bottom:8px;">
-          <button class="btn" onclick="copyShareUrl()">🔗 Copier Lien Athlète</button>
-          <button class="btn btn-secondary" onclick="exportCSV()">📊 Export CSV (Excel/R)</button>
-        </div>
-        <div class="grid-2" style="margin-bottom:8px;">
-          <button class="btn btn-secondary" onclick="window.print()">📄 Imprimer / PDF</button>
-          <button class="btn btn-secondary" onclick="exportBackup()">💾 Sauvegarde JSON</button>
-        </div>
-        <label class="btn btn-outline" style="display:block; text-align:center; padding:8px;">
-          📂 Restaurer une sauvegarde JSON
-          <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)">
-        </label>
-      </div>
+  <!-- TIROIR COULISSANT : GESTION PROFILS ATHLÈTES -->
+  <div id="profileSheetBackdrop" class="sheet-backdrop" onclick="closeSheets()"></div>
+  <div id="profileSheet" class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <h2 style="margin:0 0 12px; font-size:0.95rem; color:var(--primary);">Dossiers Athlètes</h2>
+    <div id="profileListContainer" style="margin-bottom:14px;"></div>
+    <div style="display:flex; gap:8px; margin-bottom:10px;">
+      <input type="text" id="newProfileNameInput" placeholder="Nom du nouvel athlète...">
+      <button class="btn" style="width:auto; padding:0 16px;" onclick="createNewProfileFromSheet()">Créer</button>
+    </div>
+    <button id="deleteProfileBtn" class="btn btn-danger" onclick="handleDeleteProfile()">Supprimer le profil actif</button>
+  </div>
+
+  <!-- TIROIR COULISSANT : PARTAGE & EXPORTS -->
+  <div id="exportSheet" class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <h2 style="margin:0 0 12px; font-size:0.95rem; color:var(--primary);">Partage Coach & Exports</h2>
+    <div style="display:flex; flex-direction:column; gap:9px;">
+      <button class="btn" onclick="copyShareUrl(); closeSheets();">🔗 Copier le lien direct du passeport</button>
+      <button class="btn btn-secondary" onclick="exportCSV(); closeSheets();">📊 Exporter le suivi quotidien (.CSV)</button>
+      <button class="btn btn-secondary" onclick="closeSheets(); setTimeout(()=>window.print(), 250);">📄 Imprimer / Enregistrer en PDF</button>
+      <button class="btn btn-secondary" onclick="exportBackup(); closeSheets();">💾 Télécharger sauvegarde complète (.JSON)</button>
+      <label class="btn btn-outline" style="display:block; text-align:center; padding:10px;">
+        📂 Restaurer une sauvegarde (.JSON)
+        <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)">
+      </label>
     </div>
   </div>
 
@@ -659,21 +868,23 @@
   </div>
 
   <nav class="no-print">
-    <button class="active" onclick="switchTab('tab-profil', this)"><span class="icon">🪪</span><span>Passeport</span></button>
-    <button onclick="switchTab('tab-zones', this)"><span class="icon">🏔️</span><span>Altitude</span></button>
-    <button onclick="switchTab('tab-suivi', this)"><span class="icon">📈</span><span>Suivi</span></button>
-    <button id="nav-dash-btn" onclick="switchTab('tab-dash', this)"><span class="icon">🩺</span><span>Bilan</span></button>
+    <div class="nav-indicator" id="navIndicator"></div>
+    <button class="active" onclick="switchTabByIndex(0)"><span class="icon">🪪</span><span>Passeport</span></button>
+    <button onclick="switchTabByIndex(1)"><span class="icon">🏔️</span><span>Altitude</span></button>
+    <button onclick="switchTabByIndex(2)"><span class="icon">📈</span><span>Suivi</span></button>
+    <button onclick="switchTabByIndex(3)"><span class="icon">🩺</span><span>Bilan</span></button>
   </nav>
 
   <script>
-    const STORE_KEY = 'alt_passport_db_v3';
+    const STORE_KEY = 'alt_passport_db_v4';
+    const TAB_IDS = ['tab-profil', 'tab-zones', 'tab-suivi', 'tab-dash'];
     const FIELDS = [
       'athleteName', 'sex', 'sport', 'refPerf', 'weight', 'rhrBase', 'hrvBase',
       'ferritin', 'hb', 'cst', 'crp', 'retic', 'stfr',
       'sleepAlt', 'trainAlt', 'calSpo2', 'calHrDrift'
     ];
     const CHECKLIST_ITEMS = [
-      { id: 'c1', text: 'J-21 : Bilan sanguin complet (Ferritine, Hb, CST, CRP, Rétic.)' },
+      { id: 'c1', text: 'J-21 : Bilan sanguin complet (Ferritine, Hb, CST, CRP)' },
       { id: 'c2', text: 'J-14 : Démarrage supplémentation martiale + Vitamine C si besoin' },
       { id: 'c3', text: 'J-2 : Validation aptitude & recalibrage des zones sur montre GPS' },
       { id: 'c4', text: 'J-1 : Hyperhydratation bicarbonatée/sodée (+750 mL) avant montée' },
@@ -685,6 +896,18 @@
     ];
 
     let db = { theme: 'dark', currentId: null, profiles: {} };
+    let currentTabIndex = 0;
+    let toastTimer = null;
+    let deleteConfirmTimer = null;
+    let deleteArmed = false;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
 
     function defaultProfile(name = 'Athlète 1') {
       return {
@@ -697,7 +920,7 @@
 
     function loadDB() {
       try {
-        const raw = localStorage.getItem(STORE_KEY);
+        const raw = localStorage.getItem(STORE_KEY) || localStorage.getItem('alt_passport_db_v3');
         if (raw) db = JSON.parse(raw);
       } catch (e) {}
 
@@ -707,7 +930,6 @@
       }
       if (!db.profiles[db.currentId]) db.currentId = Object.keys(db.profiles)[0];
 
-      // Vérifier si un lien partagé (?p=...) est présent dans l'URL
       const params = new URLSearchParams(window.location.search);
       const shared = params.get('p');
       if (shared) {
@@ -718,13 +940,14 @@
             db.profiles[newId] = Object.assign(defaultProfile(decoded.athleteName), decoded);
             db.currentId = newId;
             window.history.replaceState({}, document.title, window.location.pathname);
+            setTimeout(() => showToast(`Passeport importé : ${decoded.athleteName}`), 400);
           }
         } catch (e) {}
       }
 
       applyTheme(db.theme || 'dark');
       buildRpeButtons();
-      renderProfileSelector();
+      initSwipeNavigation();
       populateFields();
     }
 
@@ -740,6 +963,7 @@
       db.theme = db.theme === 'sun' ? 'dark' : 'sun';
       applyTheme(db.theme);
       saveDB();
+      showToast(db.theme === 'sun' ? '☀️ Mode Plein Soleil activé' : '🌙 Mode Nuit activé');
     }
 
     function applyTheme(t) {
@@ -747,11 +971,123 @@
       document.getElementById('themeBtn').textContent = t === 'sun' ? '🌙' : '☀️';
     }
 
+    /* Navigation par Onglets + Indicateur + Swipe */
+    function switchTabByIndex(idx) {
+      if (idx < 0 || idx >= TAB_IDS.length || idx === currentTabIndex) return;
+      currentTabIndex = idx;
+      TAB_IDS.forEach((id, i) => {
+        document.getElementById(id).classList.toggle('active', i === idx);
+      });
+      document.querySelectorAll('nav button').forEach((b, i) => {
+        b.classList.toggle('active', i === idx);
+      });
+      document.getElementById('navIndicator').style.transform = `translateX(${idx * 100}%)`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function initSwipeNavigation() {
+      let startX = 0, startY = 0;
+      const area = document.getElementById('swipeArea');
+      area.addEventListener('touchstart', e => {
+        if (e.target.closest('input[type="range"], svg')) { startX = null; return; }
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+
+      area.addEventListener('touchend', e => {
+        if (startX === null) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+          if (dx < 0 && currentTabIndex < TAB_IDS.length - 1) switchTabByIndex(currentTabIndex + 1);
+          else if (dx > 0 && currentTabIndex > 0) switchTabByIndex(currentTabIndex - 1);
+        }
+        startX = null;
+      }, { passive: true });
+    }
+
+    /* Gestion Bottom Sheets */
+    function openSheet(id) {
+      closeSheets();
+      if (id === 'profileSheet') renderProfileSheetList();
+      document.getElementById('profileSheetBackdrop').classList.add('open');
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeSheets() {
+      document.getElementById('profileSheetBackdrop').classList.remove('open');
+      document.querySelectorAll('.bottom-sheet').forEach(s => s.classList.remove('open'));
+      resetDeleteBtn();
+    }
+
+    function renderProfileSheetList() {
+      const container = document.getElementById('profileListContainer');
+      container.innerHTML = Object.entries(db.profiles).map(([id, p]) => {
+        const isCur = id === db.currentId;
+        return `<div class="profile-row ${isCur ? 'selected' : ''}" onclick="selectProfileFromSheet('${id}')">
+          <div>
+            <div style="font-weight:700; font-size:0.88rem;">👤 ${p.athleteName || 'Sans nom'}</div>
+            <div style="font-size:0.72rem; color:var(--muted);">${p.sport === 'W' ? p.refPerf + ' W' : p.refPerf + ' km/h'} • Stage ${p.sleepAlt} m</div>
+          </div>
+          <span style="font-weight:800; color:var(--primary);">${isCur ? '✓ Actif' : 'Ouvrir'}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function selectProfileFromSheet(id) {
+      db.currentId = id;
+      saveDB();
+      populateFields();
+      closeSheets();
+      showToast(`Profil chargé : ${getCur().athleteName || 'Athlète'}`);
+    }
+
+    function createNewProfileFromSheet() {
+      const input = document.getElementById('newProfileNameInput');
+      const name = input.value.trim() || ('Athlète ' + (Object.keys(db.profiles).length + 1));
+      const id = 'p_' + Date.now();
+      db.profiles[id] = defaultProfile(name);
+      db.currentId = id;
+      input.value = '';
+      saveDB();
+      populateFields();
+      closeSheets();
+      showToast(`Profil créé : ${name}`);
+    }
+
+    function resetDeleteBtn() {
+      deleteArmed = false;
+      clearTimeout(deleteConfirmTimer);
+      const btn = document.getElementById('deleteProfileBtn');
+      if (btn) btn.textContent = 'Supprimer le profil actif';
+    }
+
+    function handleDeleteProfile() {
+      if (Object.keys(db.profiles).length <= 1) {
+        showToast('Impossible de supprimer le dernier profil');
+        return;
+      }
+      const btn = document.getElementById('deleteProfileBtn');
+      if (!deleteArmed) {
+        deleteArmed = true;
+        btn.textContent = '⚠️ Appuyez encore pour confirmer';
+        deleteConfirmTimer = setTimeout(resetDeleteBtn, 3000);
+        return;
+      }
+      const deletedName = getCur().athleteName || 'Profil';
+      delete db.profiles[db.currentId];
+      db.currentId = Object.keys(db.profiles)[0];
+      saveDB();
+      populateFields();
+      closeSheets();
+      showToast(`Profil supprimé : ${deletedName}`);
+    }
+
     function buildRpeButtons() {
       const container = document.getElementById('rpeButtons');
       const colors = ['', '#22c55e', '#22c55e', '#4ade80', '#84cc16', '#eab308', '#f59e0b', '#f97316', '#ef4444', '#dc2626', '#991b1b'];
       container.innerHTML = [1,2,3,4,5,6,7,8,9,10].map(n =>
-        `<button type="button" class="rpe-btn" id="rpe-b-${n}" onclick="selectRpe(${n})" style="--c:${colors[n]}">${n}</button>`
+        `<button type="button" class="rpe-btn" id="rpe-b-${n}" onclick="selectRpe(${n})">${n}</button>`
       ).join('');
       selectRpe(4);
     }
@@ -767,44 +1103,19 @@
       }
     }
 
+    function updateLlsPreview() {
+      const total = (parseInt(document.getElementById('llsHead').value, 10) || 0)
+                  + (parseInt(document.getElementById('llsSleep').value, 10) || 0)
+                  + (parseInt(document.getElementById('llsFatigue').value, 10) || 0)
+                  + (parseInt(document.getElementById('llsDizzy').value, 10) || 0);
+      const badge = document.getElementById('llsLiveBadge');
+      badge.textContent = `${total} / 12`;
+      badge.className = 'badge ' + (total >= 3 ? 'badge-danger' : (total > 0 ? 'badge-warn' : 'badge-ok'));
+    }
+
     function stepInput(id, delta, min, max) {
       const el = document.getElementById(id);
-      const val = Math.min(max, Math.max(min, (parseFloat(el.value) || 0) + delta));
-      el.value = val;
-    }
-
-    function renderProfileSelector() {
-      const sel = document.getElementById('profileSelector');
-      sel.innerHTML = Object.entries(db.profiles).map(([id, p]) =>
-        `<option value="${id}" ${id === db.currentId ? 'selected' : ''}>👤 ${p.athleteName || 'Sans nom'}</option>`
-      ).join('');
-    }
-
-    function switchProfile(id) {
-      db.currentId = id;
-      saveDB();
-      populateFields();
-    }
-
-    function createNewProfile() {
-      const name = prompt('Nom du nouvel athlète :', 'Athlète ' + (Object.keys(db.profiles).length + 1));
-      if (!name) return;
-      const id = 'p_' + Date.now();
-      db.profiles[id] = defaultProfile(name.trim());
-      db.currentId = id;
-      saveDB();
-      renderProfileSelector();
-      populateFields();
-    }
-
-    function deleteCurrentProfile() {
-      if (Object.keys(db.profiles).length <= 1) { alert('Impossible de supprimer le dernier profil.'); return; }
-      if (!confirm('Supprimer le profil de ' + (getCur().athleteName || 'cet athlète') + ' ?')) return;
-      delete db.profiles[db.currentId];
-      db.currentId = Object.keys(db.profiles)[0];
-      saveDB();
-      renderProfileSelector();
-      populateFields();
+      el.value = Math.min(max, Math.max(min, (parseFloat(el.value) || 0) + delta));
     }
 
     function populateFields() {
@@ -816,6 +1127,7 @@
       });
       document.getElementById('calActive').checked = !!p.calActive;
       document.getElementById('logWeight').value = p.weight || 72;
+      document.getElementById('logDay').value = (p.logs && p.logs.length > 0) ? (p.logs[p.logs.length - 1].day + 1) : 1;
       setPhase(p.phase || 1, false);
       renderChecklist();
       renderLogs();
@@ -844,22 +1156,13 @@
       document.getElementById('sleepAlt').value = sleepA;
       document.getElementById('trainAlt').value = trainA;
       saveAndCompute();
+      showToast(`Site calibré : ${sleepA} m`);
     }
 
     function setPhase(phaseNum, recompute = true) {
       getCur().phase = phaseNum;
       [1, 2, 3].forEach(n => document.getElementById('phase-' + n).classList.toggle('active', n === phaseNum));
       if (recompute) saveAndCompute();
-    }
-
-    function switchTab(tabId, btn) {
-      const activeTab = document.querySelector('.tab-content.active');
-      const targetTab = document.getElementById(tabId);
-      if (activeTab === targetTab) return;
-      activeTab.classList.remove('active');
-      targetTab.classList.add('active');
-      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
     }
 
     function formatPace(kmh) {
@@ -878,15 +1181,27 @@
 
     function renderMountainProfile(sleepAlt, trainAlt) {
       const svg = document.getElementById('mountainSvg');
-      const mapX = a => 20 + (Math.min(3000, Math.max(0, a)) / 3000) * 280;
-      const mapY = a => 82 - (Math.min(3000, Math.max(0, a)) / 3000) * 65;
+      const mapX = a => 18 + (Math.min(3000, Math.max(0, a)) / 3000) * 284;
+      const mapY = a => 88 - (Math.min(3000, Math.max(0, a)) / 3000) * 72;
 
+      const y1500 = mapY(1500), y2200 = mapY(2200);
       const sx = mapX(sleepAlt), sy = mapY(sleepAlt);
       const tx = mapX(trainAlt), ty = mapY(trainAlt);
 
       svg.innerHTML = `
-        <polygon points="20,82 140,42 220,25 300,17 300,82" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="1.8" />
-        <line x1="20" y1="82" x2="300" y2="82" stroke="#64748b" stroke-width="1" />
+        <defs>
+          <linearGradient id="mtnGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32" />
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.03" />
+          </linearGradient>
+        </defs>
+        <rect x="18" y="16" width="284" height="${y2200 - 16}" fill="rgba(239,68,68,0.07)" />
+        <rect x="18" y="${y2200}" width="284" height="${y1500 - y2200}" fill="rgba(34,197,94,0.08)" />
+        <line x1="18" y1="${y2200}" x2="302" y2="${y2200}" stroke="#22c55e" stroke-opacity="0.35" stroke-dasharray="3,3" />
+        <line x1="18" y1="${y1500}" x2="302" y2="${y1500}" stroke="#94a3b8" stroke-opacity="0.35" stroke-dasharray="3,3" />
+        <text x="22" y="${y2200 + 9}" fill="#22c55e" font-size="7.5" opacity="0.8">Fenêtre optimale (1500–2200m)</text>
+        <polygon points="18,88 135,48 215,29 302,16 302,88" fill="url(#mtnGrad)" stroke="#38bdf8" stroke-width="1.8" />
+        <line x1="18" y1="88" x2="302" y2="88" stroke="#64748b" stroke-width="1" />
         <circle cx="${sx}" cy="${sy}" r="5.5" fill="#38bdf8" />
         <text x="${sx}" y="${sy - 9}" fill="#38bdf8" font-size="9" font-weight="bold" text-anchor="middle">Sommeil ${sleepAlt}m</text>
         <circle cx="${tx}" cy="${ty}" r="5" fill="#22c55e" />
@@ -920,6 +1235,27 @@
       document.getElementById('logDay').value = day + 1;
       renderLogs();
       saveAndCompute();
+      showToast(`Journée J${day} enregistrée (${dur * rpe} UA)`);
+    }
+
+    function loadSampleStage() {
+      const p = getCur();
+      const baseRhr = p.rhrBase || 48;
+      const baseHrv = p.hrvBase || 4.4;
+      const baseWt = p.weight || 72;
+      p.logs = [
+        { day: 1, spo2: 91, rhr: baseRhr + 7, hrv: +(baseHrv - 0.4).toFixed(1), wt: +(baseWt - 0.3).toFixed(1), hypHours: 24, dur: 60, rpe: 3, srpe: 180, lls: 2 },
+        { day: 2, spo2: 92, rhr: baseRhr + 6, hrv: +(baseHrv - 0.3).toFixed(1), wt: +(baseWt - 0.5).toFixed(1), hypHours: 24, dur: 75, rpe: 4, srpe: 300, lls: 1 },
+        { day: 3, spo2: 93, rhr: baseRhr + 4, hrv: +(baseHrv - 0.2).toFixed(1), wt: +(baseWt - 0.4).toFixed(1), hypHours: 24, dur: 90, rpe: 4, srpe: 360, lls: 0 },
+        { day: 4, spo2: 94, rhr: baseRhr + 3, hrv: baseHrv, wt: +(baseWt - 0.2).toFixed(1), hypHours: 24, dur: 45, rpe: 2, srpe: 90, lls: 0 },
+        { day: 5, spo2: 94, rhr: baseRhr + 2, hrv: +(baseHrv + 0.1).toFixed(1), wt: baseWt, hypHours: 24, dur: 110, rpe: 5, srpe: 550, lls: 0 },
+        { day: 6, spo2: 95, rhr: baseRhr + 2, hrv: +(baseHrv + 0.1).toFixed(1), wt: baseWt, hypHours: 24, dur: 120, rpe: 6, srpe: 720, lls: 0 },
+        { day: 7, spo2: 95, rhr: baseRhr + 1, hrv: +(baseHrv + 0.2).toFixed(1), wt: baseWt, hypHours: 24, dur: 60, rpe: 3, srpe: 180, lls: 0 }
+      ];
+      document.getElementById('logDay').value = 8;
+      renderLogs();
+      saveAndCompute();
+      showToast('Stage exemple (7 jours) chargé');
     }
 
     function clearLogs() {
@@ -927,21 +1263,28 @@
       document.getElementById('logDay').value = 1;
       renderLogs();
       saveAndCompute();
+      showToast('Journal quotidien vidé');
     }
 
     function renderLogs() {
       const logs = getCur().logs || [];
-      const container = document.getElementById('logsList');
+      const emptyEl = document.getElementById('emptyLogsState');
+      const filledEl = document.getElementById('filledLogsState');
+
       if (logs.length === 0) {
-        container.innerHTML = '<p style="font-size:0.75rem; color:var(--muted); margin:0;">Aucun relevé quotidien saisi.</p>';
-      } else {
-        container.innerHTML = logs.map(l => `
-          <div class="log-item">
-            <div><strong>J${l.day}</strong> • SpO2 ${l.spo2}% • FCR ${l.rhr} • VFC ${l.hrv} • MAM ${l.lls}/12</div>
-            <div style="color:var(--primary); font-weight:700;">${l.srpe} UA</div>
-          </div>
-        `).join('');
+        emptyEl.style.display = 'block';
+        filledEl.style.display = 'none';
+        return;
       }
+
+      emptyEl.style.display = 'none';
+      filledEl.style.display = 'block';
+      document.getElementById('logsList').innerHTML = logs.map(l => `
+        <div class="log-item num">
+          <div><strong>J${l.day}</strong> • SpO2 ${l.spo2}% • FCR ${l.rhr} • VFC ${l.hrv} • MAM ${l.lls}/12</div>
+          <div style="color:var(--primary); font-weight:700;">${l.srpe} UA</div>
+        </div>
+      `).join('');
       renderChart(logs);
     }
 
@@ -956,39 +1299,56 @@
     function renderChart(logs) {
       const svg = document.getElementById('acclimChart');
       if (logs.length < 2) {
-        svg.innerHTML = '<text x="160" y="68" fill="#64748b" font-size="11" text-anchor="middle">Saisissez au moins 2 jours pour afficher la courbe tactile</text>';
+        svg.innerHTML = '<text x="160" y="70" fill="#64748b" font-size="11" text-anchor="middle">Ajoutez une 2e journée pour tracer la courbe</text>';
         return;
       }
-      const w = 320, h = 130, padL = 26, padR = 14, padT = 14, padB = 20;
+      const p = getCur();
+      const w = 320, h = 135, padL = 26, padR = 14, padT = 14, padB = 22;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
       const maxX = logs.length - 1;
       const maxSrpe = Math.max(800, ...logs.map(l => l.srpe));
 
+      const mapSpo2Y = v => h - padB - ((Math.min(100, Math.max(82, v)) - 82) / 18) * plotH;
+      const mapRhrY = v => h - padB - ((Math.min(90, Math.max(35, v)) - 35) / 55) * plotH;
+      const yBaseRhr = mapRhrY(p.rhrBase || 48);
+
       let bars = '', spo2Pts = [], rhrPts = [], dots = '';
       logs.forEach((l, i) => {
-        const x = padL + (i / maxX) * (w - padL - padR);
-        const barH = (l.srpe / maxSrpe) * (h - padT - padB);
+        const x = padL + (i / maxX) * plotW;
+        const barH = (l.srpe / maxSrpe) * plotH;
         bars += `<rect x="${x - 5}" y="${h - padB - barH}" width="10" height="${barH}" fill="rgba(148,163,184,0.22)" rx="2" />`;
 
-        const ySpo2 = h - padB - ((Math.min(100, Math.max(82, l.spo2)) - 82) / 18) * (h - padT - padB);
-        const yRhr = h - padB - ((Math.min(90, Math.max(35, l.rhr)) - 35) / 55) * (h - padT - padB);
+        const ySpo2 = mapSpo2Y(l.spo2);
+        const yRhr = mapRhrY(l.rhr);
         spo2Pts.push(`${x},${ySpo2}`);
         rhrPts.push(`${x},${yRhr}`);
 
         dots += `
-          <circle cx="${x}" cy="${ySpo2}" r="3.5" fill="#38bdf8" />
+          <circle cx="${x}" cy="${ySpo2}" r="3.6" fill="#38bdf8" />
           <circle cx="${x}" cy="${yRhr}" r="3" fill="#f59e0b" />
-          <text x="${x}" y="${h - 5}" fill="#64748b" font-size="8" text-anchor="middle">J${l.day}</text>
-          <rect x="${x - 12}" y="0" width="24" height="${h}" fill="transparent" style="cursor:pointer;" onclick="inspectDay(${i})" />
+          <text x="${x}" y="${h - 6}" fill="#64748b" font-size="8" text-anchor="middle">J${l.day}</text>
+          <rect x="${x - 13}" y="0" width="26" height="${h}" fill="transparent" style="cursor:pointer;" onclick="inspectDay(${i})" />
         `;
       });
 
+      const firstX = padL, lastX = padL + plotW;
+      const areaPts = `${firstX},${h - padB} ${spo2Pts.join(' ')} ${lastX},${h - padB}`;
+
       svg.innerHTML = `
+        <defs>
+          <linearGradient id="spo2Grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0" />
+          </linearGradient>
+        </defs>
         <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="#334155" stroke-dasharray="2,2" />
+        <line x1="${padL}" y1="${yBaseRhr}" x2="${w - padR}" y2="${yBaseRhr}" stroke="#22c55e" stroke-opacity="0.5" stroke-dasharray="3,3" />
         <line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="#475569" />
         <text x="2" y="${padT + 4}" fill="#64748b" font-size="8">100%</text>
         <text x="2" y="${h - padB}" fill="#64748b" font-size="8">82%</text>
         ${bars}
-        <polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="${spo2Pts.join(' ')}" />
+        <polygon points="${areaPts}" fill="url(#spo2Grad)" />
+        <polyline fill="none" stroke="#38bdf8" stroke-width="2.3" points="${spo2Pts.join(' ')}" />
         <polyline fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4,3" points="${rhrPts.join(' ')}" />
         ${dots}
       `;
@@ -1004,7 +1364,8 @@
       });
       p.calActive = document.getElementById('calActive').checked;
       saveDB();
-      renderProfileSelector();
+
+      document.getElementById('currentProfileName').textContent = p.athleteName || 'Sans nom';
 
       const sport = p.sport;
       const refPerf = p.refPerf || 0;
@@ -1023,7 +1384,6 @@
         ? `<span class="badge badge-ok">Mode LHTL</span> Sommeil hypoxique (${sleepAlt} m) & séances basses (${trainAlt} m) : puissance mécanique préservée.`
         : `<span class="badge badge-warn">Mode LHTH</span> Vie et entraînement en altitude (${trainAlt} m).`;
 
-      // Niveau aérobie & Calibration J2
       const wPerKg = sport === 'W' ? (refPerf / weight) : (refPerf / 3.4);
       const isHighAero = wPerKg >= 5.2;
       document.getElementById('aeroLevelBadge').textContent = sport === 'W'
@@ -1035,7 +1395,6 @@
       const effectiveAlt = Math.max(0, trainAlt - 1000);
       let dropPct = (effectiveAlt / 1000) * baseRate * phaseRecovery;
 
-      // Ajustement individuel via test J2
       let calDelta = 0;
       if (p.calActive && trainAlt > 1000) {
         if (p.calSpo2 < 88) calDelta += (88 - p.calSpo2) * 0.6;
@@ -1079,7 +1438,6 @@
         </div>`;
       }).join('');
 
-      // Traitement des logs & Dose Hypoxique (km.h)
       const logs = p.logs || [];
       let totalKmh = 0, lastSpo2 = null, rhrDiff = 0, lastHrv = null, weightDiffPct = 0, lastLls = 0, fatiguePenalty = 0;
 
@@ -1111,7 +1469,6 @@
         document.getElementById('kpiTrimp').textContent = '0';
       }
 
-      // Dose hypoxique Garvican-Lewis
       const expectedHbGain = Math.min(6.5, totalKmh * 0.005);
       document.getElementById('kmhBadge').textContent = `${Math.round(totalKmh)} km·h`;
       document.getElementById('kmhGauge').style.width = Math.min(100, Math.round((totalKmh / 1000) * 100)) + '%';
@@ -1119,7 +1476,6 @@
         ? `Cumul : ${Math.round(totalKmh)} km·h (cible optimale : 600–1000 km·h). Gain estimé en masse d'hémoglobine (Hbmass) : +${expectedHbGain.toFixed(1)} %.`
         : `Enregistrez vos journées de stage pour suivre la dose hypoxique cumulée (objectif 600–1000 km·h).`;
 
-      // Score Aptitude (%)
       const crpHigh = (p.crp || 0) > 5;
       const effectiveFerritin = crpHigh ? (p.ferritin * 0.7) : p.ferritin;
       const minOp = p.sex === 'M' ? 50 : 40;
@@ -1161,7 +1517,6 @@
       circle.style.setProperty('--score-color', color);
       document.getElementById('headerScoreVal').style.color = color;
 
-      // Conseil d'altitude cible
       const advBox = document.getElementById('altAdviceBox');
       if (score < 45) {
         advBox.style.borderLeftColor = 'var(--danger)';
@@ -1177,7 +1532,6 @@
         advBox.innerHTML = `<strong>⛰️ Haute Altitude ou LHTL Poussé (1850 m – 2400 m) :</strong> Réserves optimales (${score}%) permettant d'atteindre 600–1000 km·h (Font-Romeu, Tignes, Sierra Nevada).`;
       }
 
-      // Biologie & Alertes
       const badge = document.getElementById('ferritinBadge');
       const gauge = document.getElementById('ferritinGauge');
       const summary = document.getElementById('ferritinSummary');
@@ -1225,7 +1579,7 @@
             <div style="font-weight:800; font-size:1rem;">${z.name}</div>
             <div style="font-size:0.78rem; color:var(--muted);">${z.desc}</div>
           </div>
-          <div style="text-align:right;">
+          <div class="num" style="text-align:right;">
             <div style="font-size:1.25rem; font-weight:900; color:var(--primary);">${z.altStr}</div>
             ${z.paceStr ? `<div style="font-size:0.9rem; font-weight:700;">${z.paceStr}</div>` : ''}
           </div>
@@ -1248,16 +1602,14 @@
       const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
       const url = `${window.location.origin}${window.location.pathname}?p=${encoded}`;
       if (navigator.clipboard) {
-        navigator.clipboard.writeText(url).then(() => alert('Lien du passeport copié dans le presse-papiers !'));
-      } else {
-        prompt('Copiez ce lien :', url);
+        navigator.clipboard.writeText(url).then(() => showToast('🔗 Lien du passeport copié !'));
       }
     }
 
     function exportCSV() {
       const p = getCur();
       const logs = p.logs || [];
-      if (logs.length === 0) { alert('Aucune donnée quotidienne à exporter.'); return; }
+      if (logs.length === 0) { showToast('Aucune journée à exporter'); return; }
       const header = 'Athlete;Jour;Altitude_Sommeil_m;SpO2_pct;FC_Repos_bpm;LnRMSSD_ms;Poids_kg;Heures_Hypoxie;Duree_min;RPE;sRPE_UA;Score_Lake_Louise\n';
       const rows = logs.map(l =>
         `"${p.athleteName}";${l.day};${p.sleepAlt};${l.spo2};${l.rhr};${l.hrv};${l.wt};${l.hypHours};${l.dur};${l.rpe};${l.srpe};${l.lls}`
@@ -1267,6 +1619,7 @@
       a.href = URL.createObjectURL(blob);
       a.download = `suivi-altitude-${(p.athleteName || 'athlete').replace(/\s+/g, '_')}.csv`;
       a.click();
+      showToast('📊 Fichier CSV téléchargé');
     }
 
     function exportBackup() {
@@ -1275,6 +1628,7 @@
       a.href = URL.createObjectURL(blob);
       a.download = `passeport-altitude-${new Date().toISOString().slice(0,10)}.json`;
       a.click();
+      showToast('💾 Sauvegarde JSON téléchargée');
     }
 
     function importBackup(event) {
@@ -1287,11 +1641,11 @@
           if (imported && imported.profiles) {
             db = imported;
             saveDB();
-            renderProfileSelector();
             populateFields();
-            alert('Sauvegarde restaurée avec succès.');
+            closeSheets();
+            showToast('📂 Sauvegarde restaurée');
           }
-        } catch { alert('Fichier JSON invalide.'); }
+        } catch { showToast('❌ Fichier JSON invalide'); }
       };
       reader.readAsText(file);
     }
