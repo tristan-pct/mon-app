@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-title" content="Passeport Altitude">
   <title>Passeport Altitude Pro</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="icon.png">
-  <link rel="icon" href="icon.png">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -156,11 +156,11 @@
     }
     .brand-box { display: flex; align-items: center; gap: 11px; }
     .brand-logo {
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       border-radius: 12px;
       flex-shrink: 0;
-      box-shadow: 0 6px 20px var(--accent-glow);
+      box-shadow: 0 6px 22px var(--accent-glow), 0 0 0 1px var(--border-strong);
     }
     .brand-title {
       margin: 0;
@@ -754,45 +754,44 @@
   <header>
     <div class="header-inner">
       <div class="brand-box">
-        <svg class="brand-logo" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <svg class="brand-logo" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Passeport Altitude">
           <defs>
-            <radialGradient id="logoBgGrad" cx="30%" cy="15%" r="85%">
+            <linearGradient id="logoSky" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#1e3a8a"/>
-              <stop offset="55%" stop-color="#0f172a"/>
+              <stop offset="55%" stop-color="#0b1626"/>
               <stop offset="100%" stop-color="#060913"/>
-            </radialGradient>
-            <linearGradient id="logoAurora" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#10b981" stop-opacity="0.1"/>
-              <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.85"/>
-              <stop offset="100%" stop-color="#10b981" stop-opacity="0.1"/>
             </linearGradient>
-            <linearGradient id="peakSnowLeft" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id="logoFace" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0ea5e9"/>
+              <stop offset="55%" stop-color="#0369a1"/>
+              <stop offset="100%" stop-color="#082f49"/>
+            </linearGradient>
+            <linearGradient id="logoSnow" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#ffffff"/>
-              <stop offset="45%" stop-color="#7dd3fc"/>
-              <stop offset="100%" stop-color="#0284c7"/>
+              <stop offset="100%" stop-color="#7dd3fc"/>
             </linearGradient>
-            <linearGradient id="peakShadowRight" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#1d4ed8"/>
-              <stop offset="100%" stop-color="#090d16"/>
+            <linearGradient id="logoRim" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.9"/>
+              <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.25"/>
+              <stop offset="100%" stop-color="#10b981" stop-opacity="0.7"/>
             </linearGradient>
-            <linearGradient id="peakSecondSnow" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#e0f2fe"/>
-              <stop offset="100%" stop-color="#0369a1"/>
-            </linearGradient>
+            <radialGradient id="logoGlow" cx="67%" cy="20%" r="45%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+            </radialGradient>
           </defs>
-          <rect width="64" height="64" rx="16" fill="url(#logoBgGrad)"/>
-          <rect x="1" y="1" width="62" height="62" rx="15" fill="none" stroke="url(#logoAurora)" stroke-width="1.5"/>
-          <circle cx="44" cy="18" r="9" fill="#38bdf8" opacity="0.14"/>
-          <circle cx="44" cy="18" r="4.5" fill="#bae6fd" opacity="0.55"/>
-          <path d="M11,30 A22,22 0 0,1 53,30" fill="none" stroke="url(#logoAurora)" stroke-width="1.6" stroke-dasharray="3,2"/>
-          <polygon points="31,47 43,23 53,47" fill="url(#peakShadowRight)"/>
-          <polygon points="31,47 43,23 45,47" fill="url(#peakSecondSnow)"/>
-          <polygon points="11,47 27,17 42,47" fill="url(#peakShadowRight)"/>
-          <polygon points="11,47 27,17 31,47" fill="url(#peakSnowLeft)"/>
-          <polygon points="27,17 22,26 26,25 28.5,28 31,24" fill="#ffffff" opacity="0.9"/>
-          <path d="M8,43 H20 L23.5,35 L27.5,51 L31.5,32 L35,43 H56" fill="none" stroke="#060a13" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
-          <path d="M8,43 H20 L23.5,35 L27.5,51 L31.5,32 L35,43 H56" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="31.5" cy="32" r="2.3" fill="#10b981" stroke="#ffffff" stroke-width="1"/>
+          <rect width="64" height="64" rx="14" fill="url(#logoSky)"/>
+          <rect width="64" height="64" rx="14" fill="url(#logoGlow)"/>
+          <circle cx="43" cy="13" r="4.8" fill="#bae6fd"/>
+          <circle cx="43" cy="13" r="7.6" fill="none" stroke="#bae6fd" stroke-opacity="0.35" stroke-width="1.2"/>
+          <path d="M25,13 H35 M20,20 H30 M26,27 H36" stroke="#7dd3fc" stroke-opacity="0.4" stroke-width="1.6" stroke-linecap="round"/>
+          <polygon points="46,24 62,54 30,54" fill="#111e36"/>
+          <polygon points="46,24 50.2,32 47.8,30.2 45.2,32.4 42.8,29.8" fill="#e0f2fe" opacity="0.9"/>
+          <polygon points="25,16 48,54 2,54" fill="url(#logoFace)"/>
+          <polygon points="25,16 33.5,30 30.2,27.6 26.8,30.8 23.4,28 20.4,30.6 18,28.4" fill="url(#logoSnow)"/>
+          <path d="M3.5,52.5 L15,48.5 L25.5,50.5 L38,45.5 L49,48 L60,44" fill="none" stroke="#f8fafc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="38" cy="45.5" r="2.3" fill="#10b981" stroke="#ffffff" stroke-width="0.9"/>
+          <rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="url(#logoRim)" stroke-width="1.6"/>
         </svg>
         <div>
           <h1 class="brand-title">Passeport <span>Altitude</span></h1>
