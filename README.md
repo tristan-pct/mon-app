@@ -13,13 +13,14 @@ PWA (application web installable, hors-ligne) destinée aux athlètes d'enduranc
 - **Calibration terrain J2** : SpO₂ effort et dérive FC individualisent la perte aérobie.
 - **Zones recalibrées par phase** : modèle `(alt − 1000 m)/1000 × taux de base (7,2/5,8 %) × facteur de phase (1,00/0,82/0,68)` + correction J2 ; repères de plaine affichés en référence (barrés).
 - **Journal matinal** : SpO₂, FC repos, LnRMSSD, poids, heures d'hypoxie, durée/RPE (charge sRPE), questionnaire Lake Louise (consensus 2018 : total des 4 symptômes 0–12, sommeil suivi à part). Journal groupé par semaine avec sous-total de charge, suppression confirmée en deux touches.
+- **Série de suivi** : badge dans le journal (« Série : X jours » en vert, « Série à reprendre » en ambre après un jour sans relevé) ; la série repart de zéro dès qu'une journée manque.
 - **Courbe d'acclimatation** : graphique SpO₂ / FC repos / charge, légende interactive (tap = masquer/afficher une série), résumé texte de tendance, inspectable au toucher.
 - **Indice d'Aptitude 0–100** : synthèse biologie + signaux récents, avec conseil d'altitude par paliers. Indicateur de suivi et d'aide à la discussion, pas une autorisation médicale.
 - **Dose hypoxique** : cumul km·h (altitude sommeil × heures), jauge vers la cible usuelle 600–1000 km·h, gain estimé d'Hbmass (estimation empirique de groupe).
 - **Surcompensation retour plaine** : fenêtres J+1→J+3, creux J+4→J+10, fenêtre optimale J+12→J+21.
 - **Multi-profils**, partage par lien, exports CSV/JSON, sauvegarde/restauration, mode Nuit / Plein Soleil, vue Séance plein écran (inversion de couleurs, Wake Lock), navigation par balayage et au clavier (← →).
 - **5 pages** : Profil & Sang, Hypoxie, Journal, Synthèse, Réglages (dossiers athlètes, exports, thème, à propos & limites), chacune avec sa teinte d'accent dans la navigation.
-- **Aide contextuelle** : zones et KPI explicables au tap (unité, mode de calcul, limite), perte aérobie affichée par phase, écran d'accueil en 4 étapes au premier lancement (revisitable depuis Réglages), bandeau hors-ligne, retour-haut, menu « ⋯ » sous 380 px.
+- **Aide contextuelle** : zones et KPI explicables au tap (unité, mode de calcul, limite), perte aérobie affichée par phase, écran d'accueil en 4 étapes au premier lancement avec saisie du nom en première étape (revisitable depuis Réglages), bandeau hors-ligne, retour-haut, menu « ⋯ » sous 380 px.
 - **Icônes** : SVG inline (aucune dépendance CDN, l'app est 100 % hors-ligne dès la première visite).
 
 ## Identité graphique
@@ -30,7 +31,7 @@ Typographie d'affichage **Sora** sur les titres et valeurs, fond « aurore » à
 
 - `index.html` — application complète (HTML + CSS + JS inline)
 - `manifest.json` — manifeste PWA
-- `sw.js` — service worker : précache des assets, réseau d'abord puis cache (**v25**)
+- `sw.js` — service worker : précache des assets, réseau d'abord puis cache (**v26**)
 - `favicon.svg`, `icon-180/192/512.png` — icônes
 - `vendor/chart.umd-4.4.4.min.js` — Chart.js embarqué (hors-ligne)
 - `calc.js`, `tests/calc.test.js` — module de calculs historique et ses tests (258 tests Node, non chargé par l'interface de cette édition)
