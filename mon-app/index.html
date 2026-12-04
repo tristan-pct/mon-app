@@ -30,9 +30,49 @@
     .card h2 { margin: 0 0 12px; font-size: 1rem; color: var(--primary); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-    .field { margin-bottom: 12px; }
-    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
-    input, select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: var(--text); font-size: 0.92rem; }
+    .field { margin-bottom: 14px; }
+    .field-header { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 5px; }
+    label { display: block; font-size: 0.76rem; color: var(--muted); margin: 0; }
+    .val-pill { font-size: 0.76rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #0f172a; border: 1px solid #334155; white-space: nowrap; }
+    .val-ok { color: var(--ok); border-color: rgba(34, 197, 94, 0.45); background: rgba(34, 197, 94, 0.12); }
+    .val-warn { color: var(--warn); border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.12); }
+    .val-danger { color: var(--danger); border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.12); }
+    .val-info { color: var(--primary); border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.12); }
+    input[type="text"], input[type="number"], select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: var(--text); font-size: 0.92rem; }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #0f172a;
+      outline: none;
+      padding: 0;
+      margin: 2px 0;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--slider-color, var(--primary));
+      border: 2px solid #f8fafc;
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.65);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.2s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.12); }
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--slider-color, var(--primary));
+      border: 2px solid #f8fafc;
+      cursor: pointer;
+    }
+    .range-scale { display: flex; justify-content: space-between; font-size: 0.66rem; color: var(--muted); margin-top: 2px; }
     .btn { width: 100%; padding: 11px; border-radius: 8px; border: none; background: var(--primary); color: #0f172a; font-weight: 700; font-size: 0.92rem; cursor: pointer; }
     .btn-outline { background: transparent; border: 1px solid #475569; color: var(--muted); font-size: 0.78rem; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
     .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
@@ -41,7 +81,6 @@
     .badge-danger { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
     .gauge-bar { height: 10px; background: #0f172a; border-radius: 999px; overflow: hidden; margin: 8px 0; }
     .gauge-fill { height: 100%; transition: width 0.4s ease, background 0.4s ease; }
-    input[type="range"] { padding: 0; accent-color: var(--primary); cursor: pointer; }
     .alt-display { text-align: center; font-size: 1.8rem; font-weight: 800; color: var(--primary); margin: 4px 0; }
     .alt-sub { text-align: center; font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; }
     .zone-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 8px; background: #0f172a; margin-bottom: 8px; border-left: 4px solid var(--primary); }
@@ -89,11 +128,11 @@
         <h2>Identité & Discipline</h2>
         <div class="grid-2">
           <div class="field">
-            <label>Nom / Prénom</label>
+            <div class="field-header"><label for="athleteName">Nom / Prénom</label></div>
             <input type="text" id="athleteName" placeholder="Ex: Alex Martin" oninput="saveAndCompute()">
           </div>
           <div class="field">
-            <label>Sexe (seuils ferritine)</label>
+            <div class="field-header"><label for="sex">Sexe (seuils ferritine)</label></div>
             <select id="sex" onchange="saveAndCompute()">
               <option value="M">Homme</option>
               <option value="F">Femme</option>
@@ -102,25 +141,37 @@
         </div>
         <div class="grid-2">
           <div class="field">
-            <label>Sport / Unité</label>
-            <select id="sport" onchange="saveAndCompute()">
+            <div class="field-header"><label for="sport">Sport / Unité</label></div>
+            <select id="sport" onchange="onSportChange()">
               <option value="W">Cyclisme (Watts)</option>
               <option value="kmh">Course à pied (km/h)</option>
             </select>
           </div>
           <div class="field">
-            <label id="refLabel">PMA Plaine (Watts)</label>
-            <input type="number" id="refPerf" value="380" oninput="saveAndCompute()">
+            <div class="field-header">
+              <label id="refLabel" for="refPerf">PMA Plaine (Watts)</label>
+              <span class="val-pill val-info" id="val-refPerf">380 W</span>
+            </div>
+            <input type="range" id="refPerf" min="150" max="550" step="5" value="380" oninput="onSliderChange('refPerf')">
+            <div class="range-scale"><span id="refMinLbl">150</span><span id="refMaxLbl">550</span></div>
           </div>
         </div>
         <div class="grid-2">
           <div class="field">
-            <label>Plafond Altitude Couchage (m)</label>
-            <input type="number" id="sleepMaxAlt" value="2600" min="1500" max="3500" step="50" oninput="saveAndCompute()">
+            <div class="field-header">
+              <label for="sleepMaxAlt">Plafond Couchage</label>
+              <span class="val-pill val-info" id="val-sleepMaxAlt">2600 m</span>
+            </div>
+            <input type="range" id="sleepMaxAlt" min="1800" max="3200" step="50" value="2600" oninput="onSliderChange('sleepMaxAlt')">
+            <div class="range-scale"><span>1800m</span><span>2500m</span><span>3200m</span></div>
           </div>
           <div class="field">
-            <label>Durée Nuit Cible (h)</label>
-            <input type="number" id="sleepTargetHours" value="8.0" min="6" max="11" step="0.5" oninput="saveAndCompute()">
+            <div class="field-header">
+              <label for="sleepTargetHours">Nuit Cible</label>
+              <span class="val-pill val-info" id="val-sleepTargetHours">8.0 h</span>
+            </div>
+            <input type="range" id="sleepTargetHours" min="6.5" max="10.5" step="0.5" value="8.0" oninput="onSliderChange('sleepTargetHours')">
+            <div class="range-scale"><span>6.5h</span><span>8.5h</span><span>10.5h</span></div>
           </div>
         </div>
       </div>
@@ -129,22 +180,38 @@
         <h2>Bilan Sanguin Pré-Stage (J-21 à J-14)</h2>
         <div class="grid-2">
           <div class="field">
-            <label>Ferritine (ng/mL)</label>
-            <input type="number" id="ferritin" value="65" oninput="saveAndCompute()">
+            <div class="field-header">
+              <label for="ferritin">Ferritine</label>
+              <span class="val-pill" id="val-ferritin">65 ng/mL</span>
+            </div>
+            <input type="range" id="ferritin" min="5" max="180" step="1" value="65" oninput="onSliderChange('ferritin')">
+            <div class="range-scale"><span>5</span><span>40/50</span><span>180</span></div>
           </div>
           <div class="field">
-            <label>Hémoglobine (g/dL)</label>
-            <input type="number" step="0.1" id="hb" value="14.8" oninput="saveAndCompute()">
+            <div class="field-header">
+              <label for="hb">Hémoglobine</label>
+              <span class="val-pill" id="val-hb">14.8 g/dL</span>
+            </div>
+            <input type="range" id="hb" min="10.0" max="19.0" step="0.1" value="14.8" oninput="onSliderChange('hb')">
+            <div class="range-scale"><span>10</span><span>14.5</span><span>19</span></div>
           </div>
         </div>
         <div class="grid-2">
           <div class="field">
-            <label>Coef. Saturation Transferrine (%)</label>
-            <input type="number" id="cst" value="28" oninput="saveAndCompute()">
+            <div class="field-header">
+              <label for="cst">Sat. Transferrine</label>
+              <span class="val-pill" id="val-cst">28 %</span>
+            </div>
+            <input type="range" id="cst" min="5" max="65" step="1" value="28" oninput="onSliderChange('cst')">
+            <div class="range-scale"><span>5%</span><span>20%</span><span>65%</span></div>
           </div>
           <div class="field">
-            <label>FC Repos Plaine (bpm)</label>
-            <input type="number" id="rhrBase" value="48" oninput="saveAndCompute()">
+            <div class="field-header">
+              <label for="rhrBase">FC Repos Plaine</label>
+              <span class="val-pill" id="val-rhrBase">48 bpm</span>
+            </div>
+            <input type="range" id="rhrBase" min="32" max="85" step="1" value="48" oninput="onSliderChange('rhrBase')">
+            <div class="range-scale"><span>32</span><span>55</span><span>85</span></div>
           </div>
         </div>
       </div>
@@ -156,12 +223,8 @@
         <h2>Altitude d'Entraînement / Stage</h2>
         <div class="alt-display" id="altValue">1850 m</div>
         <div class="alt-sub" id="altDrop">Baisse aérobie estimée : -5.5 %</div>
-        <input type="range" id="altitude" min="1200" max="2800" step="50" value="1850" oninput="saveAndCompute()">
-        <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--muted); margin-top:4px;">
-          <span>1200 m</span>
-          <span>Font-Romeu (1850 m)</span>
-          <span>2800 m</span>
-        </div>
+        <input type="range" id="altitude" min="1200" max="2800" step="50" value="1850" oninput="onSliderChange('altitude')">
+        <div class="range-scale"><span>1200 m</span><span>Font-Romeu (1850 m)</span><span>2800 m</span></div>
       </div>
 
       <div class="card">
@@ -176,46 +239,68 @@
         <h2>Relevé Quotidien (Nuit, Matin & Charge)</h2>
         <div class="grid-3">
           <div class="field">
-            <label>Jour Stage</label>
-            <input type="number" id="logDay" value="1" min="1" max="60">
+            <div class="field-header">
+              <label for="logDay">Jour</label>
+              <span class="val-pill val-info" id="val-logDay">J1</span>
+            </div>
+            <input type="range" id="logDay" min="1" max="45" step="1" value="1" oninput="onSliderChange('logDay')">
           </div>
           <div class="field">
-            <label>SpO2 Nuit/Matin (%)</label>
-            <input type="number" id="logSpo2" value="93" min="75" max="100">
+            <div class="field-header">
+              <label for="logSpo2">SpO2</label>
+              <span class="val-pill" id="val-logSpo2">93 %</span>
+            </div>
+            <input type="range" id="logSpo2" min="80" max="100" step="1" value="93" oninput="onSliderChange('logSpo2')">
           </div>
           <div class="field">
-            <label>FC Repos/Nuit (bpm)</label>
-            <input type="number" id="logRhr" value="52" min="30" max="130">
+            <div class="field-header">
+              <label for="logRhr">FC Matin</label>
+              <span class="val-pill" id="val-logRhr">52 bpm</span>
+            </div>
+            <input type="range" id="logRhr" min="35" max="105" step="1" value="52" oninput="onSliderChange('logRhr')">
           </div>
         </div>
+
         <div class="grid-3">
           <div class="field">
-            <label>Sommeil (heures)</label>
-            <input type="number" id="logSleepHrs" value="7.8" min="2" max="14" step="0.1">
+            <div class="field-header">
+              <label for="logSleepHrs">Sommeil</label>
+              <span class="val-pill" id="val-logSleepHrs">7.8 h</span>
+            </div>
+            <input type="range" id="logSleepHrs" min="3.0" max="11.0" step="0.2" value="7.8" oninput="onSliderChange('logSleepHrs')">
           </div>
           <div class="field">
-            <label>Qualité Sommeil (1–5)</label>
-            <select id="logSleepQual">
-              <option value="5">5 • Réparateur</option>
-              <option value="4" selected>4 • Bon</option>
-              <option value="3">3 • Moyen</option>
-              <option value="2">2 • Hâché</option>
-              <option value="1">1 • Très mauvais</option>
-            </select>
+            <div class="field-header">
+              <label for="logSleepQual">Qualité</label>
+              <span class="val-pill" id="val-logSleepQual">4/5</span>
+            </div>
+            <input type="range" id="logSleepQual" min="1" max="5" step="1" value="4" oninput="onSliderChange('logSleepQual')">
           </div>
           <div class="field">
-            <label>Alt. Nuit Préc. (m)</label>
-            <input type="number" id="logSleepAlt" value="2100" min="0" max="4000" step="50">
+            <div class="field-header">
+              <label for="logSleepAlt">Alt. Nuit</label>
+              <span class="val-pill val-info" id="val-logSleepAlt">2100 m</span>
+            </div>
+            <input type="range" id="logSleepAlt" min="1000" max="3200" step="50" value="2100" oninput="onSliderChange('logSleepAlt')">
           </div>
         </div>
+
         <div class="grid-2">
           <div class="field">
-            <label>Durée séance (min)</label>
-            <input type="number" id="logDur" value="90" min="0" max="600">
+            <div class="field-header">
+              <label for="logDur">Durée Séance</label>
+              <span class="val-pill val-info" id="val-logDur">90 min</span>
+            </div>
+            <input type="range" id="logDur" min="0" max="360" step="10" value="90" oninput="onSliderChange('logDur')">
+            <div class="range-scale"><span>0 min</span><span>180 min</span><span>360 min</span></div>
           </div>
           <div class="field">
-            <label>RPE Séance (1 à 10)</label>
-            <input type="number" id="logRpe" value="4" min="1" max="10">
+            <div class="field-header">
+              <label for="logRpe">RPE Séance</label>
+              <span class="val-pill" id="val-logRpe">4/10</span>
+            </div>
+            <input type="range" id="logRpe" min="1" max="10" step="1" value="4" oninput="onSliderChange('logRpe')">
+            <div class="range-scale"><span>1 (Facile)</span><span>5</span><span>10 (Max)</span></div>
           </div>
         </div>
         <button class="btn" onclick="addLog()">+ Enregistrer la nuit & journée</button>
@@ -307,10 +392,23 @@
   </nav>
 
   <script>
-    const FIELDS = [
+    const PERSISTED_FIELDS = [
       'athleteName', 'sex', 'sport', 'refPerf', 'sleepMaxAlt', 'sleepTargetHours',
       'ferritin', 'hb', 'cst', 'rhrBase', 'altitude'
     ];
+
+    const SLIDER_FIELDS = [
+      'refPerf', 'sleepMaxAlt', 'sleepTargetHours', 'ferritin', 'hb', 'cst', 'rhrBase',
+      'altitude', 'logDay', 'logSpo2', 'logRhr', 'logSleepHrs', 'logSleepQual',
+      'logSleepAlt', 'logDur', 'logRpe'
+    ];
+
+    const COLOR_MAP = {
+      ok: '#22c55e',
+      warn: '#f59e0b',
+      danger: '#ef4444',
+      info: '#38bdf8'
+    };
 
     function roundTo50(val) {
       return Math.round(val / 50) * 50;
@@ -318,6 +416,124 @@
 
     function clamp(val, min, max) {
       return Math.min(max, Math.max(min, val));
+    }
+
+    function setSliderVisual(id, text, tone = 'info') {
+      const input = document.getElementById(id);
+      const pill = document.getElementById('val-' + id);
+      if (!input) return;
+
+      const min = parseFloat(input.min) || 0;
+      const max = parseFloat(input.max) || 100;
+      const val = parseFloat(input.value) || 0;
+      const pct = clamp(((val - min) / (max - min)) * 100, 0, 100);
+      const hex = COLOR_MAP[tone] || COLOR_MAP.info;
+
+      input.style.setProperty('--slider-color', hex);
+      input.style.background = `linear-gradient(to right, ${hex} 0%, ${hex} ${pct}%, #0f172a ${pct}%, #0f172a 100%)`;
+
+      if (pill) {
+        pill.textContent = text;
+        pill.className = `val-pill val-${tone}`;
+      }
+    }
+
+    function onSportChange() {
+      const sport = document.getElementById('sport').value;
+      const refInput = document.getElementById('refPerf');
+      if (sport === 'kmh') {
+        refInput.min = '8';
+        refInput.max = '25';
+        refInput.step = '0.5';
+        if (parseFloat(refInput.value) > 25) refInput.value = '17.5';
+        document.getElementById('refMinLbl').textContent = '8';
+        document.getElementById('refMaxLbl').textContent = '25';
+      } else {
+        refInput.min = '150';
+        refInput.max = '550';
+        refInput.step = '5';
+        if (parseFloat(refInput.value) < 100) refInput.value = '380';
+        document.getElementById('refMinLbl').textContent = '150';
+        document.getElementById('refMaxLbl').textContent = '550';
+      }
+      saveAndCompute();
+    }
+
+    function onSliderChange(id) {
+      updateSliderColorsOnly();
+      if (PERSISTED_FIELDS.includes(id)) {
+        saveAndCompute();
+      }
+    }
+
+    function updateSliderColorsOnly() {
+      const sport = document.getElementById('sport').value;
+      const sex = document.getElementById('sex').value;
+      const rhrBase = parseFloat(document.getElementById('rhrBase').value) || 48;
+      const sleepTargetHours = parseFloat(document.getElementById('sleepTargetHours').value) || 8.0;
+      const minOptFerritin = sex === 'M' ? 50 : 40;
+
+      // Profil & Biologie
+      const refPerf = parseFloat(document.getElementById('refPerf').value) || 0;
+      setSliderVisual('refPerf', sport === 'W' ? `${refPerf} W` : `${refPerf.toFixed(1)} km/h`, 'info');
+
+      const sleepMaxAlt = parseInt(document.getElementById('sleepMaxAlt').value, 10) || 2600;
+      setSliderVisual('sleepMaxAlt', `${sleepMaxAlt} m`, sleepMaxAlt > 2800 ? 'warn' : 'info');
+
+      setSliderVisual('sleepTargetHours', `${sleepTargetHours.toFixed(1)} h`, sleepTargetHours >= 7.5 ? 'ok' : 'warn');
+
+      const ferritin = parseInt(document.getElementById('ferritin').value, 10) || 0;
+      const ferrTone = ferritin < 30 ? 'danger' : (ferritin < minOptFerritin ? 'warn' : 'ok');
+      setSliderVisual('ferritin', `${ferritin} ng/mL`, ferrTone);
+
+      const hb = parseFloat(document.getElementById('hb').value) || 0;
+      const hbMin = sex === 'M' ? 13.5 : 12.0;
+      const hbTone = hb < hbMin ? 'danger' : (hb < hbMin + 0.8 ? 'warn' : 'ok');
+      setSliderVisual('hb', `${hb.toFixed(1)} g/dL`, hbTone);
+
+      const cst = parseInt(document.getElementById('cst').value, 10) || 0;
+      const cstTone = cst < 20 ? 'danger' : (cst < 25 ? 'warn' : 'ok');
+      setSliderVisual('cst', `${cst} %`, cstTone);
+
+      const rhrTone = rhrBase <= 55 ? 'ok' : (rhrBase <= 68 ? 'warn' : 'danger');
+      setSliderVisual('rhrBase', `${rhrBase} bpm`, rhrTone);
+
+      // Altitude stage
+      const alt = parseInt(document.getElementById('altitude').value, 10) || 1850;
+      const altTone = alt <= 2200 ? 'ok' : (alt <= 2550 ? 'warn' : 'danger');
+      setSliderVisual('altitude', `${alt} m`, altTone);
+
+      // Suivi quotidien
+      const day = parseInt(document.getElementById('logDay').value, 10) || 1;
+      setSliderVisual('logDay', `J${day}`, 'info');
+
+      const spo2 = parseInt(document.getElementById('logSpo2').value, 10) || 93;
+      const spo2Tone = spo2 < 88 ? 'danger' : (spo2 < 91 ? 'warn' : 'ok');
+      setSliderVisual('logSpo2', `${spo2} %`, spo2Tone);
+
+      const logRhr = parseInt(document.getElementById('logRhr').value, 10) || 52;
+      const diffRhr = logRhr - rhrBase;
+      const logRhrTone = diffRhr >= 10 ? 'danger' : (diffRhr >= 6 ? 'warn' : 'ok');
+      setSliderVisual('logRhr', `${logRhr} bpm`, logRhrTone);
+
+      const sleepHrs = parseFloat(document.getElementById('logSleepHrs').value) || 7.5;
+      const sleepHrsTone = sleepHrs < 6.5 ? 'danger' : (sleepHrs < sleepTargetHours - 0.5 ? 'warn' : 'ok');
+      setSliderVisual('logSleepHrs', `${sleepHrs.toFixed(1)} h`, sleepHrsTone);
+
+      const sleepQual = parseInt(document.getElementById('logSleepQual').value, 10) || 3;
+      const qualTone = sleepQual <= 2 ? 'danger' : (sleepQual === 3 ? 'warn' : 'ok');
+      setSliderVisual('logSleepQual', `${sleepQual}/5`, qualTone);
+
+      const sleepAlt = parseInt(document.getElementById('logSleepAlt').value, 10) || 2100;
+      const sleepAltTone = sleepAlt <= 2650 ? 'ok' : (sleepAlt <= 2900 ? 'warn' : 'danger');
+      setSliderVisual('logSleepAlt', `${sleepAlt} m`, sleepAltTone);
+
+      const dur = parseInt(document.getElementById('logDur').value, 10) || 0;
+      setSliderVisual('logDur', `${dur} min`, 'info');
+
+      const rpe = parseInt(document.getElementById('logRpe').value, 10) || 4;
+      const rpeTone = rpe <= 6 ? 'ok' : (rpe <= 8 ? 'warn' : 'danger');
+      setSliderVisual('logRpe', `${rpe}/10`, rpeTone);
     }
 
     function switchTab(tabId, btn) {
@@ -333,7 +549,7 @@
     }
 
     function addLog() {
-      const day = parseInt(document.getElementById('logDay').value, 10) || 1;
+      const day = clamp(parseInt(document.getElementById('logDay').value, 10) || 1, 1, 60);
       const spo2 = clamp(parseInt(document.getElementById('logSpo2').value, 10) || 93, 70, 100);
       const rhr = clamp(parseInt(document.getElementById('logRhr').value, 10) || 52, 30, 140);
       const sleepHrs = clamp(parseFloat(document.getElementById('logSleepHrs').value) || 7.5, 1, 16);
@@ -347,7 +563,7 @@
       logs.push({ day, spo2, rhr, sleepHrs, sleepQual, sleepAlt, dur, rpe, srpe });
       logs.sort((a, b) => a.day - b.day);
       localStorage.setItem('alt_pass_logs', JSON.stringify(logs));
-      document.getElementById('logDay').value = day + 1;
+      document.getElementById('logDay').value = clamp(day + 1, 1, 45);
       renderLogs();
       saveAndCompute();
     }
@@ -370,20 +586,13 @@
         <div class="log-item">
           <div>
             <strong>Jour ${l.day}</strong> • Nuit ${l.sleepAlt || 2000} m • SpO2 : ${l.spo2}% • FC : ${l.rhr} bpm
-            <div class="log-sub">Sommeil : ${l.sleepHrs ?? '--'} h (Qualité ${l.sleepQual ?? '--'}/5)</div>
+            <div class="log-sub">Sommeil : ${l.sleepHrs ?? '--'} h (Qualité ${l.sleepQual ?? '--'}/5) • RPE ${l.rpe}/10</div>
           </div>
           <div style="color:var(--primary); font-weight:700; white-space:nowrap;">${l.srpe} UA</div>
         </div>
       `).join('');
     }
 
-    /**
-     * Détermine l'altitude de sommeil cible (en m) selon la littérature sur l'hypoxie nocturne :
-     * - Plage typique d'efficacité hypoxique nocturne : ~2000–2800 m (plafonnée par le profil athlète)
-     * - Ajustement progressif si SpO2 reste haute (>= 93%), FC calme et sommeil de bonne qualité
-     * - Réduction si SpO2 basse (< 90%, critique < 88%), dérive FC marquée ou sommeil court/fragmenté
-     * - Prudence si réserves martiales (ferritine) très basses
-     */
     function computeSleepAltitude({ logs, rhrBase, sleepMaxAlt, sleepTargetHours, ferritin, sex, trainAlt }) {
       const minOptimalFerritin = sex === 'M' ? 50 : 40;
       const safeCap = clamp(sleepMaxAlt || 2600, 1400, 3200);
@@ -415,7 +624,6 @@
       const reasons = [];
       let severity = 'ok';
 
-      // 1. Saturation en oxygène (SpO2)
       if (spo2 < 88 || avgRecentSpo2 < 88.5) {
         delta -= 350;
         severity = 'danger';
@@ -431,7 +639,6 @@
         reasons.push(`SpO2 dans une zone d'adaptation (${spo2}%).`);
       }
 
-      // 2. Dérive de fréquence cardiaque (contrainte sympathique / récupération)
       if (rhrDiff >= 10) {
         delta -= 250;
         severity = 'danger';
@@ -444,7 +651,6 @@
         delta += 50;
       }
 
-      // 3. Durée et qualité du sommeil
       const sleepDeficit = sleepTargetHours - sleepHrs;
       if (sleepQual <= 2 || sleepDeficit >= 1.5 || sleepHrs < 6.5) {
         delta -= 200;
@@ -455,7 +661,6 @@
         reasons.push(`sommeil de bonne qualité (${sleepHrs} h, ${sleepQual}/5).`);
       }
 
-      // 4. Statut martial (ferritine)
       let effectiveCap = safeCap;
       if (ferritin > 0 && ferritin < 30) {
         effectiveCap = Math.min(safeCap, 2200);
@@ -467,14 +672,8 @@
         reasons.push(`ferritine sous cible (< ${minOptimalFerritin} ng/mL) : progression mesurée recommandée.`);
       }
 
-      // Limitation des variations brusques d'une nuit à l'autre (max ±250 m / nuit hors urgence)
-      if (severity !== 'danger') {
-        delta = clamp(delta, -250, 150);
-      } else {
-        delta = clamp(delta, -400, 0);
-      }
+      delta = severity !== 'danger' ? clamp(delta, -250, 150) : clamp(delta, -400, 0);
 
-      // Maintien dans la fenêtre efficace LHTL (≥ 2000 m sauf alerte de tolérance)
       let targetAlt = prevSleepAlt + delta;
       if (severity === 'ok' && avgRecentQual >= 3.5 && targetAlt < 2000 && effectiveCap >= 2000) {
         targetAlt = 2000;
@@ -497,7 +696,7 @@
     }
 
     function loadData() {
-      FIELDS.forEach(id => {
+      PERSISTED_FIELDS.forEach(id => {
         const val = localStorage.getItem('alt_pass_' + id);
         if (val !== null) document.getElementById(id).value = val;
       });
@@ -507,7 +706,7 @@
 
     function saveAndCompute() {
       const data = {};
-      FIELDS.forEach(id => {
+      PERSISTED_FIELDS.forEach(id => {
         const val = document.getElementById(id).value;
         localStorage.setItem('alt_pass_' + id, val);
         data[id] = val;
@@ -526,7 +725,7 @@
       const sex = data.sex;
 
       document.getElementById('header-athlete').textContent = `${name} • Stage à ${alt} m`;
-      document.getElementById('refLabel').textContent = sport === 'W' ? 'PMA Plaine (Watts)' : 'VMA Plaine (km/h)';
+      document.getElementById('refLabel').textContent = sport === 'W' ? 'PMA Plaine (W)' : 'VMA Plaine (km/h)';
 
       const effectiveAlt = Math.max(0, alt - 1000);
       const dropPct = (effectiveAlt / 1000) * 6.5;
@@ -554,7 +753,6 @@
         return `<div class="zone-row ${z.code}"><div><div class="zone-name">${z.name}</div><div class="zone-desc">${z.desc}</div></div><div class="zone-vals"><div class="zone-alt">${aMin} – ${aMax} ${unit}</div><div class="zone-plain">Plaine : ${pMin} – ${pMax} ${unit}</div></div></div>`;
       }).join('');
 
-      // KPIs Suivi & Sommeil
       const logs = getLogs();
       let lastSpo2 = null;
       let rhrDiff = 0;
@@ -582,7 +780,6 @@
         document.getElementById('kpiLastAlt').textContent = '-- m';
       }
 
-      // Altitude de sommeil recommandée
       const sleepRec = computeSleepAltitude({
         logs, rhrBase, sleepMaxAlt, sleepTargetHours, ferritin, sex, trainAlt: alt
       });
@@ -593,7 +790,6 @@
       sleepBadge.className = `badge ${sleepRec.badgeClass}`;
       sleepBadge.textContent = sleepRec.badgeText;
 
-      // Évaluation Ferritine & Alertes
       const minOptimal = sex === 'M' ? 50 : 40;
       const badge = document.getElementById('ferritinBadge');
       const headerBadge = document.getElementById('header-badge');
@@ -640,6 +836,7 @@
       }
 
       document.getElementById('recommendationsList').innerHTML = recs.map(r => `<div class="rec-item"><h3>${r.title}</h3><p>${r.text}</p></div>`).join('');
+      updateSliderColorsOnly();
     }
 
     window.addEventListener('DOMContentLoaded', loadData);
