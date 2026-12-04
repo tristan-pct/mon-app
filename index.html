@@ -846,6 +846,94 @@
     nav button.active { color: var(--accent); font-weight: 700; }
     nav button svg { width: 20px; height: 20px; }
 
+
+    /* ---------- Score de suivi, recommandations, badges, scénarios ---------- */
+    .score-wrap { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+    .circle-score {
+      position: relative;
+      width: 88px; height: 88px;
+      border-radius: 50%;
+      background: conic-gradient(var(--score-color, var(--accent)) calc(var(--score-pct, 0) * 1%), var(--surface-elevated) 0);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .circle-score::after { content: ""; position: absolute; width: 68px; height: 68px; border-radius: 50%; background: var(--surface); }
+    .circle-score span { position: relative; z-index: 2; font-size: 1.3rem; font-weight: 800; }
+
+    .header-score-chip {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px;
+      min-width: 58px; height: 44px; padding: 0 10px; cursor: pointer; flex-shrink: 0;
+      color: var(--text);
+    }
+    .header-score-chip:active { transform: scale(0.96); }
+    .header-score-chip .header-score-val { font-size: 1rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+    .header-score-chip .header-score-label { font-size: 0.55rem; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); font-weight: 700; margin-top: 1px; }
+
+    .sub-bar { margin-bottom: 10px; }
+    .sub-bar-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.78rem; color: var(--text-secondary); font-weight: 600; margin-bottom: 3px; }
+    .sub-bar-track { height: 8px; background: var(--surface-elevated); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .sub-bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+
+    .missing-chip {
+      display: inline-flex; flex-direction: column; gap: 1px;
+      background: var(--warn-soft); border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: 10px; padding: 7px 10px; margin: 0 6px 6px 0;
+      font-size: 0.71rem; color: var(--text-secondary); line-height: 1.35;
+      max-width: 100%;
+    }
+    .missing-chip strong { color: var(--warn); }
+
+    .rec-item.cat-health { border-left-color: var(--danger); }
+    .rec-item.cat-training { border-left-color: var(--accent); }
+    .rec-item.cat-observed { border-left-color: var(--muted); }
+    .rec-item.cat-preparation { border-left-color: var(--ok); }
+    .rec-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .rec-head h3 { margin: 0 0 3px; font-size: 0.82rem; color: var(--text); flex: 1; }
+    .cat-badge { flex-shrink: 0; }
+    .rec-why { font-size: 0.71rem; color: var(--muted); margin: 5px 0 0; line-height: 1.45; }
+    .rec-actions { margin-top: 7px; text-align: right; }
+
+    .badges-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 8px; }
+    .badge-chip {
+      display: flex; gap: 9px; align-items: center;
+      background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 11px; opacity: 0.6;
+    }
+    .badge-chip.earned { opacity: 1; border-color: rgba(16, 185, 129, 0.45); background: var(--ok-soft); }
+    .badge-chip strong { display: block; font-size: 0.78rem; color: var(--text); }
+    .badge-chip small { font-size: 0.65rem; color: var(--muted); line-height: 1.3; display: block; margin-top: 1px; }
+    .badge-emoji { font-size: 1.15rem; color: var(--ok); flex-shrink: 0; }
+
+    .sc-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+    @media (max-width: 680px) { .sc-cols { grid-template-columns: 1fr; } }
+    .sc-col { background: var(--input-bg); border: 1px solid var(--border); border-radius: 13px; padding: 11px 12px; }
+    .sc-col h3 { margin: 0 0 9px; font-size: 0.8rem; color: var(--accent); letter-spacing: 0.3px; }
+    .sc-out { margin-top: 4px; }
+    .sc-grid { display: flex; gap: 14px; flex-wrap: wrap; margin: 8px 0; }
+    .sc-grid > div { display: flex; flex-direction: column; }
+    .sc-grid .kpi-lbl { margin-bottom: 2px; }
+    .sc-grid strong { font-size: 0.92rem; }
+    .sc-bars { display: flex; align-items: flex-end; gap: 3px; height: 62px; padding: 6px; background: var(--surface-elevated); border-radius: 10px; border: 1px solid var(--border); }
+    .sc-bar { flex: 1; min-width: 5px; background: linear-gradient(180deg, var(--accent), rgba(56, 189, 248, 0.3)); border-radius: 3px 3px 0 0; }
+
+    textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--input-bg); color: var(--text);
+      font-family: inherit; font-size: 0.87rem; font-weight: 500; resize: vertical;
+    }
+    textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+    .info-btn {
+      width: 24px; height: 24px; border-radius: 50%;
+      border: 1px solid var(--border-strong); background: var(--accent-soft); color: var(--accent);
+      font-weight: 800; font-size: 0.75rem; cursor: pointer; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center; padding: 0;
+    }
+    .info-btn:hover, .info-btn:focus-visible { background: var(--accent); color: #ffffff; }
+    h2 .info-btn { margin-left: 4px; }
+    label .info-btn { vertical-align: middle; margin-left: 4px; }
+
     @media print {
       body { background: #ffffff; color: #0f172a; padding: 0; }
       header, nav, .no-print, .field-overlay, .bottom-sheet, .sheet-backdrop, .toast,
@@ -919,7 +1007,12 @@
           <svg viewBox="0 0 24 24" style="width:17px;height:17px;"><path d="M8.5 10.9 15.5 6.8M8.5 13.1l7 4.1" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.9" fill="currentColor"/><circle cx="18" cy="5.8" r="2.9" fill="#38bdf8"/><circle cx="18" cy="18.2" r="2.9" fill="#10b981"/></svg>
         </button>
 
-        <button class="icon-btn" onclick="openSheet('biblioSheet')" title="Bibliographie & sources" aria-label="Ouvrir la bibliographie et les limites des calculs">
+        <button class="header-score-chip" onclick="switchTabByIndex(3)" aria-label="Voir le score de suivi dans l'onglet Synthèse">
+          <span class="header-score-val" id="headerScoreVal">--</span>
+          <span class="header-score-label">Suivi</span>
+        </button>
+
+        <button class="icon-btn" onclick="openBiblio()" title="Bibliographie & sources" aria-label="Ouvrir la bibliographie et les limites des calculs">
           <svg viewBox="0 0 24 24" style="width:17px;height:17px;" aria-hidden="true"><path d="M12 5.6C10 4.3 7.4 4.1 4.8 4.9v13.4c2.6-.8 5.2-.6 7.2.7 2-1.3 4.6-1.5 7.2-.7V4.9c-2.6-.8-5.2-.6-7.2.7z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 5.6v13.4" stroke="currentColor" stroke-width="1.9"/></svg>
         </button>
       </div>
@@ -1140,7 +1233,49 @@
             </details>
             <p class="src-note" style="margin-top:8px;">PiO₂ estimée avec l'atmosphère standard (U.S. Standard Atmosphere 1976) : c'est une description de l'air inspiré, pas de la réponse individuelle. Détails et limites dans la bibliographie (bouton livre en haut à droite).</p>
 
+            <div class="card" data-block="cardSim">
+            <h2>
+              <span class="h2-title">
+                <span class="h2-icon"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><rect x="3" y="10" width="8" height="10" rx="1.6" fill="#38bdf8"/><rect x="13" y="5" width="8" height="15" rx="1.6" fill="#10b981"/><path d="M3 6.5h18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.4"/></svg></span>
+                Comparer deux scénarios de stage
+              </span>
+              <button type="button" class="info-btn" onclick="openInfoSheet('pio2')" aria-label="Explication : PiO2, hypothèses et limites">?</button>
+            </h2>
+            <p class="hint">Simulation descriptive : altitude effective estimée, PiO₂ du modèle atmosphérique standard, dose cumulée altitude × durée. Ce ne sont pas des mesures physiologiques et pas une prédiction de ta réponse individuelle.</p>
+            <div class="sc-cols">
+              <div class="sc-col">
+                <h3>Scénario A</h3>
+                <div class="grid-2">
+                  <div class="field"><label>Sommeil / vie (m)</label><input type="number" id="scASleepAlt" min="0" max="6000" placeholder="Ex : 1850"></div>
+                  <div class="field"><label>Séance (m)</label><input type="number" id="scATrainAlt" min="0" max="6000" placeholder="Ex : 1200"></div>
+                </div>
+                <div class="grid-3">
+                  <div class="field"><label>Jours</label><input type="number" id="scADays" min="1" max="365" placeholder="14"></div>
+                  <div class="field"><label>h/jour</label><input type="number" id="scAHours" min="0" max="24" placeholder="24"></div>
+                  <div class="field"><label>Modalité</label><select id="scAModality"><option value="hypobaric">Hypobare</option><option value="normobaric">Normobare</option><option value="mixed">Mixte</option></select></div>
+                </div>
+                <div class="field" style="margin-bottom:0;"><label>FiO₂ si normobare / mixte (%)</label><input type="number" id="scAFio2" step="0.1" min="10" max="20.9" placeholder="Ex : 15,4"></div>
+                <div id="scAOut" class="sc-out"></div>
+              </div>
+              <div class="sc-col">
+                <h3>Scénario B</h3>
+                <div class="grid-2">
+                  <div class="field"><label>Sommeil / vie (m)</label><input type="number" id="scBSleepAlt" min="0" max="6000" placeholder="Ex : 2100"></div>
+                  <div class="field"><label>Séance (m)</label><input type="number" id="scBTrainAlt" min="0" max="6000" placeholder="Ex : 2100"></div>
+                </div>
+                <div class="grid-3">
+                  <div class="field"><label>Jours</label><input type="number" id="scBDays" min="1" max="365" placeholder="14"></div>
+                  <div class="field"><label>h/jour</label><input type="number" id="scBHours" min="0" max="24" placeholder="12"></div>
+                  <div class="field"><label>Modalité</label><select id="scBModality"><option value="hypobaric">Hypobare</option><option value="normobaric">Normobare</option><option value="mixed">Mixte</option></select></div>
+                </div>
+                <div class="field" style="margin-bottom:0;"><label>FiO₂ si normobare / mixte (%)</label><input type="number" id="scBFio2" step="0.1" min="10" max="20.9" placeholder="Ex : 16"></div>
+                <div id="scBOut" class="sc-out"></div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-secondary" onclick="runScenarios()">Comparer les scénarios</button>
+            <p class="src-note" style="margin-top:8px;">Hypothèses : modèle atmosphérique standard (FiO₂ 20,93 %, PH₂O 47 mmHg) ; altitude normobare = équivalence estimée par le modèle, pas une mesure ; dose = Σ (altitude m × heures) ÷ 1000 en km·h, descripteur d'exposition sans prédiction individuelle.</p>
           </div>
+        </div>
 
         <div class="card" data-block="cardZones">
           <h2>
@@ -1150,7 +1285,7 @@
             <span class="h2-title">
               <span class="h2-icon"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><g fill="currentColor"><rect x="2.8" y="5.2" width="18.4" height="2.7" rx="1.35"/><rect x="2.8" y="10.65" width="18.4" height="2.7" rx="1.35"/><rect x="2.8" y="16.1" width="18.4" height="2.7" rx="1.35"/></g><circle cx="15.6" cy="6.55" r="2.7" fill="#38bdf8"/><circle cx="8.2" cy="12" r="2.7" fill="#10b981"/><circle cx="17.2" cy="17.45" r="2.7" fill="#fbbf24"/></svg></span>
               Zones de référence (plaine)
-            </span>
+              <button type="button" class="info-btn" onclick="openInfoSheet('zones')" aria-label="Explication : zones de référence et limites">?</button>
           </h2>
           <p style="font-size:0.78rem; color:var(--text-secondary); margin:0 0 10px; line-height:1.5;">Repères calculés en pourcentage de votre référence en plaine. Ils ne sont pas recalibrés automatiquement en altitude.</p>
           <div id="zonesList"></div>
@@ -1198,7 +1333,7 @@
 
           <div class="grid-3">
             <div class="field">
-              <label>RMSSD (ms) <span class="req">*</span></label>
+              <label>RMSSD (ms) <span class="req">*</span><button type="button" class="info-btn" onclick="openInfoSheet('rmssd')" aria-label="Explication : RMSSD et LnRMSSD">?</button></label>
               <input type="number" step="0.1" id="logRmssd" min="10" max="300" placeholder="Ex : 78,5">
             </div>
             <div class="field">
@@ -1239,7 +1374,7 @@
 
           <details class="accordion" style="margin-bottom:12px;">
             <summary>
-              <span>Questionnaire Lake Louise 2018 — suivi</span>
+              <span>Questionnaire Lake Louise 2018 — suivi <button type="button" class="info-btn" onclick="event.stopPropagation(); openInfoSheet('lls')" aria-label="Explication : questionnaire Lake Louise">?</button></span>
               <span style="display:flex; gap:6px; align-items:center;">
                 <span class="badge badge-stale" id="llsLiveBadge">— / 12</span>
                 <span class="badge badge-danger" id="llsScreenBadge" style="display:none;"></span>
@@ -1336,6 +1471,13 @@
             </div>
             <div id="logsList"></div>
           </div>
+
+          <div class="field" style="margin-top:16px;">
+            <label>Carnet de stage — notes libres (ressenti, séances marquantes, évolution)</label>
+            <textarea id="stageNotes" rows="4" placeholder="Ex : J3 — première séance Z2, jambes lourdes, sommeil meilleur qu'attendu…" oninput="saveStageNotes()"></textarea>
+          </div>
+          <button type="button" class="btn btn-secondary" onclick="copyStageSummary()">Copier le résumé du stage (texte)</button>
+          <p class="src-note" style="margin-top:8px;">Le résumé est copié dans ton presse-papiers : tu choisis où le partager, aucun envoi automatique. Il mentionne explicitement son caractère d'auto-évaluation.</p>
         </div>
       </div>
     </div>
@@ -1344,6 +1486,36 @@
     <div id="tab-dash" class="tab-content">
       <div class="desktop-grid">
         <div class="col-stack">
+          <div class="card" data-block="cardScore">
+            <h2>
+              <span class="h2-title">
+                <span class="h2-icon"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><defs><linearGradient id="igScore" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#0284c7"/></linearGradient></defs><circle cx="12" cy="12" r="9.4" fill="none" stroke="url(#igScore)" stroke-width="2.6"/><circle cx="12" cy="12" r="4.6" fill="url(#igScore)"/><path d="M12 2.6v3.2M12 18.2v3.2M2.6 12h3.2M18.2 12h3.2" stroke="#7dd3fc" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                Score de suivi
+              </span>
+              <button type="button" class="info-btn" onclick="openInfoSheet('score')" aria-label="Explication : score de suivi, méthode et limites">?</button>
+            </h2>
+            <div class="score-wrap">
+              <div class="circle-score" id="scoreRing" style="--score-pct: 0; --score-color: var(--accent);"><span id="scoreVal">--</span></div>
+              <div style="flex:1; min-width:0;">
+                <div><span class="badge badge-stale" id="scoreBadge">données à compléter</span></div>
+                <div style="font-size:1.02rem; font-weight:800; color:var(--text);" id="scoreVerdictLabel">Données à compléter</div>
+                <div style="font-size:0.77rem; color:var(--text-secondary); margin-top:3px; line-height:1.45;" id="scoreVerdictText">Enregistre tes relevés dans le journal : le score n'invente aucune donnée manquante.</div>
+                <div class="kpi-lbl" style="margin-top:5px;" id="scoreCoverage"></div>
+              </div>
+            </div>
+            <div id="scoreSubs"></div>
+            <div id="scoreMissing" style="margin-top:4px;"></div>
+            <details class="accordion" style="margin-top:10px;">
+              <summary>Comment ce score est calculé</summary>
+              <div class="acc-body" id="scoreMethod" style="font-size:0.75rem; color:var(--text-secondary); line-height:1.5;"></div>
+            </details>
+            <details class="accordion" style="margin-top:8px;">
+              <summary>Détail des facteurs de calcul</summary>
+              <div class="acc-body"><ul id="scoreFactors" style="margin:0; padding-left:18px; font-size:0.74rem; color:var(--text-secondary); line-height:1.55;"></ul></div>
+            </details>
+            <p class="src-note" style="margin-top:8px;">Indicateur de suivi et d'aide à la discussion : ni un diagnostic, ni une autorisation médicale, ni une garantie de performance. Pondérations égales et plafond MAM : choix produit non validés scientifiquement. Tes données biologiques n'y entrent pas.</p>
+          </div>
+
           <div class="card" data-block="cardDose">
             <h2>
               <span class="h2-title">
@@ -1353,6 +1525,7 @@
                 <span class="h2-icon"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><defs><linearGradient id="igZap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><path d="M13.4 2 4.8 13.4h5.7L9.4 22l8.8-11.8h-6z" fill="url(#igZap)"/><path d="M13.4 2 12 8.4h4.2z" fill="#fff" opacity="0.5"/></svg></span>
                 Exposition hypoxique cumulée
               </span>
+              <button type="button" class="info-btn" onclick="openInfoSheet('dose')" aria-label="Explication : dose d'exposition, formule et limites">?</button>
               <span class="badge badge-accent num" id="doseBadge">0 km·h</span>
             </h2>
             <div id="doseByModality" style="margin:10px 0;"></div>
@@ -1445,8 +1618,30 @@
               <div class="kpi-trend"></div>
             </div>
           </div>
+        </div>
+
+        <div class="card" data-block="cardRecommend">
+          <h2>
+            <span class="h2-title">
+              <span class="h2-icon"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><defs><linearGradient id="igBulb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><path d="M12 2.8a6.6 6.6 0 0 0-3.9 11.9c.8.6 1.3 1.5 1.3 2.5v.6h5.2v-.6c0-1 .5-1.9 1.3-2.5A6.6 6.6 0 0 0 12 2.8z" fill="url(#igBulb)"/><rect x="9.6" y="19" width="4.8" height="2" rx="1" fill="currentColor"/></svg></span>
+              Recommandations
+            </span>
+            <span class="badge badge-accent" id="recAudienceTag">Vue sportif</span>
+          </h2>
+          <p class="hint">Suggestions conditionnelles générées à partir du journal. Confirme, adapte ou ignore chaque point — rien n'est automatique, et rien ne remplace la discussion avec l'encadrement ou un professionnel de santé.</p>
           <div id="recommendationsList"></div>
-          <p class="src-note" style="margin-top:10px;">Ces points sont des observations de suivi destinées à la discussion avec l'encadrement. Ils ne constituent ni un diagnostic, ni une décision médicale.</p>
+          <p class="src-note" style="margin-top:10px;">Faits observés, suggestions d'organisation et sujets santé sont séparés par couleur. Aucune recommandation de supplémentation ou de traitement. Source citée quand la règle s'y appuie.</p>
+        </div>
+
+        <div class="card" data-block="cardBadges">
+          <h2>
+            <span class="h2-title">
+              <span class="h2-icon"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><defs><linearGradient id="igStar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><path d="m12 2.8 2.7 5.6 6.1.8-4.5 4.3 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.2 9.2l6.1-.8z" fill="url(#igStar)"/></svg></span>
+              Progression du suivi
+            </span>
+          </h2>
+          <p class="hint">Ces repères valorisent la préparation, la régularité et la curiosité — jamais la tolérance aux symptômes, une SpO₂ basse ou l'entraînement malgré des signaux défavorables.</p>
+          <div id="badgesRow" class="badges-row"></div>
         </div>
       </div>
     </div>
@@ -1488,6 +1683,13 @@
     <h2 style="margin:0 0 12px; font-size:0.88rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--accent);">Bibliographie & limites</h2>
     <p style="font-size:0.78rem; color:var(--text-secondary); line-height:1.5; margin:0 0 12px;">Chaque calcul est associé à sa source, avec ce qu'elle soutient et ce qu'elle ne permet pas de conclure. Cette application est un outil de suivi et de préparation : elle ne pose aucun diagnostic et ne remplace pas un avis médical.</p>
     <div id="biblioList"></div>
+  </div>
+
+  <!-- TIROIR COULISSANT : EXPLICATIONS D'INDICATEUR -->
+  <div id="infoSheet" class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <h2 style="margin:0 0 12px; font-size:0.88rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--accent);" id="infoSheetTitle">Explication</h2>
+    <div id="infoSheetBody" style="font-size:0.8rem; color:var(--text-secondary); line-height:1.55; display:flex; flex-direction:column; gap:8px;"></div>
   </div>
 
   <!-- VUE TERRAIN GRAND FORMAT -->
@@ -1537,13 +1739,13 @@
     ];
     const DEFAULT_BLOCK_ORDER = [
       'cardProfile', 'cardBlood', 'cardChecklist',
-      'cardHypoxia', 'cardZones',
+      'cardHypoxia', 'cardSim', 'cardZones',
       'cardJournal', 'cardChart',
-      'cardDose', 'cardIndicators', 'cardSurcomp'
+      'cardScore', 'cardDose', 'cardIndicators', 'cardRecommend', 'cardBadges', 'cardSurcomp'
     ];
     const VIEW_PRESETS = {
       athlete: { order: [...DEFAULT_BLOCK_ORDER], hidden: ['cardSurcomp'], collapsed: [], customize: false, view: 'athlete' },
-      coach: { order: ['cardIndicators', 'cardDose', 'cardJournal', 'cardChart', 'cardBlood', 'cardZones', 'cardHypoxia', 'cardProfile', 'cardChecklist', 'cardSurcomp'], hidden: [], collapsed: ['cardChecklist'], customize: false, view: 'coach' }
+      coach: { order: ['cardIndicators', 'cardScore', 'cardRecommend', 'cardBadges', 'cardDose', 'cardJournal', 'cardChart', 'cardBlood', 'cardZones', 'cardSim', 'cardHypoxia', 'cardProfile', 'cardChecklist', 'cardSurcomp'], hidden: [], collapsed: ['cardChecklist'], customize: false, view: 'coach' }
     };
     const CHECKLIST_ITEMS = [
       { id: 'c1', text: 'J-21 : bilan biologique complet planifié avec un professionnel de santé (ferritine, Hb, CST, CRP, réticulocytes, sTfR)' },
@@ -2623,6 +2825,10 @@
             ` Ces valeurs s'interprètent selon les intervalles de référence du laboratoire, l'histoire individuelle et l'avis d'un professionnel de santé. Aucun seuil isolé ne pose de diagnostic.`;
         }
       }
+      renderScore();
+      renderRecommendations();
+      renderBadges();
+      populateStageNotes();
     }
 
     function getLayoutPrefs() {
@@ -2678,6 +2884,7 @@
       if (resetBtn) resetBtn.style.display = customize ? 'inline-flex' : 'none';
       const note = document.getElementById('layoutNote');
       if (note) note.style.display = customize ? 'block' : 'none';
+      renderRecommendations();
     }
 
     function withPrefs(fn) {
@@ -2854,6 +3061,278 @@
         event.target.value = '';
       };
       reader.readAsText(file);
+    }
+
+
+    const CAT_LABELS = { preparation: 'Préparation', observed: 'Observation', training: 'Entraînement', health: 'Santé — en discuter' };
+
+    const INFO_SHEETS = {
+      spo2: {
+        title: 'SpO₂ — saturation en oxygène',
+        definition: 'Pourcentage de l\u2019hémoglobine liée à l\u2019oxygène, mesurée au doigt (oxymètre).',
+        unit: '% — mesure ponctuelle, sensible aux conditions (froid, mouvement, perfusion du doigt).',
+        method: 'Valeur saisie manuellement. Le score de suivi utilise la moyenne des 3 derniers relevés.',
+        limits: 'Une valeur isolée n\u2019a pas de valeur diagnostique. Les écarts entre oxymètres peuvent atteindre ± 2 points.',
+        source: 'Imray et al. 2010, DOI 10.1016/j.pcad.2010.02.003'
+      },
+      rmssd: {
+        title: 'VFC — RMSSD et LnRMSSD',
+        definition: 'RMSSD : racine carrée de la moyenne des différences au carré entre intervalles R-R successifs. LnRMSSD = ln(RMSSD).',
+        unit: 'RMSSD en millisecondes (ms) ; LnRMSSD sans unité — ne pas confondre.',
+        method: 'Tu saisis RMSSD (ms) ; l\u2019application calcule LnRMSSD = ln(RMSSD) et compare à ta base de plaine.',
+        limits: 'À interpréter en tendance individuelle (moyennes glissantes ~7 jours) et à conditions de mesure standardisées (moment, position, respiration). Une mesure isolée ne décide rien.',
+        source: 'Task Force 1996, DOI 10.1093/oxfordjournals.eurheartj.a014868 ; Plews et al. 2013, DOI 10.1007/s40279-013-0071-8'
+      },
+      lls: {
+        title: 'Questionnaire Lake Louise 2018',
+        definition: 'Score de symptômes du mal aigu des montagnes : céphalées + gastro-intestinaux + fatigue/faiblesse + vertiges, chacun coté 0–3.',
+        unit: 'Total 0–12. Le sommeil est coté séparément (0–3) et n\u2019entre pas dans le total.',
+        method: 'Dépistage positif si total ≥ 3 ET céphalées ≥ 1, dans un contexte d\u2019ascension ou d\u2019exposition récente.',
+        limits: 'Outil de suivi et de recherche, pas un diagnostic. N\u2019évalue ni l\u2019œdème pulmonaire ni l\u2019œdème cérébral.',
+        source: 'Roach et al. 2018, DOI 10.1089/ham.2017.0164'
+      },
+      dose: {
+        title: 'Dose d\u2019exposition hypoxique',
+        definition: 'Cumul de type altitude × durée : somme, pour chaque journée, de (altitude de sommeil en m × heures d\u2019exposition) ÷ 1000.',
+        unit: 'km·h — descripteur d\u2019exposition, sans équivalence physiologique directe.',
+        method: 'Les cumuls sont séparés par modalité (hypobare / normobare / mixte). Les relevés de démonstration sont exclus.',
+        limits: 'Aucune prédiction de gain d\u2019Hbmass, de performance ou d\u2019adaptation individuelle n\u2019en découle, et il n\u2019existe pas de dose optimale universelle.',
+        source: 'Imray et al. 2010, DOI 10.1016/j.pcad.2010.02.003'
+      },
+      zones: {
+        title: 'Zones de référence',
+        definition: 'Pourcentages de ta référence de plaine (PMA ou VMA) : Z1 ≤ 55 %, Z2 56–70 %, Z3 71–82 %, Z4 83–92 %, Z5 ≥ 93 %.',
+        unit: 'Watts (cyclisme) ou km/h (course), avec allure pour la course.',
+        method: 'Calcul direct : référence × bornes de zone. Aucune correction automatique en altitude n\u2019est appliquée.',
+        limits: 'Repères de plaine, pas des prescriptions valables en altitude : ajuste sur le terrain (SpO₂, respiration, allures tenues) et note tes observations.',
+        source: 'Repères classiques d\u2019entraînement — bornes choisies par le produit, à adapter individuellement.'
+      },
+      pio2: {
+        title: 'PiO₂ — pression inspirée d\u2019oxygène',
+        definition: 'Pression partielle d\u2019oxygène de l\u2019air humifié que tu inspires : PiO₂ = (PB − 47) × 0,2093.',
+        unit: 'mmHg, via PB(h) = 760 × (1 − 2,25577×10⁻⁵ × h)^5,25588.',
+        method: 'Modèle d\u2019atmosphère standard. Pour l\u2019hypoxie normobare, une FiO₂ réduite est convertie en altitude équivalente estimée (même modèle).',
+        limits: 'La pression réelle varie avec la météo et la latitude (± 15 mmHg). PiO₂ décrit l\u2019air inspiré, pas ta réponse physiologique (ventilation, saturation, adaptation).',
+        source: 'U.S. Standard Atmosphere 1976 (NOAA/NASA/USAF) ; Imray et al. 2010'
+      },
+      score: {
+        title: 'Score de suivi',
+        definition: 'Moyenne de 5 sous-scores à parts égales : acclimatation (SpO₂), récupération (FCR/RMSSD), symptômes (Lake Louise), stabilité du poids, régularité du suivi.',
+        unit: '0–100 %. Chaque sous-score manquant est exclu du calcul et listé — jamais remplacé par une valeur fictive.',
+        method: 'Seuils : ≥ 75 « suivi solide », 50–74 « points à surveiller », < 50 « plusieurs signaux à examiner ». Si le dépistage MAM est positif au dernier relevé, le score total est plafonné à 45.',
+        limits: 'Pondérations égales : choix produit non validé scientifiquement. Indicateur de suivi et d\u2019aide à la discussion — ni un diagnostic, ni une autorisation médicale, ni une garantie de performance. Les données biologiques n\u2019y entrent pas.',
+        source: 'Règles internes documentées dans l\u2019accordéon « Comment ce score est calculé ».'
+      }
+    };
+
+    function openInfoSheet(id) {
+      const info = INFO_SHEETS[id];
+      if (!info) return;
+      document.getElementById('infoSheetTitle').textContent = info.title;
+      document.getElementById('infoSheetBody').innerHTML = `
+        <p><strong>C\u2019est quoi :</strong> ${escapeHtml(info.definition)}</p>
+        <p><strong>Unité / lecture :</strong> ${escapeHtml(info.unit)}</p>
+        <p><strong>Méthode :</strong> ${escapeHtml(info.method)}</p>
+        <p><strong>Limites :</strong> ${escapeHtml(info.limits)}</p>
+        <p class="src-note" style="margin-top:8px;"><em>${escapeHtml(info.source)}</em></p>`;
+      openSheet('infoSheet');
+    }
+
+    function renderScore() {
+      const p = getCur();
+      const r = Calc.computeAptitudeScore(p, p.logs || []);
+      const ring = document.getElementById('scoreRing');
+      const val = document.getElementById('scoreVal');
+      const badge = document.getElementById('scoreBadge');
+      const headerVal = document.getElementById('headerScoreVal');
+      if (r.score === null) {
+        val.textContent = '--';
+        ring.style.setProperty('--score-pct', 0);
+        badge.className = 'badge badge-stale';
+        badge.textContent = 'données à compléter';
+        if (headerVal) headerVal.textContent = '--';
+      } else {
+        val.textContent = r.score + '%';
+        const color = r.score >= 75 ? 'var(--ok)' : (r.score >= 50 ? 'var(--warn)' : 'var(--danger)');
+        ring.style.setProperty('--score-pct', r.score);
+        ring.style.setProperty('--score-color', color);
+        badge.className = 'badge ' + (r.score >= 75 ? 'badge-ok' : (r.score >= 50 ? 'badge-warn' : 'badge-warn'));
+        badge.textContent = r.verdict.label;
+        if (headerVal) {
+          headerVal.textContent = String(r.score);
+          headerVal.style.color = color;
+        }
+        document.getElementById('scoreVerdictLabel').textContent = r.verdict.label;
+        document.getElementById('scoreVerdictText').textContent = r.verdict.text;
+        document.getElementById('scoreCoverage').textContent =
+          `Calculé sur ${r.subscores.length}/5 sous-scores disponibles (couverture ${r.coverage} %) — les manquants sont listés ci-dessous, jamais inventés.`;
+      }
+      document.getElementById('scoreSubs').innerHTML = r.subscores.map(s => `
+        <div class="sub-bar">
+          <div class="sub-bar-head"><span>${escapeHtml(s.label)}</span><strong class="num">${s.value}/100</strong></div>
+          <div class="sub-bar-track"><div class="sub-bar-fill" style="width:${s.value}%; background:${s.value >= 75 ? 'var(--ok)' : (s.value >= 50 ? 'var(--warn)' : 'var(--danger)')};"></div></div>
+          <div class="kpi-trend">${escapeHtml(s.detail)}</div>
+        </div>`).join('');
+      document.getElementById('scoreMissing').innerHTML = r.missing.length === 0
+        ? '<p class="hint">Toutes les données nécessaires sont présentes pour ce calcul.</p>'
+        : r.missing.map(m => `<span class="missing-chip" title="${escapeHtml(m.howToComplete)}"><strong>${escapeHtml(m.label)}</strong> manquant — ${escapeHtml(m.howToComplete)}</span>`).join(' ');
+      const factorsList = document.getElementById('scoreFactors');
+      if (factorsList) factorsList.innerHTML = r.factors.map(f => `<li>${escapeHtml(f)}</li>`).join('');
+      const methodEl = document.getElementById('scoreMethod');
+      if (methodEl && r.method) {
+        methodEl.innerHTML = `
+          <p><strong>Construction :</strong> moyenne des sous-scores disponibles. ${escapeHtml(r.method.weights)}</p>
+          <p><strong>Règle de prudence :</strong> ${escapeHtml(r.method.capRule)}</p>
+          <ul>${r.method.thresholds.map(t => `<li><strong>≥ ${t.min} :</strong> ${escapeHtml(t.label)} — ${escapeHtml(t.text)}</li>`).join('')}</ul>`;
+      }
+    }
+
+    function dismissRec(id) {
+      const p = getCur();
+      p.dismissedRecs = Array.isArray(p.dismissedRecs) ? p.dismissedRecs : [];
+      if (!p.dismissedRecs.includes(id)) p.dismissedRecs.push(id);
+      saveDB();
+      renderRecommendations();
+    }
+
+    function restoreRecs() {
+      getCur().dismissedRecs = [];
+      saveDB();
+      renderRecommendations();
+      showToast('Recommandations ignorées réaffichées');
+    }
+
+    function renderRecommendations() {
+      const listEl = document.getElementById('recommendationsList');
+      if (!listEl) return;
+      const p = getCur();
+      const view = getLayoutPrefs().view;
+      const tag = document.getElementById('recAudienceTag');
+      if (tag) tag.textContent = view === 'coach' ? 'Vue entraîneur' : 'Vue sportif';
+      const dismissed = Array.isArray(p.dismissedRecs) ? p.dismissedRecs : [];
+      const recs = Calc.buildRecommendations(p, p.logs || [], view).filter(r => !dismissed.includes(r.id));
+      listEl.innerHTML = (recs.length === 0)
+        ? '<p class="hint">Aucune recommandation active pour le moment.</p>'
+        : recs.map(rec => `
+        <div class="rec-item cat-${rec.category}">
+          <div class="rec-head"><h3>${escapeHtml(rec.title)}</h3><span class="badge cat-badge">${CAT_LABELS[rec.category] || rec.category}</span></div>
+          <p>${escapeHtml(rec.text)}</p>
+          <p class="rec-why"><strong>Pourquoi :</strong> ${escapeHtml(rec.why)} · confiance ${rec.confidence === 'high' ? 'élevée' : (rec.confidence === 'medium' ? 'moyenne' : 'faible')}${rec.source ? ` · <em>${escapeHtml(rec.source)}</em>` : ''}</p>
+          <div class="rec-actions"><button type="button" class="btn-outline" onclick="dismissRec('${rec.id}')">Ignorer</button></div>
+        </div>`).join('') +
+        (dismissed.length > 0 ? '<button type="button" class="btn-outline" style="margin-top:8px;" onclick="restoreRecs()">Réafficher les recommandations ignorées</button>' : '');
+    }
+
+    function renderBadges() {
+      const row = document.getElementById('badgesRow');
+      if (!row) return;
+      const p = getCur();
+      const badges = Calc.computeBadges(p, p.logs || [], { biblioRead: p.biblioRead === true });
+      row.innerHTML = badges.map(b => `
+        <div class="badge-chip ${b.earned ? 'earned' : ''}" title="${escapeHtml(b.desc)}">
+          <span class="badge-emoji" aria-hidden="true">${b.earned ? '★' : '☆'}</span>
+          <span><strong>${escapeHtml(b.label)}</strong><small>${escapeHtml(b.desc)} · ${escapeHtml(b.progress)}</small></span>
+        </div>`).join('');
+    }
+
+    function openBiblio() {
+      const p = getCur();
+      if (p.biblioRead !== true) {
+        p.biblioRead = true;
+        saveDB();
+        renderBadges();
+      }
+      openSheet('biblioSheet');
+    }
+
+    function readScenario(prefix) {
+      const num = id => {
+        const el = document.getElementById(id);
+        if (!el) return null;
+        const s = String(el.value).trim();
+        if (s === '') return null;
+        const n = Number(s.replace(',', '.'));
+        return isFinite(n) ? n : null;
+      };
+      const modEl = document.getElementById(prefix + 'Modality');
+      return {
+        sleepAlt: num(prefix + 'SleepAlt'),
+        trainAlt: num(prefix + 'TrainAlt'),
+        days: num(prefix + 'Days'),
+        hoursPerDay: num(prefix + 'Hours'),
+        modality: modEl ? modEl.value : 'hypobaric',
+        fio2Norm: num(prefix + 'Fio2')
+      };
+    }
+
+    function renderScenarioOut(prefix, label) {
+      const out = document.getElementById(prefix + 'Out');
+      const sc = readScenario(prefix);
+      if (sc.days === null) {
+        out.innerHTML = '<p class="hint">Indique une durée en jours (1–365).</p>';
+        return;
+      }
+      const proj = Calc.stageProjection(sc);
+      if (!proj) {
+        out.innerHTML = '<p class="hint">Paramètres incomplets ou hors domaine : altitudes 0–6000 m, heures/jour 0–24, FiO₂ ≤ 20,93 % pour le normobare.</p>';
+        return;
+      }
+      const first = proj.days[0];
+      const lastD = proj.days[proj.days.length - 1];
+      const lhtl = (sc.trainAlt !== null && sc.sleepAlt !== null && (sc.sleepAlt - sc.trainAlt) >= 400);
+      out.innerHTML = `
+        <div style="margin-bottom:6px;">${lhtl ? '<span class="badge badge-ok">type LHTL (sommeil plus haut que les séances)</span>' : '<span class="badge badge-accent">type LHTH / vie et séances à altitude proche</span>'}</div>
+        <div class="sc-grid">
+          <div><span class="kpi-lbl">Altitude effective (sommeil)</span><strong class="num">${first.effSleepAlt} m</strong></div>
+          <div><span class="kpi-lbl">PiO₂ sommeil</span><strong class="num">${first.pio2Sleep !== null ? first.pio2Sleep + ' mmHg' : '—'}</strong></div>
+          <div><span class="kpi-lbl">PiO₂ séance</span><strong class="num">${first.pio2Train !== null ? first.pio2Train + ' mmHg' : '—'}</strong></div>
+          <div><span class="kpi-lbl">Dose cumulée J${proj.days.length}</span><strong class="num">${lastD.cumDose} km·h</strong></div>
+        </div>
+        <div class="sc-bars" role="img" aria-label="Altitude de sommeil effective jour par jour pour le scénario ${label}">
+          ${proj.days.map(d => `<div class="sc-bar" style="height:${Math.max(5, Math.round(d.effSleepAlt / 3000 * 58))}px" title="J${d.day} : ${d.effSleepAlt} m · dose cumulée ${d.cumDose} km·h"></div>`).join('')}
+        </div>
+        ${proj.note ? `<p class="hint" style="margin-top:6px;">${escapeHtml(proj.note)}</p>` : ''}`;
+    }
+
+    function runScenarios() {
+      renderScenarioOut('scA', 'A');
+      renderScenarioOut('scB', 'B');
+      showToast('Simulations mises à jour — hypothèses affichées sous chaque scénario');
+    }
+
+    function saveStageNotes() {
+      const el = document.getElementById('stageNotes');
+      if (!el) return;
+      getCur().stageNotes = el.value;
+      saveDB();
+    }
+
+    function populateStageNotes() {
+      const el = document.getElementById('stageNotes');
+      if (el) el.value = getCur().stageNotes || '';
+    }
+
+    function copyStageSummary() {
+      const p = getCur();
+      const logs = (p.logs || []).filter(l => l.demo !== true);
+      const dose = Calc.exposureDoseKmh(logs);
+      const score = Calc.computeAptitudeScore(p, logs);
+      const lines = [
+        'Passeport Altitude — résumé de stage (auto-évaluation, pas un document médical)',
+        `Athlète : ${p.athleteName || '—'}`,
+        `Altitudes : sommeil ${p.sleepAlt != null ? p.sleepAlt + ' m' : '—'} / séance ${p.trainAlt != null ? p.trainAlt + ' m' : '—'}`,
+        `Journées réelles enregistrées : ${logs.length}`,
+        `Dose d'exposition cumulée : ${Math.round(dose.total)} km·h (descripteur altitude × durée, sans valeur prédictive)`,
+        score.score === null ? 'Score de suivi : données insuffisantes' : `Score de suivi : ${score.score}/100 (couverture ${score.coverage} %) — indicateur de suivi, pas un diagnostic`,
+        `Lake Louise dernier relevé : ${logs.length ? ((logs[logs.length - 1].llsSymptoms !== undefined && logs[logs.length - 1].llsSymptoms !== null) ? logs[logs.length - 1].llsSymptoms + '/12' : '—') : '—'}`,
+        '',
+        'Notes de stage :',
+        p.stageNotes || '(aucune note)'
+      ];
+      const text = lines.join('\n');
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => showToast('Résumé copié — choisis où le partager'));
+      }
     }
 
     window.addEventListener('DOMContentLoaded', () => {

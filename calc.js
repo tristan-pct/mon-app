@@ -326,6 +326,435 @@
     return out;
   }
 
+
+  /* ------------------------------------------------------------------ *
+   *  Score de suivi (ex-« aptitude ») — indicateur de suivi UNIQUEMENT.  *
+   *  - 5 sous-scores à parts égales (choix produit, non validé           *
+   *    scientifiquement) ; chaque sous-score manquant est exclu du       *
+   *    calcul et listé, jamais remplacé par une valeur fictive.          *
+   *  - Les données biologiques n'y entrent pas (aucune fusion arbitraire)*
+   *    ; elles apparaissent comme « complétude de préparation ».         *
+   *  - Aucun verdict médical, aucune autorisation de départ.             *
+   * ------------------------------------------------------------------ */
+  const APTITUDE_METHOD = {
+    weights: 'Les 5 sous-scores disponibles ont le même poids (1/5 chacun) : pondération choisie par le produit, non validée scientifiquement.',
+    capRule: 'Si le dépistage du MAM est positif au dernier relevé (total ≥ 3 ET céphalées, Roach et al. 2018), le score total est plafonné à 45 : règle de prudence choisie par le produit, non validée scientifiquement.',
+    subscores: [
+      { id: 'acclim',    label: 'Acclimatation (SpO₂)',  window: 'moyenne des 3 derniers relevés' },
+      { id: 'recovery',  label: 'Récupération (FCR/RMSSD)', window: 'dernier relevé vs base plaine' },
+      { id: 'symptoms',  label: 'Symptômes (Lake Louise)',  window: 'dernier relevé' },
+      { id: 'stability', label: 'Stabilité du poids',    window: 'dernier relevé vs poids de base' },
+      { id: 'regularity',label: 'Régularité du suivi',   window: 'relevés présents sur les 7 derniers jours de stage' }
+    ],
+    thresholds: [
+      { min: 75, label: 'Suivi solide', text: 'Indicateurs favorables. Poursuivre le suivi quotidien ; aucune conclusion médicale n\u2019en découle.' },
+      { min: 50, label: 'Points à surveiller', text: 'Un ou plusieurs indicateurs méritent d\u2019être discutés avec l\u2019encadrement avant d\u2019augmenter la charge.' },
+      { min: 0,  label: 'Plusieurs signaux à examiner', text: 'Plusieurs indicateurs s\u2019écartent de tes repères : privilégier l\u2019allègement et la discussion avec l\u2019encadrement. Ce score ne décide pas de la poursuite du stage.' }
+    ],
+    disclaimer: 'Indicateur de suivi et d\u2019aide à la discussion : ni un diagnostic, ni une autorisation médicale, ni une garantie de performance.'
+  };
+
+  function clamp100(v) {
+    return Math.max(0, Math.min(100, Math.round(v)));
+  }
+
+  function avg(arr) {
+    return arr.length ? arr.reduce((s, v) => s + v, 0) / arr.length : null;
+  }
+
+  function computeAptitudeScore(profile, logs) {
+    const p = (profile && typeof profile === 'object') ? profile : {};
+    const real = (Array.isArray(logs) ? logs : []).filter(l => l && l.demo !== true);
+    const subscores = [];
+    const missing = [];
+    const factors = [];
+    const n = real.length;
+    const last = n > 0 ? real[n - 1] : null;
+
+    /* Acclimatation — SpO₂ moyenne des 3 derniers relevés */
+    if (last && typeof last.spo2 === 'number') {
+      const recent = real.slice(-3).map(l => l.spo2);
+      const m = avg(recent);
+      let v;
+      if (m >= 95) v = 100;
+      else if (m >= 88) v = 40 + (m - 88) * (60 / 7);
+      else v = Math.max(0, (m - 82) * (40 / 6));
+      v = clamp100(v);
+      subscores.push({ id: 'acclim', label: APTITUDE_METHOD.subscores[0].label, value: v, detail: `SpO₂ moyenne ${m.toFixed(1)} % sur ${recent.length} relevé(s)` });
+      factors.push(`SpO₂ moyenne ${m.toFixed(1)} % (3 derniers relevés) → sous-score ${v}/100.`);
+    } else {
+      missing.push({ id: 'acclim', label: APTITUDE_METHOD.subscores[0].label, howToComplete: 'Enregistre la SpO₂ du matin dans le journal (au moins un relevé).' });
+    }
+
+    /* Récupération — FCR et/ou RMSSD vs base plaine */
+    const hasRhrBase = typeof p.rhrBase === 'number' && isFinite(p.rhrBase);
+    const hasHrvBase = typeof p.lnRmssdBase === 'number' && isFinite(p.lnRmssdBase);
+    let recoveryParts = [];
+    if (last) {
+      if (hasRhrBase && typeof last.rhr === 'number') {
+        const drift = last.rhr - p.rhrBase;
+        const v = drift <= 0 ? 100 : (drift >= 12 ? 25 : clamp100(100 - (drift / 12) * 75));
+        recoveryParts.push(v);
+        factors.push(`FC repos ${drift >= 0 ? '+' : ''}${drift} bpm vs base → volet FC ${v}/100.`);
+      }
+      if (hasHrvBase) {
+        const lastLn = (typeof last.lnRmssd === 'number') ? last.lnRmssd : (typeof last.hrv === 'number' ? last.hrv : null);
+        if (lastLn !== null) {
+          const delta = lastLn - p.lnRmssdBase;
+          let v;
+          if (delta >= 0) v = 100;
+          else if (delta >= -1) v = clamp100(100 + (delta + 1) * 80);
+          else v = 20;
+          recoveryParts.push(v);
+          factors.push(`LnRMSSD ${delta >= 0 ? '+' : ''}${delta.toFixed(2)} vs base → volet VFC ${v}/100.`);
+        }
+      }
+    }
+    if (recoveryParts.length > 0) {
+      const v = clamp100(avg(recoveryParts));
+      subscores.push({ id: 'recovery', label: APTITUDE_METHOD.subscores[1].label, value: v, detail: `${recoveryParts.length} volet(s) disponible(s) sur FC repos / RMSSD` });
+    } else {
+      missing.push({ id: 'recovery', label: APTITUDE_METHOD.subscores[1].label, howToComplete: 'Renseigne une base plaine (FC repos et/ou LnRMSSD) dans le profil et enregistre un relevé.' });
+    }
+
+    /* Symptômes — Lake Louise 2018 du dernier relevé */
+    if (last) {
+      const llsSym = (last.llsSymptoms !== undefined && last.llsSymptoms !== null)
+        ? last.llsSymptoms
+        : (typeof last.lls === 'number' ? Math.max(0, Math.min(12, last.lls)) : null);
+      if (llsSym !== null) {
+        const head = (last.llsHead !== undefined && last.llsHead !== null) ? last.llsHead : null;
+        const screening = amsScreening(llsSym, head);
+        let v;
+        if (llsSym === 0) v = 100;
+        else if (llsSym <= 2) v = 70;
+        else if (llsSym <= 4) v = 40;
+        else v = 20;
+        if (screening === true) v = Math.min(v, 20);
+        v = clamp100(v);
+        subscores.push({ id: 'symptoms', label: APTITUDE_METHOD.subscores[2].label, value: v, detail: `Lake Louise symptômes ${llsSym}/12` + (screening === true ? ' — dépistage positif (sommeil hors total)' : '') });
+        factors.push(`Lake Louise symptômes ${llsSym}/12${screening === true ? ' avec céphalées : dépistage positif, à évaluer par l\u2019encadrement (Roach et al. 2018)' : ''} → sous-score ${v}/100.`);
+      } else {
+        missing.push({ id: 'symptoms', label: APTITUDE_METHOD.subscores[2].label, howToComplete: 'Complète le questionnaire Lake Louise dans le journal.' });
+      }
+    } else {
+      missing.push({ id: 'symptoms', label: APTITUDE_METHOD.subscores[2].label, howToComplete: 'Enregistre une journée avec le questionnaire Lake Louise.' });
+    }
+
+    /* Stabilité du poids */
+    if (last && typeof p.weight === 'number' && typeof last.wt === 'number' && p.weight > 0) {
+      const diffPct = ((last.wt - p.weight) / p.weight) * 100;
+      let v;
+      if (Math.abs(diffPct) <= 0.5) v = 100;
+      else if (diffPct < 0) v = diffPct <= -2.5 ? 30 : clamp100(100 + (diffPct + 0.5) * 28);
+      else v = clamp100(100 - (diffPct - 0.5) * 20);
+      subscores.push({ id: 'stability', label: APTITUDE_METHOD.subscores[3].label, value: v, detail: `Poids ${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(1)} % vs base` });
+      factors.push(`Variation de poids ${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(1)} % vs base → sous-score ${v}/100.`);
+    } else {
+      missing.push({ id: 'stability', label: APTITUDE_METHOD.subscores[3].label, howToComplete: 'Renseigne le poids de base dans le profil et le poids du jour dans le journal.' });
+    }
+
+    /* Régularité du suivi — relevés sur les 7 derniers jours de stage */
+    if (n > 0) {
+      const lastDay = real[n - 1].day;
+      const days = new Set(real.filter(l => l.day > lastDay - 7 && l.day <= lastDay).map(l => l.day));
+      const v = clamp100((days.size / 7) * 100);
+      subscores.push({ id: 'regularity', label: APTITUDE_METHOD.subscores[4].label, value: v, detail: `${days.size} jour(s) renseigné(s) sur les 7 derniers` });
+      factors.push(`${days.size}/7 derniers jours renseignés → sous-score ${v}/100.`);
+    } else {
+      missing.push({ id: 'regularity', label: APTITUDE_METHOD.subscores[4].label, howToComplete: 'Enregistre tes relevés quotidiens pour suivre la régularité.' });
+    }
+
+    if (subscores.length === 0) {
+      return { score: null, coverage: 0, subscores: [], missing, factors, verdict: null, method: APTITUDE_METHOD };
+    }
+
+    let score = clamp100(avg(subscores.map(s => s.value)));
+    const coverage = clamp100((subscores.length / APTITUDE_METHOD.subscores.length) * 100);
+    const screeningLast = (last && amsScreening(
+      (last.llsSymptoms !== undefined && last.llsSymptoms !== null) ? last.llsSymptoms : (typeof last.lls === 'number' ? Math.max(0, Math.min(12, last.lls)) : null),
+      (last.llsHead !== undefined && last.llsHead !== null) ? last.llsHead : null
+    )) === true;
+    if (screeningLast && score > 45) {
+      score = 45;
+      factors.push('Plafond appliqué : dépistage MAM positif au dernier relevé → score total limité à 45 (règle produit de prudence).');
+    }
+    const th = APTITUDE_METHOD.thresholds.find(t => score >= t.min);
+    return {
+      score,
+      coverage,
+      subscores,
+      missing,
+      factors,
+      verdict: { label: th.label, text: th.text },
+      method: APTITUDE_METHOD
+    };
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Recommandations actionnables (sportif / entraîneur).               *
+   *  - Conditionnelles, révisables, jamais un ordre automatique.        *
+   *  - Aucune supplémentation, aucun traitement, aucun diagnostic.      *
+   *  - Ne conseille jamais de poursuivre une séance intense malgré      *
+   *    des symptômes préoccupants.                                      *
+   *  - Tendances uniquement (jamais une mesure isolée) ; si les données *
+   *    sont insuffisantes, une recommandation de vérification est       *
+   *    proposée au lieu d'une extrapolation.                            *
+   * ------------------------------------------------------------------ */
+  function buildRecommendations(profile, logs, view) {
+    const p = (profile && typeof profile === 'object') ? profile : {};
+    const audience = view === 'coach' ? 'coach' : 'athlete';
+    const real = (Array.isArray(logs) ? logs : []).filter(l => l && l.demo !== true);
+    const out = [];
+    const add = (r) => out.push(Object.assign({
+      audience: 'both', category: 'preparation', confidence: 'medium', source: null
+    }, r));
+
+    /* Préparation : prochaines étapes de la checklist */
+    const doneCount = p.checklist ? Object.keys(p.checklist).filter(k => p.checklist[k]).length : 0;
+    if (doneCount < 5) {
+      add({
+        id: 'checklist-next', audience: 'athlete', category: 'preparation', confidence: 'high',
+        title: `Checklist de préparation : ${doneCount}/5 étapes validées`,
+        text: 'Ouvre l\u2019onglet Profil et coche la prochaine étape. La checklist couvre le bilan, le matériel, l\u2019hydratation et les premières observations de terrain.',
+        why: 'Champs de la checklist du profil non tous cochés.'
+      });
+    }
+
+    /* Complétude du profil */
+    const missingProfile = [];
+    if (!p.refPerf) missingProfile.push('référence plaine (PMA/VMA)');
+    if (!p.weight) missingProfile.push('poids de base');
+    if (!p.rhrBase) missingProfile.push('FC repos de base');
+    if (p.lnRmssdBase === undefined || p.lnRmssdBase === null) missingProfile.push('LnRMSSD de base');
+    if (missingProfile.length > 0) {
+      add({
+        id: 'profile-incomplete', audience: 'both', category: 'preparation', confidence: 'high',
+        title: 'Profil incomplet — les tendances ne peuvent pas être comparées à ta référence',
+        text: `Renseigne : ${missingProfile.join(', ')}. Sans base de plaine, les variations en altitude restent impossibles à interpréter.`,
+        why: `Champs absents du profil : ${missingProfile.join(', ')}.`
+      });
+    }
+
+    /* Données insuffisantes : pas de tendances possibles */
+    if (real.length < 3) {
+      add({
+        id: 'insufficient-data', audience: 'both', category: 'observed', confidence: 'high',
+        title: real.length === 0 ? 'Aucun relevé enregistré' : 'Relevés insuffisants pour dégager une tendance',
+        text: 'Les recommandations de tendance nécessitent au moins 3 relevés réels. En attendant : standardise tes mesures (moment, position, respiration pour la VFC) et vérifie le matériel.',
+        why: `${real.length} relevé(s) réel(s) disponible(s).`
+      });
+      return out;
+    }
+
+    const last = real[real.length - 1];
+    const llsSym = (last.llsSymptoms !== undefined && last.llsSymptoms !== null)
+      ? last.llsSymptoms
+      : (typeof last.lls === 'number' ? Math.max(0, Math.min(12, last.lls)) : null);
+    const head = (last.llsHead !== undefined && last.llsHead !== null) ? last.llsHead : null;
+    const screening = (llsSym !== null) ? amsScreening(llsSym, head) : null;
+
+    /* Dépistage positif : sujet santé, jamais « continue l'entraînement » */
+    if (screening === true) {
+      add({
+        id: 'ams-screening', audience: 'both', category: 'health', confidence: 'high',
+        title: `Signalement compatible MAM (Lake Louise ${llsSym}/12, céphalées présentes)`,
+        text: 'Outil de dépistage, pas un diagnostic. Suggéré : suspendre les intensités, hydrater, refaire le questionnaire dans quelques heures et en discuter avec l\u2019encadrement ou un professionnel de santé.',
+        why: `Dernier relevé : total symptômes ${llsSym}/12 avec céphalées ≥ 1 (Roach et al. 2018, critère total ≥ 3 ET céphalées).`,
+        source: 'Roach et al. 2018, DOI 10.1089/ham.2017.0164'
+      });
+    } else if (llsSym !== null && llsSym >= 1) {
+      add({
+        id: 'lls-mild', audience: 'both', category: 'observed', confidence: 'medium',
+        title: `Symptômes légers signalés (Lake Louise ${llsSym}/12)`,
+        text: 'Observation à suivre : refaire le questionnaire au prochain relevé et noter le contexte (montée, sommeil, hydratation). Ajuster la séance avec l\u2019encadrement si les symptômes persistent.',
+        why: `Total symptômes ${llsSym}/12 au dernier relevé.`
+      });
+    }
+
+    /* Tendance SpO₂ (≥ 4 relevés) */
+    if (real.length >= 4) {
+      const prev3 = avg(real.slice(-6, -3).map(l => l.spo2));
+      const last3 = avg(real.slice(-3).map(l => l.spo2));
+      if (prev3 !== null && last3 - prev3 <= -2) {
+        add({
+          id: 'spo2-downtrend', audience: 'both', category: 'training', confidence: 'medium',
+          title: 'SpO₂ en baisse sur les derniers jours',
+          text: 'Tendance observée sur tes propres relevés. Piste à discuter avec l\u2019entraîneur : privilégier des séances en bas de l\u2019intervalle des zones quelques jours et observer si la tendance se confirme.',
+          why: `SpO₂ moyenne ${prev3.toFixed(1)} % (J-6→J-4) vs ${last3.toFixed(1)} % (3 derniers).`
+        });
+      } else if (last3 !== null && last3 < 90) {
+        add({
+          id: 'spo2-low', audience: 'both', category: 'observed', confidence: 'medium',
+          title: `SpO₂ moyenne basse (${last3.toFixed(1)} %)`,
+          text: 'Observation de terrain à mettre en regard du contexte (altitude, fatigue, mesure). À discuter avec l\u2019encadrement avant d\u2019augmenter la charge.',
+          why: `Moyenne SpO₂ des 3 derniers relevés : ${last3.toFixed(1)} %.`
+        });
+      }
+    }
+
+    /* Tendance FC repos (≥ 4 relevés + base) */
+    if (real.length >= 4 && typeof p.rhrBase === 'number') {
+      const first2 = avg(real.slice(0, 2).map(l => l.rhr));
+      const last2 = avg(real.slice(-2).map(l => l.rhr));
+      if (first2 !== null && last2 - first2 >= 5) {
+        add({
+          id: 'rhr-uptrend', audience: 'both', category: 'training', confidence: 'medium',
+          title: 'FC repos en hausse depuis le début du stage',
+          text: 'Dérive possible (acclimatation, déshydratation, fatigue). Piste : vérifier l\u2019hydratation et les conditions de mesure, puis discuter la charge des prochaines séances avec l\u2019entraîneur.',
+          why: `FC repos moyenne ${first2.toFixed(0)} bpm (2 premiers relevés) vs ${last2.toFixed(0)} bpm (2 derniers).`
+        });
+      }
+    }
+
+    /* Tendance RMSSD (≥ 3 relevés + base Ln) */
+    if (real.length >= 3 && typeof p.lnRmssdBase === 'number') {
+      const lastLn = (typeof last.lnRmssd === 'number') ? last.lnRmssd : (typeof last.hrv === 'number' ? last.hrv : null);
+      if (lastLn !== null && (p.lnRmssdBase - lastLn) >= 0.5) {
+        add({
+          id: 'rmssd-downtrend', audience: 'both', category: 'training', confidence: 'medium',
+          title: 'RMSSD en baisse marquée vs ta base',
+          text: 'Une mesure ne suffit pas : cette piste s\u2019appuie sur la comparaison à ta base de plaine. Suggestion : observer la moyenne glissante sur 7 jours (Plews et al. 2013) et en parler avec l\u2019entraîneur avant d\u2019ajuster.',
+          why: `LnRMSSD dernier relevé ${lastLn.toFixed(2)} vs base ${p.lnRmssdBase.toFixed(2)} (Δ ${(lastLn - p.lnRmssdBase).toFixed(2)}).`,
+          source: 'Plews et al. 2013, DOI 10.1007/s40279-013-0071-8'
+        });
+      }
+    }
+
+    /* Poids : vigilance RED-S (≥ 3 relevés + base) */
+    if (real.length >= 3 && typeof p.weight === 'number' && typeof last.wt === 'number' && p.weight > 0) {
+      const diffPct = ((last.wt - p.weight) / p.weight) * 100;
+      if (diffPct <= -1.5) {
+        add({
+          id: 'weight-loss', audience: 'both', category: 'health', confidence: 'medium',
+          title: `Poids en baisse (${diffPct.toFixed(1)} % vs base)`,
+          text: 'À contextualiser (hydratation, apports énergétiques). Une baisse prolongée fait évoquer un déficit énergétique relatif (RED-S) : sujet à soumettre à l\u2019encadrement ou à un professionnel de santé.',
+          why: `Poids dernier relevé ${last.wt} kg vs base ${p.weight} kg.`,
+          source: 'Mountjoy et al. 2014, DOI 10.1136/bjsports-2014-093502'
+        });
+      }
+    }
+
+    /* Spécifique entraîneur : complétude des journaux */
+    if (audience === 'coach') {
+      let gaps = 0;
+      for (let i = 1; i < real.length; i++) if (real[i].day - real[i - 1].day > 2) gaps++;
+      if (gaps > 0) {
+        add({
+          id: 'coach-gaps', audience: 'coach', category: 'preparation', confidence: 'high',
+          title: `${gaps} trou(s) de suivi dans le journal`,
+          text: 'Des journées sans relevé empêchent de distinguer un changement réel d\u2019une donnée manquante. Piste : relancer l\u2019athlète sur les jours manquants avant d\u2019ajuster les séances.',
+          why: 'Écarts de plus de 2 jours entre relevés consécutifs.'
+        });
+      }
+      add({
+        id: 'coach-discussion', audience: 'coach', category: 'training', confidence: 'low',
+        title: 'Points à passer en revue avec l\u2019athlète',
+        text: 'Vérifier : conditions de mesure identiques, ressenti vs indicateurs, allures réellement tenues vs zones de référence. Les observations de terrain priment sur les repères calculés.',
+        why: 'Rappel de méthode — applicable en continu.'
+      });
+    }
+
+    return out;
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Badges « sans pression » : préparation, régularité du suivi,       *
+   *  curiosité. JAMAIS la tolérance aux symptômes, une SpO₂ basse,      *
+   *  une exposition plus longue ou l'entraînement malgré des signaux.   *
+   * ------------------------------------------------------------------ */
+  function computeBadges(profile, logs, flags) {
+    const p = (profile && typeof profile === 'object') ? profile : {};
+    const f = (flags && typeof flags === 'object') ? flags : {};
+    const real = (Array.isArray(logs) ? logs : []).filter(l => l && l.demo !== true);
+    const badges = [];
+
+    const doneCount = p.checklist ? Object.keys(p.checklist).filter(k => p.checklist[k]).length : 0;
+    badges.push({
+      id: 'checklist', label: 'Préparé', desc: 'Checklist de préparation complétée',
+      earned: doneCount >= 5, progress: `${doneCount}/5`
+    });
+
+    badges.push({
+      id: 'first-log', label: 'Premier relevé', desc: 'Première journée enregistrée dans le journal',
+      earned: real.length >= 1, progress: `${Math.min(real.length, 1)}/1`
+    });
+
+    const lastDay = real.length ? real[real.length - 1].day : 0;
+    const recentDays = new Set(real.filter(l => l.day > lastDay - 7 && l.day <= lastDay).map(l => l.day));
+    badges.push({
+      id: 'regular', label: 'Suivi régulier', desc: '5 journées renseignées sur les 7 derniers jours de stage',
+      earned: recentDays.size >= 5, progress: `${Math.min(recentDays.size, 5)}/5`
+    });
+
+    const profileFields = ['athleteName', 'refPerf', 'weight', 'rhrBase', 'lnRmssdBase'];
+    const filled = profileFields.filter(k => p[k] !== undefined && p[k] !== null && p[k] !== '').length;
+    badges.push({
+      id: 'profile', label: 'Profil complet', desc: 'Références de plaine renseignées',
+      earned: filled >= profileFields.length, progress: `${filled}/${profileFields.length}`
+    });
+
+    badges.push({
+      id: 'biblio', label: 'Curieux', desc: 'Bibliographie et limites des calculs consultées',
+      earned: f.biblioRead === true, progress: f.biblioRead === true ? '1/1' : '0/1'
+    });
+
+    return badges;
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Projection de stage (simulation, pas une prédiction individuelle). *
+   *  scenario = { sleepAlt, trainAlt, days, modality, fio2Norm,         *
+   *               hoursPerDay } ; renvoie jour par jour l'altitude      *
+   *  effective utilisée, la PiO₂ associée et la dose cumulée km·h.      *
+   * ------------------------------------------------------------------ */
+  function stageProjection(scenario) {
+    const sc = (scenario && typeof scenario === 'object') ? scenario : {};
+    const days = Number(sc.days);
+    if (!Number.isInteger(days) || days < 1 || days > 365) return null;
+    const modality = ['hypobaric', 'normobaric', 'mixed'].includes(sc.modality) ? sc.modality : 'hypobaric';
+    const hours = (sc.hoursPerDay === undefined || sc.hoursPerDay === null) ? 24 : Number(sc.hoursPerDay);
+    if (!isFinite(hours) || hours < 0 || hours > 24) return null;
+
+    let effSleep, effTrain = null, effNote = null;
+    if (modality === 'normobaric') {
+      const eq = normobaricEquivalentAlt(sc.fio2Norm);
+      if (eq === null) return null;
+      effSleep = eq;
+      effNote = `Altitude équivalente estimée depuis FiO₂ ${sc.fio2Norm} % (modèle atmosphérique standard) — hypothèse, pas une mesure.`;
+    } else {
+      effSleep = Number(sc.sleepAlt);
+      if (!isFinite(effSleep) || effSleep < 0 || effSleep > 6000) return null;
+      if (modality === 'mixed' && sc.fio2Norm !== undefined && sc.fio2Norm !== null) {
+        const eq = normobaricEquivalentAlt(sc.fio2Norm);
+        if (eq !== null) effNote = `Scénario mixte : altitude naturelle ${sc.sleepAlt} m + fraction normobare (équivalent ≈ ${eq} m) — l'addition des deux expositions reste une simplification.`;
+      }
+    }
+    const trainRaw = (sc.trainAlt === undefined || sc.trainAlt === null) ? effSleep : Number(sc.trainAlt);
+    if (isFinite(trainRaw) && trainRaw >= 0 && trainRaw <= 6000) effTrain = trainRaw;
+
+    const sleepGas = calcPiO2(Math.min(12000, effSleep));
+    const list = [];
+    let cum = 0;
+    for (let d = 1; d <= days; d++) {
+      cum += (effSleep / 1000) * hours;
+      list.push({
+        day: d,
+        effSleepAlt: Math.round(effSleep),
+        effTrainAlt: effTrain === null ? null : Math.round(effTrain),
+        pio2Sleep: sleepGas ? sleepGas.pio2 : null,
+        pio2Train: (effTrain !== null && calcPiO2(Math.min(12000, effTrain))) ? calcPiO2(Math.min(12000, effTrain)).pio2 : null,
+        cumDose: +cum.toFixed(1)
+      });
+    }
+    return {
+      modality, days: list,
+      doseTotal: { hypobaric: modality === 'hypobaric' ? +cum.toFixed(1) : (modality === 'mixed' ? +cum.toFixed(1) : 0), normobaric: modality === 'normobaric' ? +cum.toFixed(1) : 0, mixed: modality === 'mixed' ? +cum.toFixed(1) : 0, total: +cum.toFixed(1) },
+      note: effNote,
+      assumptions: PIO2_ASSUMPTIONS
+    };
+  }
+
   const api = {
     PIO2_ASSUMPTIONS,
     calcPiO2,
@@ -342,7 +771,12 @@
     formatPace,
     normalizeLayout,
     LAYOUT_PRESETS,
-    migrateProfile
+    migrateProfile,
+    APTITUDE_METHOD,
+    computeAptitudeScore,
+    buildRecommendations,
+    computeBadges,
+    stageProjection
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
