@@ -1681,6 +1681,13 @@
               <div class="kpi-lbl">Charge sRPE</div>
             </div>
           </div>
+          <div class="kpi-box" id="streakStrip" style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; padding:11px 13px; text-align:left;">
+            <div>
+              <div class="kpi-val" id="kpiStreak" style="font-size:0.95rem;">--</div>
+              <div class="kpi-lbl" style="margin-top:2px; text-transform:none; letter-spacing:0.2px;">Série de jours de suivi</div>
+            </div>
+            <span id="streakBadgeSynthese" class="badge badge-accent" style="display:none;"></span>
+          </div>
           <div id="recommendationsList"></div>
         </div>
       </div>
@@ -1891,93 +1898,117 @@
 
     const SPORT_SVGS = {
       W: `<svg viewBox="0 0 120 84" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="cycSky" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#0f172a"/>
-                <stop offset="55%" stop-color="#0c4a6e"/>
-                <stop offset="100%" stop-color="#0284c7"/>
-              </linearGradient>
-              <linearGradient id="cycJersey" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#10b981"/>
-                <stop offset="50%" stop-color="#38bdf8"/>
-                <stop offset="100%" stop-color="#e0f2fe"/>
-              </linearGradient>
-              <linearGradient id="cycFrame" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#38bdf8"/>
-                <stop offset="100%" stop-color="#0369a1"/>
-              </linearGradient>
-              <linearGradient id="cycHelmet" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#94a3b8"/>
-                <stop offset="60%" stop-color="#ffffff"/>
-                <stop offset="100%" stop-color="#38bdf8"/>
-              </linearGradient>
-            </defs>
-            <rect width="120" height="84" fill="url(#cycSky)"/>
-            <circle cx="96" cy="18" r="14" fill="#38bdf8" opacity="0.16"/>
-            <polygon points="0,73 28,36 52,58 76,30 112,73" fill="#091526" opacity="0.55"/>
-            <polygon points="76,30 68,40 74,38 78,42 83,38" fill="#bae6fd" opacity="0.65"/>
-            <path d="M8,24 H28 M4,34 H22 M10,44 H25" stroke="#7dd3fc" stroke-opacity="0.45" stroke-width="1.8" stroke-linecap="round"/>
-            <rect x="0" y="72" width="120" height="12" fill="#060a13"/>
-            <line x1="0" y1="72" x2="120" y2="72" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2"/>
-            <circle cx="33" cy="57" r="14.5" fill="#060a13"/>
-            <circle cx="33" cy="57" r="12.5" fill="none" stroke="#1e293b" stroke-width="3.2"/>
-            <circle cx="33" cy="57" r="11" fill="none" stroke="#38bdf8" stroke-width="1.3"/>
-            <circle cx="33" cy="57" r="3" fill="#f8fafc"/>
-            <circle cx="88" cy="57" r="14.5" fill="#060a13"/>
-            <circle cx="88" cy="57" r="12.5" fill="none" stroke="#1e293b" stroke-width="3.2"/>
-            <circle cx="88" cy="57" r="11" fill="none" stroke="#38bdf8" stroke-width="1.3"/>
-            <circle cx="88" cy="57" r="3" fill="#f8fafc"/>
-            <polygon points="33,57 54,58 49,39" fill="none" stroke="url(#cycFrame)" stroke-width="2.6" stroke-linejoin="round"/>
-            <polygon points="49,39 74,37 54,58" fill="none" stroke="url(#cycFrame)" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M73,34 L88,57" stroke="#e0f2fe" stroke-width="2.8" stroke-linecap="round"/>
-            <path d="M73,34 H81 C84,34 84,40 80,40" fill="none" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M43,35 L47,48 L43,57" fill="none" stroke="#64748b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M41,34 C43,25 56,22 69,25 L66,33 C56,33 49,36 44,38 Z" fill="url(#cycJersey)"/>
-            <path d="M41,34 C46,33 52,35 56,43 L60,57 L55,58 L50,46 L42,38 Z" fill="#0f172a"/>
-            <path d="M55,45 L60,58" stroke="#cbd5e1" stroke-width="4.2" stroke-linecap="round"/>
-            <path d="M57,58 H65 L64,61 H56 Z" fill="#ffffff"/>
-            <path d="M65,27 L73,36 L80,36" fill="none" stroke="#e2e8f0" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M64,21 C66,15 76,14 81,19 C78,22 70,23 64,21 Z" fill="url(#cycHelmet)"/>
-            <path d="M76,18.5 L81.5,19.5 L79,22 L75,21 Z" fill="#0284c7"/>
-            <circle cx="54" cy="58" r="3.6" fill="#38bdf8" stroke="#060a13" stroke-width="1"/>
-          </svg>`,
+              <defs>
+                <linearGradient id="cycSky" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#0f172a"/><stop offset="55%" stop-color="#0c4a6e"/><stop offset="100%" stop-color="#0284c7"/>
+                </linearGradient>
+                <linearGradient id="cycJersey" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#10b981"/><stop offset="55%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#e0f2fe"/>
+                </linearGradient>
+                <linearGradient id="cycFrame" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0369a1"/>
+                </linearGradient>
+                <linearGradient id="cycHelmet" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#94a3b8"/><stop offset="60%" stop-color="#ffffff"/><stop offset="100%" stop-color="#38bdf8"/>
+                </linearGradient>
+              </defs>
+              <rect width="120" height="84" fill="url(#cycSky)"/>
+              <circle cx="96" cy="16" r="14" fill="#38bdf8" opacity="0.14"/>
+              <circle cx="96" cy="16" r="6.5" fill="#bae6fd" opacity="0.5"/>
+              <polygon points="0,74 30,34 54,58 78,28 118,74" fill="#091526" opacity="0.55"/>
+              <polygon points="78,28 70,39 76,37 80,41 85,37" fill="#bae6fd" opacity="0.6"/>
+              <path d="M8,22 H30 M4,32 H24 M10,42 H27" stroke="#7dd3fc" stroke-opacity="0.4" stroke-width="1.8" stroke-linecap="round"/>
+              <rect x="0" y="72" width="120" height="12" fill="#060a13"/>
+              <line x1="0" y1="72" x2="120" y2="72" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2"/>
+            
+              <circle cx="30" cy="58" r="14" fill="#060a13"/>
+              <g stroke="#64748b" stroke-width="0.9" stroke-opacity="0.85">
+                <line x1="30" y1="58" x2="41" y2="58"/><line x1="30" y1="58" x2="35.5" y2="67.5"/><line x1="30" y1="58" x2="24.5" y2="67.5"/>
+                <line x1="30" y1="58" x2="19" y2="58"/><line x1="30" y1="58" x2="24.5" y2="48.5"/><line x1="30" y1="58" x2="35.5" y2="48.5"/>
+              </g>
+              <circle cx="30" cy="58" r="13" fill="none" stroke="#1e293b" stroke-width="2.8"/>
+              <circle cx="30" cy="58" r="10.8" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.85"/>
+            
+              <circle cx="90" cy="58" r="14" fill="#060a13"/>
+              <g stroke="#64748b" stroke-width="0.9" stroke-opacity="0.85">
+                <line x1="90" y1="58" x2="101" y2="58"/><line x1="90" y1="58" x2="95.5" y2="67.5"/><line x1="90" y1="58" x2="84.5" y2="67.5"/>
+                <line x1="90" y1="58" x2="79" y2="58"/><line x1="90" y1="58" x2="84.5" y2="48.5"/><line x1="90" y1="58" x2="95.5" y2="48.5"/>
+              </g>
+              <circle cx="90" cy="58" r="13" fill="none" stroke="#1e293b" stroke-width="2.8"/>
+              <circle cx="90" cy="58" r="10.8" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.85"/>
+            
+              <g fill="none" stroke="url(#cycFrame)" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M30,58 L57,58"/><path d="M45,37 L57,58"/><path d="M45,37 L76,36"/>
+                <path d="M57,58 L76,36"/><path d="M45,37 L30,58"/><path d="M76,36 Q83,44 90,58"/>
+              </g>
+              <path d="M55,48 L60,53" stroke="#10b981" stroke-width="3.4" stroke-linecap="round" opacity="0.9"/>
+              <path d="M45,37 L45,34.5" stroke="#64748b" stroke-width="2.2"/>
+              <path d="M40,34.5 L50,34.5" stroke="#0b1220" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M76,36 L78,33" stroke="#e2e8f0" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M78,33 C82,33 83,38 78,39.5" fill="none" stroke="#e2e8f0" stroke-width="2.4" stroke-linecap="round"/>
+            
+              <path d="M45,35 L52,49" stroke="#1e293b" stroke-width="6" stroke-linecap="round" opacity="0.85"/>
+              <path d="M52,49 L51,54" stroke="#94a3b8" stroke-width="4.2" stroke-linecap="round" opacity="0.85"/>
+              <ellipse cx="51" cy="54.5" rx="3" ry="1.8" fill="#94a3b8" transform="rotate(-18 51 54.5)"/>
+            
+              <path d="M45,35 C52,29 61,27 68,27" fill="none" stroke="url(#cycJersey)" stroke-width="9" stroke-linecap="round"/>
+              <path d="M45,36 L57,47" stroke="#0f172a" stroke-width="6.4" stroke-linecap="round"/>
+              <path d="M57,47 L63,63" stroke="#cbd5e1" stroke-width="4.6" stroke-linecap="round"/>
+              <ellipse cx="63.5" cy="63.5" rx="3.4" ry="2" fill="#ffffff" transform="rotate(-35 63.5 63.5)"/>
+            
+              <path d="M68,28 L74,33 L79,38" fill="none" stroke="#e2e8f0" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="79" cy="38" r="2" fill="#cbd5e1"/>
+              <circle cx="73" cy="21.5" r="4.6" fill="#f8fafc"/>
+              <path d="M66.5,21.5 C67.5,15 78,13.5 83,19 C79.5,21 71,22.5 66.5,21.5 Z" fill="url(#cycHelmet)"/>
+              <path d="M70,16.8 Q75,15 79.5,18.5" fill="none" stroke="#0284c7" stroke-width="1.5" stroke-linecap="round"/>
+            
+              <circle cx="57" cy="58" r="3.2" fill="#1e293b" stroke="#94a3b8" stroke-width="1.2"/>
+              <path d="M57,58 L63,63" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M57,58 L51,53" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
+            </svg>`,
 
       kmh: `<svg viewBox="0 0 120 84" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="runSky" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#0f172a"/>
-                <stop offset="55%" stop-color="#064e3b"/>
-                <stop offset="100%" stop-color="#0284c7"/>
-              </linearGradient>
-              <linearGradient id="runSinglet" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#38bdf8"/>
-                <stop offset="100%" stop-color="#10b981"/>
-              </linearGradient>
-              <linearGradient id="runTrail" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#10b981" stop-opacity="0"/>
-                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.75"/>
-              </linearGradient>
-            </defs>
-            <rect width="120" height="84" fill="url(#runSky)"/>
-            <circle cx="28" cy="20" r="13" fill="#10b981" opacity="0.18"/>
-            <polygon points="10,72 44,32 70,56 94,26 124,72" fill="#07131e" opacity="0.52"/>
-            <polygon points="94,26 86,36 92,34 96,38 101,34" fill="#d1fae5" opacity="0.65"/>
-            <path d="M12,32 Q32,28 48,32" fill="none" stroke="url(#runTrail)" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="M8,44 Q28,40 44,44" fill="none" stroke="url(#runTrail)" stroke-width="2" stroke-linecap="round"/>
-            <rect x="0" y="72" width="120" height="12" fill="#060a13"/>
-            <line x1="0" y1="72" x2="120" y2="72" stroke="#10b981" stroke-opacity="0.5" stroke-width="1.3"/>
-            <path d="M56,28 L46,35 L40,31" fill="none" stroke="#94a3b8" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M53,45 L39,55 L26,57" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M23,55 L27,62 L22,63 L19,56 Z" fill="#38bdf8"/>
-            <path d="M54,24 L65,25 L62,45 L51,44 Z" fill="url(#runSinglet)"/>
-            <path d="M51,43 L62,44 L65,51 L50,50 Z" fill="#0f172a"/>
-            <path d="M60,46 L74,52 L71,67" fill="none" stroke="#f8fafc" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M69,67 H79 L80,71 H68 Z" fill="#ffffff"/>
-            <line x1="68" y1="70.5" x2="80" y2="70.5" stroke="#10b981" stroke-width="1.8"/>
-            <path d="M62,28 L71,36 L78,31" fill="none" stroke="#f8fafc" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="64" cy="16" r="5.2" fill="#f8fafc"/>
-            <path d="M59,14.5 Q64,13 69,15" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
-          </svg>`
+              <defs>
+                <linearGradient id="runSky" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#0f172a"/><stop offset="55%" stop-color="#064e3b"/><stop offset="100%" stop-color="#0284c7"/>
+                </linearGradient>
+                <linearGradient id="runSinglet" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#10b981"/>
+                </linearGradient>
+                <linearGradient id="runTrail" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#10b981" stop-opacity="0"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0.75"/>
+                </linearGradient>
+              </defs>
+              <rect width="120" height="84" fill="url(#runSky)"/>
+              <circle cx="26" cy="17" r="13" fill="#10b981" opacity="0.18"/>
+              <circle cx="26" cy="17" r="6" fill="#d1fae5" opacity="0.55"/>
+              <polygon points="0,74 34,30 62,56 92,24 122,74" fill="#07131e" opacity="0.52"/>
+              <polygon points="92,24 84,35 90,33 94,37 99,33" fill="#d1fae5" opacity="0.6"/>
+              <path d="M8,52 Q28,48 44,52" fill="none" stroke="url(#runTrail)" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M4,60 Q26,56 42,60" fill="none" stroke="url(#runTrail)" stroke-width="1.8" stroke-linecap="round"/>
+              <rect x="0" y="72" width="120" height="12" fill="#060a13"/>
+              <line x1="0" y1="72" x2="120" y2="72" stroke="#10b981" stroke-opacity="0.5" stroke-width="1.3"/>
+            
+              <path d="M14,28 h9 M10,36 h12 M14,44 h8" stroke="#7dd3fc" stroke-opacity="0.35" stroke-width="1.8" stroke-linecap="round"/>
+              <ellipse cx="55" cy="72.3" rx="19" ry="2.2" fill="#000000" opacity="0.35"/>
+            
+              <path d="M57,24.5 L49,32.5 L40,27.5" fill="none" stroke="#cbd5e1" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="40" cy="27.5" r="1.9" fill="#cbd5e1"/>
+              <path d="M53,44 L42,49 L31,56" fill="none" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
+              <path d="M26.5,56.5 L34,53.5 L35.5,57.5 L28,60.5 Z" fill="#38bdf8"/>
+            
+              <path d="M55,21.5 L67,24.5 L63.5,44 L51.5,41 Z" fill="url(#runSinglet)"/>
+              <path d="M51.5,41 L63.5,44 L65.5,50 L49.5,47 Z" fill="#0f172a"/>
+            
+              <circle cx="64" cy="15.5" r="5.2" fill="#f8fafc"/>
+              <path d="M58.5,13.5 Q64,11.5 69.5,13.5" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+            
+              <path d="M65,25 L72,33 L67,41" fill="none" stroke="#f8fafc" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="67" cy="41" r="2.1" fill="#f8fafc"/>
+              <path d="M60,46 L73,51 L70,64" fill="none" stroke="#f8fafc" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M66.5,65.5 L74.5,62.5 L76,66.5 L68,69.5 Z" fill="#ffffff"/>
+              <path d="M67,68.8 L75.5,65.9" stroke="#10b981" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>`
     };
 
     let db = { theme: 'dark', currentId: null, profiles: {} };
@@ -2525,6 +2556,37 @@
       }
     }
 
+    function updateStreakStrip(logs) {
+      const val = document.getElementById('kpiStreak');
+      const badge = document.getElementById('streakBadgeSynthese');
+      if (!val || !badge) return;
+      if (!logs || logs.length === 0) {
+        val.textContent = 'Aucun relevé';
+        badge.style.display = 'none';
+        return;
+      }
+      const streak = computeStreak(logs);
+      const last = logs[logs.length - 1];
+      badge.style.display = 'inline-block';
+      if (streak >= 2) {
+        const start = logs[logs.length - streak].day;
+        val.textContent = streak + ' jours consécutifs';
+        badge.textContent = 'J' + start + ' → J' + last.day;
+        badge.className = 'badge badge-ok';
+      } else {
+        const gap = logs.length > 1 && last.day - logs[logs.length - 2].day > 1;
+        if (gap) {
+          val.textContent = 'Série à reprendre';
+          badge.textContent = 'Reprendre à J' + (last.day + 1);
+          badge.className = 'badge badge-warn';
+        } else {
+          val.textContent = '1 jour de suivi';
+          badge.textContent = 'J' + last.day;
+          badge.className = 'badge badge-accent';
+        }
+      }
+    }
+
     let logDelTimer = null;
     function deleteLog(day) {
       const btn = document.querySelector(`.log-del[data-day="${day}"]`);
@@ -2803,10 +2865,12 @@
         document.getElementById('kpiLls').textContent = `${lastLls}/12`;
         document.getElementById('kpiTrimp').textContent = totalSrpe;
         document.getElementById('dashEmptyAction').style.display = 'none';
+        updateStreakStrip(logs);
 
       } else {
         ['kpiSpo2', 'kpiRhr', 'kpiHrv', 'kpiWeight', 'kpiLls'].forEach(id => document.getElementById(id).textContent = '--');
         document.getElementById('kpiTrimp').textContent = '0';
+        updateStreakStrip([]);
         document.getElementById('dashEmptyAction').style.display = 'block';
       }
 
@@ -3092,7 +3156,8 @@
       kpiHrv: ['LnRMSSD', 'Logarithme du RMSSD (variabilité de la fréquence cardiaque), valeur sans unité — ne pas comparer à un RMSSD en ms. Une baisse ≥ 0,5 vs votre baseline de plaine indique un stress autonomiche.'],
       kpiWeight: ['Poids — variation', 'Variation en % par rapport à votre poids de base. Une perte > 1,5 % évoque une déshydratation (contraction plasmatique) ou un déficit énergétique : boire plus et augmenter les glucides.'],
       kpiLls: ['Lake Louise (2018)', "Somme des 4 symptômes (céphalée, digestif, fatigue, vertige), de 0 à 12 — le sommeil est suivi à part (consensus 2018). ≥ 3 = mal aigu des montagnes : stopper l'intensité, hydrater, surveiller la SpO2. Avis médical si aggravation."],
-      kpiTrimp: ['Charge cumulée (sRPE)', "Somme des charges de séance : durée (min) × RPE, en unités arbitraires (UA). Méthode subjective validée de suivi de charge, à interpréter avec votre entraîneur."]
+      kpiTrimp: ['Charge cumulée (sRPE)', "Somme des charges de séance : durée (min) × RPE, en unités arbitraires (UA). Méthode subjective validée de suivi de charge, à interpréter avec votre entraîneur."],
+      kpiStreak: ['Série de jours de suivi', "Où vous en êtes dans votre série : nombre de jours consécutifs avec un relevé, calculé sur les numéros de journée saisis (J1, J2, …). Un seul jour sans relevé remet la série à zéro — le bloc passe alors en « Série à reprendre » et indique le jour de reprise. La régularité quotidienne est le meilleur levier d'acclimatation : notez votre journée chaque matin, même brièvement."]
     };
 
     function initUx() {
