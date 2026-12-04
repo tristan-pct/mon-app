@@ -2145,6 +2145,7 @@
 
     let lastFocusedElement = null;
     function openSheet(id) {
+      endOnboarding(false);
       closeSheets();
       if (id === 'profileSheet') renderProfileSheetList();
       if (id === 'exportSheet') updateBackupReminder();
