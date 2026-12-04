@@ -1,4 +1,4 @@
-const CACHE_NAME = 'passeport-altitude-v10';
+const CACHE_NAME = 'passeport-altitude-v11';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.png'];
 
 self.addEventListener('install', event => {
@@ -20,7 +20,9 @@ self.addEventListener('fetch', event => {
   event.respondWith(
     fetch(event.request)
       .then(response => {
-        if (response && (response.status === 200 || response.type === 'opaque')) {
+        const cacheable = response && response.ok &&
+          (response.type === 'basic' || response.type === 'cors');
+        if (cacheable) {
           const clone = response.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
         }
