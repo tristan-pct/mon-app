@@ -1,12 +1,12 @@
 {
   "name": "Passeport Altitude Pro",
   "short_name": "Altitude Pro",
-  "description": "Suivi physiologique, hématologique et recalibrage des zones d'entraînement en hypoxie.",
+  "description": "Suivi de stage en altitude ou en hypoxie : bilan sanguin, zones recalibrées, journal matinal et dose hypoxique. Estimations de suivi, pas un dispositif médical.", 
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#060a13",
-  "theme_color": "#060a13",
+  "background_color": "#04070f",
+  "theme_color": "#04070f",
   "icons": [
     {
       "src": "icon-192.png",
