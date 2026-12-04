@@ -1050,7 +1050,9 @@
     /* Onboarding premier lancement */
     .onboard-backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 6, 18, 0.72); backdrop-filter: blur(6px); z-index: 1100; }
     .onboard-backdrop.open { display: block; }
-    .onboard-card {
+    .onboard-card { display: none; }
+    .onboard-card.open {
+      display: block;
       position: fixed; left: 16px; right: 16px; bottom: calc(24px + env(safe-area-inset-bottom));
       max-width: 480px; margin: 0 auto; background: var(--surface);
       border: 1px solid var(--border-strong); border-radius: var(--r-2xl);
@@ -2143,6 +2145,7 @@
 
     let lastFocusedElement = null;
     function openSheet(id) {
+      endOnboarding(false);
       closeSheets();
       if (id === 'profileSheet') renderProfileSheetList();
       if (id === 'exportSheet') updateBackupReminder();
@@ -3013,11 +3016,13 @@
 
     function startOnboarding() {
       document.getElementById('onboardBackdrop').classList.add('open');
+      document.getElementById('onboardCard').classList.add('open');
       showOnboardStep(0);
     }
 
     function endOnboarding(finished) {
       document.getElementById('onboardBackdrop').classList.remove('open');
+      document.getElementById('onboardCard').classList.remove('open');
       if (finished) {
         getCur().onboarded = true;
         saveDB();
