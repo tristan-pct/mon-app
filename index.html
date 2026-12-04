@@ -1167,6 +1167,22 @@
             </div>
           </div>
 
+          <div class="card" data-block="cardBioReadiness">
+            <h2>
+              <span class="h2-title">
+                <span class="h2-icon"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><defs><linearGradient id="igBio" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><circle cx="12" cy="12" r="9" fill="url(#igBio)"/><path d="M8.2 12.4l2.4 2.5 5.2-5.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                Préparation biologique & prescriptions usuelles
+              </span>
+              <span style="display:flex; align-items:center; gap:6px;">
+                <span id="bioBadge" class="badge badge-warn">0/6</span>
+                <button type="button" class="info-btn" onclick="openInfoSheet('bio')" aria-label="Explication : préparation biologique, méthode et limites">?</button>
+              </span>
+            </h2>
+            <div id="bioReadinessList"></div>
+            <div id="bioSuggestions"></div>
+            <p class="src-note" style="margin-top:10px;">Intervalles usuels indicatifs (Clénin et al. 2015) : les valeurs de ton laboratoire priment. Les prescriptions affichées sont des repères de la littérature dont la posologie s’adapte avec un professionnel de santé.</p>
+          </div>
+
           <div class="card" data-block="cardChecklist">
             <h2>
               <span class="h2-title">
@@ -1289,7 +1305,50 @@
           </h2>
           <p style="font-size:0.78rem; color:var(--text-secondary); margin:0 0 10px; line-height:1.5;">Repères calculés en pourcentage de votre référence en plaine. Ils ne sont pas recalibrés automatiquement en altitude.</p>
           <div id="zonesList"></div>
+          <details class="accordion">
+            <summary>Test terrain (ex. J2) — observation individuelle</summary>
+            <div class="acc-body">
+              <div class="grid-2">
+                <div class="field">
+                  <label>SpO₂ fin d’effort Z2 (%)</label>
+                  <input type="number" id="calSpo2" min="60" max="100" placeholder="Ex : 91" oninput="saveAndCompute()">
+                </div>
+                <div class="field" style="margin-bottom:0;">
+                  <label>Dérive FC (+bpm vs plaine)</label>
+                  <input type="number" id="calHrDrift" min="0" max="60" placeholder="Ex : 8" oninput="saveAndCompute()">
+                </div>
+              </div>
+              <div id="terrainTestOut" class="src-note" style="margin-top:8px;"></div>
+            </div>
+          </details>
+
+          <details class="accordion">
+            <summary>Ajustement manuel des zones (ton choix)</summary>
+            <div class="acc-body">
+              <label style="display:flex; align-items:center; gap:8px; font-size:0.78rem; color:var(--text-secondary); cursor:pointer;">
+                <input type="checkbox" id="applyZoneAdjust" style="width:16px; height:16px; accent-color:var(--accent);" onchange="saveAndCompute()">
+                Appliquer un ajustement personnel aux repères affichés
+              </label>
+              <div style="display:flex; align-items:center; gap:10px; margin-top:8px;">
+                <input type="range" id="zoneAdjustPct" min="0" max="20" step="0.5" value="0" style="flex:1;" oninput="saveAndCompute()">
+                <strong class="num" id="zoneAdjustOut" style="min-width:70px; text-align:right; color:var(--accent);">−0 %</strong>
+              </div>
+              <p class="src-note" style="margin-top:8px;">Aucun coefficient automatique : cet ajustement est ta décision (ou celle de ton coach), révisable à tout moment. Les repères de plaine restent affichés en référence.</p>
+            </div>
+          </details>
+
           <p class="src-note" style="margin-top:10px;">Origine : pourcentages classiques des zones d'entraînement (% PMA / % VMA). Limites : aucun coefficient générique de réduction en altitude n'est valide individuellement — ajustez sur le terrain (SpO₂, ressenti, allures réellement tenues) et considérez ces valeurs comme des repères, pas des prescriptions.</p>
+        </div>
+
+        <div class="card" data-block="cardAltAdvice">
+          <h2>
+            <span class="h2-title">
+              <span class="h2-icon"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><defs><linearGradient id="igMtn" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0369a1"/><stop offset="1" stop-color="#7dd3fc"/></linearGradient></defs><path d="M2.5 19.5L9 7.5l3.4 6.1L15.6 9l5.9 10.5z" fill="url(#igMtn)"/><circle cx="18.2" cy="5.2" r="2.2" fill="#fbbf24"/></svg></span>
+              Repères de protocoles par altitude
+            </span>
+          </h2>
+          <div id="altAdviceList"></div>
+          <p class="src-note" style="margin-top:10px;">Repères descriptifs d’usage courant dans la littérature (Imray et al. 2010) : ce ne sont ni des prescriptions ni des recommandations individuelles — le choix du site et du protocole se fait avec l’encadrement et, si besoin, un avis médical.</p>
         </div>
       </div>
     </div>
@@ -1735,17 +1794,17 @@
     const FIELDS = [
       'athleteName', 'sex', 'sport', 'refPerf', 'weight', 'rhrBase', 'lnRmssdBase',
       'ferritin', 'hb', 'cst', 'crp', 'retic', 'stfr',
-      'sleepAlt', 'trainAlt', 'fio2Norm'
+      'sleepAlt', 'trainAlt', 'fio2Norm', 'calSpo2', 'calHrDrift', 'zoneAdjustPct'
     ];
     const DEFAULT_BLOCK_ORDER = [
       'cardProfile', 'cardBlood', 'cardChecklist',
-      'cardHypoxia', 'cardSim', 'cardZones',
+      'cardHypoxia', 'cardSim', 'cardZones', 'cardAltAdvice',
       'cardJournal', 'cardChart',
-      'cardScore', 'cardDose', 'cardIndicators', 'cardRecommend', 'cardBadges', 'cardSurcomp'
+      'cardBioReadiness', 'cardScore', 'cardDose', 'cardIndicators', 'cardRecommend', 'cardBadges', 'cardSurcomp'
     ];
     const VIEW_PRESETS = {
       athlete: { order: [...DEFAULT_BLOCK_ORDER], hidden: ['cardSurcomp'], collapsed: [], customize: false, view: 'athlete' },
-      coach: { order: ['cardIndicators', 'cardScore', 'cardRecommend', 'cardBadges', 'cardDose', 'cardJournal', 'cardChart', 'cardBlood', 'cardZones', 'cardSim', 'cardHypoxia', 'cardProfile', 'cardChecklist', 'cardSurcomp'], hidden: [], collapsed: ['cardChecklist'], customize: false, view: 'coach' }
+      coach: { order: ['cardIndicators', 'cardScore', 'cardRecommend', 'cardBadges', 'cardDose', 'cardJournal', 'cardChart', 'cardBlood', 'cardBioReadiness', 'cardZones', 'cardAltAdvice', 'cardSim', 'cardHypoxia', 'cardProfile', 'cardChecklist', 'cardSurcomp'], hidden: [], collapsed: ['cardChecklist'], customize: false, view: 'coach' }
     };
     const CHECKLIST_ITEMS = [
       { id: 'c1', text: 'J-21 : bilan biologique complet planifié avec un professionnel de santé (ferritine, Hb, CST, CRP, réticulocytes, sTfR)' },
@@ -2708,6 +2767,12 @@
       const dec = sport === 'W' ? 0 : 1;
       lastComputedZones = [];
 
+      const adjustCk = document.getElementById('applyZoneAdjust');
+      const applyAdjust = !!(adjustCk && adjustCk.checked);
+      const off = Calc.personalZoneOffset(p.zoneAdjustPct, applyAdjust);
+      const offEl = document.getElementById('zoneAdjustOut');
+      if (offEl) offEl.textContent = '−' + off.toFixed(1).replace('.', ',') + ' %';
+
       const zonesList = document.getElementById('zonesList');
       if (zonesList) {
         if (!zones) {
@@ -2716,16 +2781,31 @@
           zonesList.innerHTML = zones.map(z => {
             const altStr = `${z.min.toFixed(dec)} – ${z.max.toFixed(dec)} ${unit}`;
             const paceStr = sport === 'kmh' ? `${formatPace(z.min)} – ${formatPace(z.max)}` : '';
-            lastComputedZones.push({ ...z, altStr, paceStr });
+            let adjStr = '';
+            let adjPace = '';
+            if (off > 0) {
+              const aMin = z.min * (1 - off / 100);
+              const aMax = z.max * (1 - off / 100);
+              adjStr = `${aMin.toFixed(dec)} – ${aMax.toFixed(dec)} ${unit}`;
+              adjPace = sport === 'kmh' ? `${formatPace(aMin)} – ${formatPace(aMax)}` : '';
+            }
+            lastComputedZones.push({ ...z, altStr, paceStr, adjStr, adjPace, off });
             return `<div class="zone-row ${z.code}">
               <div><div class="zone-name">${z.name}</div><div class="zone-desc">${z.desc}</div></div>
               <div class="zone-vals">
                 <div class="zone-alt">${altStr}</div>
                 ${paceStr ? `<div class="zone-pace">${paceStr}</div>` : ''}
+                ${off > 0 ? `<div class="zone-pace" style="color:var(--warn);">Ajusté (−${off.toFixed(1).replace('.', ',')} %) : ${adjStr}${adjPace ? ' • ' + adjPace : ''}</div>` : ''}
               </div>
             </div>`;
           }).join('');
         }
+      }
+
+      const terrainOut = document.getElementById('terrainTestOut');
+      if (terrainOut) {
+        const obs = Calc.terrainTestObservation(p);
+        terrainOut.textContent = obs ? obs.text : 'Renseigne au moins une valeur (SpO₂ d’effort ou dérive FC) pour afficher l’observation.';
       }
 
       const logs = (p.logs || []).filter(l => l.demo !== true);
@@ -2828,6 +2908,8 @@
       renderScore();
       renderRecommendations();
       renderBadges();
+      renderBioReadiness();
+      renderAltAdvice();
       populateStageNotes();
     }
 
@@ -3067,6 +3149,14 @@
     const CAT_LABELS = { preparation: 'Préparation', observed: 'Observation', training: 'Entraînement', health: 'Santé — en discuter' };
 
     const INFO_SHEETS = {
+      bio: {
+        title: 'Préparation biologique — méthode et limites',
+        definition: 'Complétion du bilan sanguin (6 marqueurs) et position de chaque valeur par rapport à des intervalles usuels indicatifs selon le sexe.',
+        unit: 'Unités par marqueur : ferritine ng/mL, Hb g/dL, CST %, CRP mg/L, réticulocytes %, sTfR mg/L.',
+        method: 'Valeurs saisies manuellement depuis les résultats de laboratoire. Intervalles usuels d\u2019après Clénin et al. 2015. Prescriptions affichées (fer, vitamine C) : repères de la littérature — pour un déficit confirmé, 50–100 mg de fer élémentaire à jeun un jour sur deux avec vitamine C ; en soutien pré-stage, 40–60 mg de bisglycinate dès J-14.',
+        limits: 'Les intervalles de ton laboratoire priment. Aucune valeur manquante n\u2019est inventée. Une valeur hors intervalle usuel n\u2019est pas un diagnostic : l\u2019interprétation et la posologie relèvent d\u2019un professionnel de santé.',
+        source: 'Clénin G et al. Swiss Med Wkly. 2015;145:w14196, DOI 10.4414/smw.2015.14196'
+      },
       spo2: {
         title: 'SpO₂ — saturation en oxygène',
         definition: 'Pourcentage de l\u2019hémoglobine liée à l\u2019oxygène, mesurée au doigt (oxymètre).',
@@ -3333,6 +3423,61 @@
       if (navigator.clipboard) {
         navigator.clipboard.writeText(text).then(() => showToast('Résumé copié — choisis où le partager'));
       }
+    }
+
+    function renderBioReadiness() {
+      const p = getCur();
+      const list = document.getElementById('bioReadinessList');
+      const sugBox = document.getElementById('bioSuggestions');
+      const badge = document.getElementById('bioBadge');
+      if (!list) return;
+      const r = Calc.computeBioReadiness(p);
+      if (badge) {
+        badge.className = 'badge ' + (r.complete ? 'badge-ok' : 'badge-warn');
+        badge.textContent = r.complete ? 'Bilan complet' : (r.presentCount + '/6');
+      }
+      const sexKey = p.sex === 'F' ? 'F' : 'M';
+      const rows = Calc.BIO_MARKERS.map(m => {
+        const raw = p[m.key];
+        const has = raw !== undefined && raw !== null && raw !== '' && Number.isFinite(Number(raw));
+        const num = has ? Number(raw) : null;
+        const range = m.ranges[sexKey];
+        const flagged = has && (num < range[0] || num > range[1]);
+        const state = !has
+          ? '<span class="missing-chip">à compléter (résultat de laboratoire réel)</span>'
+          : (flagged ? '<span class="badge badge-warn">hors intervalle usuel — à discuter</span>' : '<span class="badge badge-ok">dans l\u2019intervalle usuel</span>');
+        return `<div class="rec-item ${flagged ? 'cat-health' : ''}">
+          <h3>${escapeHtml(m.label)} ${has ? `<span class="num" style="color:var(--accent);">${num} ${escapeHtml(m.unit)}</span>` : ''}</h3>
+          <p>Intervalle usuel indicatif (${sexKey}) : ${range[0]}–${range[1]} ${escapeHtml(m.unit)} — ${escapeHtml(m.note)}</p>
+          <p style="margin-top:4px;">${state}</p>
+        </div>`;
+      }).join('');
+      list.innerHTML = `<p class="hint" style="margin:0 0 8px;">${escapeHtml(r.summary)}</p>` + rows
+        + (r.crpNote ? `<div class="rec-item cat-health" style="margin-top:8px;"><h3>À noter — inflammation</h3><p>${escapeHtml(r.crpNote)}</p></div>` : '');
+      if (sugBox) {
+        sugBox.innerHTML = r.suggestions.length === 0 ? '' :
+          '<div style="margin-top:10px; font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--muted);">Prescriptions usuelles (repères de la littérature)</div>' +
+          r.suggestions.map(s => `
+            <div class="rec-item cat-health" style="margin-top:6px;">
+              <h3>${escapeHtml(s.title)}</h3>
+              <p>${escapeHtml(s.text)}</p>
+              <p class="src-note" style="margin-top:6px;">Source : ${escapeHtml(s.source)} — la posologie définitive se décide avec un professionnel de santé.</p>
+            </div>`).join('');
+      }
+    }
+
+    function renderAltAdvice() {
+      const p = getCur();
+      const box = document.getElementById('altAdviceList');
+      if (!box) return;
+      const current = Calc.altitudeProtocol(p.sleepAlt);
+      box.innerHTML = Calc.ALTITUDE_PROTOCOLS.map(b => {
+        const active = current && current.min === b.min;
+        return `<div class="rec-item ${active ? 'cat-training' : ''}">
+          <h3>${b.min}–${b.max} m — ${escapeHtml(b.name)}${active ? ' <span class="badge badge-accent">ton réglage actuel</span>' : ''}</h3>
+          <p>${escapeHtml(b.desc)}</p>
+        </div>`;
+      }).join('');
     }
 
     window.addEventListener('DOMContentLoaded', () => {
