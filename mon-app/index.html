@@ -3,54 +3,65 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#070d19">
   <title>Passeport Altitude Pro</title>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon.png">
   <style>
     :root, [data-theme="dark"] {
-      --bg: #0b1120;
-      --card: #162032;
-      --glass: rgba(15, 23, 42, 0.82);
-      --input-bg: #0b1120;
-      --border: #2a3950;
+      --bg: #070d19;
+      --bg-accent: radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.12), transparent 45%),
+                   radial-gradient(circle at 85% 10%, rgba(16, 185, 129, 0.08), transparent 40%);
+      --card: #111b2e;
+      --card-grad: linear-gradient(165deg, #16233b 0%, #0f1829 100%);
+      --glass: rgba(7, 13, 25, 0.84);
+      --input-bg: #09101f;
+      --border: #23334d;
+      --border-light: rgba(56, 189, 248, 0.22);
       --text: #f8fafc;
       --muted: #94a3b8;
       --primary: #38bdf8;
+      --secondary: #818cf8;
       --primary-soft: rgba(56, 189, 248, 0.14);
-      --ok: #22c55e;
+      --ok: #10b981;
       --warn: #f59e0b;
-      --danger: #ef4444;
-      --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      --danger: #f43f5e;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
     }
     [data-theme="sun"] {
-      --bg: #f1f5f9;
+      --bg: #eef4fa;
+      --bg-accent: radial-gradient(circle at 15% 0%, rgba(2, 132, 199, 0.12), transparent 45%),
+                   radial-gradient(circle at 85% 10%, rgba(16, 185, 129, 0.08), transparent 40%);
       --card: #ffffff;
-      --glass: rgba(255, 255, 255, 0.88);
-      --input-bg: #f8fafc;
+      --card-grad: linear-gradient(165deg, #ffffff 0%, #f8fbff 100%);
+      --glass: rgba(255, 255, 255, 0.9);
+      --input-bg: #f1f6fc;
       --border: #cbd5e1;
+      --border-light: rgba(2, 132, 199, 0.25);
       --text: #0f172a;
       --muted: #475569;
       --primary: #0284c7;
+      --secondary: #4f46e5;
       --primary-soft: rgba(2, 132, 199, 0.12);
-      --ok: #16a34a;
+      --ok: #059669;
       --warn: #d97706;
-      --danger: #dc2626;
-      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --danger: #e11d48;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       margin: 0;
-      padding: 0 0 96px 0;
-      background: var(--bg);
+      padding: 0 0 98px 0;
+      background-color: var(--bg);
+      background-image: var(--bg-accent);
+      background-attachment: fixed;
       color: var(--text);
-      transition: background 0.25s ease, color 0.25s ease;
+      transition: background-color 0.25s ease, color 0.25s ease;
       overflow-x: hidden;
     }
 
-    /* Chiffres à chasse fixe */
     .num, .kpi-val, .header-score-val, .circle-score span, .zone-alt, .zone-pace, .stepper input {
       font-variant-numeric: tabular-nums;
     }
@@ -64,11 +75,11 @@
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--primary);
-      padding: 9px 16px;
+      padding: 9px 18px;
       border-radius: 999px;
       font-size: 0.8rem;
       font-weight: 700;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
       z-index: 1200;
       transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
@@ -76,11 +87,11 @@
     }
     .toast.show { transform: translate(-50%, 14px); }
 
-    /* Header Glassmorphism */
+    /* Header & Logo */
     header {
       background: var(--glass);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       padding: 11px 16px;
       border-bottom: 1px solid var(--border);
       position: sticky;
@@ -88,7 +99,24 @@
       z-index: 100;
     }
     .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    header h1 { margin: 0; font-size: 1.02rem; font-weight: 800; letter-spacing: -0.2px; display: flex; align-items: center; gap: 6px; }
+    .brand-box { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.28);
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      background: linear-gradient(90deg, var(--text) 20%, var(--primary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-sub { font-size: 0.67rem; color: var(--muted); font-weight: 600; letter-spacing: 0.3px; }
     .header-actions { display: flex; align-items: center; gap: 6px; }
 
     .header-score-container {
@@ -96,14 +124,15 @@
       flex-direction: column;
       align-items: center;
       background: var(--input-bg);
-      padding: 4px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      padding: 4px 11px;
+      border-radius: 11px;
+      border: 1px solid var(--border-light);
       min-width: 72px;
       cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
     }
-    .header-score-val { font-size: 1.18rem; font-weight: 800; line-height: 1.1; }
-    .header-score-label { font-size: 0.54rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
+    .header-score-val { font-size: 1.18rem; font-weight: 900; line-height: 1.1; }
+    .header-score-label { font-size: 0.54rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
 
     .header-subbar { display: flex; gap: 8px; margin-top: 9px; align-items: center; }
     .profile-pill {
@@ -116,20 +145,21 @@
       color: var(--text);
       padding: 7px 12px;
       border-radius: 10px;
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
     }
     .quick-field-btn {
-      background: var(--primary-soft);
-      border: 1px solid var(--primary);
-      color: var(--primary);
-      padding: 7px 12px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border: none;
+      color: #ffffff;
+      padding: 8px 13px;
       border-radius: 10px;
-      font-size: 0.8rem;
-      font-weight: 700;
+      font-size: 0.79rem;
+      font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.25);
     }
     .icon-btn {
       background: var(--input-bg);
@@ -151,23 +181,58 @@
     }
 
     .card {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 15px;
+      background: var(--card-grad);
+      border-radius: 18px;
+      padding: 16px;
       margin-bottom: 14px;
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 16px;
+      right: 16px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-light), transparent);
     }
     .card h2 {
       margin: 0 0 12px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: var(--primary);
       text-transform: uppercase;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.7px;
+      font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+    }
+    .h2-title { display: flex; align-items: center; gap: 7px; }
+
+    /* Bannière visuelle Athlète */
+    .sport-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(129, 140, 248, 0.12));
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+    .sport-hero-art {
+      width: 64px;
+      height: 52px;
+      flex-shrink: 0;
+      background: var(--input-bg);
+      border-radius: 12px;
+      padding: 6px;
+      border: 1px solid var(--border);
     }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -177,22 +242,26 @@
     input, select {
       width: 100%;
       padding: 9px 10px;
-      border-radius: 9px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--input-bg);
       color: var(--text);
       font-size: 0.88rem;
-      transition: border-color 0.2s;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
-    input:focus, select:focus { outline: none; border-color: var(--primary); }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
     input[type="range"] { padding: 0; accent-color: var(--primary); cursor: pointer; }
 
-    /* Accordéons (Affichage progressif) */
+    /* Accordéons */
     details.accordion {
       background: var(--input-bg);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
+      border-radius: 11px;
+      padding: 9px 11px;
       margin-top: 8px;
     }
     details.accordion summary {
@@ -210,114 +279,138 @@
     details.accordion[open] summary::after { transform: rotate(180deg); }
     details.accordion .acc-body { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
 
-    /* Stepper tactile -/+ */
+    /* Stepper tactile */
     .stepper { display: flex; align-items: center; gap: 4px; }
     .stepper button {
       width: 32px;
       height: 36px;
-      border-radius: 8px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--input-bg);
-      color: var(--text);
+      color: var(--primary);
       font-weight: 800;
       font-size: 1rem;
       cursor: pointer;
       flex-shrink: 0;
     }
-    .stepper button:active { background: var(--primary); color: #0f172a; }
+    .stepper button:active { background: var(--primary); color: #070d19; }
     .stepper input { text-align: center; padding: 8px 2px; font-weight: 700; }
 
     /* Sélecteur RPE visuel */
     .rpe-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-top: 4px; }
     .rpe-btn {
       padding: 8px 0;
-      border-radius: 7px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--input-bg);
       color: var(--text);
       font-size: 0.78rem;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       transition: transform 0.12s;
     }
-    .rpe-btn.active { border-color: transparent; color: #ffffff; transform: scale(1.06); }
+    .rpe-btn.active { border-color: transparent; color: #ffffff; transform: scale(1.07); }
 
     .btn {
       width: 100%;
-      padding: 11px;
-      border-radius: 10px;
+      padding: 12px;
+      border-radius: 11px;
       border: none;
-      background: var(--primary);
+      background: linear-gradient(135deg, var(--primary), #0ea5e9);
       color: #ffffff;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 0.88rem;
       cursor: pointer;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.25);
     }
-    [data-theme="dark"] .btn { color: #0f172a; }
-    .btn-secondary { background: var(--input-bg); color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: rgba(239, 68, 68, 0.14); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.4); }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 0.73rem; padding: 5px 9px; border-radius: 7px; cursor: pointer; }
+    [data-theme="dark"] .btn { color: #070d19; }
+    .btn-secondary { background: var(--input-bg); color: var(--text); border: 1px solid var(--border); box-shadow: none; }
+    .btn-danger { background: rgba(244, 63, 94, 0.14); color: var(--danger); border: 1px solid rgba(244, 63, 94, 0.4); box-shadow: none; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 0.73rem; padding: 5px 9px; border-radius: 8px; cursor: pointer; }
 
     /* Presets altitudes */
     .preset-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
     .preset-btn {
-      padding: 7px 4px;
-      border-radius: 9px;
+      padding: 8px 4px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--input-bg);
       color: var(--text);
       font-size: 0.69rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       text-align: center;
       line-height: 1.25;
+      transition: border-color 0.2s, transform 0.1s;
     }
+    .preset-btn:active { transform: scale(0.96); border-color: var(--primary); }
     .preset-btn span { display: block; color: var(--primary); font-weight: 800; font-size: 0.74rem; }
 
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.67rem; font-weight: 700; text-transform: uppercase; }
-    .badge-ok { background: rgba(34,197,94,0.16); color: var(--ok); border: 1px solid rgba(34,197,94,0.35); }
-    .badge-warn { background: rgba(245,158,11,0.16); color: var(--warn); border: 1px solid rgba(245,158,11,0.35); }
-    .badge-danger { background: rgba(239,68,68,0.16); color: var(--danger); border: 1px solid rgba(239,68,68,0.35); }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.67rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px; }
+    .badge-ok { background: rgba(16, 185, 129, 0.16); color: var(--ok); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-warn { background: rgba(245, 158, 11, 0.16); color: var(--warn); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-danger { background: rgba(244, 63, 94, 0.16); color: var(--danger); border: 1px solid rgba(244, 63, 94, 0.35); }
 
-    .gauge-bar { height: 8px; background: var(--input-bg); border-radius: 999px; overflow: hidden; margin: 8px 0; border: 1px solid var(--border); }
-    .gauge-fill { height: 100%; transition: width 0.35s ease, background-color 0.3s; }
+    .gauge-bar { height: 9px; background: var(--input-bg); border-radius: 999px; overflow: hidden; margin: 8px 0; border: 1px solid var(--border); }
+    .gauge-fill { height: 100%; transition: width 0.4s ease, background-color 0.3s; border-radius: 999px; }
 
     /* Aptitude Banner */
     .aptitude-banner {
       display: flex;
       align-items: center;
-      gap: 14px;
-      background: var(--card);
-      border-radius: 16px;
-      padding: 15px;
+      gap: 15px;
+      background: var(--card-grad);
+      border-radius: 18px;
+      padding: 16px;
       margin-bottom: 14px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-light);
       box-shadow: var(--shadow);
     }
-    .circle-score { position: relative; width: 72px; height: 72px; border-radius: 50%; background: conic-gradient(var(--score-color, var(--ok)) calc(var(--score-pct, 0) * 1%), var(--input-bg) 0); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .circle-score::after { content: ""; position: absolute; width: 58px; height: 58px; border-radius: 50%; background: var(--card); }
-    .circle-score span { position: relative; z-index: 2; font-size: 1.25rem; font-weight: 800; }
+    .circle-score {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: conic-gradient(var(--score-color, var(--ok)) calc(var(--score-pct, 0) * 1%), var(--input-bg) 0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+    }
+    .circle-score::after { content: ""; position: absolute; width: 62px; height: 62px; border-radius: 50%; background: var(--card); }
+    .circle-score span { position: relative; z-index: 2; font-size: 1.32rem; font-weight: 900; }
 
     /* Phases & Zones */
     .phase-pills { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 10px; }
-    .phase-btn { padding: 8px 4px; border-radius: 9px; border: 1px solid var(--border); background: var(--input-bg); color: var(--muted); font-size: 0.73rem; font-weight: 600; cursor: pointer; text-align: center; }
+    .phase-btn { padding: 8px 4px; border-radius: 9px; border: 1px solid var(--border); background: var(--input-bg); color: var(--muted); font-size: 0.73rem; font-weight: 700; cursor: pointer; text-align: center; }
     .phase-btn.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
 
-    .zone-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--input-bg); margin-bottom: 8px; border: 1px solid var(--border); border-left: 4px solid var(--primary); }
+    .zone-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: var(--input-bg);
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--primary);
+    }
     .zone-row.z1 { border-left-color: #94a3b8; }
-    .zone-row.z2 { border-left-color: #22c55e; }
+    .zone-row.z2 { border-left-color: #10b981; }
     .zone-row.z3 { border-left-color: #eab308; }
     .zone-row.z4 { border-left-color: #f97316; }
-    .zone-row.z5 { border-left-color: #ef4444; }
-    .zone-name { font-weight: 700; font-size: 0.85rem; }
+    .zone-row.z5 { border-left-color: #f43f5e; }
+    .zone-name { font-weight: 800; font-size: 0.85rem; }
     .zone-desc { font-size: 0.71rem; color: var(--muted); }
     .zone-vals { text-align: right; }
-    .zone-alt { font-weight: 800; color: var(--primary); font-size: 0.92rem; }
-    .zone-pace { font-size: 0.74rem; font-weight: 600; }
+    .zone-alt { font-weight: 900; color: var(--primary); font-size: 0.94rem; }
+    .zone-pace { font-size: 0.75rem; font-weight: 700; color: var(--ok); }
     .zone-plain { font-size: 0.69rem; color: var(--muted); text-decoration: line-through; }
 
     /* Checklist & Empty State */
-    .check-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; background: var(--input-bg); border-radius: 9px; margin-bottom: 6px; border: 1px solid var(--border); cursor: pointer; font-size: 0.79rem; }
+    .check-item { display: flex; align-items: center; gap: 10px; padding: 9px 11px; background: var(--input-bg); border-radius: 10px; margin-bottom: 6px; border: 1px solid var(--border); cursor: pointer; font-size: 0.79rem; }
     .check-item input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--ok); margin: 0; flex-shrink: 0; }
     .check-item.done span { text-decoration: line-through; color: var(--muted); }
 
@@ -325,32 +418,31 @@
       text-align: center;
       padding: 20px 14px;
       background: var(--input-bg);
-      border-radius: 12px;
-      border: 1px dashed var(--border);
+      border-radius: 14px;
+      border: 1px dashed var(--border-light);
     }
-    .empty-state-icon { font-size: 2rem; margin-bottom: 6px; }
-    .empty-state p { font-size: 0.78rem; color: var(--muted); margin: 0 0 12px; line-height: 1.4; }
+    .empty-state p { font-size: 0.78rem; color: var(--muted); margin: 8px 0 12px; line-height: 1.45; }
 
-    .rec-item { background: var(--input-bg); padding: 11px 12px; border-radius: 10px; margin-bottom: 9px; border: 1px solid var(--border); border-left: 4px solid var(--primary); }
+    .rec-item { background: var(--input-bg); padding: 11px 12px; border-radius: 11px; margin-bottom: 9px; border: 1px solid var(--border); border-left: 4px solid var(--primary); }
     .rec-item h3 { margin: 0 0 4px; font-size: 0.84rem; }
     .rec-item p { margin: 0; font-size: 0.77rem; color: var(--muted); line-height: 1.45; }
 
-    .kpi-box { background: var(--input-bg); padding: 9px 6px; border-radius: 10px; text-align: center; border: 1px solid var(--border); }
-    .kpi-val { font-size: 1.05rem; font-weight: 800; color: var(--primary); }
-    .kpi-lbl { font-size: 0.62rem; color: var(--muted); margin-top: 2px; text-transform: uppercase; }
+    .kpi-box { background: var(--input-bg); padding: 10px 6px; border-radius: 11px; text-align: center; border: 1px solid var(--border); }
+    .kpi-val { font-size: 1.08rem; font-weight: 900; color: var(--primary); }
+    .kpi-lbl { font-size: 0.62rem; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.3px; }
 
-    .log-item { display: flex; justify-content: space-between; align-items: center; background: var(--input-bg); padding: 9px 11px; border-radius: 9px; margin-bottom: 6px; font-size: 0.76rem; border: 1px solid var(--border); }
-    .chart-box { background: var(--input-bg); border-radius: 11px; padding: 10px; border: 1px solid var(--border); margin-bottom: 10px; }
+    .log-item { display: flex; justify-content: space-between; align-items: center; background: var(--input-bg); padding: 9px 11px; border-radius: 10px; margin-bottom: 6px; font-size: 0.76rem; border: 1px solid var(--border); }
+    .chart-box { background: var(--input-bg); border-radius: 12px; padding: 10px; border: 1px solid var(--border); margin-bottom: 10px; }
     .chart-legend { display: flex; justify-content: center; gap: 12px; font-size: 0.68rem; color: var(--muted); margin-top: 6px; flex-wrap: wrap; }
     .chart-tooltip { margin-top: 8px; padding: 7px 10px; border-radius: 8px; background: var(--card); border: 1px solid var(--border); font-size: 0.74rem; text-align: center; }
 
-    /* Bottom Sheets (Tiroirs coulissants) */
+    /* Bottom Sheets */
     .sheet-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(3px);
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
       z-index: 900;
     }
     .sheet-backdrop.open { display: block; }
@@ -362,24 +454,24 @@
       max-width: 660px;
       margin: 0 auto;
       background: var(--card);
-      border-top: 1px solid var(--border);
-      border-radius: 20px 20px 0 0;
+      border-top: 1px solid var(--border-light);
+      border-radius: 22px 22px 0 0;
       padding: 12px 18px 28px;
       z-index: 950;
       transform: translateY(105%);
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 -12px 35px rgba(0, 0, 0, 0.45);
       max-height: 82vh;
       overflow-y: auto;
     }
     .bottom-sheet.open { transform: translateY(0); }
-    .sheet-handle { width: 38px; height: 4px; background: var(--border); border-radius: 999px; margin: 0 auto 14px; }
+    .sheet-handle { width: 40px; height: 4px; background: var(--border); border-radius: 999px; margin: 0 auto 14px; }
     .profile-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 12px;
-      border-radius: 10px;
+      padding: 11px 13px;
+      border-radius: 11px;
       background: var(--input-bg);
       border: 1px solid var(--border);
       margin-bottom: 8px;
@@ -399,9 +491,9 @@
     }
     .field-overlay.open { display: block; }
     .field-zone-big {
-      padding: 14px 16px;
+      padding: 15px 16px;
       border-radius: 14px;
-      background: var(--card);
+      background: var(--card-grad);
       border: 1px solid var(--border);
       border-left-width: 8px;
       margin-bottom: 12px;
@@ -410,15 +502,15 @@
       align-items: center;
     }
 
-    /* Navigation Basse Glassmorphism + Indicateur Coulissant */
+    /* Navigation Basse Glassmorphism */
     nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
       background: var(--glass);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border-top: 1px solid var(--border);
       display: flex;
       padding: 6px 0 10px 0;
@@ -430,13 +522,13 @@
       left: 0;
       width: 25%;
       height: 3px;
-      background: var(--primary);
+      background: linear-gradient(90deg, var(--primary), var(--ok));
       border-radius: 0 0 4px 4px;
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    nav button { background: none; border: none; color: var(--muted); font-size: 0.69rem; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding: 4px 6px; flex: 1; transition: color 0.2s; }
-    nav button.active { color: var(--primary); font-weight: 700; }
-    nav span.icon { font-size: 1.15rem; }
+    nav button { background: none; border: none; color: var(--muted); font-size: 0.69rem; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 6px; flex: 1; transition: color 0.2s; }
+    nav button.active { color: var(--primary); font-weight: 800; }
+    nav button svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
     @media print {
       body { background: #ffffff; color: #0f172a; padding: 0; }
@@ -451,7 +543,32 @@
 
   <header>
     <div class="header-top">
-      <h1>🏔️ Passeport Altitude</h1>
+      <div class="brand-box">
+        <!-- Logo Vectoriel Officiel Passeport Altitude -->
+        <svg class="brand-logo" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="logoBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0f2547"/>
+              <stop offset="100%" stop-color="#071021"/>
+            </linearGradient>
+            <linearGradient id="peakGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e0f2fe"/>
+              <stop offset="50%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#0284c7"/>
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" rx="12" fill="url(#logoBg)" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.5"/>
+          <circle cx="38" cy="10" r="3" fill="#10b981"/>
+          <polygon points="8,36 18,19 25,28 31,14 40,36" fill="url(#peakGrad)" opacity="0.9"/>
+          <polygon points="31,14 28,21 31,20 34,21" fill="#ffffff"/>
+          <polygon points="18,19 15.5,24 18,23 20.5,24" fill="#ffffff"/>
+          <polyline points="5,31 15,31 18,24 22,38 26,20 30,34 33,31 43,31" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <h1 class="brand-title">Passeport Altitude</h1>
+          <div class="brand-sub">PHYSIOLOGIE & HYPOXIE PRO</div>
+        </div>
+      </div>
       <div class="header-actions">
         <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Mode Soleil / Nuit">☀️</button>
         <button class="icon-btn" onclick="openSheet('exportSheet')" title="Partager & Exporter">📤</button>
@@ -464,7 +581,7 @@
     <div class="header-subbar">
       <button class="profile-pill" onclick="openSheet('profileSheet')">
         <span>👤 <span id="currentProfileName">Tristan P.</span></span>
-        <span style="color:var(--muted); font-size:0.75rem;">Profils ▾</span>
+        <span style="color:var(--primary); font-size:0.75rem;">Dossiers ▾</span>
       </button>
       <button class="quick-field-btn" onclick="openFieldMode()">⚡ Vue Séance</button>
     </div>
@@ -474,7 +591,23 @@
     <!-- ONGLET 1 : PASSEPORT, BIOLOGIE & CHECKLIST -->
     <div id="tab-profil" class="tab-content active">
       <div class="card">
-        <h2>Identité & Références Plaine</h2>
+        <h2>
+          <span class="h2-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Identité & Profil Aérobie
+          </span>
+        </h2>
+
+        <!-- Carte visuelle dynamique Cyclisme / Course à pied -->
+        <div class="sport-hero">
+          <div id="sportHeroArt" class="sport-hero-art"></div>
+          <div style="flex:1;">
+            <div style="font-weight:800; font-size:0.88rem;" id="heroAthleteTitle">Tristan P.</div>
+            <div id="aeroLevelBadge" style="font-size:0.74rem; color:var(--primary); font-weight:700; margin-top:2px;"></div>
+            <div id="heroBaseConsts" style="font-size:0.7rem; color:var(--muted); margin-top:2px;"></div>
+          </div>
+        </div>
+
         <div class="grid-2">
           <div class="field">
             <label>Nom / Prénom</label>
@@ -515,11 +648,15 @@
             <input type="number" step="0.1" id="hrvBase" value="4.4" oninput="saveAndCompute()">
           </div>
         </div>
-        <div id="aeroLevelBadge" style="font-size:0.74rem; color:var(--muted); margin-top:8px;"></div>
       </div>
 
       <div class="card">
-        <h2>Bilan Sanguin Pré-Stage (J-21 à J-14)</h2>
+        <h2>
+          <span class="h2-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2.2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            Bilan Sanguin Pré-Stage (J-21 à J-14)
+          </span>
+        </h2>
         <div class="grid-2">
           <div class="field">
             <label>Ferritine (ng/mL)</label>
@@ -557,7 +694,12 @@
       </div>
 
       <div class="card">
-        <h2>Checklist Préparation Stage</h2>
+        <h2>
+          <span class="h2-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Checklist Préparation Stage
+          </span>
+        </h2>
         <div id="checklistContainer"></div>
       </div>
     </div>
@@ -565,7 +707,12 @@
     <!-- ONGLET 2 : PROFIL ALTITUDE, CALIBRATION J2 & ZONES -->
     <div id="tab-zones" class="tab-content">
       <div class="card">
-        <h2>Sites Références & Profil PiO2</h2>
+        <h2>
+          <span class="h2-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
+            Sites Références & Profil PiO2
+          </span>
+        </h2>
         <div class="preset-row">
           <button class="preset-btn" onclick="applyPreset(1150, 1150)">Prémanon<span>1150 m</span></button>
           <button class="preset-btn" onclick="applyPreset(1850, 1850)">Font-Romeu<span>1850 m</span></button>
@@ -574,7 +721,7 @@
         </div>
 
         <div class="chart-box" style="padding:8px;">
-          <svg id="mountainSvg" viewBox="0 0 320 102" style="width:100%; height:102px; display:block;"></svg>
+          <svg id="mountainSvg" viewBox="0 0 320 112" style="width:100%; height:112px; display:block;"></svg>
           <div id="pio2Readout" class="num" style="text-align:center; font-size:0.73rem; font-weight:700; color:var(--primary); margin-top:4px;"></div>
         </div>
 
@@ -597,7 +744,10 @@
 
       <div class="card">
         <h2>
-          <span>Test Calibration Terrain (J2)</span>
+          <span class="h2-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Test Calibration Terrain (J2)
+          </span>
           <label style="display:flex; align-items:center; gap:5px; margin:0; cursor:pointer; color:var(--text);">
             <input type="checkbox" id="calActive" style="width:16px; height:16px;" onchange="saveAndCompute()"> Activer
           </label>
@@ -617,7 +767,12 @@
       </div>
 
       <div class="card">
-        <h2>Zones Recalibrées par Phase</h2>
+        <h2>
+          <span class="h2-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Zones Recalibrées par Phase
+          </span>
+        </h2>
         <div class="phase-pills">
           <button class="phase-btn active" id="phase-1" onclick="setPhase(1)">J1–J5 (Aigu)</button>
           <button class="phase-btn" id="phase-2" onclick="setPhase(2)">J6–J12 (Trans.)</button>
@@ -631,7 +786,12 @@
     <!-- ONGLET 3 : SUIVI QUOTIDIEN, LAKE LOUISE & GRAPHIQUE TACTILE -->
     <div id="tab-suivi" class="tab-content">
       <div class="card">
-        <h2>Relevé Matinal & Exposition Hypoxique</h2>
+        <h2>
+          <span class="h2-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            Relevé Matinal & Exposition
+          </span>
+        </h2>
         <div class="grid-3">
           <div class="field">
             <label>Jour Stage</label>
@@ -714,20 +874,35 @@
       </div>
 
       <div class="card">
-        <h2>Courbe Tactile d'Acclimatation</h2>
+        <h2>
+          <span class="h2-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            Courbe Tactile d'Acclimatation
+          </span>
+        </h2>
+
         <div id="emptyLogsState" class="empty-state">
-          <div class="empty-state-icon">📈</div>
-          <p>Aucune journée enregistrée pour ce profil. Saisissez votre premier relevé matinal ou testez le rendu avec un stage simulé.</p>
+          <!-- Illustration SVG État Vide -->
+          <svg width="120" height="58" viewBox="0 0 120 58" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="88" cy="16" r="9" fill="#f59e0b" opacity="0.25"/>
+            <circle cx="88" cy="16" r="5" fill="#f59e0b"/>
+            <polygon points="10,50 38,20 58,38 76,16 110,50" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="1.8"/>
+            <polyline points="14,42 36,38 56,30 78,25 104,20" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="56" cy="30" r="3" fill="#10b981"/>
+            <circle cx="78" cy="25" r="3" fill="#10b981"/>
+            <circle cx="104" cy="20" r="3.5" fill="#38bdf8"/>
+          </svg>
+          <p>Aucune journée enregistrée pour ce profil. Saisissez votre premier relevé matinal ou visualisez un stage type sur 7 jours.</p>
           <button class="btn btn-secondary" style="width:auto; padding:8px 14px;" onclick="loadSampleStage()">✨ Charger un exemple de stage (7 jours)</button>
         </div>
 
         <div id="filledLogsState" style="display:none;">
           <div class="chart-box">
-            <svg id="acclimChart" viewBox="0 0 320 135" style="width:100%; height:135px; display:block;"></svg>
+            <svg id="acclimChart" viewBox="0 0 320 138" style="width:100%; height:138px; display:block;"></svg>
             <div class="chart-legend">
               <span style="color:#38bdf8;">● SpO2 (%)</span>
               <span style="color:#f59e0b;">● FC Repos</span>
-              <span style="color:#22c55e;">--- FCR Plaine</span>
+              <span style="color:#10b981;">--- FCR Plaine</span>
               <span style="color:#94a3b8;">▮ sRPE</span>
             </div>
             <div class="chart-tooltip" id="chartTooltip">Touchez un point du graphique pour inspecter la journée.</div>
@@ -748,31 +923,42 @@
           <span id="aptitudeScore">82%</span>
         </div>
         <div style="flex:1;">
-          <div style="font-size:0.68rem; text-transform:uppercase; font-weight:700; color:var(--muted);">Indice Global d'Aptitude</div>
-          <div style="font-size:1.05rem; font-weight:800; margin-top:2px;" id="aptitudeLabel">Aptitude Excellente</div>
-          <div style="font-size:0.75rem; color:var(--muted); margin-top:3px;" id="aptitudeSub">Prêt pour le protocole hypoxique.</div>
+          <div style="font-size:0.68rem; text-transform:uppercase; font-weight:800; color:var(--primary); letter-spacing:0.5px;">Indice Global d'Aptitude</div>
+          <div style="font-size:1.08rem; font-weight:900; margin-top:2px;" id="aptitudeLabel">Aptitude Excellente</div>
+          <div style="font-size:0.75rem; color:var(--muted); margin-top:3px; line-height:1.35;" id="aptitudeSub">Prêt pour le protocole hypoxique.</div>
         </div>
       </div>
 
       <div class="card">
         <h2>
-          <span>Dose Hypoxique (Garvican-Lewis)</span>
+          <span class="h2-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            Dose Hypoxique (Garvican-Lewis)
+          </span>
           <span class="badge badge-ok num" id="kmhBadge">0 km·h</span>
         </h2>
         <div class="gauge-bar">
-          <div id="kmhGauge" class="gauge-fill" style="width:0%; background:var(--primary);"></div>
+          <div id="kmhGauge" class="gauge-fill" style="width:0%; background:linear-gradient(90deg, var(--primary), var(--ok));"></div>
         </div>
         <p id="kmhSummary" style="font-size:0.77rem; color:var(--muted); margin:6px 0 0; line-height:1.4;"></p>
       </div>
 
       <div class="card">
-        <h2>Altitude Cible Recommandée</h2>
-        <div id="altAdviceBox" style="background:var(--input-bg); padding:11px; border-radius:10px; border:1px solid var(--border); border-left:4px solid var(--primary); font-size:0.79rem; line-height:1.45;"></div>
+        <h2>
+          <span class="h2-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            Altitude Cible Recommandée
+          </span>
+        </h2>
+        <div id="altAdviceBox" style="background:var(--input-bg); padding:11px; border-radius:11px; border:1px solid var(--border); border-left:4px solid var(--primary); font-size:0.79rem; line-height:1.45;"></div>
       </div>
 
       <div class="card">
         <h2>
-          <span>Biologie Martiale & Érythropoïèse</span>
+          <span class="h2-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2.2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            Biologie Martiale & Érythropoïèse
+          </span>
           <span id="ferritinBadge" class="badge badge-ok">Optimal</span>
         </h2>
         <div class="gauge-bar">
@@ -782,7 +968,12 @@
       </div>
 
       <div class="card">
-        <h2>Indicateurs Stage & Fenêtres Retour Plaine</h2>
+        <h2>
+          <span class="h2-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Indicateurs Stage & Fenêtres Plaine
+          </span>
+        </h2>
         <div class="grid-3" style="margin-bottom:8px;">
           <div class="kpi-box">
             <div class="kpi-val" id="kpiSpo2">-- %</div>
@@ -820,7 +1011,12 @@
       </div>
 
       <div class="card">
-        <h2>Prescriptions & Alertes Terrain</h2>
+        <h2>
+          <span class="h2-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Prescriptions & Alertes Terrain
+          </span>
+        </h2>
         <div id="recommendationsList"></div>
       </div>
     </div>
@@ -869,14 +1065,26 @@
 
   <nav class="no-print">
     <div class="nav-indicator" id="navIndicator"></div>
-    <button class="active" onclick="switchTabByIndex(0)"><span class="icon">🪪</span><span>Passeport</span></button>
-    <button onclick="switchTabByIndex(1)"><span class="icon">🏔️</span><span>Altitude</span></button>
-    <button onclick="switchTabByIndex(2)"><span class="icon">📈</span><span>Suivi</span></button>
-    <button onclick="switchTabByIndex(3)"><span class="icon">🩺</span><span>Bilan</span></button>
+    <button class="active" onclick="switchTabByIndex(0)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M15 8h2"/><path d="M15 12h2"/><path d="M7 16h10"/></svg>
+      <span>Passeport</span>
+    </button>
+    <button onclick="switchTabByIndex(1)">
+      <svg viewBox="0 0 24 24"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
+      <span>Altitude</span>
+    </button>
+    <button onclick="switchTabByIndex(2)">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>Suivi</span>
+    </button>
+    <button onclick="switchTabByIndex(3)">
+      <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      <span>Bilan</span>
+    </button>
   </nav>
 
   <script>
-    const STORE_KEY = 'alt_passport_db_v4';
+    const STORE_KEY = 'alt_passport_db_v5';
     const TAB_IDS = ['tab-profil', 'tab-zones', 'tab-suivi', 'tab-dash'];
     const FIELDS = [
       'athleteName', 'sex', 'sport', 'refPerf', 'weight', 'rhrBase', 'hrvBase',
@@ -894,6 +1102,23 @@
       '', '1 — Très facile', '2 — Facile', '3 — Modéré léger', '4 — Modéré',
       '5 — Soutenu', '6 — Difficile', '7 — Très difficile', '8 — Intense', '9 — Quasi-max', '10 — Maximal'
     ];
+
+    const SPORT_SVGS = {
+      W: `<svg viewBox="0 0 64 52" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="4,46 22,18 36,34 48,14 60,46" fill="rgba(56,189,248,0.18)"/>
+            <circle cx="18" cy="38" r="7" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+            <circle cx="46" cy="38" r="7" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+            <polyline points="18,38 29,26 40,26 46,38 31,38 29,26" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linejoin="round"/>
+            <circle cx="34" cy="17" r="3.5" fill="#f8fafc"/>
+          </svg>`,
+      kmh: `<svg viewBox="0 0 64 52" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+              <polygon points="4,46 20,20 35,34 49,14 60,46" fill="rgba(16,185,129,0.18)"/>
+              <circle cx="35" cy="13" r="3.8" fill="#38bdf8"/>
+              <polyline points="24,25 33,21 41,26 47,23" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round"/>
+              <polyline points="33,21 30,32 21,41" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
+              <polyline points="30,32 39,36 43,44" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>`
+    };
 
     let db = { theme: 'dark', currentId: null, profiles: {} };
     let currentTabIndex = 0;
@@ -920,7 +1145,7 @@
 
     function loadDB() {
       try {
-        const raw = localStorage.getItem(STORE_KEY) || localStorage.getItem('alt_passport_db_v3');
+        const raw = localStorage.getItem(STORE_KEY) || localStorage.getItem('alt_passport_db_v4') || localStorage.getItem('alt_passport_db_v3');
         if (raw) db = JSON.parse(raw);
       } catch (e) {}
 
@@ -971,7 +1196,6 @@
       document.getElementById('themeBtn').textContent = t === 'sun' ? '🌙' : '☀️';
     }
 
-    /* Navigation par Onglets + Indicateur + Swipe */
     function switchTabByIndex(idx) {
       if (idx < 0 || idx >= TAB_IDS.length || idx === currentTabIndex) return;
       currentTabIndex = idx;
@@ -1006,7 +1230,6 @@
       }, { passive: true });
     }
 
-    /* Gestion Bottom Sheets */
     function openSheet(id) {
       closeSheets();
       if (id === 'profileSheet') renderProfileSheetList();
@@ -1085,7 +1308,6 @@
 
     function buildRpeButtons() {
       const container = document.getElementById('rpeButtons');
-      const colors = ['', '#22c55e', '#22c55e', '#4ade80', '#84cc16', '#eab308', '#f59e0b', '#f97316', '#ef4444', '#dc2626', '#991b1b'];
       container.innerHTML = [1,2,3,4,5,6,7,8,9,10].map(n =>
         `<button type="button" class="rpe-btn" id="rpe-b-${n}" onclick="selectRpe(${n})">${n}</button>`
       ).join('');
@@ -1095,7 +1317,7 @@
     function selectRpe(n) {
       document.getElementById('logRpe').value = n;
       document.getElementById('rpeLabelText').textContent = RPE_DESC[n];
-      const colors = ['', '#22c55e', '#22c55e', '#4ade80', '#84cc16', '#eab308', '#f59e0b', '#f97316', '#ef4444', '#dc2626', '#991b1b'];
+      const colors = ['', '#10b981', '#10b981', '#34d399', '#84cc16', '#eab308', '#f59e0b', '#f97316', '#f43f5e', '#e11d48', '#be123c'];
       for (let i = 1; i <= 10; i++) {
         const btn = document.getElementById('rpe-b-' + i);
         btn.classList.toggle('active', i === n);
@@ -1182,7 +1404,7 @@
     function renderMountainProfile(sleepAlt, trainAlt) {
       const svg = document.getElementById('mountainSvg');
       const mapX = a => 18 + (Math.min(3000, Math.max(0, a)) / 3000) * 284;
-      const mapY = a => 88 - (Math.min(3000, Math.max(0, a)) / 3000) * 72;
+      const mapY = a => 98 - (Math.min(3000, Math.max(0, a)) / 3000) * 80;
 
       const y1500 = mapY(1500), y2200 = mapY(2200);
       const sx = mapX(sleepAlt), sy = mapY(sleepAlt);
@@ -1190,22 +1412,30 @@
 
       svg.innerHTML = `
         <defs>
-          <linearGradient id="mtnGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32" />
-            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.03" />
+          <linearGradient id="mtnBack" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#818cf8" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="#818cf8" stop-opacity="0.02" />
+          </linearGradient>
+          <linearGradient id="mtnFront" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.42" />
+            <stop offset="100%" stop-color="#0284c7" stop-opacity="0.05" />
           </linearGradient>
         </defs>
-        <rect x="18" y="16" width="284" height="${y2200 - 16}" fill="rgba(239,68,68,0.07)" />
-        <rect x="18" y="${y2200}" width="284" height="${y1500 - y2200}" fill="rgba(34,197,94,0.08)" />
-        <line x1="18" y1="${y2200}" x2="302" y2="${y2200}" stroke="#22c55e" stroke-opacity="0.35" stroke-dasharray="3,3" />
+        <circle cx="282" cy="22" r="10" fill="#f59e0b" opacity="0.22"/>
+        <circle cx="282" cy="22" r="5" fill="#f59e0b" opacity="0.85"/>
+        <rect x="18" y="${y2200}" width="284" height="${y1500 - y2200}" fill="rgba(16,185,129,0.09)" />
+        <line x1="18" y1="${y2200}" x2="302" y2="${y2200}" stroke="#10b981" stroke-opacity="0.4" stroke-dasharray="3,3" />
         <line x1="18" y1="${y1500}" x2="302" y2="${y1500}" stroke="#94a3b8" stroke-opacity="0.35" stroke-dasharray="3,3" />
-        <text x="22" y="${y2200 + 9}" fill="#22c55e" font-size="7.5" opacity="0.8">Fenêtre optimale (1500–2200m)</text>
-        <polygon points="18,88 135,48 215,29 302,16 302,88" fill="url(#mtnGrad)" stroke="#38bdf8" stroke-width="1.8" />
-        <line x1="18" y1="88" x2="302" y2="88" stroke="#64748b" stroke-width="1" />
-        <circle cx="${sx}" cy="${sy}" r="5.5" fill="#38bdf8" />
-        <text x="${sx}" y="${sy - 9}" fill="#38bdf8" font-size="9" font-weight="bold" text-anchor="middle">Sommeil ${sleepAlt}m</text>
-        <circle cx="${tx}" cy="${ty}" r="5" fill="#22c55e" />
-        <text x="${tx}" y="${ty + 13}" fill="#22c55e" font-size="9" font-weight="bold" text-anchor="middle">Train ${trainAlt}m</text>
+        <text x="22" y="${y2200 + 9}" fill="#10b981" font-size="7.5" font-weight="700" opacity="0.85">Zone optimale (1500–2200m)</text>
+        <polygon points="18,98 95,62 165,42 235,28 302,18 302,98" fill="url(#mtnBack)" />
+        <polygon points="18,98 135,54 215,33 302,18 302,98" fill="url(#mtnFront)" stroke="#38bdf8" stroke-width="1.8" />
+        <polygon points="302,18 282,25 292,24 302,27" fill="#ffffff" opacity="0.7"/>
+        <line x1="18" y1="98" x2="302" y2="98" stroke="#64748b" stroke-width="1" />
+        <circle cx="${sx}" cy="${sy}" r="8" fill="#38bdf8" opacity="0.25" />
+        <circle cx="${sx}" cy="${sy}" r="5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.2" />
+        <text x="${sx}" y="${sy - 10}" fill="#38bdf8" font-size="9" font-weight="800" text-anchor="middle">Sommeil ${sleepAlt}m</text>
+        <circle cx="${tx}" cy="${ty}" r="4.8" fill="#10b981" stroke="#ffffff" stroke-width="1.2" />
+        <text x="${tx}" y="${ty + 14}" fill="#10b981" font-size="9" font-weight="800" text-anchor="middle">Train ${trainAlt}m</text>
       `;
 
       const sGas = calcPiO2(sleepAlt);
@@ -1282,7 +1512,7 @@
       document.getElementById('logsList').innerHTML = logs.map(l => `
         <div class="log-item num">
           <div><strong>J${l.day}</strong> • SpO2 ${l.spo2}% • FCR ${l.rhr} • VFC ${l.hrv} • MAM ${l.lls}/12</div>
-          <div style="color:var(--primary); font-weight:700;">${l.srpe} UA</div>
+          <div style="color:var(--primary); font-weight:800;">${l.srpe} UA</div>
         </div>
       `).join('');
       renderChart(logs);
@@ -1299,11 +1529,11 @@
     function renderChart(logs) {
       const svg = document.getElementById('acclimChart');
       if (logs.length < 2) {
-        svg.innerHTML = '<text x="160" y="70" fill="#64748b" font-size="11" text-anchor="middle">Ajoutez une 2e journée pour tracer la courbe</text>';
+        svg.innerHTML = '<text x="160" y="72" fill="#64748b" font-size="11" text-anchor="middle">Ajoutez une 2e journée pour tracer la courbe</text>';
         return;
       }
       const p = getCur();
-      const w = 320, h = 135, padL = 26, padR = 14, padT = 14, padB = 22;
+      const w = 320, h = 138, padL = 26, padR = 14, padT = 14, padB = 22;
       const plotW = w - padL - padR, plotH = h - padT - padB;
       const maxX = logs.length - 1;
       const maxSrpe = Math.max(800, ...logs.map(l => l.srpe));
@@ -1316,7 +1546,7 @@
       logs.forEach((l, i) => {
         const x = padL + (i / maxX) * plotW;
         const barH = (l.srpe / maxSrpe) * plotH;
-        bars += `<rect x="${x - 5}" y="${h - padB - barH}" width="10" height="${barH}" fill="rgba(148,163,184,0.22)" rx="2" />`;
+        bars += `<rect x="${x - 5}" y="${h - padB - barH}" width="10" height="${barH}" fill="rgba(148,163,184,0.2)" rx="2.5" />`;
 
         const ySpo2 = mapSpo2Y(l.spo2);
         const yRhr = mapRhrY(l.rhr);
@@ -1324,9 +1554,9 @@
         rhrPts.push(`${x},${yRhr}`);
 
         dots += `
-          <circle cx="${x}" cy="${ySpo2}" r="3.6" fill="#38bdf8" />
-          <circle cx="${x}" cy="${yRhr}" r="3" fill="#f59e0b" />
-          <text x="${x}" y="${h - 6}" fill="#64748b" font-size="8" text-anchor="middle">J${l.day}</text>
+          <circle cx="${x}" cy="${ySpo2}" r="4" fill="#38bdf8" stroke="#070d19" stroke-width="1" />
+          <circle cx="${x}" cy="${yRhr}" r="3.4" fill="#f59e0b" stroke="#070d19" stroke-width="1" />
+          <text x="${x}" y="${h - 6}" fill="#64748b" font-size="8" font-weight="600" text-anchor="middle">J${l.day}</text>
           <rect x="${x - 13}" y="0" width="26" height="${h}" fill="transparent" style="cursor:pointer;" onclick="inspectDay(${i})" />
         `;
       });
@@ -1337,19 +1567,19 @@
       svg.innerHTML = `
         <defs>
           <linearGradient id="spo2Grad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28" />
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32" />
             <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0" />
           </linearGradient>
         </defs>
         <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="#334155" stroke-dasharray="2,2" />
-        <line x1="${padL}" y1="${yBaseRhr}" x2="${w - padR}" y2="${yBaseRhr}" stroke="#22c55e" stroke-opacity="0.5" stroke-dasharray="3,3" />
+        <line x1="${padL}" y1="${yBaseRhr}" x2="${w - padR}" y2="${yBaseRhr}" stroke="#10b981" stroke-opacity="0.55" stroke-dasharray="3,3" />
         <line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="#475569" />
         <text x="2" y="${padT + 4}" fill="#64748b" font-size="8">100%</text>
         <text x="2" y="${h - padB}" fill="#64748b" font-size="8">82%</text>
         ${bars}
         <polygon points="${areaPts}" fill="url(#spo2Grad)" />
-        <polyline fill="none" stroke="#38bdf8" stroke-width="2.3" points="${spo2Pts.join(' ')}" />
-        <polyline fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4,3" points="${rhrPts.join(' ')}" />
+        <polyline fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="${spo2Pts.join(' ')}" />
+        <polyline fill="none" stroke="#f59e0b" stroke-width="1.9" stroke-dasharray="4,3" points="${rhrPts.join(' ')}" />
         ${dots}
       `;
     }
@@ -1365,7 +1595,9 @@
       p.calActive = document.getElementById('calActive').checked;
       saveDB();
 
-      document.getElementById('currentProfileName').textContent = p.athleteName || 'Sans nom';
+      const displayName = p.athleteName || 'Sans nom';
+      document.getElementById('currentProfileName').textContent = displayName;
+      document.getElementById('heroAthleteTitle').textContent = displayName;
 
       const sport = p.sport;
       const refPerf = p.refPerf || 0;
@@ -1373,6 +1605,9 @@
       const sleepAlt = p.sleepAlt || 1850;
       const trainAlt = p.trainAlt || 1850;
       const phase = p.phase || 1;
+
+      document.getElementById('sportHeroArt').innerHTML = SPORT_SVGS[sport] || SPORT_SVGS.W;
+      document.getElementById('heroBaseConsts').textContent = `Poids ${weight} kg • FC Repos ${p.rhrBase} bpm • VFC ${p.hrvBase} ms`;
 
       document.getElementById('refLabel').textContent = sport === 'W' ? 'PMA Plaine (W)' : 'VMA Plaine (km/h)';
       document.getElementById('sleepAltVal').textContent = `${sleepAlt} m`;
@@ -1387,8 +1622,8 @@
       const wPerKg = sport === 'W' ? (refPerf / weight) : (refPerf / 3.4);
       const isHighAero = wPerKg >= 5.2;
       document.getElementById('aeroLevelBadge').textContent = sport === 'W'
-        ? `Rapport poids/puissance : ${wPerKg.toFixed(2)} W/kg (${isHighAero ? 'Haut niveau : désaturation accrue' : 'Niveau standard'})`
-        : `Allure VMA plaine : ${formatPace(refPerf)} (${isHighAero ? 'Haut niveau : désaturation accrue' : 'Niveau standard'})`;
+        ? `${refPerf} W • ${wPerKg.toFixed(2)} W/kg (${isHighAero ? 'Haut niveau' : 'Standard'})`
+        : `${refPerf} km/h • Allure ${formatPace(refPerf)} (${isHighAero ? 'Haut niveau' : 'Standard'})`;
 
       const baseRate = isHighAero ? 7.2 : 5.8;
       const phaseRecovery = phase === 1 ? 1.0 : (phase === 2 ? 0.82 : 0.68);
@@ -1412,10 +1647,10 @@
 
       const zones = [
         { code: 'z1', color: '#94a3b8', name: 'Z1 • Récupération', desc: '< 55% PMA/VMA', min: 0.45, max: 0.55 },
-        { code: 'z2', color: '#22c55e', name: 'Z2 • Endurance (SV1)', desc: '56–70% PMA/VMA', min: 0.56, max: 0.70 },
+        { code: 'z2', color: '#10b981', name: 'Z2 • Endurance (SV1)', desc: '56–70% PMA/VMA', min: 0.56, max: 0.70 },
         { code: 'z3', color: '#eab308', name: 'Z3 • Tempo / Inter-seuils', desc: '71–82% PMA/VMA', min: 0.71, max: 0.82 },
         { code: 'z4', color: '#f97316', name: 'Z4 • Seuil (SV2)', desc: '83–92% PMA/VMA', min: 0.83, max: 0.92 },
-        { code: 'z5', color: '#ef4444', name: 'Z5 • VO2max', desc: '93–105% PMA/VMA', min: 0.93, max: 1.05 }
+        { code: 'z5', color: '#f43f5e', name: 'Z5 • VO2max', desc: '93–105% PMA/VMA', min: 0.93, max: 1.05 }
       ];
 
       const unit = sport === 'W' ? 'W' : 'km/h';
@@ -1581,7 +1816,7 @@
           </div>
           <div class="num" style="text-align:right;">
             <div style="font-size:1.25rem; font-weight:900; color:var(--primary);">${z.altStr}</div>
-            ${z.paceStr ? `<div style="font-size:0.9rem; font-weight:700;">${z.paceStr}</div>` : ''}
+            ${z.paceStr ? `<div style="font-size:0.9rem; font-weight:700; color:var(--ok);">${z.paceStr}</div>` : ''}
           </div>
         </div>
       `).join('');
