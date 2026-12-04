@@ -2,32 +2,39 @@
 <html lang="fr" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#070b14">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" id="metaThemeColor" content="#060a13">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Passeport Altitude">
   <title>Passeport Altitude Pro</title>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <style>
     :root, [data-theme="dark"] {
-      --bg: #070b14;
-      --bg-glow: radial-gradient(circle at 50% -10%, rgba(14, 165, 233, 0.14), transparent 55%);
-      --surface: #0e1525;
-      --surface-elevated: #141e33;
-      --glass: rgba(7, 11, 20, 0.85);
-      --input-bg: #090e1a;
-      --border: rgba(148, 163, 184, 0.14);
-      --border-strong: rgba(56, 189, 248, 0.32);
+      --bg: #060a13;
+      --bg-glow: radial-gradient(ellipse 85% 45% at 50% -8%, rgba(56, 189, 248, 0.16), transparent 65%);
+      --surface: #0d1424;
+      --surface-elevated: #131d33;
+      --glass: rgba(6, 10, 19, 0.82);
+      --input-bg: #080d18;
+      --border: rgba(148, 163, 184, 0.13);
+      --border-highlight: rgba(255, 255, 255, 0.06);
+      --border-strong: rgba(56, 189, 248, 0.34);
       --text: #f8fafc;
       --text-secondary: #cbd5e1;
       --muted: #64748b;
 
-      /* Couleur signature unifiée */
       --accent: #38bdf8;
       --accent-solid: #0284c7;
       --accent-soft: rgba(56, 189, 248, 0.12);
-      --accent-glow: rgba(56, 189, 248, 0.24);
+      --accent-glow: rgba(56, 189, 248, 0.25);
 
-      /* Couleurs sémantiques réservées aux états physiologiques */
       --ok: #10b981;
       --ok-soft: rgba(16, 185, 129, 0.14);
       --warn: #f59e0b;
@@ -35,17 +42,18 @@
       --danger: #ef4444;
       --danger-soft: rgba(239, 68, 68, 0.14);
 
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
     }
 
     [data-theme="sun"] {
       --bg: #f1f5f9;
-      --bg-glow: radial-gradient(circle at 50% -10%, rgba(2, 132, 199, 0.09), transparent 55%);
+      --bg-glow: radial-gradient(ellipse 85% 45% at 50% -8%, rgba(2, 132, 199, 0.1), transparent 65%);
       --surface: #ffffff;
       --surface-elevated: #f8fafc;
-      --glass: rgba(255, 255, 255, 0.9);
+      --glass: rgba(255, 255, 255, 0.88);
       --input-bg: #f8fafc;
-      --border: rgba(15, 23, 42, 0.1);
+      --border: rgba(15, 23, 42, 0.09);
+      --border-highlight: rgba(255, 255, 255, 0.8);
       --border-strong: rgba(2, 132, 199, 0.35);
       --text: #0f172a;
       --text-secondary: #334155;
@@ -63,14 +71,17 @@
       --danger: #dc2626;
       --danger-soft: rgba(220, 38, 38, 0.12);
 
-      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+      --shadow: 0 8px 26px rgba(15, 23, 42, 0.06);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      overscroll-behavior-y: none;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
       margin: 0;
-      padding: 0 0 96px 0;
+      padding: 0 0 calc(94px + env(safe-area-inset-bottom)) 0;
       background-color: var(--bg);
       background-image: var(--bg-glow);
       background-attachment: fixed;
@@ -89,7 +100,7 @@
       position: fixed;
       top: 0;
       left: 50%;
-      transform: translate(-50%, -140%);
+      transform: translate(-50%, -150%);
       background: var(--surface-elevated);
       color: var(--text);
       border: 1px solid var(--border-strong);
@@ -97,21 +108,21 @@
       border-radius: 999px;
       font-size: 0.79rem;
       font-weight: 700;
-      letter-spacing: 0.2px;
+      letter-spacing: 0.1px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
       z-index: 1200;
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
       white-space: nowrap;
     }
-    .toast.show { transform: translate(-50%, 14px); }
+    .toast.show { transform: translate(-50%, calc(12px + env(safe-area-inset-top))); }
 
-    /* Header & Blason Professionnel */
+    /* Header & Safe Area */
     header {
       background: var(--glass);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      padding: 12px 16px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: calc(11px + env(safe-area-inset-top)) 16px 11px;
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
@@ -128,18 +139,18 @@
     }
     .brand-title {
       margin: 0;
-      font-size: 1.02rem;
+      font-size: 1.03rem;
       font-weight: 800;
-      letter-spacing: -0.3px;
+      letter-spacing: -0.4px;
       color: var(--text);
-      line-height: 1.15;
+      line-height: 1.12;
     }
     .brand-title span { color: var(--accent); }
     .brand-sub {
-      font-size: 0.62rem;
+      font-size: 0.61rem;
       color: var(--muted);
       font-weight: 700;
-      letter-spacing: 1.1px;
+      letter-spacing: 1.15px;
       text-transform: uppercase;
       margin-top: 2px;
     }
@@ -158,8 +169,8 @@
       height: 38px;
       cursor: pointer;
     }
-    .header-score-val { font-size: 1.05rem; font-weight: 800; line-height: 1.05; }
-    .header-score-label { font-size: 0.52rem; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); font-weight: 700; margin-top: 1px; }
+    .header-score-val { font-size: 1.04rem; font-weight: 800; line-height: 1.05; }
+    .header-score-label { font-size: 0.51rem; text-transform: uppercase; letter-spacing: 0.75px; color: var(--muted); font-weight: 700; margin-top: 1px; }
 
     .header-subbar { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
     .profile-pill {
@@ -172,6 +183,7 @@
       color: var(--text);
       padding: 8px 12px;
       border-radius: 10px;
+      font-family: inherit;
       font-size: 0.81rem;
       font-weight: 600;
       cursor: pointer;
@@ -185,7 +197,8 @@
       color: var(--accent);
       padding: 8px 13px;
       border-radius: 10px;
-      font-size: 0.79rem;
+      font-family: inherit;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -204,7 +217,7 @@
     }
     .icon-btn:active, .profile-pill:active, .quick-field-btn:active { transform: scale(0.96); }
 
-    .container { padding: 14px; max-width: 640px; margin: 0 auto; min-height: calc(100vh - 160px); }
+    .container { padding: 14px; max-width: 640px; margin: 0 auto; min-height: calc(100vh - 170px); }
     .tab-content { display: none; animation: fadeSlide 0.22s ease forwards; }
     .tab-content.active { display: block; }
     @keyframes fadeSlide {
@@ -212,19 +225,19 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Cartes unifiées et sobres */
+    /* Cartes studio avec filet lumineux supérieur */
     .card {
       background: var(--surface);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 16px;
       margin-bottom: 14px;
       border: 1px solid var(--border);
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow), inset 0 1px 0 var(--border-highlight);
       position: relative;
     }
     .card h2 {
       margin: 0 0 14px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--text-secondary);
       text-transform: uppercase;
       letter-spacing: 0.85px;
@@ -236,8 +249,8 @@
     }
     .h2-title { display: flex; align-items: center; gap: 8px; }
     .h2-icon {
-      width: 24px;
-      height: 24px;
+      width: 25px;
+      height: 25px;
       border-radius: 7px;
       background: var(--accent-soft);
       color: var(--accent);
@@ -254,7 +267,7 @@
       justify-content: space-between;
       background: var(--surface-elevated);
       border: 1px solid var(--border);
-      border-radius: 13px;
+      border-radius: 14px;
       padding: 12px 14px;
       margin-bottom: 14px;
       gap: 13px;
@@ -264,7 +277,7 @@
       height: 52px;
       flex-shrink: 0;
       background: var(--input-bg);
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 6px;
       border: 1px solid var(--border);
       display: flex;
@@ -292,8 +305,9 @@
       border: 1px solid var(--border);
       background: var(--input-bg);
       color: var(--text);
+      font-family: inherit;
       font-size: 0.87rem;
-      font-weight: 500;
+      font-weight: 600;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
     input:focus, select:focus {
@@ -335,6 +349,7 @@
       border: 1px solid var(--border);
       background: var(--input-bg);
       color: var(--accent);
+      font-family: inherit;
       font-weight: 700;
       font-size: 1rem;
       cursor: pointer;
@@ -343,7 +358,7 @@
     .stepper button:active { background: var(--accent); color: #ffffff; }
     .stepper input { text-align: center; padding: 8px 2px; font-weight: 700; }
 
-    /* Sélecteur RPE sobre */
+    /* Sélecteur RPE */
     .rpe-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-top: 4px; }
     .rpe-btn {
       padding: 8px 0;
@@ -351,6 +366,7 @@
       border: 1px solid var(--border);
       background: var(--input-bg);
       color: var(--text-secondary);
+      font-family: inherit;
       font-size: 0.77rem;
       font-weight: 700;
       cursor: pointer;
@@ -363,26 +379,27 @@
       transform: translateY(-1px);
       box-shadow: 0 3px 10px var(--accent-glow);
     }
-    [data-theme="dark"] .rpe-btn.active { color: #070b14; }
+    [data-theme="dark"] .rpe-btn.active { color: #060a13; }
 
     .btn {
       width: 100%;
       padding: 12px;
-      border-radius: 11px;
+      border-radius: 12px;
       border: none;
       background: var(--accent);
       color: #ffffff;
+      font-family: inherit;
       font-weight: 700;
       font-size: 0.87rem;
       cursor: pointer;
       box-shadow: 0 4px 14px var(--accent-glow);
       transition: opacity 0.15s, transform 0.1s;
     }
-    [data-theme="dark"] .btn { color: #070b14; }
+    [data-theme="dark"] .btn { color: #060a13; }
     .btn:active { transform: scale(0.98); }
     .btn-secondary { background: var(--surface-elevated); color: var(--text); border: 1px solid var(--border); box-shadow: none; }
     .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.35); box-shadow: none; }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 0.73rem; padding: 5px 10px; border-radius: 8px; cursor: pointer; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--muted); font-family: inherit; font-size: 0.73rem; padding: 5px 10px; border-radius: 8px; cursor: pointer; }
 
     /* Presets altitudes */
     .preset-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
@@ -392,6 +409,7 @@
       border: 1px solid var(--border);
       background: var(--input-bg);
       color: var(--text-secondary);
+      font-family: inherit;
       font-size: 0.68rem;
       font-weight: 600;
       cursor: pointer;
@@ -401,7 +419,7 @@
     .preset-btn:active { border-color: var(--accent); }
     .preset-btn span { display: block; color: var(--accent); font-weight: 800; font-size: 0.74rem; }
 
-    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.64rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.45px; }
     .badge-accent { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border-strong); }
     .badge-ok { background: var(--ok-soft); color: var(--ok); border: 1px solid rgba(16, 185, 129, 0.3); }
     .badge-warn { background: var(--warn-soft); color: var(--warn); border: 1px solid rgba(245, 158, 11, 0.3); }
@@ -416,11 +434,11 @@
       align-items: center;
       gap: 16px;
       background: var(--surface);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 16px;
       margin-bottom: 14px;
       border: 1px solid var(--border);
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow), inset 0 1px 0 var(--border-highlight);
     }
     .circle-score {
       position: relative;
@@ -434,9 +452,9 @@
       flex-shrink: 0;
     }
     .circle-score::after { content: ""; position: absolute; width: 62px; height: 62px; border-radius: 50%; background: var(--surface); }
-    .circle-score span { position: relative; z-index: 2; font-size: 1.26rem; font-weight: 800; }
+    .circle-score span { position: relative; z-index: 2; font-size: 1.24rem; font-weight: 800; letter-spacing: -0.5px; }
 
-    /* Segmented control pour phases */
+    /* Segmented control */
     .phase-pills {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
@@ -453,6 +471,7 @@
       border: none;
       background: transparent;
       color: var(--muted);
+      font-family: inherit;
       font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
@@ -462,7 +481,7 @@
     .phase-btn.active {
       background: var(--surface-elevated);
       color: var(--accent);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
     }
 
     .zone-row {
@@ -470,7 +489,7 @@
       justify-content: space-between;
       align-items: center;
       padding: 11px 13px;
-      border-radius: 11px;
+      border-radius: 12px;
       background: var(--input-bg);
       margin-bottom: 8px;
       border: 1px solid var(--border);
@@ -506,15 +525,15 @@
     .rec-item h3 { margin: 0 0 3px; font-size: 0.82rem; color: var(--text); }
     .rec-item p { margin: 0; font-size: 0.76rem; color: var(--text-secondary); line-height: 1.45; }
 
-    /* KPIs sobres et unifiés */
     .kpi-box { background: var(--input-bg); padding: 11px 6px; border-radius: 11px; text-align: center; border: 1px solid var(--border); }
-    .kpi-val { font-size: 1.06rem; font-weight: 800; color: var(--text); }
+    .kpi-val { font-size: 1.05rem; font-weight: 800; color: var(--text); }
     .kpi-val.accent { color: var(--accent); }
-    .kpi-lbl { font-size: 0.6rem; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
+    .kpi-lbl { font-size: 0.59rem; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
 
     .log-item { display: flex; justify-content: space-between; align-items: center; background: var(--input-bg); padding: 9px 12px; border-radius: 10px; margin-bottom: 6px; font-size: 0.76rem; border: 1px solid var(--border); }
-    .chart-box { background: var(--input-bg); border-radius: 12px; padding: 10px; border: 1px solid var(--border); margin-bottom: 10px; }
-    .chart-legend { display: flex; justify-content: center; gap: 14px; font-size: 0.68rem; color: var(--muted); margin-top: 6px; flex-wrap: wrap; font-weight: 600; }
+    .chart-box { background: var(--input-bg); border-radius: 13px; padding: 10px; border: 1px solid var(--border); margin-bottom: 10px; }
+    .chart-canvas-wrap { position: relative; height: 185px; width: 100%; }
+    .chart-legend { display: flex; justify-content: center; gap: 14px; font-size: 0.68rem; color: var(--muted); margin-top: 8px; flex-wrap: wrap; font-weight: 600; }
     .chart-tooltip { margin-top: 8px; padding: 7px 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-size: 0.74rem; text-align: center; color: var(--text-secondary); }
 
     /* Bottom Sheets */
@@ -522,7 +541,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.62);
+      background: rgba(0, 0, 0, 0.64);
       backdrop-filter: blur(4px);
       z-index: 900;
     }
@@ -536,8 +555,8 @@
       margin: 0 auto;
       background: var(--surface);
       border-top: 1px solid var(--border);
-      border-radius: 20px 20px 0 0;
-      padding: 12px 18px 28px;
+      border-radius: 22px 22px 0 0;
+      padding: 12px 18px calc(26px + env(safe-area-inset-bottom));
       z-index: 950;
       transform: translateY(105%);
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -567,7 +586,7 @@
       inset: 0;
       background: var(--bg);
       z-index: 1000;
-      padding: 18px;
+      padding: calc(18px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
       overflow-y: auto;
     }
     .field-overlay.open { display: block; }
@@ -590,11 +609,11 @@
       left: 0;
       right: 0;
       background: var(--glass);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border-top: 1px solid var(--border);
       display: flex;
-      padding: 6px 0 10px 0;
+      padding: 7px 0 calc(9px + env(safe-area-inset-bottom)) 0;
       z-index: 100;
     }
     .nav-indicator {
@@ -607,9 +626,9 @@
       border-radius: 0 0 3px 3px;
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    nav button { background: none; border: none; color: var(--muted); font-size: 0.67rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; padding: 4px 6px; flex: 1; transition: color 0.2s; }
+    nav button { background: none; border: none; color: var(--muted); font-family: inherit; font-size: 0.67rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; padding: 4px 6px; flex: 1; transition: color 0.2s; }
     nav button.active { color: var(--accent); font-weight: 700; }
-    nav button svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    nav button svg { width: 19px; height: 19px; stroke-width: 1.9; }
 
     @media print {
       body { background: #ffffff; color: #0f172a; padding: 0; }
@@ -625,28 +644,25 @@
   <header>
     <div class="header-top">
       <div class="brand-box">
-        <!-- Logo Vectoriel Professionnel (Géométrie Alpine & Onde Hypoxique) -->
+        <!-- Blason Vectoriel Passeport Altitude -->
         <svg class="brand-logo" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="logoFrame" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#1e293b"/>
-              <stop offset="100%" stop-color="#090e1a"/>
+              <stop offset="100%" stop-color="#080d18"/>
             </linearGradient>
             <linearGradient id="alpineFacet" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#f8fafc"/>
-              <stop offset="40%" stop-color="#38bdf8"/>
+              <stop offset="45%" stop-color="#38bdf8"/>
               <stop offset="100%" stop-color="#0284c7"/>
             </linearGradient>
           </defs>
           <rect width="48" height="48" rx="12" fill="url(#logoFrame)"/>
-          <rect x="0.75" y="0.75" width="46.5" height="46.5" rx="11.25" fill="none" stroke="#38bdf8" stroke-opacity="0.32" stroke-width="1.2"/>
-          <!-- Arc altimétrique subtil -->
-          <path d="M9,22 A16,16 0 0,1 39,22" fill="none" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.2" stroke-dasharray="2,2"/>
-          <!-- Double crête géométrique -->
+          <rect x="0.75" y="0.75" width="46.5" height="46.5" rx="11.25" fill="none" stroke="#38bdf8" stroke-opacity="0.34" stroke-width="1.2"/>
+          <path d="M9,22 A16,16 0 0,1 39,22" fill="none" stroke="#38bdf8" stroke-opacity="0.24" stroke-width="1.2" stroke-dasharray="2,2"/>
           <polygon points="10,35 21,15 27,25 32,18 39,35" fill="#0ea5e9" opacity="0.22"/>
           <polygon points="10,35 21,15 25.5,35" fill="url(#alpineFacet)"/>
-          <polygon points="24,35 32,18 39,35" fill="#38bdf8" opacity="0.75"/>
-          <!-- Onde physiologique épurée -->
+          <polygon points="24,35 32,18 39,35" fill="#38bdf8" opacity="0.78"/>
           <path d="M8,31 H17 L19.5,26 L22.5,36 L25.5,23 L28,31 H40" fill="none" stroke="#f8fafc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <div>
@@ -656,10 +672,10 @@
       </div>
       <div class="header-actions">
         <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Mode Soleil / Nuit">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <i data-lucide="sun" style="width:17px;height:17px;"></i>
         </button>
         <button class="icon-btn" onclick="openSheet('exportSheet')" title="Partager & Exporter">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+          <i data-lucide="share" style="width:17px;height:17px;"></i>
         </button>
         <div class="header-score-container" onclick="switchTabByIndex(3)">
           <span class="header-score-val" id="headerScoreVal">--%</span>
@@ -670,13 +686,13 @@
     <div class="header-subbar">
       <button class="profile-pill" onclick="openSheet('profileSheet')">
         <span style="display:flex; align-items:center; gap:7px;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <i data-lucide="user" style="width:15px;height:15px;color:var(--accent);"></i>
           <span id="currentProfileName">Tristan P.</span>
         </span>
         <span style="color:var(--muted); font-size:0.73rem;">Dossiers ▾</span>
       </button>
       <button class="quick-field-btn" onclick="openFieldMode()">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <i data-lucide="zap" style="width:13px;height:13px;"></i>
         Vue Séance
       </button>
     </div>
@@ -688,9 +704,7 @@
       <div class="card">
         <h2>
           <span class="h2-title">
-            <span class="h2-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            </span>
+            <span class="h2-icon"><i data-lucide="user-check" style="width:14px;height:14px;"></i></span>
             Identité & Profil Aérobie
           </span>
         </h2>
@@ -749,9 +763,7 @@
       <div class="card">
         <h2>
           <span class="h2-title">
-            <span class="h2-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
-            </span>
+            <span class="h2-icon"><i data-lucide="droplet" style="width:14px;height:14px;"></i></span>
             Bilan Sanguin & Réserves en Fer
           </span>
           <span id="ferritinBadge" class="badge badge-ok">Optimal</span>
@@ -794,7 +806,7 @@
 
         <div class="blood-verdict-box" id="bloodVerdictBox">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-            <span style="font-size:0.69rem; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--muted);">Statut Érythropoïétique</span>
+            <span style="font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--muted);">Statut Érythropoïétique</span>
             <svg width="32" height="16" viewBox="0 0 32 16" xmlns="http://www.w3.org/2000/svg">
               <circle cx="8" cy="8" r="5.5" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
               <circle cx="24" cy="8" r="5.5" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
@@ -812,9 +824,7 @@
       <div class="card">
         <h2>
           <span class="h2-title">
-            <span class="h2-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-            </span>
+            <span class="h2-icon"><i data-lucide="check-circle-2" style="width:14px;height:14px;"></i></span>
             Checklist Préparation Stage
           </span>
         </h2>
@@ -827,9 +837,7 @@
       <div class="card">
         <h2>
           <span class="h2-title">
-            <span class="h2-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
-            </span>
+            <span class="h2-icon"><i data-lucide="mountain" style="width:14px;height:14px;"></i></span>
             Sites Références & Profil PiO2
           </span>
         </h2>
@@ -867,9 +875,7 @@
       <div class="card">
         <h2>
           <span class="h2-title">
-            <span class="h2-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            </span>
+            <span class="h2-icon"><i data-lucide="gauge" style="width:14px;height:14px;"></i></span>
             Test Calibration Terrain (J2)
           </span>
           <label style="display:flex; align-items:center; gap:5px; margin:0; cursor:pointer; color:var(--text-secondary); text-transform:none; letter-spacing:0;">
@@ -893,9 +899,7 @@
       <div class="card">
         <h2>
           <span class="h2-title">
-            <span class="h2-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-            </span>
+            <span class="h2-icon"><i data-lucide="sliders-horizontal" style="width:14px;height:14px;"></i></span>
             Zones Recalibrées par Phase
           </span>
         </h2>
@@ -914,9 +918,7 @@
       <div class="card">
         <h2>
           <span class="h2-title">
-            <span class="h2-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-            </span>
+            <span class="h2-icon"><i data-lucide="pen-line" style="width:14px;height:14px;"></i></span>
             Relevé Matinal & Charge
           </span>
         </h2>
@@ -1004,9 +1006,7 @@
       <div class="card">
         <h2>
           <span class="h2-title">
-            <span class="h2-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-            </span>
+            <span class="h2-icon"><i data-lucide="bar-chart-3" style="width:14px;height:14px;"></i></span>
             Courbe Tactile d'Acclimatation
           </span>
         </h2>
@@ -1025,14 +1025,15 @@
 
         <div id="filledLogsState" style="display:none;">
           <div class="chart-box">
-            <svg id="acclimChart" viewBox="0 0 320 140" style="width:100%; height:140px; display:block;"></svg>
+            <div class="chart-canvas-wrap">
+              <canvas id="acclimCanvas"></canvas>
+            </div>
             <div class="chart-legend">
               <span style="color:var(--accent);">● SpO2 (%)</span>
-              <span style="color:var(--text);">● FC Repos</span>
-              <span style="color:var(--ok);">--- FCR Plaine</span>
-              <span style="color:var(--muted);">▮ sRPE</span>
+              <span style="color:var(--text);">● FC Repos (bpm)</span>
+              <span style="color:var(--muted);">▮ Charge sRPE</span>
             </div>
-            <div class="chart-tooltip" id="chartTooltip">Touchez un point du graphique pour inspecter la journée.</div>
+            <div class="chart-tooltip" id="chartTooltip">Touchez ou glissez sur la courbe pour inspecter chaque journée.</div>
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
             <strong style="font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;">Journal quotidien</strong>
@@ -1059,9 +1060,7 @@
       <div class="card">
         <h2>
           <span class="h2-title">
-            <span class="h2-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-            </span>
+            <span class="h2-icon"><i data-lucide="zap" style="width:14px;height:14px;"></i></span>
             Dose Hypoxique (Garvican-Lewis)
           </span>
           <span class="badge badge-accent num" id="kmhBadge">0 km·h</span>
@@ -1075,9 +1074,7 @@
       <div class="card">
         <h2>
           <span class="h2-title">
-            <span class="h2-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-            </span>
+            <span class="h2-icon"><i data-lucide="heart-pulse" style="width:14px;height:14px;"></i></span>
             Indicateurs Stage & Alertes Terrain
           </span>
         </h2>
@@ -1115,14 +1112,12 @@
       <div class="card">
         <h2>
           <span class="h2-title">
-            <span class="h2-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-            </span>
+            <span class="h2-icon"><i data-lucide="trophy" style="width:14px;height:14px;"></i></span>
             Surcompensation Retour Plaine
           </span>
         </h2>
         <div class="chart-box" style="padding:8px; margin-bottom:10px;">
-          <svg viewBox="0 0 320 76" style="width:100%; height:76px; display:block;">
+          <svg viewBox="0 0 320 76" style="width:100%; height:76px; display:block; font-family:inherit;">
             <defs>
               <linearGradient id="peakCurve" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
@@ -1192,25 +1187,25 @@
   <nav class="no-print">
     <div class="nav-indicator" id="navIndicator"></div>
     <button class="active" data-tab="0" onclick="switchTabByIndex(0)">
-      <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+      <i data-lucide="droplet"></i>
       <span>Profil & Sang</span>
     </button>
     <button data-tab="1" onclick="switchTabByIndex(1)">
-      <svg viewBox="0 0 24 24"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
+      <i data-lucide="mountain"></i>
       <span>Hypoxie</span>
     </button>
     <button data-tab="2" onclick="switchTabByIndex(2)">
-      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <i data-lucide="activity"></i>
       <span>Journal</span>
     </button>
     <button data-tab="3" onclick="switchTabByIndex(3)">
-      <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      <i data-lucide="heart-pulse"></i>
       <span>Synthèse</span>
     </button>
   </nav>
 
   <script>
-    const STORE_KEY = 'alt_passport_db_v7';
+    const STORE_KEY = 'alt_passport_db_v8';
     const TAB_IDS = ['tab-profil', 'tab-zones', 'tab-suivi', 'tab-dash'];
     const FIELDS = [
       'athleteName', 'sex', 'sport', 'refPerf', 'weight', 'rhrBase', 'hrvBase',
@@ -1251,14 +1246,16 @@
             </svg>`
     };
 
-    const ICON_SUN = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
-    const ICON_MOON = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
-
     let db = { theme: 'dark', currentId: null, profiles: {} };
     let currentTabIndex = 0;
     let toastTimer = null;
     let deleteConfirmTimer = null;
     let deleteArmed = false;
+    let acclimChartInstance = null;
+
+    function refreshIcons() {
+      if (window.lucide) lucide.createIcons();
+    }
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1280,6 +1277,7 @@
     function loadDB() {
       try {
         const raw = localStorage.getItem(STORE_KEY)
+                 || localStorage.getItem('alt_passport_db_v7')
                  || localStorage.getItem('alt_passport_db_v6')
                  || localStorage.getItem('alt_passport_db_v5')
                  || localStorage.getItem('alt_passport_db_v4')
@@ -1308,6 +1306,7 @@
         } catch (e) {}
       }
 
+      refreshIcons();
       applyTheme(db.theme || 'dark');
       buildRpeButtons();
       initSwipeNavigation();
@@ -1326,12 +1325,16 @@
       db.theme = db.theme === 'sun' ? 'dark' : 'sun';
       applyTheme(db.theme);
       saveDB();
+      renderChart(getCur().logs || []);
       showToast(db.theme === 'sun' ? 'Mode Plein Soleil activé' : 'Mode Nuit activé');
     }
 
     function applyTheme(t) {
       document.documentElement.setAttribute('data-theme', t);
-      document.getElementById('themeBtn').innerHTML = t === 'sun' ? ICON_MOON : ICON_SUN;
+      document.getElementById('metaThemeColor').setAttribute('content', t === 'sun' ? '#f1f5f9' : '#060a13');
+      const btn = document.getElementById('themeBtn');
+      btn.innerHTML = `<i data-lucide="${t === 'sun' ? 'moon' : 'sun'}" style="width:17px;height:17px;"></i>`;
+      refreshIcons();
     }
 
     function switchTabByIndex(idx) {
@@ -1345,13 +1348,14 @@
       });
       document.getElementById('navIndicator').style.transform = `translateX(${idx * 100}%)`;
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (idx === 2) renderChart(getCur().logs || []);
     }
 
     function initSwipeNavigation() {
       let startX = 0, startY = 0;
       const area = document.getElementById('swipeArea');
       area.addEventListener('touchstart', e => {
-        if (e.target.closest('input[type="range"], svg')) { startX = null; return; }
+        if (e.target.closest('input[type="range"], svg, canvas')) { startX = null; return; }
         startX = e.touches[0].clientX;
         startY = e.touches[0].clientY;
       }, { passive: true });
@@ -1552,25 +1556,18 @@
             <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.01" />
           </linearGradient>
         </defs>
-        <!-- Bande optimale 1500-2200m -->
         <rect x="16" y="${y2200}" width="268" height="${y1500 - y2200}" fill="rgba(16,185,129,0.08)" />
         <line x1="16" y1="${y2200}" x2="284" y2="${y2200}" stroke="#10b981" stroke-opacity="0.35" stroke-dasharray="3,3" />
         <line x1="16" y1="${y1500}" x2="284" y2="${y1500}" stroke="var(--muted)" stroke-opacity="0.3" stroke-dasharray="3,3" />
         <text x="287" y="${y2200 + 3}" fill="#10b981" font-size="7" font-weight="700">2200m</text>
         <text x="287" y="${y1500 + 3}" fill="var(--muted)" font-size="7">1500m</text>
         <text x="20" y="${y2200 + 10}" fill="#10b981" font-size="7.2" font-weight="700" opacity="0.9">Fenêtre hypoxique optimale</text>
-
-        <!-- Profil alpin lissé -->
         <path d="M16,100 C72,82 118,56 168,38 C212,23 248,18 284,18 L284,100 Z" fill="url(#ridgeFill)" />
         <path d="M16,100 C72,82 118,56 168,38 C212,23 248,18 284,18" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" />
         <line x1="16" y1="100" x2="284" y2="100" stroke="var(--border)" stroke-width="1" />
-
-        <!-- Repère Sommeil -->
         <line x1="${sx}" y1="${sy}" x2="${sx}" y2="100" stroke="var(--accent)" stroke-opacity="0.45" stroke-dasharray="2,2" />
         <circle cx="${sx}" cy="${sy}" r="4.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.5" />
         <text x="${sx}" y="${sy - 8}" fill="var(--accent)" font-size="8.5" font-weight="800" text-anchor="middle">Sommeil ${sleepAlt}m</text>
-
-        <!-- Repère Entraînement -->
         <circle cx="${tx}" cy="${ty}" r="4.2" fill="var(--text)" stroke="var(--surface)" stroke-width="1.5" />
         <text x="${tx}" y="${ty + 13}" fill="var(--text)" font-size="8.5" font-weight="700" text-anchor="middle">Séance ${trainAlt}m</text>
       `;
@@ -1641,6 +1638,7 @@
       if (logs.length === 0) {
         emptyEl.style.display = 'block';
         filledEl.style.display = 'none';
+        if (acclimChartInstance) { acclimChartInstance.destroy(); acclimChartInstance = null; }
         return;
       }
 
@@ -1655,70 +1653,122 @@
       renderChart(logs);
     }
 
-    function inspectDay(idx) {
-      const logs = getCur().logs || [];
-      const l = logs[idx];
-      if (!l) return;
-      document.getElementById('chartTooltip').innerHTML =
-        `<strong>Jour ${l.day} :</strong> SpO2 <strong>${l.spo2}%</strong> • FC Repos <strong>${l.rhr} bpm</strong> • LnRMSSD <strong>${l.hrv}</strong> • Poids <strong>${l.wt} kg</strong> • MAM <strong>${l.lls}/12</strong> • Charge <strong>${l.srpe} UA</strong>`;
-    }
-
     function renderChart(logs) {
-      const svg = document.getElementById('acclimChart');
-      if (logs.length < 2) {
-        svg.innerHTML = '<text x="160" y="72" fill="var(--muted)" font-size="11" text-anchor="middle">Ajoutez une 2e journée pour tracer la courbe</text>';
-        return;
-      }
-      const p = getCur();
-      const w = 320, h = 140, padL = 26, padR = 14, padT = 14, padB = 22;
-      const plotW = w - padL - padR, plotH = h - padT - padB;
-      const maxX = logs.length - 1;
-      const maxSrpe = Math.max(800, ...logs.map(l => l.srpe));
+      const canvas = document.getElementById('acclimCanvas');
+      if (!canvas || typeof Chart === 'undefined' || logs.length === 0) return;
 
-      const mapSpo2Y = v => h - padB - ((Math.min(100, Math.max(82, v)) - 82) / 18) * plotH;
-      const mapRhrY = v => h - padB - ((Math.min(90, Math.max(35, v)) - 35) / 55) * plotH;
-      const yBaseRhr = mapRhrY(p.rhrBase || 48);
+      const isSun = document.documentElement.getAttribute('data-theme') === 'sun';
+      const accentColor = isSun ? '#0284c7' : '#38bdf8';
+      const textColor = isSun ? '#0f172a' : '#f8fafc';
+      const mutedColor = '#64748b';
+      const gridColor = isSun ? 'rgba(15, 23, 42, 0.07)' : 'rgba(148, 163, 184, 0.1)';
 
-      let bars = '', spo2Pts = [], rhrPts = [], dots = '';
-      logs.forEach((l, i) => {
-        const x = padL + (i / maxX) * plotW;
-        const barH = (l.srpe / maxSrpe) * plotH;
-        bars += `<rect x="${x - 5}" y="${h - padB - barH}" width="10" height="${barH}" fill="var(--accent)" fill-opacity="0.14" rx="2.5" />`;
+      const ctx = canvas.getContext('2d');
+      const gradient = ctx.createLinearGradient(0, 0, 0, 175);
+      gradient.addColorStop(0, isSun ? 'rgba(2, 132, 199, 0.24)' : 'rgba(56, 189, 248, 0.28)');
+      gradient.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
 
-        const ySpo2 = mapSpo2Y(l.spo2);
-        const yRhr = mapRhrY(l.rhr);
-        spo2Pts.push(`${x},${ySpo2}`);
-        rhrPts.push(`${x},${yRhr}`);
+      if (acclimChartInstance) acclimChartInstance.destroy();
 
-        dots += `
-          <circle cx="${x}" cy="${ySpo2}" r="3.8" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.3" />
-          <circle cx="${x}" cy="${yRhr}" r="3.2" fill="var(--text)" stroke="var(--surface)" stroke-width="1.3" />
-          <text x="${x}" y="${h - 6}" fill="var(--muted)" font-size="8" font-weight="600" text-anchor="middle">J${l.day}</text>
-          <rect x="${x - 13}" y="0" width="26" height="${h}" fill="transparent" style="cursor:pointer;" onclick="inspectDay(${i})" />
-        `;
+      acclimChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: logs.map(l => `J${l.day}`),
+          datasets: [
+            {
+              label: 'SpO2 (%)',
+              data: logs.map(l => l.spo2),
+              borderColor: accentColor,
+              backgroundColor: gradient,
+              borderWidth: 2.5,
+              tension: 0.36,
+              fill: true,
+              pointRadius: 3.8,
+              pointHoverRadius: 6,
+              pointBackgroundColor: accentColor,
+              pointBorderColor: isSun ? '#ffffff' : '#080d18',
+              pointBorderWidth: 1.5,
+              yAxisID: 'y'
+            },
+            {
+              label: 'FC Repos (bpm)',
+              data: logs.map(l => l.rhr),
+              borderColor: textColor,
+              borderWidth: 1.8,
+              borderDash: [4, 3],
+              tension: 0.32,
+              fill: false,
+              pointRadius: 3,
+              pointHoverRadius: 5,
+              pointBackgroundColor: textColor,
+              yAxisID: 'y1'
+            },
+            {
+              type: 'bar',
+              label: 'Charge sRPE (UA)',
+              data: logs.map(l => l.srpe),
+              backgroundColor: isSun ? 'rgba(2, 132, 199, 0.1)' : 'rgba(56, 189, 248, 0.12)',
+              borderRadius: 4,
+              barPercentage: 0.45,
+              yAxisID: 'y2'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: isSun ? 'rgba(255,255,255,0.96)' : 'rgba(13,20,36,0.96)',
+              titleColor: textColor,
+              bodyColor: isSun ? '#334155' : '#cbd5e1',
+              borderColor: gridColor,
+              borderWidth: 1,
+              padding: 10,
+              cornerRadius: 10,
+              titleFont: { family: 'Plus Jakarta Sans', weight: '700', size: 12 },
+              bodyFont: { family: 'Plus Jakarta Sans', weight: '600', size: 11 },
+              callbacks: {
+                afterBody: items => {
+                  const idx = items[0].dataIndex;
+                  const l = logs[idx];
+                  if (!l) return '';
+                  document.getElementById('chartTooltip').innerHTML =
+                    `<strong>Jour ${l.day} :</strong> SpO2 <strong>${l.spo2}%</strong> • FCR <strong>${l.rhr} bpm</strong> • LnRMSSD <strong>${l.hrv}</strong> • Poids <strong>${l.wt} kg</strong> • MAM <strong>${l.lls}/12</strong> • Charge <strong>${l.srpe} UA</strong>`;
+                  return `LnRMSSD : ${l.hrv} ms | Poids : ${l.wt} kg | MAM : ${l.lls}/12`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: mutedColor, font: { family: 'Plus Jakarta Sans', size: 10, weight: '600' } }
+            },
+            y: {
+              position: 'left',
+              min: 84,
+              max: 100,
+              grid: { color: gridColor },
+              ticks: { color: accentColor, font: { family: 'Plus Jakarta Sans', size: 10, weight: '700' }, callback: v => v + '%' }
+            },
+            y1: {
+              position: 'right',
+              suggestedMin: 38,
+              suggestedMax: 75,
+              grid: { drawOnChartArea: false },
+              ticks: { color: mutedColor, font: { family: 'Plus Jakarta Sans', size: 10, weight: '600' } }
+            },
+            y2: {
+              display: false,
+              min: 0,
+              suggestedMax: 950
+            }
+          }
+        }
       });
-
-      const firstX = padL, lastX = padL + plotW;
-      const areaPts = `${firstX},${h - padB} ${spo2Pts.join(' ')} ${lastX},${h - padB}`;
-
-      svg.innerHTML = `
-        <defs>
-          <linearGradient id="spo2Grad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28" />
-            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0" />
-          </linearGradient>
-        </defs>
-        <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="var(--border)" stroke-dasharray="2,2" />
-        <line x1="${padL}" y1="${yBaseRhr}" x2="${w - padR}" y2="${yBaseRhr}" stroke="#10b981" stroke-opacity="0.55" stroke-dasharray="3,3" />
-        <line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="var(--border)" />
-        <text x="2" y="${padT + 4}" fill="var(--muted)" font-size="8">100%</text>
-        <text x="2" y="${h - padB}" fill="var(--muted)" font-size="8">82%</text>
-        ${bars}
-        <polygon points="${areaPts}" fill="url(#spo2Grad)" />
-        <polyline fill="none" stroke="var(--accent)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" points="${spo2Pts.join(' ')}" />
-        <polyline fill="none" stroke="var(--text)" stroke-opacity="0.7" stroke-width="1.7" stroke-dasharray="4,3" points="${rhrPts.join(' ')}" />
-        ${dots}
-      `;
     }
 
     let lastComputedZones = [];
