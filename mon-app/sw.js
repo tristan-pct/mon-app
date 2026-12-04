@@ -1,4 +1,4 @@
-const CACHE_NAME = 'passeport-altitude-v3';
+const CACHE_NAME = 'passeport-altitude-v5';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.png'];
 
 self.addEventListener('install', event => {
@@ -16,6 +16,7 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET') return;
   event.respondWith(
     fetch(event.request)
       .then(response => {
