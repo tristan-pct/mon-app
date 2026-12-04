@@ -11,128 +11,259 @@
     :root {
       --bg: #0f172a;
       --card: #1e293b;
+      --card-hover: #243146;
       --text: #f8fafc;
       --muted: #94a3b8;
       --primary: #38bdf8;
+      --primary-dark: #0ea5e9;
       --ok: #22c55e;
       --warn: #f59e0b;
       --danger: #ef4444;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 0 0 85px 0; background: var(--bg); color: var(--text); }
-    header { background: linear-gradient(135deg, #0f172a, #1e3a8a); padding: 18px 16px; border-bottom: 1px solid #334155; position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; }
-    header h1 { margin: 0; font-size: 1.2rem; display: flex; align-items: center; gap: 8px; }
-    header p { margin: 3px 0 0; font-size: 0.78rem; color: #cbd5e1; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0 0 90px 0;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+    
+    /* Header dynamique */
+    header {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      padding: 16px;
+      border-bottom: 1px solid #334155;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+    header h1 { margin: 0; font-size: 1.15rem; display: flex; align-items: center; gap: 6px; }
+    header p { margin: 2px 0 0; font-size: 0.75rem; color: #cbd5e1; }
+    
+    /* Score d'aptitude en haut */
+    .header-score-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      min-width: 90px;
+    }
+    .header-score-val {
+      font-size: 1.4rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .header-score-label {
+      font-size: 0.58rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
     .container { padding: 16px; max-width: 600px; margin: 0 auto; }
-    .tab-content { display: none; }
-    .tab-content.active { display: block; }
-    .card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 16px; border: 1px solid #334155; }
-    .card h2 { margin: 0 0 12px; font-size: 1rem; color: var(--primary); }
+    
+    /* Transitions fluides des pages */
+    .tab-content {
+      display: none;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .tab-content.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid #334155;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .card:focus-within {
+      border-color: var(--primary);
+    }
+    .card h2 { margin: 0 0 14px; font-size: 0.95rem; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
+    
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-    .field { margin-bottom: 14px; }
-    .field-header { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 5px; }
-    label { display: block; font-size: 0.76rem; color: var(--muted); margin: 0; }
-    .val-pill { font-size: 0.76rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #0f172a; border: 1px solid #334155; white-space: nowrap; }
-    .val-ok { color: var(--ok); border-color: rgba(34, 197, 94, 0.45); background: rgba(34, 197, 94, 0.12); }
-    .val-warn { color: var(--warn); border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.12); }
-    .val-danger { color: var(--danger); border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.12); }
-    .val-info { color: var(--primary); border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.12); }
-    input[type="text"], input[type="number"], select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: var(--text); font-size: 0.92rem; }
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+    
+    input, select {
       width: 100%;
-      height: 8px;
-      border-radius: 999px;
+      padding: 11px;
+      border-radius: 8px;
+      border: 1px solid #475569;
       background: #0f172a;
+      color: var(--text);
+      font-size: 0.92rem;
+      transition: all 0.2s ease;
+    }
+    input:focus, select:focus {
       outline: none;
-      padding: 0;
-      margin: 2px 0;
-      cursor: pointer;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
     }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 20px;
-      height: 20px;
+    
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      background: var(--primary);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-outline { background: transparent; border: 1px solid #475569; color: var(--muted); font-size: 0.76rem; padding: 6px 10px; border-radius: 6px; cursor: pointer; transition: all 0.2s; }
+    .btn-outline:hover { color: var(--text); border-color: var(--muted); }
+
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; }
+    .badge-ok { background: rgba(34, 197, 94, 0.15); color: var(--ok); border: 1px solid rgba(34, 197, 94, 0.3); }
+    .badge-warn { background: rgba(245, 158, 11, 0.15); color: var(--warn); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
+    
+    /* Jauges et scores */
+    .gauge-bar { height: 8px; background: #0f172a; border-radius: 999px; overflow: hidden; margin: 8px 0; }
+    .gauge-fill { height: 100%; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s; }
+    
+    /* Score circulaire et stats */
+    .aptitude-banner {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid #334155;
+    }
+    .circle-score {
+      position: relative;
+      width: 75px;
+      height: 75px;
       border-radius: 50%;
-      background: var(--slider-color, var(--primary));
-      border: 2px solid #f8fafc;
-      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.65);
-      cursor: pointer;
-      transition: transform 0.12s ease, background 0.2s ease;
+      background: conic-gradient(var(--score-color, var(--ok)) calc(var(--score-pct, 0) * 1%), #0f172a 0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
     }
-    input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.12); }
-    input[type="range"]::-moz-range-thumb {
-      width: 20px;
-      height: 20px;
+    .circle-score::after {
+      content: "";
+      position: absolute;
+      width: 61px;
+      height: 61px;
       border-radius: 50%;
-      background: var(--slider-color, var(--primary));
-      border: 2px solid #f8fafc;
-      cursor: pointer;
+      background: var(--card);
     }
-    .range-scale { display: flex; justify-content: space-between; font-size: 0.66rem; color: var(--muted); margin-top: 2px; }
-    .btn { width: 100%; padding: 11px; border-radius: 8px; border: none; background: var(--primary); color: #0f172a; font-weight: 700; font-size: 0.92rem; cursor: pointer; }
-    .btn-outline { background: transparent; border: 1px solid #475569; color: var(--muted); font-size: 0.78rem; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
-    .badge-ok { background: rgba(34, 197, 94, 0.2); color: var(--ok); }
-    .badge-warn { background: rgba(245, 158, 11, 0.2); color: var(--warn); }
-    .badge-danger { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
-    .gauge-bar { height: 10px; background: #0f172a; border-radius: 999px; overflow: hidden; margin: 8px 0; }
-    .gauge-fill { height: 100%; transition: width 0.4s ease, background 0.4s ease; }
+    .circle-score span {
+      position: relative;
+      z-index: 2;
+      font-size: 1.35rem;
+      font-weight: 850;
+      color: var(--text);
+    }
+
+    input[type="range"] { padding: 0; accent-color: var(--primary); cursor: pointer; }
     .alt-display { text-align: center; font-size: 1.8rem; font-weight: 800; color: var(--primary); margin: 4px 0; }
-    .alt-sub { text-align: center; font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; }
-    .zone-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 8px; background: #0f172a; margin-bottom: 8px; border-left: 4px solid var(--primary); }
+    .alt-sub { text-align: center; font-size: 0.8rem; color: var(--muted); margin-bottom: 12px; }
+    
+    .zone-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 8px; background: #0f172a; margin-bottom: 8px; border-left: 4px solid var(--primary); transition: transform 0.2s; }
+    .zone-row:hover { transform: translateX(2px); }
     .zone-row.z1 { border-color: #94a3b8; }
     .zone-row.z2 { border-color: #22c55e; }
     .zone-row.z3 { border-color: #eab308; }
     .zone-row.z4 { border-color: #f97316; }
     .zone-row.z5 { border-color: #ef4444; }
-    .zone-name { font-weight: 700; font-size: 0.88rem; }
-    .zone-desc { font-size: 0.74rem; color: var(--muted); }
+    .zone-name { font-weight: 700; font-size: 0.86rem; }
+    .zone-desc { font-size: 0.72rem; color: var(--muted); }
     .zone-vals { text-align: right; }
     .zone-alt { font-weight: 800; color: var(--primary); font-size: 0.92rem; }
-    .zone-plain { font-size: 0.72rem; color: var(--muted); text-decoration: line-through; }
-    .rec-item { background: #0f172a; padding: 12px; border-radius: 10px; margin-bottom: 10px; border-left: 3px solid var(--primary); }
-    .rec-item h3 { margin: 0 0 4px; font-size: 0.88rem; }
-    .rec-item p { margin: 0; font-size: 0.8rem; color: #cbd5e1; line-height: 1.45; }
-    .log-item { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 0.8rem; gap: 8px; }
-    .log-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
-    .kpi-box { background: #0f172a; padding: 10px; border-radius: 10px; text-align: center; }
-    .kpi-val { font-size: 1.2rem; font-weight: 800; color: var(--primary); }
-    .kpi-lbl { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
-    .sleep-hero { background: #0f172a; border-radius: 12px; padding: 14px; border: 1px solid #334155; margin-bottom: 12px; }
-    .sleep-alt-big { font-size: 1.65rem; font-weight: 800; color: var(--primary); }
-    .sleep-rationale { font-size: 0.8rem; color: #cbd5e1; line-height: 1.45; margin: 8px 0 0; }
-    .ref-note { font-size: 0.72rem; color: var(--muted); line-height: 1.4; margin-top: 8px; }
-    nav { position: fixed; bottom: 0; left: 0; right: 0; background: #1e293b; border-top: 1px solid #334155; display: flex; justify-content: space-around; padding: 8px 0; z-index: 20; }
-    nav button { background: none; border: none; color: var(--muted); font-size: 0.7rem; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 6px; }
-    nav button.active { color: var(--primary); font-weight: 700; }
-    nav span.icon { font-size: 1.15rem; }
+    .zone-plain { font-size: 0.7rem; color: var(--muted); text-decoration: line-through; }
+    
+    .rec-item { background: #0f172a; padding: 12px; border-radius: 10px; margin-bottom: 10px; border-left: 3.5px solid var(--primary); }
+    .rec-item h3 { margin: 0 0 4px; font-size: 0.86rem; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .rec-item p { margin: 0; font-size: 0.78rem; color: #cbd5e1; line-height: 1.45; }
+    
+    .log-item { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 0.8rem; }
+    .kpi-box { background: #0f172a; padding: 10px; border-radius: 10px; text-align: center; border: 1px solid #1e293b; }
+    .kpi-val { font-size: 1.15rem; font-weight: 800; color: var(--primary); }
+    .kpi-lbl { font-size: 0.65rem; color: var(--muted); margin-top: 2px; text-transform: uppercase; }
+    
+    /* Navigation */
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #1e293b;
+      border-top: 1px solid #334155;
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 0 10px 0;
+      z-index: 100;
+      box-shadow: 0 -4px 15px rgba(0,0,0,0.25);
+    }
+    nav button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.7rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 6px 10px;
+      flex: 1;
+      transition: all 0.2s ease;
+    }
+    nav button.active { color: var(--primary); font-weight: 700; transform: translateY(-1px); }
+    nav span.icon { font-size: 1.2rem; margin-bottom: 2px; }
   </style>
 </head>
 <body>
   <header>
     <div>
       <h1>🏔️ Passeport Altitude</h1>
-      <p id="header-athlete">Profil athlète & Calibration hypoxique</p>
+      <p id="header-athlete">Profil athlète & Calibration</p>
     </div>
-    <span id="header-badge" class="badge badge-ok">Prêt</span>
+    <div class="header-score-container" id="headerScoreBtn" onclick="switchTab('tab-dash', document.getElementById('nav-dash-btn'))" style="cursor:pointer;">
+      <span class="header-score-val" id="headerScoreVal">--%</span>
+      <span class="header-score-label">Aptitude</span>
+    </div>
   </header>
 
   <div class="container">
     <!-- ONGLET 1 : PASSEPORT & BIOLOGIE -->
     <div id="tab-profil" class="tab-content active">
       <div class="card">
-        <h2>Identité & Discipline</h2>
+        <h2>🧑‍⚕️ Identité & Discipline</h2>
         <div class="grid-2">
           <div class="field">
-            <div class="field-header"><label for="athleteName">Nom / Prénom</label></div>
+            <label>Nom / Prénom</label>
             <input type="text" id="athleteName" placeholder="Ex: Alex Martin" oninput="saveAndCompute()">
           </div>
           <div class="field">
-            <div class="field-header"><label for="sex">Sexe (seuils ferritine)</label></div>
+            <label>Sexe (seuils ferritine)</label>
             <select id="sex" onchange="saveAndCompute()">
               <option value="M">Homme</option>
               <option value="F">Femme</option>
@@ -141,77 +272,39 @@
         </div>
         <div class="grid-2">
           <div class="field">
-            <div class="field-header"><label for="sport">Sport / Unité</label></div>
-            <select id="sport" onchange="onSportChange()">
+            <label>Sport / Unité</label>
+            <select id="sport" onchange="saveAndCompute()">
               <option value="W">Cyclisme (Watts)</option>
               <option value="kmh">Course à pied (km/h)</option>
             </select>
           </div>
           <div class="field">
-            <div class="field-header">
-              <label id="refLabel" for="refPerf">PMA Plaine (Watts)</label>
-              <span class="val-pill val-info" id="val-refPerf">380 W</span>
-            </div>
-            <input type="range" id="refPerf" min="150" max="550" step="5" value="380" oninput="onSliderChange('refPerf')">
-            <div class="range-scale"><span id="refMinLbl">150</span><span id="refMaxLbl">550</span></div>
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <div class="field-header">
-              <label for="sleepMaxAlt">Plafond Couchage</label>
-              <span class="val-pill val-info" id="val-sleepMaxAlt">2600 m</span>
-            </div>
-            <input type="range" id="sleepMaxAlt" min="1800" max="3200" step="50" value="2600" oninput="onSliderChange('sleepMaxAlt')">
-            <div class="range-scale"><span>1800m</span><span>2500m</span><span>3200m</span></div>
-          </div>
-          <div class="field">
-            <div class="field-header">
-              <label for="sleepTargetHours">Nuit Cible</label>
-              <span class="val-pill val-info" id="val-sleepTargetHours">8.0 h</span>
-            </div>
-            <input type="range" id="sleepTargetHours" min="6.5" max="10.5" step="0.5" value="8.0" oninput="onSliderChange('sleepTargetHours')">
-            <div class="range-scale"><span>6.5h</span><span>8.5h</span><span>10.5h</span></div>
+            <label id="refLabel">PMA Plaine (Watts)</label>
+            <input type="number" id="refPerf" value="380" oninput="saveAndCompute()">
           </div>
         </div>
       </div>
 
       <div class="card">
-        <h2>Bilan Sanguin Pré-Stage (J-21 à J-14)</h2>
+        <h2>🩸 Bilan Sanguin Pré-Stage (J-21 à J-14)</h2>
         <div class="grid-2">
           <div class="field">
-            <div class="field-header">
-              <label for="ferritin">Ferritine</label>
-              <span class="val-pill" id="val-ferritin">65 ng/mL</span>
-            </div>
-            <input type="range" id="ferritin" min="5" max="180" step="1" value="65" oninput="onSliderChange('ferritin')">
-            <div class="range-scale"><span>5</span><span>40/50</span><span>180</span></div>
+            <label>Ferritine (ng/mL)</label>
+            <input type="number" id="ferritin" value="65" oninput="saveAndCompute()">
           </div>
           <div class="field">
-            <div class="field-header">
-              <label for="hb">Hémoglobine</label>
-              <span class="val-pill" id="val-hb">14.8 g/dL</span>
-            </div>
-            <input type="range" id="hb" min="10.0" max="19.0" step="0.1" value="14.8" oninput="onSliderChange('hb')">
-            <div class="range-scale"><span>10</span><span>14.5</span><span>19</span></div>
+            <label>Hémoglobine (g/dL)</label>
+            <input type="number" step="0.1" id="hb" value="14.8" oninput="saveAndCompute()">
           </div>
         </div>
         <div class="grid-2">
           <div class="field">
-            <div class="field-header">
-              <label for="cst">Sat. Transferrine</label>
-              <span class="val-pill" id="val-cst">28 %</span>
-            </div>
-            <input type="range" id="cst" min="5" max="65" step="1" value="28" oninput="onSliderChange('cst')">
-            <div class="range-scale"><span>5%</span><span>20%</span><span>65%</span></div>
+            <label>Coef. Saturation Transferrine (%)</label>
+            <input type="number" id="cst" value="28" oninput="saveAndCompute()">
           </div>
           <div class="field">
-            <div class="field-header">
-              <label for="rhrBase">FC Repos Plaine</label>
-              <span class="val-pill" id="val-rhrBase">48 bpm</span>
-            </div>
-            <input type="range" id="rhrBase" min="32" max="85" step="1" value="48" oninput="onSliderChange('rhrBase')">
-            <div class="range-scale"><span>32</span><span>55</span><span>85</span></div>
+            <label>FC Repos Plaine (bpm)</label>
+            <input type="number" id="rhrBase" value="48" oninput="saveAndCompute()">
           </div>
         </div>
       </div>
@@ -220,147 +313,96 @@
     <!-- ONGLET 2 : CALIBRATEUR ZONES ALTITUDE -->
     <div id="tab-zones" class="tab-content">
       <div class="card">
-        <h2>Altitude d'Entraînement / Stage</h2>
+        <h2>🎯 Altitude du Stage Envisagée</h2>
         <div class="alt-display" id="altValue">1850 m</div>
         <div class="alt-sub" id="altDrop">Baisse aérobie estimée : -5.5 %</div>
-        <input type="range" id="altitude" min="1200" max="2800" step="50" value="1850" oninput="onSliderChange('altitude')">
-        <div class="range-scale"><span>1200 m</span><span>Font-Romeu (1850 m)</span><span>2800 m</span></div>
+        <input type="range" id="altitude" min="1200" max="2800" step="50" value="1850" oninput="saveAndCompute()">
+        <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--muted); margin-top:4px;">
+          <span>1200 m</span>
+          <span>1850 m (Ex: Font-Romeu)</span>
+          <span>2800 m</span>
+        </div>
       </div>
 
       <div class="card">
-        <h2>Zones Recalibrées (Acclimatation J1–J7)</h2>
+        <h2>📋 Zones Recalibrées (Acclimatation J1–J7)</h2>
         <div id="zonesList"></div>
       </div>
     </div>
 
-    <!-- ONGLET 3 : SUIVI QUOTIDIEN & SOMMEIL -->
+    <!-- ONGLET 3 : SUIVI QUOTIDIEN STAGE -->
     <div id="tab-suivi" class="tab-content">
       <div class="card">
-        <h2>Relevé Quotidien (Nuit, Matin & Charge)</h2>
+        <h2>✍️ Relevé Quotidien Matin & Effort</h2>
         <div class="grid-3">
           <div class="field">
-            <div class="field-header">
-              <label for="logDay">Jour</label>
-              <span class="val-pill val-info" id="val-logDay">J1</span>
-            </div>
-            <input type="range" id="logDay" min="1" max="45" step="1" value="1" oninput="onSliderChange('logDay')">
+            <label>Jour Stage</label>
+            <input type="number" id="logDay" value="1" min="1" max="30">
           </div>
           <div class="field">
-            <div class="field-header">
-              <label for="logSpo2">SpO2</label>
-              <span class="val-pill" id="val-logSpo2">93 %</span>
-            </div>
-            <input type="range" id="logSpo2" min="80" max="100" step="1" value="93" oninput="onSliderChange('logSpo2')">
+            <label>SpO2 Matin (%)</label>
+            <input type="number" id="logSpo2" value="94" min="75" max="100">
           </div>
           <div class="field">
-            <div class="field-header">
-              <label for="logRhr">FC Matin</label>
-              <span class="val-pill" id="val-logRhr">52 bpm</span>
-            </div>
-            <input type="range" id="logRhr" min="35" max="105" step="1" value="52" oninput="onSliderChange('logRhr')">
+            <label>FC Repos (bpm)</label>
+            <input type="number" id="logRhr" value="54" min="30" max="130">
           </div>
         </div>
-
-        <div class="grid-3">
-          <div class="field">
-            <div class="field-header">
-              <label for="logSleepHrs">Sommeil</label>
-              <span class="val-pill" id="val-logSleepHrs">7.8 h</span>
-            </div>
-            <input type="range" id="logSleepHrs" min="3.0" max="11.0" step="0.2" value="7.8" oninput="onSliderChange('logSleepHrs')">
-          </div>
-          <div class="field">
-            <div class="field-header">
-              <label for="logSleepQual">Qualité</label>
-              <span class="val-pill" id="val-logSleepQual">4/5</span>
-            </div>
-            <input type="range" id="logSleepQual" min="1" max="5" step="1" value="4" oninput="onSliderChange('logSleepQual')">
-          </div>
-          <div class="field">
-            <div class="field-header">
-              <label for="logSleepAlt">Alt. Nuit</label>
-              <span class="val-pill val-info" id="val-logSleepAlt">2100 m</span>
-            </div>
-            <input type="range" id="logSleepAlt" min="1000" max="3200" step="50" value="2100" oninput="onSliderChange('logSleepAlt')">
-          </div>
-        </div>
-
         <div class="grid-2">
           <div class="field">
-            <div class="field-header">
-              <label for="logDur">Durée Séance</label>
-              <span class="val-pill val-info" id="val-logDur">90 min</span>
-            </div>
-            <input type="range" id="logDur" min="0" max="360" step="10" value="90" oninput="onSliderChange('logDur')">
-            <div class="range-scale"><span>0 min</span><span>180 min</span><span>360 min</span></div>
+            <label>Durée séance (min)</label>
+            <input type="number" id="logDur" value="90" min="0" max="600">
           </div>
           <div class="field">
-            <div class="field-header">
-              <label for="logRpe">RPE Séance</label>
-              <span class="val-pill" id="val-logRpe">4/10</span>
-            </div>
-            <input type="range" id="logRpe" min="1" max="10" step="1" value="4" oninput="onSliderChange('logRpe')">
-            <div class="range-scale"><span>1 (Facile)</span><span>5</span><span>10 (Max)</span></div>
+            <label>RPE Séance (1 à 10)</label>
+            <input type="number" id="logRpe" value="4" min="1" max="10">
           </div>
         </div>
-        <button class="btn" onclick="addLog()">+ Enregistrer la nuit & journée</button>
+        <button class="btn" onclick="addLog()">+ Enregistrer la journée</button>
       </div>
 
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h2 style="margin:0;">Historique Sommeil & Stage</h2>
+          <h2 style="margin:0;">📅 Historique du Stage</h2>
           <button class="btn-outline" onclick="clearLogs()">Effacer</button>
         </div>
         <div id="logsList"></div>
       </div>
     </div>
 
-    <!-- ONGLET 4 : DASHBOARD & ALTITUDE DE SOMMEIL -->
+    <!-- ONGLET 4 : DASHBOARD & ADAPTATION -->
     <div id="tab-dash" class="tab-content">
+      <div class="aptitude-banner">
+        <div class="circle-score" id="aptitudeCircle" style="--score-pct: 82; --score-color: var(--ok);">
+          <span id="aptitudeScore">82%</span>
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:0.75rem; text-transform:uppercase; font-weight:700; color:var(--muted);">Éligibilité physiologie</div>
+          <div style="font-size:1.1rem; font-weight:850; margin-top:2px;" id="aptitudeLabel">Aptitude Excellente</div>
+          <div style="font-size:0.78rem; color:#cbd5e1; margin-top:3px;" id="aptitudeSub">Prêt pour le protocole hypoxique.</div>
+        </div>
+      </div>
+
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <h2 style="margin:0;">Altitude de Sommeil Recommandée</h2>
-          <span id="sleepBadge" class="badge badge-ok">Adaptation OK</span>
+        <h2>🏔️ Conseils d’Altitude Optimal</h2>
+        <div id="altAdviceBox" style="background:#0f172a; padding:12px; border-radius:10px; border-left:4.5px solid var(--primary); font-size:0.84rem; line-height:1.45;">
+          --
         </div>
-        <div class="sleep-hero" style="margin-top:10px;">
-          <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px;">
-            <div class="sleep-alt-big" id="recSleepAlt">2200 m</div>
-            <div style="font-size:0.78rem; color:var(--muted);" id="recSleepWindow">Fenêtre LHTL : 2000–2600 m</div>
-          </div>
-          <p class="sleep-rationale" id="recSleepRationale"></p>
-        </div>
-        <div class="grid-3">
-          <div class="kpi-box">
-            <div class="kpi-val" id="kpiSleepAvg">-- h</div>
-            <div class="kpi-lbl">Sommeil Moyen</div>
-          </div>
-          <div class="kpi-box">
-            <div class="kpi-val" id="kpiSleepQual">-- / 5</div>
-            <div class="kpi-lbl">Qualité Moyenne</div>
-          </div>
-          <div class="kpi-box">
-            <div class="kpi-val" id="kpiLastAlt">-- m</div>
-            <div class="kpi-lbl">Dernière Nuit</div>
-          </div>
-        </div>
-        <p class="ref-note">
-          Repères scientifiques : dose hypoxique nocturne efficace souvent visée entre 2 000 et 2 800 m (Garvican-Lewis et al. ; Millet et al.), ajustée selon la $\text{SpO}_2$, la dérive de FC et la qualité du sommeil pour éviter l'hypoxémie excessive ou la fragmentation du sommeil (Wehrlin et al. ; Chapman et al.).
-        </p>
       </div>
 
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h2 style="margin:0;">Statut Érythropoïèse & Fer</h2>
+          <h2 style="margin:0;">🩸 Réserves de Fer (Érythropoïèse)</h2>
           <span id="ferritinBadge" class="badge badge-ok">Optimal</span>
         </div>
         <div class="gauge-bar">
           <div id="ferritinGauge" class="gauge-fill" style="width:70%; background:var(--ok);"></div>
         </div>
-        <p id="ferritinSummary" style="font-size:0.82rem; color:#cbd5e1; margin:6px 0 0;"></p>
+        <p id="ferritinSummary" style="font-size:0.78rem; color:#cbd5e1; margin:6px 0 0; line-height:1.4;"></p>
       </div>
 
       <div class="card">
-        <h2>Indicateurs Stage en Cours</h2>
+        <h2>📈 État d’Adaptation (pendant le stage)</h2>
         <div class="grid-3">
           <div class="kpi-box">
             <div class="kpi-val" id="kpiSpo2">-- %</div>
@@ -368,7 +410,7 @@
           </div>
           <div class="kpi-box">
             <div class="kpi-val" id="kpiRhr">--</div>
-            <div class="kpi-lbl">Dérive FC Repos</div>
+            <div class="kpi-lbl">Dérive FCR</div>
           </div>
           <div class="kpi-box">
             <div class="kpi-val" id="kpiTrimp">0</div>
@@ -378,7 +420,7 @@
       </div>
 
       <div class="card">
-        <h2>Protocole & Prescriptions Automatiques</h2>
+        <h2>🛠️ Prescriptions Pré-Stage & Terrain</h2>
         <div id="recommendationsList"></div>
       </div>
     </div>
@@ -387,159 +429,39 @@
   <nav>
     <button class="active" onclick="switchTab('tab-profil', this)"><span class="icon">🪪</span><span>Passeport</span></button>
     <button onclick="switchTab('tab-zones', this)"><span class="icon">📊</span><span>Zones Alt.</span></button>
-    <button onclick="switchTab('tab-suivi', this)"><span class="icon">😴</span><span>Suivi</span></button>
-    <button onclick="switchTab('tab-dash', this)"><span class="icon">🩺</span><span>Dashboard</span></button>
+    <button onclick="switchTab('tab-suivi', this)"><span class="icon">📅</span><span>Suivi</span></button>
+    <button id="nav-dash-btn" onclick="switchTab('tab-dash', this)"><span class="icon">🩺</span><span>Dashboard</span></button>
   </nav>
 
   <script>
-    const PERSISTED_FIELDS = [
-      'athleteName', 'sex', 'sport', 'refPerf', 'sleepMaxAlt', 'sleepTargetHours',
-      'ferritin', 'hb', 'cst', 'rhrBase', 'altitude'
-    ];
-
-    const SLIDER_FIELDS = [
-      'refPerf', 'sleepMaxAlt', 'sleepTargetHours', 'ferritin', 'hb', 'cst', 'rhrBase',
-      'altitude', 'logDay', 'logSpo2', 'logRhr', 'logSleepHrs', 'logSleepQual',
-      'logSleepAlt', 'logDur', 'logRpe'
-    ];
-
-    const COLOR_MAP = {
-      ok: '#22c55e',
-      warn: '#f59e0b',
-      danger: '#ef4444',
-      info: '#38bdf8'
-    };
-
-    function roundTo50(val) {
-      return Math.round(val / 50) * 50;
-    }
-
-    function clamp(val, min, max) {
-      return Math.min(max, Math.max(min, val));
-    }
-
-    function setSliderVisual(id, text, tone = 'info') {
-      const input = document.getElementById(id);
-      const pill = document.getElementById('val-' + id);
-      if (!input) return;
-
-      const min = parseFloat(input.min) || 0;
-      const max = parseFloat(input.max) || 100;
-      const val = parseFloat(input.value) || 0;
-      const pct = clamp(((val - min) / (max - min)) * 100, 0, 100);
-      const hex = COLOR_MAP[tone] || COLOR_MAP.info;
-
-      input.style.setProperty('--slider-color', hex);
-      input.style.background = `linear-gradient(to right, ${hex} 0%, ${hex} ${pct}%, #0f172a ${pct}%, #0f172a 100%)`;
-
-      if (pill) {
-        pill.textContent = text;
-        pill.className = `val-pill val-${tone}`;
-      }
-    }
-
-    function onSportChange() {
-      const sport = document.getElementById('sport').value;
-      const refInput = document.getElementById('refPerf');
-      if (sport === 'kmh') {
-        refInput.min = '8';
-        refInput.max = '25';
-        refInput.step = '0.5';
-        if (parseFloat(refInput.value) > 25) refInput.value = '17.5';
-        document.getElementById('refMinLbl').textContent = '8';
-        document.getElementById('refMaxLbl').textContent = '25';
-      } else {
-        refInput.min = '150';
-        refInput.max = '550';
-        refInput.step = '5';
-        if (parseFloat(refInput.value) < 100) refInput.value = '380';
-        document.getElementById('refMinLbl').textContent = '150';
-        document.getElementById('refMaxLbl').textContent = '550';
-      }
-      saveAndCompute();
-    }
-
-    function onSliderChange(id) {
-      updateSliderColorsOnly();
-      if (PERSISTED_FIELDS.includes(id)) {
-        saveAndCompute();
-      }
-    }
-
-    function updateSliderColorsOnly() {
-      const sport = document.getElementById('sport').value;
-      const sex = document.getElementById('sex').value;
-      const rhrBase = parseFloat(document.getElementById('rhrBase').value) || 48;
-      const sleepTargetHours = parseFloat(document.getElementById('sleepTargetHours').value) || 8.0;
-      const minOptFerritin = sex === 'M' ? 50 : 40;
-
-      // Profil & Biologie
-      const refPerf = parseFloat(document.getElementById('refPerf').value) || 0;
-      setSliderVisual('refPerf', sport === 'W' ? `${refPerf} W` : `${refPerf.toFixed(1)} km/h`, 'info');
-
-      const sleepMaxAlt = parseInt(document.getElementById('sleepMaxAlt').value, 10) || 2600;
-      setSliderVisual('sleepMaxAlt', `${sleepMaxAlt} m`, sleepMaxAlt > 2800 ? 'warn' : 'info');
-
-      setSliderVisual('sleepTargetHours', `${sleepTargetHours.toFixed(1)} h`, sleepTargetHours >= 7.5 ? 'ok' : 'warn');
-
-      const ferritin = parseInt(document.getElementById('ferritin').value, 10) || 0;
-      const ferrTone = ferritin < 30 ? 'danger' : (ferritin < minOptFerritin ? 'warn' : 'ok');
-      setSliderVisual('ferritin', `${ferritin} ng/mL`, ferrTone);
-
-      const hb = parseFloat(document.getElementById('hb').value) || 0;
-      const hbMin = sex === 'M' ? 13.5 : 12.0;
-      const hbTone = hb < hbMin ? 'danger' : (hb < hbMin + 0.8 ? 'warn' : 'ok');
-      setSliderVisual('hb', `${hb.toFixed(1)} g/dL`, hbTone);
-
-      const cst = parseInt(document.getElementById('cst').value, 10) || 0;
-      const cstTone = cst < 20 ? 'danger' : (cst < 25 ? 'warn' : 'ok');
-      setSliderVisual('cst', `${cst} %`, cstTone);
-
-      const rhrTone = rhrBase <= 55 ? 'ok' : (rhrBase <= 68 ? 'warn' : 'danger');
-      setSliderVisual('rhrBase', `${rhrBase} bpm`, rhrTone);
-
-      // Altitude stage
-      const alt = parseInt(document.getElementById('altitude').value, 10) || 1850;
-      const altTone = alt <= 2200 ? 'ok' : (alt <= 2550 ? 'warn' : 'danger');
-      setSliderVisual('altitude', `${alt} m`, altTone);
-
-      // Suivi quotidien
-      const day = parseInt(document.getElementById('logDay').value, 10) || 1;
-      setSliderVisual('logDay', `J${day}`, 'info');
-
-      const spo2 = parseInt(document.getElementById('logSpo2').value, 10) || 93;
-      const spo2Tone = spo2 < 88 ? 'danger' : (spo2 < 91 ? 'warn' : 'ok');
-      setSliderVisual('logSpo2', `${spo2} %`, spo2Tone);
-
-      const logRhr = parseInt(document.getElementById('logRhr').value, 10) || 52;
-      const diffRhr = logRhr - rhrBase;
-      const logRhrTone = diffRhr >= 10 ? 'danger' : (diffRhr >= 6 ? 'warn' : 'ok');
-      setSliderVisual('logRhr', `${logRhr} bpm`, logRhrTone);
-
-      const sleepHrs = parseFloat(document.getElementById('logSleepHrs').value) || 7.5;
-      const sleepHrsTone = sleepHrs < 6.5 ? 'danger' : (sleepHrs < sleepTargetHours - 0.5 ? 'warn' : 'ok');
-      setSliderVisual('logSleepHrs', `${sleepHrs.toFixed(1)} h`, sleepHrsTone);
-
-      const sleepQual = parseInt(document.getElementById('logSleepQual').value, 10) || 3;
-      const qualTone = sleepQual <= 2 ? 'danger' : (sleepQual === 3 ? 'warn' : 'ok');
-      setSliderVisual('logSleepQual', `${sleepQual}/5`, qualTone);
-
-      const sleepAlt = parseInt(document.getElementById('logSleepAlt').value, 10) || 2100;
-      const sleepAltTone = sleepAlt <= 2650 ? 'ok' : (sleepAlt <= 2900 ? 'warn' : 'danger');
-      setSliderVisual('logSleepAlt', `${sleepAlt} m`, sleepAltTone);
-
-      const dur = parseInt(document.getElementById('logDur').value, 10) || 0;
-      setSliderVisual('logDur', `${dur} min`, 'info');
-
-      const rpe = parseInt(document.getElementById('logRpe').value, 10) || 4;
-      const rpeTone = rpe <= 6 ? 'ok' : (rpe <= 8 ? 'warn' : 'danger');
-      setSliderVisual('logRpe', `${rpe}/10`, rpeTone);
-    }
+    const FIELDS = ['athleteName', 'sex', 'sport', 'refPerf', 'ferritin', 'hb', 'cst', 'rhrBase', 'altitude'];
 
     function switchTab(tabId, btn) {
-      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      const activeTab = document.querySelector('.tab-content.active');
+      const targetTab = document.getElementById(tabId);
+      
+      if (activeTab === targetTab) return;
+
+      // Transition fluide
+      if (activeTab) {
+        activeTab.style.opacity = '0';
+        activeTab.style.transform = 'translateY(8px)';
+        setTimeout(() => {
+          activeTab.classList.remove('active');
+          targetTab.classList.add('active');
+          // Forcer le redraw
+          targetTab.offsetHeight;
+          targetTab.style.opacity = '1';
+          targetTab.style.transform = 'translateY(0)';
+        }, 150);
+      } else {
+        targetTab.classList.add('active');
+        targetTab.offsetHeight;
+        targetTab.style.opacity = '1';
+        targetTab.style.transform = 'translateY(0)';
+      }
+
       document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
       btn.classList.add('active');
     }
 
@@ -549,21 +471,18 @@
     }
 
     function addLog() {
-      const day = clamp(parseInt(document.getElementById('logDay').value, 10) || 1, 1, 60);
-      const spo2 = clamp(parseInt(document.getElementById('logSpo2').value, 10) || 93, 70, 100);
-      const rhr = clamp(parseInt(document.getElementById('logRhr').value, 10) || 52, 30, 140);
-      const sleepHrs = clamp(parseFloat(document.getElementById('logSleepHrs').value) || 7.5, 1, 16);
-      const sleepQual = clamp(parseInt(document.getElementById('logSleepQual').value, 10) || 3, 1, 5);
-      const sleepAlt = clamp(parseInt(document.getElementById('logSleepAlt').value, 10) || 2000, 0, 4500);
-      const dur = clamp(parseInt(document.getElementById('logDur').value, 10) || 0, 0, 720);
-      const rpe = clamp(parseInt(document.getElementById('logRpe').value, 10) || 0, 0, 10);
+      const day = parseInt(document.getElementById('logDay').value, 10) || 1;
+      const spo2 = parseInt(document.getElementById('logSpo2').value, 10) || 95;
+      const rhr = parseInt(document.getElementById('logRhr').value, 10) || 50;
+      const dur = parseInt(document.getElementById('logDur').value, 10) || 0;
+      const rpe = parseInt(document.getElementById('logRpe').value, 10) || 0;
       const srpe = dur * rpe;
 
       const logs = getLogs().filter(l => l.day !== day);
-      logs.push({ day, spo2, rhr, sleepHrs, sleepQual, sleepAlt, dur, rpe, srpe });
+      logs.push({ day, spo2, rhr, dur, rpe, srpe });
       logs.sort((a, b) => a.day - b.day);
       localStorage.setItem('alt_pass_logs', JSON.stringify(logs));
-      document.getElementById('logDay').value = clamp(day + 1, 1, 45);
+      document.getElementById('logDay').value = day + 1;
       renderLogs();
       saveAndCompute();
     }
@@ -579,124 +498,19 @@
       const logs = getLogs();
       const container = document.getElementById('logsList');
       if (logs.length === 0) {
-        container.innerHTML = '<p style="font-size:0.8rem; color:var(--muted); margin:0;">Aucun relevé enregistré pour ce stage.</p>';
+        container.innerHTML = '<p style="font-size:0.75rem; color:var(--muted); margin:0;">Aucun relevé enregistré pour ce stage.</p>';
         return;
       }
       container.innerHTML = logs.map(l => `
         <div class="log-item">
-          <div>
-            <strong>Jour ${l.day}</strong> • Nuit ${l.sleepAlt || 2000} m • SpO2 : ${l.spo2}% • FC : ${l.rhr} bpm
-            <div class="log-sub">Sommeil : ${l.sleepHrs ?? '--'} h (Qualité ${l.sleepQual ?? '--'}/5) • RPE ${l.rpe}/10</div>
-          </div>
-          <div style="color:var(--primary); font-weight:700; white-space:nowrap;">${l.srpe} UA</div>
+          <div><strong>Jour ${l.day}</strong> • SpO2 : ${l.spo2}% • FC : ${l.rhr} bpm</div>
+          <div style="color:var(--primary); font-weight:700;">${l.srpe} UA</div>
         </div>
       `).join('');
     }
 
-    function computeSleepAltitude({ logs, rhrBase, sleepMaxAlt, sleepTargetHours, ferritin, sex, trainAlt }) {
-      const minOptimalFerritin = sex === 'M' ? 50 : 40;
-      const safeCap = clamp(sleepMaxAlt || 2600, 1400, 3200);
-      const floorAlt = 1400;
-
-      if (logs.length === 0) {
-        const initialAlt = clamp(roundTo50(Math.max(2000, trainAlt + 250)), floorAlt, Math.min(safeCap, 2350));
-        return {
-          altitude: initialAlt,
-          badgeClass: 'badge-ok',
-          badgeText: 'Calibration J1',
-          windowText: `Plage LHTL cible : 2000–${safeCap} m`,
-          rationale: `Aucune nuit enregistrée : démarrage prudent à ${initialAlt} m (fenêtre hypoxique nocturne efficace ≥ 2000 m, en limitant la montée initiale pour préserver la qualité du sommeil). Ajustez selon la SpO2 et la FC des 2 premières nuits.`
-        };
-      }
-
-      const last = logs[logs.length - 1];
-      const prevSleepAlt = last.sleepAlt || clamp(roundTo50(trainAlt + 200), floorAlt, safeCap);
-      const rhrDiff = last.rhr - rhrBase;
-      const sleepHrs = last.sleepHrs ?? sleepTargetHours;
-      const sleepQual = last.sleepQual ?? 3;
-      const spo2 = last.spo2;
-
-      const recent = logs.slice(-3);
-      const avgRecentSpo2 = recent.reduce((s, l) => s + l.spo2, 0) / recent.length;
-      const avgRecentQual = recent.reduce((s, l) => s + (l.sleepQual ?? 3), 0) / recent.length;
-
-      let delta = 0;
-      const reasons = [];
-      let severity = 'ok';
-
-      if (spo2 < 88 || avgRecentSpo2 < 88.5) {
-        delta -= 350;
-        severity = 'danger';
-        reasons.push(`SpO2 basse (${spo2}%, moy. 3j ${avgRecentSpo2.toFixed(1)}%) : réduction nette de l'altitude de couchage pour limiter l'hypoxémie nocturne.`);
-      } else if (spo2 < 90 || avgRecentSpo2 < 90.5) {
-        delta -= 200;
-        severity = severity === 'danger' ? 'danger' : 'warn';
-        reasons.push(`SpO2 modérément basse (${spo2}%) : abaissement prudent pour favoriser l'oxygénation nocturne.`);
-      } else if (spo2 >= 93 && avgRecentSpo2 >= 92.5 && rhrDiff <= 6) {
-        delta += 100;
-        reasons.push(`SpO2 favorable (${spo2}%) et réponse cardiaque maîtrisée : progression graduelle possible.`);
-      } else {
-        reasons.push(`SpO2 dans une zone d'adaptation (${spo2}%).`);
-      }
-
-      if (rhrDiff >= 10) {
-        delta -= 250;
-        severity = 'danger';
-        reasons.push(`forte dérive FC (+${rhrDiff} bpm vs plaine) : signe de surcharge/hypoxie marquée, abaisser l'altitude de sommeil.`);
-      } else if (rhrDiff >= 7) {
-        delta -= 150;
-        severity = severity === 'danger' ? 'danger' : 'warn';
-        reasons.push(`dérive FC notable (+${rhrDiff} bpm) : maintien ou légère baisse conseillée pour protéger la récupération.`);
-      } else if (rhrDiff <= 4) {
-        delta += 50;
-      }
-
-      const sleepDeficit = sleepTargetHours - sleepHrs;
-      if (sleepQual <= 2 || sleepDeficit >= 1.5 || sleepHrs < 6.5) {
-        delta -= 200;
-        severity = severity === 'danger' ? 'danger' : 'warn';
-        reasons.push(`sommeil perturbé ou insuffisant (${sleepHrs} h, qualité ${sleepQual}/5) : priorité à la continuité du sommeil plutôt qu'à une altitude élevée.`);
-      } else if (sleepQual >= 4 && sleepDeficit <= 0.5 && delta > 0) {
-        delta += 50;
-        reasons.push(`sommeil de bonne qualité (${sleepHrs} h, ${sleepQual}/5).`);
-      }
-
-      let effectiveCap = safeCap;
-      if (ferritin > 0 && ferritin < 30) {
-        effectiveCap = Math.min(safeCap, 2200);
-        if (delta > 0) delta = 0;
-        severity = severity === 'danger' ? 'danger' : 'warn';
-        reasons.push(`ferritine basse (< 30 ng/mL) : plafonnement à ${effectiveCap} m tant que les réserves en fer ne sont pas corrigées.`);
-      } else if (ferritin > 0 && ferritin < minOptimalFerritin) {
-        effectiveCap = Math.min(safeCap, 2400);
-        reasons.push(`ferritine sous cible (< ${minOptimalFerritin} ng/mL) : progression mesurée recommandée.`);
-      }
-
-      delta = severity !== 'danger' ? clamp(delta, -250, 150) : clamp(delta, -400, 0);
-
-      let targetAlt = prevSleepAlt + delta;
-      if (severity === 'ok' && avgRecentQual >= 3.5 && targetAlt < 2000 && effectiveCap >= 2000) {
-        targetAlt = 2000;
-      }
-      targetAlt = clamp(roundTo50(targetAlt), floorAlt, effectiveCap);
-
-      const badgeMap = {
-        ok: { cls: 'badge-ok', txt: 'Adaptation OK' },
-        warn: { cls: 'badge-warn', txt: 'Ajustement Conseillé' },
-        danger: { cls: 'badge-danger', txt: 'Abaisser Altitude' }
-      };
-
-      return {
-        altitude: targetAlt,
-        badgeClass: badgeMap[severity].cls,
-        badgeText: badgeMap[severity].txt,
-        windowText: `Plafond actif : ${effectiveCap} m • Dernière nuit : ${prevSleepAlt} m`,
-        rationale: reasons.join(' ')
-      };
-    }
-
     function loadData() {
-      PERSISTED_FIELDS.forEach(id => {
+      FIELDS.forEach(id => {
         const val = localStorage.getItem('alt_pass_' + id);
         if (val !== null) document.getElementById(id).value = val;
       });
@@ -706,7 +520,7 @@
 
     function saveAndCompute() {
       const data = {};
-      PERSISTED_FIELDS.forEach(id => {
+      FIELDS.forEach(id => {
         const val = document.getElementById(id).value;
         localStorage.setItem('alt_pass_' + id, val);
         data[id] = val;
@@ -715,8 +529,6 @@
       const name = data.athleteName.trim() || 'Athlète';
       const alt = parseInt(data.altitude, 10);
       const refPerf = parseFloat(data.refPerf) || 0;
-      const sleepMaxAlt = parseFloat(data.sleepMaxAlt) || 2600;
-      const sleepTargetHours = parseFloat(data.sleepTargetHours) || 8.0;
       const ferritin = parseFloat(data.ferritin) || 0;
       const hb = parseFloat(data.hb) || 0;
       const cst = parseFloat(data.cst) || 0;
@@ -725,8 +537,9 @@
       const sex = data.sex;
 
       document.getElementById('header-athlete').textContent = `${name} • Stage à ${alt} m`;
-      document.getElementById('refLabel').textContent = sport === 'W' ? 'PMA Plaine (W)' : 'VMA Plaine (km/h)';
+      document.getElementById('refLabel').textContent = sport === 'W' ? 'PMA Plaine (Watts)' : 'VMA Plaine (km/h)';
 
+      // 1. Calcul de la dégradation aérobie
       const effectiveAlt = Math.max(0, alt - 1000);
       const dropPct = (effectiveAlt / 1000) * 6.5;
       const factor = 1 - (dropPct / 100);
@@ -734,6 +547,7 @@
       document.getElementById('altValue').textContent = `${alt} m`;
       document.getElementById('altDrop').textContent = `Baisse puissance/vitesse aérobie estimée : -${dropPct.toFixed(1)} %`;
 
+      // 2. Zones d'entraînement
       const zones = [
         { code: 'z1', name: 'Z1 • Récupération active', desc: '< 55% PMA / VMA', min: 0.45, max: 0.55 },
         { code: 'z2', name: 'Z2 • Endurance fondamentale', desc: '56–70% (Sous SV1)', min: 0.56, max: 0.70 },
@@ -753,90 +567,149 @@
         return `<div class="zone-row ${z.code}"><div><div class="zone-name">${z.name}</div><div class="zone-desc">${z.desc}</div></div><div class="zone-vals"><div class="zone-alt">${aMin} – ${aMax} ${unit}</div><div class="zone-plain">Plaine : ${pMin} – ${pMax} ${unit}</div></div></div>`;
       }).join('');
 
+      // 3. Traitement historique de stage
       const logs = getLogs();
       let lastSpo2 = null;
       let rhrDiff = 0;
+      let scoreSaignee = 0; // Pénalisation sur la fatigue au stage
+      
       if (logs.length > 0) {
         const avgSpo2 = (logs.reduce((s, l) => s + l.spo2, 0) / logs.length).toFixed(1);
         const totalSrpe = logs.reduce((s, l) => s + l.srpe, 0);
-        const avgSleepHrs = (logs.reduce((s, l) => s + (l.sleepHrs ?? sleepTargetHours), 0) / logs.length).toFixed(1);
-        const avgSleepQual = (logs.reduce((s, l) => s + (l.sleepQual ?? 3), 0) / logs.length).toFixed(1);
         const last = logs[logs.length - 1];
         lastSpo2 = last.spo2;
         rhrDiff = last.rhr - rhrBase;
-
+        
         document.getElementById('kpiSpo2').textContent = `${avgSpo2} %`;
         document.getElementById('kpiRhr').textContent = (rhrDiff >= 0 ? `+${rhrDiff}` : rhrDiff) + ' bpm';
         document.getElementById('kpiTrimp').textContent = totalSrpe;
-        document.getElementById('kpiSleepAvg').textContent = `${avgSleepHrs} h`;
-        document.getElementById('kpiSleepQual').textContent = `${avgSleepQual} / 5`;
-        document.getElementById('kpiLastAlt').textContent = `${last.sleepAlt || '--'} m`;
+
+        // Pénalisations en direct sur l'acclimatation
+        if (lastSpo2 < 92) scoreSaignee += 15;
+        if (rhrDiff >= 8) scoreSaignee += 20;
       } else {
         document.getElementById('kpiSpo2').textContent = '-- %';
         document.getElementById('kpiRhr').textContent = '--';
         document.getElementById('kpiTrimp').textContent = '0';
-        document.getElementById('kpiSleepAvg').textContent = '-- h';
-        document.getElementById('kpiSleepQual').textContent = '-- / 5';
-        document.getElementById('kpiLastAlt').textContent = '-- m';
       }
 
-      const sleepRec = computeSleepAltitude({
-        logs, rhrBase, sleepMaxAlt, sleepTargetHours, ferritin, sex, trainAlt: alt
-      });
-      document.getElementById('recSleepAlt').textContent = `${sleepRec.altitude} m`;
-      document.getElementById('recSleepWindow').textContent = sleepRec.windowText;
-      document.getElementById('recSleepRationale').textContent = sleepRec.rationale;
-      const sleepBadge = document.getElementById('sleepBadge');
-      sleepBadge.className = `badge ${sleepRec.badgeClass}`;
-      sleepBadge.textContent = sleepRec.badgeText;
+      // 4. Calcul de l'aptitude en %
+      // Algorithme de score basé sur : Ferritine (45%), CST (15%), Hb (15%), Profil de base (15%), Fatigue (10%)
+      let score = 0;
 
-      const minOptimal = sex === 'M' ? 50 : 40;
+      // Ferritine (cible H: 50+, F: 40+)
+      const minOp = sex === 'M' ? 50 : 40;
+      if (ferritin >= minOp) score += 45;
+      else if (ferritin >= 30) score += 25 + ((ferritin - 30) / (minOp - 30)) * 20;
+      else score += (ferritin / 30) * 25;
+
+      // Saturation de la transferrine (cible 25-45%)
+      if (cst >= 25 && cst <= 50) score += 15;
+      else if (cst >= 20) score += 8;
+      else score += (cst / 20) * 5;
+
+      // Hémoglobine (cible H: 14-17.5, F: 12-16)
+      const targetHb = sex === 'M' ? 14 : 12;
+      if (hb >= targetHb) score += 15;
+      else if (hb >= targetHb - 2) score += 8;
+      else score += 3;
+
+      // Profil / VFC / Repos Base
+      score += 15; // De base si les constantes sont saisies
+
+      // Fatigue sur le stage (si données de suivi)
+      score = Math.max(0, score - scoreSaignee);
+      
+      const scorePct = Math.round(score);
+
+      // Animation & affichage du Score global
+      const circle = document.getElementById('aptitudeCircle');
+      const textScore = document.getElementById('aptitudeScore');
+      const headerScoreVal = document.getElementById('headerScoreVal');
+      const lab = document.getElementById('aptitudeLabel');
+      const sub = document.getElementById('aptitudeSub');
+
+      textScore.textContent = headerScoreVal.textContent = `${scorePct}%`;
+      circle.style.setProperty('--score-pct', scorePct);
+
+      let color = 'var(--danger)';
+      if (scorePct >= 75) {
+        color = 'var(--ok)';
+        lab.textContent = 'Aptitude Excellente';
+        sub.textContent = 'L\'organisme possède les ressources nécessaires.';
+      } else if (scorePct >= 50) {
+        color = 'var(--warn)';
+        lab.textContent = 'Aptitude Modérée / Vigilance';
+        sub.textContent = 'Bilan à optimiser. Acclimatation indispensable.';
+      } else {
+        lab.textContent = 'Risque - Aptitude Insuffisante';
+        sub.textContent = 'Réserves biologiques critiques, stage déconseillé.';
+      }
+      circle.style.setProperty('--score-color', color);
+
+      // 5. Conseils Altitude Cible & Diagnostic
+      const advBox = document.getElementById('altAdviceBox');
+      let altConseil = "";
+      
+      if (scorePct < 40) {
+        altConseil = `<strong>🚫 Altitude Déconseillée (Scolarisation Martiale Indispensable)</strong> :<br>Le niveau d'aptitude est trop faible (${scorePct}%). Vos réserves en fer (${ferritin} ng/mL) sont en-deçà des seuils de sécurité de 30 ng/mL. 
+        Un stage à plus de 1200 m est inutile voire nocif (risque de fatigue durable sans gain d'hémoglobine). Privilégiez un entraînement en plaine et traitez la carence de toute urgence.`;
+        advBox.style.borderColor = 'var(--danger)';
+      } else if (scorePct < 60) {
+        altConseil = `<strong>🏔️ Hypoxie Légère Recommandée (1200m - 1500m)</strong> :<br>Le profil biologique montre des fragilités. Pour ce stage, évitez la moyenne altitude et visez une zone d'altitude modérée (ex : <strong>1200 à 1500 m</strong> maximum) comme <strong>Font-Romeu bas ou la moyenne montagne</strong> pour initier une sollicitation douce sans surcharger votre système cardiovasculaire. Une vigilance absolue et des bilans sont requis.`;
+        advBox.style.borderColor = 'var(--warn)';
+      } else if (scorePct < 80) {
+        altConseil = `<strong>🗻 Altitude Standard Recommandée (1500m - 1900m)</strong> :<br>Une aptitude modérée à bonne de ${scorePct}%. Une altitude intermédiaire, idéalement entre <strong>1500m et 1900m</strong> (par exemple, <strong>Font-Romeu à 1850m</strong> ou <strong>Bessans</strong>) s'avère optimale. L'impact aérobie y sera sensible (-5% à -6%), mais sans compromettre la récupération ou de provoquer de décompensation. Respectez un repos de 3 jours à l'arrivée.`;
+        advBox.style.borderColor = 'var(--primary)';
+      } else {
+        altConseil = `<strong>⛰️ Pleine Altitude Recommandée (1800m - 2400m)</strong> :<br>L'état physiologique est optimal (${scorePct}%). Vos réserves biologiques vous permettent de tolérer et de valoriser pleinement un stage en haute altitude de <strong>1800m à 2400m</strong> (ex. <strong>Font-Romeu, Tignes, ou Sestrières</strong>). C'est dans cette tranche que vous provoquerez la plus forte stimulation de l'EPO naturelle tout en restant à même de vous entraîner à vos zones recalibrées.`;
+        advBox.style.borderColor = 'var(--ok)';
+      }
+      advBox.innerHTML = altConseil;
+
+      // 6. Évaluation Ferritine & Dashboard
       const badge = document.getElementById('ferritinBadge');
-      const headerBadge = document.getElementById('header-badge');
       const gauge = document.getElementById('ferritinGauge');
       const summary = document.getElementById('ferritinSummary');
-      gauge.style.width = Math.min(100, Math.round((ferritin / 120) * 100)) + '%';
+      
+      const maxF = Math.max(120, ferritin);
+      const widthPct = Math.round((ferritin / maxF) * 100);
+      gauge.style.width = `${widthPct}%`;
 
       let recs = [];
 
       if (ferritin < 30 || cst < 20) {
-        badge.className = headerBadge.className = 'badge badge-danger';
-        badge.textContent = headerBadge.textContent = 'Carence Fer';
+        badge.className = 'badge badge-danger';
+        badge.textContent = 'Carence / Risque Échec';
         gauge.style.background = 'var(--danger)';
-        summary.textContent = `Ferritine à ${ferritin} ng/mL (< 30 ng/mL) : réponse érythropoïétique compromise en hypoxie.`;
-        recs.push({ title: '🚨 Urgence Martiale Pré-Stage', text: 'Réserves insuffisantes pour soutenir la synthèse d\'hémoglobine. Avis médical requis pour supplémentation (50 à 100 mg de fer élémentaire/jour avec Vitamine C à jeun, idéalement un jour sur deux).' });
-      } else if (ferritin < minOptimal) {
-        badge.className = headerBadge.className = 'badge badge-warn';
-        badge.textContent = headerBadge.textContent = 'Fer Limite';
+        summary.textContent = `Ferritine à ${ferritin} ng/mL (seuil critique < 30 ng/mL) : réponse érythropoïétique compromise en hypoxie.`;
+        recs.push({ title: '🚨 Urgence Martiale Pré-Stage', text: 'Réserves insuffisantes pour soutenir l\'augmentation de la masse d\'hémoglobine. Avis médical requis pour supplémentation (50 à 100 mg de fer élémentaire/jour avec Vitamine C à jeun, idéalement un jour sur deux).' });
+      } else if (ferritin < minOp) {
+        badge.className = 'badge badge-warn';
+        badge.textContent = 'Réserves Limites';
         gauge.style.background = 'var(--warn)';
-        summary.textContent = `Ferritine à ${ferritin} ng/mL (cible optimale ≥ ${minOptimal} ng/mL avant montée à ${alt} m).`;
-        recs.push({ title: '💊 Optimisation des Réserves en Fer', text: 'Supplémentation préventive recommandée dès J-14 et durant le stage (40–60 mg de bisglycinate de fer le matin à jeun avec 200 mg de vitamine C, à distance du café/thé).' });
+        summary.textContent = `Ferritine à ${ferritin} ng/mL (cible optimale ≥ ${minOp} ng/mL avant montée à ${alt} m).`;
+        recs.push({ title: '💊 Optimisation des Réserves en Fer', text: 'Supplémentation préventive indispensable dès J-14 et durant le stage (40–60 mg de bisglycinate de fer le matin à jeun avec 200 mg de vitamine C, à distance du café/thé).' });
       } else {
-        badge.className = headerBadge.className = 'badge badge-ok';
-        badge.textContent = headerBadge.textContent = 'Optimal';
+        badge.className = 'badge badge-ok';
+        badge.textContent = 'Optimal Hypoxie';
         gauge.style.background = 'var(--ok)';
-        summary.textContent = `Ferritine à ${ferritin} ng/mL et Hb à ${hb} g/dL : réserves martiales adaptées pour stimuler l'érythropoïèse à ${alt} m.`;
-        recs.push({ title: '✅ Feu Vert Hématologique', text: `Maintenir les apports en fer héminique et envisager un soutien léger (30–50 mg/jour ou 1 jour/2) si le stage dépasse 2 semaines à ${alt} m.` });
+        summary.textContent = `Ferritine à ${ferritin} ng/mL et Hb à ${hb} g/dL : réserves martiales adaptées pour stimuler l'épanouissement sanguin à ${alt} m.`;
+        recs.push({ title: '✅ Feu Vert Hématologique', text: `Maintenir les apports en fer héminique et envisager un soutien léger (30–50 mg/jour) si le stage dépasse 2 semaines à ${alt} m.` });
       }
-
-      recs.unshift({
-        title: `🛏️ Couchage Cible : ${sleepRec.altitude} m`,
-        text: `${sleepRec.rationale} Viser une durée d'exposition nocturne régulière (idéalement ≥ ${sleepTargetHours} h) dans une chambre fraîche, calme et sans caféine l'après-midi.`
-      });
 
       if ((lastSpo2 !== null && lastSpo2 < 90) || rhrDiff >= 8) {
-        recs.unshift({ title: '⚠️ Alerte Acclimatation Détectée', text: `SpO2 matinale/nocturne basse (${lastSpo2}%) ou dérive cardiaque importante (+${rhrDiff} bpm). Basculer immédiatement en récupération complète (Z1 uniquement ou repos) pendant 24 à 48h et abaisser l'altitude de sommeil.` });
+        recs.unshift({ title: '⚠️ Alerte Acclimatation Détectée', text: `SpO2 matinale très basse (${lastSpo2}%) ou dérive cardiaque importante (+${rhrDiff} bpm). Basculer immédiatement en récupération complète (Z1 uniquement ou repos) pendant 24 à 48h.` });
       }
 
-      recs.push({ title: `📉 Calibration Charge J1–J7 (${alt} m)`, text: `Réduire les intensités cibles de ${dropPct.toFixed(1)} % dès l'arrivée. Limiter les séances aux zones Z1–Z2 durant les 4 à 5 premiers jours et éviter les blocs Z4/Z5 avant stabilisation de la FC de repos.` });
-      recs.push({ title: '💧 Hydratation & Ventilation', text: 'La diurèse hypoxique et l\'hyperventilation augmentent les pertes hydriques : ajouter +500 à +750 mL d\'eau riche en bicarbonates/sodium par jour.' });
+      recs.push({ title: `📉 Calibration Charge J1–J7 (${alt} m)`, text: `Réduire les intensités cibles de ${dropPct.toFixed(1)} % dès l'arrivée. Limiter les séances aux zones Z1–Z2 durant les 4 à 5 premiers jours et supprimer les blocs Z4/Z5 jusqu'à stabilisation de la FC de repos.` });
+      recs.push({ title: '💧 Hydratation & Ventilation', text: 'La diurèse hypoxique et l\'hyperventilation augmentent les pertes hydriques au repos et à l\'effort : ajouter +500 à +750 mL d\'eau riche en bicarbonates/sodium par jour.' });
 
-      if (Math.max(alt, sleepRec.altitude) >= 2200) {
-        recs.push({ title: '😴 Sommeil & Respiration Périodique', text: 'Au-dessus de 2200 m, la fragmentation du sommeil et la respiration périodique sont fréquentes les premières nuits. Éviter toute caféine après 12h.' });
+      if (alt >= 2200) {
+        recs.push({ title: '😴 Sommeil & Respiration Périodique', text: 'Au-dessus de 2200 m, la fragmentation du sommeil est fréquente les 3 premières nuits. Éviter toute caféine après 12h et surveiller la SpO2 matinale au repos (alerte si < 90 %).' });
       }
 
       document.getElementById('recommendationsList').innerHTML = recs.map(r => `<div class="rec-item"><h3>${r.title}</h3><p>${r.text}</p></div>`).join('');
-      updateSliderColorsOnly();
     }
 
     window.addEventListener('DOMContentLoaded', loadData);
