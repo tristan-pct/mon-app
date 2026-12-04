@@ -57,15 +57,20 @@
     .zone-plain { font-size: 0.72rem; color: var(--muted); text-decoration: line-through; }
     .rec-item { background: #0f172a; padding: 12px; border-radius: 10px; margin-bottom: 10px; border-left: 3px solid var(--primary); }
     .rec-item h3 { margin: 0 0 4px; font-size: 0.88rem; }
-    .rec-item p { margin: 0; font-size: 0.8rem; color: #cbd5e1; line-height: 1.4; }
-    .log-item { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 0.82rem; }
+    .rec-item p { margin: 0; font-size: 0.8rem; color: #cbd5e1; line-height: 1.45; }
+    .log-item { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 0.8rem; gap: 8px; }
+    .log-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
     .kpi-box { background: #0f172a; padding: 10px; border-radius: 10px; text-align: center; }
     .kpi-val { font-size: 1.2rem; font-weight: 800; color: var(--primary); }
     .kpi-lbl { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+    .sleep-hero { background: #0f172a; border-radius: 12px; padding: 14px; border: 1px solid #334155; margin-bottom: 12px; }
+    .sleep-alt-big { font-size: 1.65rem; font-weight: 800; color: var(--primary); }
+    .sleep-rationale { font-size: 0.8rem; color: #cbd5e1; line-height: 1.45; margin: 8px 0 0; }
+    .ref-note { font-size: 0.72rem; color: var(--muted); line-height: 1.4; margin-top: 8px; }
     nav { position: fixed; bottom: 0; left: 0; right: 0; background: #1e293b; border-top: 1px solid #334155; display: flex; justify-content: space-around; padding: 8px 0; z-index: 20; }
-    nav button { background: none; border: none; color: var(--muted); font-size: 0.72rem; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 8px; }
+    nav button { background: none; border: none; color: var(--muted); font-size: 0.7rem; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 6px; }
     nav button.active { color: var(--primary); font-weight: 700; }
-    nav span.icon { font-size: 1.2rem; }
+    nav span.icon { font-size: 1.15rem; }
   </style>
 </head>
 <body>
@@ -108,6 +113,16 @@
             <input type="number" id="refPerf" value="380" oninput="saveAndCompute()">
           </div>
         </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Plafond Altitude Couchage (m)</label>
+            <input type="number" id="sleepMaxAlt" value="2600" min="1500" max="3500" step="50" oninput="saveAndCompute()">
+          </div>
+          <div class="field">
+            <label>Durée Nuit Cible (h)</label>
+            <input type="number" id="sleepTargetHours" value="8.0" min="6" max="11" step="0.5" oninput="saveAndCompute()">
+          </div>
+        </div>
       </div>
 
       <div class="card">
@@ -138,7 +153,7 @@
     <!-- ONGLET 2 : CALIBRATEUR ZONES ALTITUDE -->
     <div id="tab-zones" class="tab-content">
       <div class="card">
-        <h2>Altitude du Stage</h2>
+        <h2>Altitude d'Entraînement / Stage</h2>
         <div class="alt-display" id="altValue">1850 m</div>
         <div class="alt-sub" id="altDrop">Baisse aérobie estimée : -5.5 %</div>
         <input type="range" id="altitude" min="1200" max="2800" step="50" value="1850" oninput="saveAndCompute()">
@@ -155,22 +170,42 @@
       </div>
     </div>
 
-    <!-- ONGLET 3 : SUIVI QUOTIDIEN STAGE -->
+    <!-- ONGLET 3 : SUIVI QUOTIDIEN & SOMMEIL -->
     <div id="tab-suivi" class="tab-content">
       <div class="card">
-        <h2>Relevé Quotidien (Matin & Charge)</h2>
+        <h2>Relevé Quotidien (Nuit, Matin & Charge)</h2>
         <div class="grid-3">
           <div class="field">
             <label>Jour Stage</label>
-            <input type="number" id="logDay" value="1" min="1" max="30">
+            <input type="number" id="logDay" value="1" min="1" max="60">
           </div>
           <div class="field">
-            <label>SpO2 Matin (%)</label>
-            <input type="number" id="logSpo2" value="94" min="75" max="100">
+            <label>SpO2 Nuit/Matin (%)</label>
+            <input type="number" id="logSpo2" value="93" min="75" max="100">
           </div>
           <div class="field">
-            <label>FC Repos (bpm)</label>
-            <input type="number" id="logRhr" value="54" min="30" max="130">
+            <label>FC Repos/Nuit (bpm)</label>
+            <input type="number" id="logRhr" value="52" min="30" max="130">
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label>Sommeil (heures)</label>
+            <input type="number" id="logSleepHrs" value="7.8" min="2" max="14" step="0.1">
+          </div>
+          <div class="field">
+            <label>Qualité Sommeil (1–5)</label>
+            <select id="logSleepQual">
+              <option value="5">5 • Réparateur</option>
+              <option value="4" selected>4 • Bon</option>
+              <option value="3">3 • Moyen</option>
+              <option value="2">2 • Hâché</option>
+              <option value="1">1 • Très mauvais</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Alt. Nuit Préc. (m)</label>
+            <input type="number" id="logSleepAlt" value="2100" min="0" max="4000" step="50">
           </div>
         </div>
         <div class="grid-2">
@@ -183,20 +218,51 @@
             <input type="number" id="logRpe" value="4" min="1" max="10">
           </div>
         </div>
-        <button class="btn" onclick="addLog()">+ Enregistrer la journée</button>
+        <button class="btn" onclick="addLog()">+ Enregistrer la nuit & journée</button>
       </div>
 
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h2 style="margin:0;">Historique du Stage</h2>
+          <h2 style="margin:0;">Historique Sommeil & Stage</h2>
           <button class="btn-outline" onclick="clearLogs()">Effacer</button>
         </div>
         <div id="logsList"></div>
       </div>
     </div>
 
-    <!-- ONGLET 4 : DASHBOARD & RECOMMANDATIONS -->
+    <!-- ONGLET 4 : DASHBOARD & ALTITUDE DE SOMMEIL -->
     <div id="tab-dash" class="tab-content">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <h2 style="margin:0;">Altitude de Sommeil Recommandée</h2>
+          <span id="sleepBadge" class="badge badge-ok">Adaptation OK</span>
+        </div>
+        <div class="sleep-hero" style="margin-top:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px;">
+            <div class="sleep-alt-big" id="recSleepAlt">2200 m</div>
+            <div style="font-size:0.78rem; color:var(--muted);" id="recSleepWindow">Fenêtre LHTL : 2000–2600 m</div>
+          </div>
+          <p class="sleep-rationale" id="recSleepRationale"></p>
+        </div>
+        <div class="grid-3">
+          <div class="kpi-box">
+            <div class="kpi-val" id="kpiSleepAvg">-- h</div>
+            <div class="kpi-lbl">Sommeil Moyen</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val" id="kpiSleepQual">-- / 5</div>
+            <div class="kpi-lbl">Qualité Moyenne</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val" id="kpiLastAlt">-- m</div>
+            <div class="kpi-lbl">Dernière Nuit</div>
+          </div>
+        </div>
+        <p class="ref-note">
+          Repères scientifiques : dose hypoxique nocturne efficace souvent visée entre 2 000 et 2 800 m (Garvican-Lewis et al. ; Millet et al.), ajustée selon la $\text{SpO}_2$, la dérive de FC et la qualité du sommeil pour éviter l'hypoxémie excessive ou la fragmentation du sommeil (Wehrlin et al. ; Chapman et al.).
+        </p>
+      </div>
+
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <h2 style="margin:0;">Statut Érythropoïèse & Fer</h2>
@@ -236,12 +302,23 @@
   <nav>
     <button class="active" onclick="switchTab('tab-profil', this)"><span class="icon">🪪</span><span>Passeport</span></button>
     <button onclick="switchTab('tab-zones', this)"><span class="icon">📊</span><span>Zones Alt.</span></button>
-    <button onclick="switchTab('tab-suivi', this)"><span class="icon">📅</span><span>Suivi</span></button>
+    <button onclick="switchTab('tab-suivi', this)"><span class="icon">😴</span><span>Suivi</span></button>
     <button onclick="switchTab('tab-dash', this)"><span class="icon">🩺</span><span>Dashboard</span></button>
   </nav>
 
   <script>
-    const FIELDS = ['athleteName', 'sex', 'sport', 'refPerf', 'ferritin', 'hb', 'cst', 'rhrBase', 'altitude'];
+    const FIELDS = [
+      'athleteName', 'sex', 'sport', 'refPerf', 'sleepMaxAlt', 'sleepTargetHours',
+      'ferritin', 'hb', 'cst', 'rhrBase', 'altitude'
+    ];
+
+    function roundTo50(val) {
+      return Math.round(val / 50) * 50;
+    }
+
+    function clamp(val, min, max) {
+      return Math.min(max, Math.max(min, val));
+    }
 
     function switchTab(tabId, btn) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -257,14 +334,17 @@
 
     function addLog() {
       const day = parseInt(document.getElementById('logDay').value, 10) || 1;
-      const spo2 = parseInt(document.getElementById('logSpo2').value, 10) || 95;
-      const rhr = parseInt(document.getElementById('logRhr').value, 10) || 50;
-      const dur = parseInt(document.getElementById('logDur').value, 10) || 0;
-      const rpe = parseInt(document.getElementById('logRpe').value, 10) || 0;
+      const spo2 = clamp(parseInt(document.getElementById('logSpo2').value, 10) || 93, 70, 100);
+      const rhr = clamp(parseInt(document.getElementById('logRhr').value, 10) || 52, 30, 140);
+      const sleepHrs = clamp(parseFloat(document.getElementById('logSleepHrs').value) || 7.5, 1, 16);
+      const sleepQual = clamp(parseInt(document.getElementById('logSleepQual').value, 10) || 3, 1, 5);
+      const sleepAlt = clamp(parseInt(document.getElementById('logSleepAlt').value, 10) || 2000, 0, 4500);
+      const dur = clamp(parseInt(document.getElementById('logDur').value, 10) || 0, 0, 720);
+      const rpe = clamp(parseInt(document.getElementById('logRpe').value, 10) || 0, 0, 10);
       const srpe = dur * rpe;
 
       const logs = getLogs().filter(l => l.day !== day);
-      logs.push({ day, spo2, rhr, dur, rpe, srpe });
+      logs.push({ day, spo2, rhr, sleepHrs, sleepQual, sleepAlt, dur, rpe, srpe });
       logs.sort((a, b) => a.day - b.day);
       localStorage.setItem('alt_pass_logs', JSON.stringify(logs));
       document.getElementById('logDay').value = day + 1;
@@ -288,10 +368,132 @@
       }
       container.innerHTML = logs.map(l => `
         <div class="log-item">
-          <div><strong>Jour ${l.day}</strong> • SpO2 : ${l.spo2}% • FC : ${l.rhr} bpm</div>
-          <div style="color:var(--primary); font-weight:700;">${l.srpe} UA</div>
+          <div>
+            <strong>Jour ${l.day}</strong> • Nuit ${l.sleepAlt || 2000} m • SpO2 : ${l.spo2}% • FC : ${l.rhr} bpm
+            <div class="log-sub">Sommeil : ${l.sleepHrs ?? '--'} h (Qualité ${l.sleepQual ?? '--'}/5)</div>
+          </div>
+          <div style="color:var(--primary); font-weight:700; white-space:nowrap;">${l.srpe} UA</div>
         </div>
       `).join('');
+    }
+
+    /**
+     * Détermine l'altitude de sommeil cible (en m) selon la littérature sur l'hypoxie nocturne :
+     * - Plage typique d'efficacité hypoxique nocturne : ~2000–2800 m (plafonnée par le profil athlète)
+     * - Ajustement progressif si SpO2 reste haute (>= 93%), FC calme et sommeil de bonne qualité
+     * - Réduction si SpO2 basse (< 90%, critique < 88%), dérive FC marquée ou sommeil court/fragmenté
+     * - Prudence si réserves martiales (ferritine) très basses
+     */
+    function computeSleepAltitude({ logs, rhrBase, sleepMaxAlt, sleepTargetHours, ferritin, sex, trainAlt }) {
+      const minOptimalFerritin = sex === 'M' ? 50 : 40;
+      const safeCap = clamp(sleepMaxAlt || 2600, 1400, 3200);
+      const floorAlt = 1400;
+
+      if (logs.length === 0) {
+        const initialAlt = clamp(roundTo50(Math.max(2000, trainAlt + 250)), floorAlt, Math.min(safeCap, 2350));
+        return {
+          altitude: initialAlt,
+          badgeClass: 'badge-ok',
+          badgeText: 'Calibration J1',
+          windowText: `Plage LHTL cible : 2000–${safeCap} m`,
+          rationale: `Aucune nuit enregistrée : démarrage prudent à ${initialAlt} m (fenêtre hypoxique nocturne efficace ≥ 2000 m, en limitant la montée initiale pour préserver la qualité du sommeil). Ajustez selon la SpO2 et la FC des 2 premières nuits.`
+        };
+      }
+
+      const last = logs[logs.length - 1];
+      const prevSleepAlt = last.sleepAlt || clamp(roundTo50(trainAlt + 200), floorAlt, safeCap);
+      const rhrDiff = last.rhr - rhrBase;
+      const sleepHrs = last.sleepHrs ?? sleepTargetHours;
+      const sleepQual = last.sleepQual ?? 3;
+      const spo2 = last.spo2;
+
+      const recent = logs.slice(-3);
+      const avgRecentSpo2 = recent.reduce((s, l) => s + l.spo2, 0) / recent.length;
+      const avgRecentQual = recent.reduce((s, l) => s + (l.sleepQual ?? 3), 0) / recent.length;
+
+      let delta = 0;
+      const reasons = [];
+      let severity = 'ok';
+
+      // 1. Saturation en oxygène (SpO2)
+      if (spo2 < 88 || avgRecentSpo2 < 88.5) {
+        delta -= 350;
+        severity = 'danger';
+        reasons.push(`SpO2 basse (${spo2}%, moy. 3j ${avgRecentSpo2.toFixed(1)}%) : réduction nette de l'altitude de couchage pour limiter l'hypoxémie nocturne.`);
+      } else if (spo2 < 90 || avgRecentSpo2 < 90.5) {
+        delta -= 200;
+        severity = severity === 'danger' ? 'danger' : 'warn';
+        reasons.push(`SpO2 modérément basse (${spo2}%) : abaissement prudent pour favoriser l'oxygénation nocturne.`);
+      } else if (spo2 >= 93 && avgRecentSpo2 >= 92.5 && rhrDiff <= 6) {
+        delta += 100;
+        reasons.push(`SpO2 favorable (${spo2}%) et réponse cardiaque maîtrisée : progression graduelle possible.`);
+      } else {
+        reasons.push(`SpO2 dans une zone d'adaptation (${spo2}%).`);
+      }
+
+      // 2. Dérive de fréquence cardiaque (contrainte sympathique / récupération)
+      if (rhrDiff >= 10) {
+        delta -= 250;
+        severity = 'danger';
+        reasons.push(`forte dérive FC (+${rhrDiff} bpm vs plaine) : signe de surcharge/hypoxie marquée, abaisser l'altitude de sommeil.`);
+      } else if (rhrDiff >= 7) {
+        delta -= 150;
+        severity = severity === 'danger' ? 'danger' : 'warn';
+        reasons.push(`dérive FC notable (+${rhrDiff} bpm) : maintien ou légère baisse conseillée pour protéger la récupération.`);
+      } else if (rhrDiff <= 4) {
+        delta += 50;
+      }
+
+      // 3. Durée et qualité du sommeil
+      const sleepDeficit = sleepTargetHours - sleepHrs;
+      if (sleepQual <= 2 || sleepDeficit >= 1.5 || sleepHrs < 6.5) {
+        delta -= 200;
+        severity = severity === 'danger' ? 'danger' : 'warn';
+        reasons.push(`sommeil perturbé ou insuffisant (${sleepHrs} h, qualité ${sleepQual}/5) : priorité à la continuité du sommeil plutôt qu'à une altitude élevée.`);
+      } else if (sleepQual >= 4 && sleepDeficit <= 0.5 && delta > 0) {
+        delta += 50;
+        reasons.push(`sommeil de bonne qualité (${sleepHrs} h, ${sleepQual}/5).`);
+      }
+
+      // 4. Statut martial (ferritine)
+      let effectiveCap = safeCap;
+      if (ferritin > 0 && ferritin < 30) {
+        effectiveCap = Math.min(safeCap, 2200);
+        if (delta > 0) delta = 0;
+        severity = severity === 'danger' ? 'danger' : 'warn';
+        reasons.push(`ferritine basse (< 30 ng/mL) : plafonnement à ${effectiveCap} m tant que les réserves en fer ne sont pas corrigées.`);
+      } else if (ferritin > 0 && ferritin < minOptimalFerritin) {
+        effectiveCap = Math.min(safeCap, 2400);
+        reasons.push(`ferritine sous cible (< ${minOptimalFerritin} ng/mL) : progression mesurée recommandée.`);
+      }
+
+      // Limitation des variations brusques d'une nuit à l'autre (max ±250 m / nuit hors urgence)
+      if (severity !== 'danger') {
+        delta = clamp(delta, -250, 150);
+      } else {
+        delta = clamp(delta, -400, 0);
+      }
+
+      // Maintien dans la fenêtre efficace LHTL (≥ 2000 m sauf alerte de tolérance)
+      let targetAlt = prevSleepAlt + delta;
+      if (severity === 'ok' && avgRecentQual >= 3.5 && targetAlt < 2000 && effectiveCap >= 2000) {
+        targetAlt = 2000;
+      }
+      targetAlt = clamp(roundTo50(targetAlt), floorAlt, effectiveCap);
+
+      const badgeMap = {
+        ok: { cls: 'badge-ok', txt: 'Adaptation OK' },
+        warn: { cls: 'badge-warn', txt: 'Ajustement Conseillé' },
+        danger: { cls: 'badge-danger', txt: 'Abaisser Altitude' }
+      };
+
+      return {
+        altitude: targetAlt,
+        badgeClass: badgeMap[severity].cls,
+        badgeText: badgeMap[severity].txt,
+        windowText: `Plafond actif : ${effectiveCap} m • Dernière nuit : ${prevSleepAlt} m`,
+        rationale: reasons.join(' ')
+      };
     }
 
     function loadData() {
@@ -314,6 +516,8 @@
       const name = data.athleteName.trim() || 'Athlète';
       const alt = parseInt(data.altitude, 10);
       const refPerf = parseFloat(data.refPerf) || 0;
+      const sleepMaxAlt = parseFloat(data.sleepMaxAlt) || 2600;
+      const sleepTargetHours = parseFloat(data.sleepTargetHours) || 8.0;
       const ferritin = parseFloat(data.ferritin) || 0;
       const hb = parseFloat(data.hb) || 0;
       const cst = parseFloat(data.cst) || 0;
@@ -350,24 +554,44 @@
         return `<div class="zone-row ${z.code}"><div><div class="zone-name">${z.name}</div><div class="zone-desc">${z.desc}</div></div><div class="zone-vals"><div class="zone-alt">${aMin} – ${aMax} ${unit}</div><div class="zone-plain">Plaine : ${pMin} – ${pMax} ${unit}</div></div></div>`;
       }).join('');
 
-      // KPIs Suivi
+      // KPIs Suivi & Sommeil
       const logs = getLogs();
       let lastSpo2 = null;
       let rhrDiff = 0;
       if (logs.length > 0) {
         const avgSpo2 = (logs.reduce((s, l) => s + l.spo2, 0) / logs.length).toFixed(1);
         const totalSrpe = logs.reduce((s, l) => s + l.srpe, 0);
+        const avgSleepHrs = (logs.reduce((s, l) => s + (l.sleepHrs ?? sleepTargetHours), 0) / logs.length).toFixed(1);
+        const avgSleepQual = (logs.reduce((s, l) => s + (l.sleepQual ?? 3), 0) / logs.length).toFixed(1);
         const last = logs[logs.length - 1];
         lastSpo2 = last.spo2;
         rhrDiff = last.rhr - rhrBase;
+
         document.getElementById('kpiSpo2').textContent = `${avgSpo2} %`;
         document.getElementById('kpiRhr').textContent = (rhrDiff >= 0 ? `+${rhrDiff}` : rhrDiff) + ' bpm';
         document.getElementById('kpiTrimp').textContent = totalSrpe;
+        document.getElementById('kpiSleepAvg').textContent = `${avgSleepHrs} h`;
+        document.getElementById('kpiSleepQual').textContent = `${avgSleepQual} / 5`;
+        document.getElementById('kpiLastAlt').textContent = `${last.sleepAlt || '--'} m`;
       } else {
         document.getElementById('kpiSpo2').textContent = '-- %';
         document.getElementById('kpiRhr').textContent = '--';
         document.getElementById('kpiTrimp').textContent = '0';
+        document.getElementById('kpiSleepAvg').textContent = '-- h';
+        document.getElementById('kpiSleepQual').textContent = '-- / 5';
+        document.getElementById('kpiLastAlt').textContent = '-- m';
       }
+
+      // Altitude de sommeil recommandée
+      const sleepRec = computeSleepAltitude({
+        logs, rhrBase, sleepMaxAlt, sleepTargetHours, ferritin, sex, trainAlt: alt
+      });
+      document.getElementById('recSleepAlt').textContent = `${sleepRec.altitude} m`;
+      document.getElementById('recSleepWindow').textContent = sleepRec.windowText;
+      document.getElementById('recSleepRationale').textContent = sleepRec.rationale;
+      const sleepBadge = document.getElementById('sleepBadge');
+      sleepBadge.className = `badge ${sleepRec.badgeClass}`;
+      sleepBadge.textContent = sleepRec.badgeText;
 
       // Évaluation Ferritine & Alertes
       const minOptimal = sex === 'M' ? 50 : 40;
@@ -399,15 +623,20 @@
         recs.push({ title: '✅ Feu Vert Hématologique', text: `Maintenir les apports en fer héminique et envisager un soutien léger (30–50 mg/jour ou 1 jour/2) si le stage dépasse 2 semaines à ${alt} m.` });
       }
 
+      recs.unshift({
+        title: `🛏️ Couchage Cible : ${sleepRec.altitude} m`,
+        text: `${sleepRec.rationale} Viser une durée d'exposition nocturne régulière (idéalement ≥ ${sleepTargetHours} h) dans une chambre fraîche, calme et sans caféine l'après-midi.`
+      });
+
       if ((lastSpo2 !== null && lastSpo2 < 90) || rhrDiff >= 8) {
-        recs.unshift({ title: '⚠️ Alerte Acclimatation Détectée', text: `SpO2 matinale basse (${lastSpo2}%) ou dérive cardiaque importante (+${rhrDiff} bpm). Basculer immédiatement en récupération complète (Z1 uniquement ou repos) pendant 24 à 48h.` });
+        recs.unshift({ title: '⚠️ Alerte Acclimatation Détectée', text: `SpO2 matinale/nocturne basse (${lastSpo2}%) ou dérive cardiaque importante (+${rhrDiff} bpm). Basculer immédiatement en récupération complète (Z1 uniquement ou repos) pendant 24 à 48h et abaisser l'altitude de sommeil.` });
       }
 
       recs.push({ title: `📉 Calibration Charge J1–J7 (${alt} m)`, text: `Réduire les intensités cibles de ${dropPct.toFixed(1)} % dès l'arrivée. Limiter les séances aux zones Z1–Z2 durant les 4 à 5 premiers jours et éviter les blocs Z4/Z5 avant stabilisation de la FC de repos.` });
       recs.push({ title: '💧 Hydratation & Ventilation', text: 'La diurèse hypoxique et l\'hyperventilation augmentent les pertes hydriques : ajouter +500 à +750 mL d\'eau riche en bicarbonates/sodium par jour.' });
 
-      if (alt >= 2200) {
-        recs.push({ title: '😴 Sommeil & Respiration Périodique', text: 'Au-dessus de 2200 m, la fragmentation du sommeil est fréquente les 3 premières nuits. Éviter toute caféine après 12h.' });
+      if (Math.max(alt, sleepRec.altitude) >= 2200) {
+        recs.push({ title: '😴 Sommeil & Respiration Périodique', text: 'Au-dessus de 2200 m, la fragmentation du sommeil et la respiration périodique sont fréquentes les premières nuits. Éviter toute caféine après 12h.' });
       }
 
       document.getElementById('recommendationsList').innerHTML = recs.map(r => `<div class="rec-item"><h3>${r.title}</h3><p>${r.text}</p></div>`).join('');
