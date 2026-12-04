@@ -755,6 +755,181 @@
     };
   }
 
+  // ------------------------------------------------------------------
+  // Préparation biologique : complétion du bilan + position vs intervalles
+  // usuels indicatifs. Aucun score fusionné, aucun diagnostic : les
+  // intervalles du laboratoire et l'avis d'un professionnel de santé
+  // priment (Clénin et al. 2015).
+  // ------------------------------------------------------------------
+  const BIO_MARKERS = [
+    { key: 'ferritin', label: 'Ferritine', unit: 'ng/mL', ranges: { M: [30, 300], F: [15, 200] },
+      note: 'Les réserves en fer sont l\u2019un des éléments discutés avant une exposition en altitude ; les valeurs du laboratoire priment.' },
+    { key: 'hb', label: 'Hémoglobine', unit: 'g/dL', ranges: { M: [13.5, 17.5], F: [12, 15.5] },
+      note: 'Composante du transport de l\u2019oxygène, à interpréter avec l\u2019hydratation et l\u2019historique individuel.' },
+    { key: 'cst', label: 'Coef. saturation transferrine', unit: '%', ranges: { M: [20, 50], F: [15, 50] },
+      note: 'Reflet du transport du fer, à interpréter avec la ferritine et la CRP.' },
+    { key: 'crp', label: 'CRP', unit: 'mg/L', ranges: { M: [0, 5], F: [0, 5] },
+      note: 'Marqueur d\u2019inflammation : une CRP élevée peut modifier l\u2019interprétation des autres marqueurs, en particulier la ferritine.' },
+    { key: 'retic', label: 'Réticulocytes', unit: '%', ranges: { M: [0.5, 2.5], F: [0.5, 2.5] },
+      note: 'Régénération érythrocytaire, à interpréter sur plusieurs bilans.' },
+    { key: 'stfr', label: 'sTfR', unit: 'mg/L', ranges: { M: [0.8, 2.0], F: [0.8, 2.0] },
+      note: 'Marqueur du besoin en fer, sensible à l\u2019entraînement ; interprétation en ensemble avec la ferritine.' }
+  ];
+
+  function validMarkerValue(v) {
+    if (v === undefined || v === null || v === '') return null;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function computeBioReadiness(profile) {
+    const p = profile || {};
+    const sex = p.sex === 'F' ? 'F' : 'M';
+    const present = [];
+    const missing = [];
+    const flags = [];
+    BIO_MARKERS.forEach(m => {
+      const v = validMarkerValue(p[m.key]);
+      if (v === null) {
+        missing.push({ key: m.key, label: m.label, unit: m.unit });
+        return;
+      }
+      const range = m.ranges[sex];
+      const inRange = v >= range[0] && v <= range[1];
+      if (!inRange) {
+        flags.push({
+          key: m.key, label: m.label, value: v, unit: m.unit, range,
+          text: `${m.label} à ${v} ${m.unit} — hors intervalle usuel indicatif ${range[0]}–${range[1]} ${m.unit} (sexe ${sex === 'F' ? 'F' : 'M'}). ${m.note} À discuter avec un professionnel de santé : ce repère ne pose aucun diagnostic.`
+        });
+      } else {
+        present.push({ key: m.key, label: m.label, value: v, unit: m.unit, range });
+      }
+    });
+    const crpValue = validMarkerValue(p.crp);
+    const crpHigh = crpValue !== null && crpValue > 5;
+    const crpNote = crpHigh
+      ? 'CRP supérieure à 5 mg/L : phase inflammatoire possible — la ferritine peut être faussement élevée pendant une phase aiguë (Clénin et al. 2015). Interpréter l’ensemble avec un professionnel de santé.'
+      : null;
+
+    // Prescriptions usuelles : repères de la littérature, dont la
+    // posologie est adaptée par un professionnel de santé.
+    const suggestions = [];
+    const ferMin = sex === 'F' ? 40 : 50;
+    const fer = validMarkerValue(p.ferritin);
+    if (crpHigh) {
+      suggestions.push({
+        key: 'inflammation', title: 'Inflammation détectée (CRP > 5 mg/L)',
+        text: 'Attendre la résolution de la phase inflammatoire avant d’interpréter la ferritine et de débuter un protocole martial. Avis médical recommandé pour identifier la cause.',
+        source: 'Clénin et al. 2015, Swiss Med Wkly 145:w14196'
+      });
+    }
+    if (fer !== null && fer < 20) {
+      suggestions.push({
+        key: 'fer-deficit-severe', title: 'Réserves en fer très basses (ferritine < 20 ng/mL)',
+        text: 'Pratique usuelle décrite pour l’athlète déficitaire : 100 mg de fer élémentaire le matin à jeun, un jour sur deux, avec vitamine C (200–500 mg) pour améliorer l’absorption, pendant 4 à 6 semaines, puis contrôle de la ferritine. Éviter la prise autour des séances intenses (pic d’hepcidine). Prescription et suivi par un médecin indispensables.',
+        source: 'Clénin et al. 2015 ; pratique usuelle de médecine du sport'
+      });
+    } else if (fer !== null && fer < 30) {
+      suggestions.push({
+        key: 'fer-deficit', title: 'Ferritine basse (< 30 ng/mL) — déficit martial probable',
+        text: 'Pratique usuelle : 50–100 mg de fer élémentaire le matin à jeun, un jour sur deux, avec vitamine C, à débuter 3 semaines avant le stage et poursuivre pendant l’exposition, puis contrôle de la ferritine après 4 à 6 semaines. Posologie à confirmer par un médecin (bilan complet : CST, CRP, réticulocytes, sTfR).',
+        source: 'Clénin et al. 2015, Swiss Med Wkly 145:w14196'
+      });
+    } else if (fer !== null && fer < ferMin) {
+      suggestions.push({
+        key: 'fer-low', title: 'Réserves limites pour un stage en altitude (ferritine < ' + ferMin + ' ng/mL)',
+        text: 'Pratique usuelle de soutien pré-stage : 40–60 mg de bisglycinate de fer le matin à jeun avec vitamine C, à débuter J-14 et maintenir durant le stage. Adaptation de la posologie par un professionnel de santé selon le bilan.',
+        source: 'Clénin et al. 2015 ; recommandations usuelles de préparation en altitude'
+      });
+    }
+    if (fer !== null && fer >= ferMin && !crpHigh) {
+      suggestions.push({
+        key: 'fer-ok', title: 'Réserves en fer compatibles avec une exposition en altitude',
+        text: 'Ferritine à ' + fer + ' ng/mL (seuil usuel de discussion : ' + ferMin + ' ng/mL' + (sex === 'F' ? ' pour une femme' : ' pour un homme') + '). Un soutien en fer n’est pas systématique : la décision d’un éventuel soutien dès J-14 (> 14 jours au-dessus de 2000 m) se prend avec un médecin.',
+        source: 'Clénin et al. 2015'
+      });
+    }
+
+    return {
+      sex,
+      present,
+      missing,
+      flags,
+      crpNote,
+      suggestions,
+      presentCount: present.length,
+      total: BIO_MARKERS.length,
+      complete: missing.length === 0,
+      summary: missing.length === 0
+        ? `Bilan renseigné : ${present.length}/${BIO_MARKERS.length} marqueurs disponibles pour la discussion avec l\u2019encadrement et un professionnel de santé.`
+        : `Bilan incomplet : ${present.length}/${BIO_MARKERS.length} marqueurs renseignés. Les données manquantes ne sont jamais inventées — complète-les à partir de résultats de laboratoire réels.`
+    };
+  }
+
+  // ------------------------------------------------------------------
+  // Repères descriptifs de protocoles par altitude. Ce sont des
+  // descriptions d'usage courant dans la littérature (Imray et al. 2010 ;
+  // consensus d'entraînement en altitude), pas une prescription ni une
+  // recommandation individuelle : le choix du site relève de l'athlète,
+  // de l'entraîneur et, le cas échéant, d'un avis médical.
+  // ------------------------------------------------------------------
+  const ALTITUDE_PROTOCOLS = [
+    { min: 1200, max: 1600, name: 'Altitude douce', desc: 'Stimulus d\u2019altitude généralement modéré ; souvent utilisée pour une première expérience ou un gain de globules rouges plus progressif. L\u2019adaptation individuelle reste très variable.' },
+    { min: 1600, max: 2000, name: 'Altitude classique', desc: 'Plage d\u2019altitude usuelle des stages « vie et entraînement » (LHTH) et de nombreux sites européens (ex. Font-Romeu 1850 m). Équilibre fréquemment recherché entre stimulus et qualité d\u2019entraînement.' },
+    { min: 2000, max: 2500, name: 'Haute altitude / protocoles LHTL', desc: 'Stimulus plus marqué ; souvent associée à des protocoles « dormir haut, s\u2019entraîner bas » (LHTL) pour préserver la qualité mécanique des séances. Surveillance renforcée des signaux de récupération.' },
+    { min: 2500, max: 3000, name: 'Très haute altitude (encadrement renforcé)', desc: 'Expositions plus exigeantes, généralement plus courtes et très encadrées ; la réponse individuelle y est encore plus variable et l\u2019avis médical est d\u2019autant plus pertinent.' }
+  ];
+
+  function altitudeProtocol(alt) {
+    const h = Number(alt);
+    if (!Number.isFinite(h)) return null;
+    for (const band of ALTITUDE_PROTOCOLS) {
+      if (h >= band.min && h < band.max) return band;
+    }
+    return null;
+  }
+
+  // ------------------------------------------------------------------
+  // Test terrain (observation individuelle, ex. J2) : valeurs mesurées
+  // par l\u2019athlète, restituées telles quelles avec des repères
+  // indicatifs du produit. Aucune correction automatique des zones n\u2019en
+  // découle : l\u2019ajustement éventuel est un choix manuel du sportif ou
+  // de l\u2019entraîneur.
+  // ------------------------------------------------------------------
+  function terrainTestObservation(profile) {
+    const p = profile || {};
+    const spo2 = validMarkerValue(p.calSpo2);
+    const hrDrift = validMarkerValue(p.calHrDrift);
+    if (spo2 === null && hrDrift === null) return null;
+    const spo2Flag = spo2 !== null && spo2 < 88;
+    const driftFlag = hrDrift !== null && hrDrift > 10;
+    const parts = [];
+    if (spo2 !== null) parts.push(`SpO₂ fin d\u2019effort ${spo2} %`);
+    if (hrDrift !== null) parts.push(`dérive FC +${hrDrift} bpm vs plaine`);
+    return {
+      spo2,
+      hrDrift,
+      spo2Flag,
+      driftFlag,
+      text: `Observation enregistrée : ${parts.join(' • ')}.`
+        + (spo2Flag ? ' SpO₂ d\u2019effort inférieure au repère indicatif de 88 % — signe d\u2019une réponse individuelle marquée à discuter avec l\u2019encadrement.' : '')
+        + (driftFlag ? ' Dérive cardiaque supérieure au repère indicatif de +10 bpm — à considérer avec le ressenti et les allures réellement tenues.' : '')
+        + ((!spo2Flag && !driftFlag) ? ' Valeurs dans les repères indicatifs du produit ; à confronter au ressenti et à la tendance des jours suivants.' : '')
+        + ' Ces repères (88 %, +10 bpm) sont des choix produit indicatifs, non validés scientifiquement individuellement : ils ne constituent ni un diagnostic ni une consigne d\u2019entraînement.'
+    };
+  }
+
+  // Ajustement manuel des zones : pourcentage choisi par l'utilisateur
+  // (0 à 20 %), appliqué uniquement s'il est activé. Un coefficient
+  // générique automatique n'est pas appliqué : ce réglage est une
+  // décision explicite du sportif ou de l'entraîneur.
+  function personalZoneOffset(pct, enabled) {
+    if (!enabled) return 0;
+    const n = Number(pct);
+    if (!Number.isFinite(n) || n <= 0) return 0;
+    return Math.min(20, Math.round(n * 10) / 10);
+  }
+
   const api = {
     PIO2_ASSUMPTIONS,
     calcPiO2,
@@ -776,7 +951,13 @@
     computeAptitudeScore,
     buildRecommendations,
     computeBadges,
-    stageProjection
+    stageProjection,
+    BIO_MARKERS,
+    computeBioReadiness,
+    ALTITUDE_PROTOCOLS,
+    altitudeProtocol,
+    terrainTestObservation,
+    personalZoneOffset
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

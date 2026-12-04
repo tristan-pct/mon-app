@@ -428,6 +428,117 @@ console.log('\n--- Projection de stage (simulation) ---');
     'altitude d\u2019entraînement distincte conservée dans la projection');
 })();
 
+
+console.log('\n--- Préparation biologique : complétion, intervalles, prescriptions ---');
+(function testBioReadinessEmpty() {
+  const r = Calc.computeBioReadiness({});
+  eq(r.presentCount, 0, 'profil vide → 0 marqueur renseigné');
+  eq(r.missing.length, 6, '6 marqueurs listés comme manquants');
+  eq(r.complete, false, 'bilan incomplet');
+  eq(r.total, 6, 'total = 6 marqueurs');
+  assert(r.missing.every(m => m.label && m.unit), 'chaque manquant a un label et une unité');
+})();
+
+(function testBioReadinessComplete() {
+  const p = { sex: 'M', ferritin: 65, hb: 14.8, cst: 28, crp: 1.2, retic: 1.1, stfr: 1.4 };
+  const r = Calc.computeBioReadiness(p);
+  eq(r.presentCount, 6, 'bilan complet → 6/6');
+  eq(r.flags.length, 0, 'aucun marqueur hors intervalle');
+  eq(r.complete, true, 'complete = true');
+  eq(r.suggestions.length, 1, 'une suggestion (statut fer)');
+  eq(r.suggestions[0].key, 'fer-ok', 'suggestion fer-ok si réserves suffisantes');
+  assert(/m.decision|médecin|professionnel/i.test(r.suggestions[0].text), 'la décision médicale reste mentionnée');
+})();
+
+(function testBioReadinessSexRanges() {
+  const m = Calc.computeBioReadiness({ sex: 'M', hb: 16.8 });
+  const f = Calc.computeBioReadiness({ sex: 'F', hb: 16.8 });
+  assert(!m.flags.some(x => x.key === 'hb'), 'Hb 16,8 dans l\u2019intervalle usuel homme');
+  assert(f.flags.some(x => x.key === 'hb'), 'Hb 16,8 hors intervalle usuel femme');
+  assert(f.flags[0].text.includes('discuter') || /discuter|professionnel/.test(f.flags[0].text), 'hors intervalle → à discuter, pas un diagnostic');
+})();
+
+(function testBioReadinessFlags() {
+  const r = Calc.computeBioReadiness({ sex: 'M', ferritin: 65, hb: 14.8, cst: 28, crp: 8, retic: 1.1, stfr: 1.4 });
+  assert(r.flags.some(x => x.key === 'crp'), 'CRP 8 → hors intervalle signalé');
+  assert(r.crpNote && /ferritine/i.test(r.crpNote), 'CRP élevée → note sur la ferritine potentiellement faussée');
+  eq(r.suggestions[0].key, 'inflammation', 'CRP élevée → suggestion inflammation en tête');
+})();
+
+(function testBioPrescriptionsFer() {
+  const severe = Calc.computeBioReadiness({ sex: 'M', ferritin: 15 });
+  assert(severe.suggestions.some(s => s.key === 'fer-deficit-severe'), 'ferritine 15 → suggestion déficit sévère');
+  const deficit = Calc.computeBioReadiness({ sex: 'M', ferritin: 25 });
+  const s = deficit.suggestions.find(x => x.key === 'fer-deficit');
+  assert(s, 'ferritine 25 → suggestion déficit martial');
+  assert(/50\u2013100 mg/.test(s.text), 'dosage usuel 50\u2013100 mg décrit');
+  assert(/vitamine C/i.test(s.text), 'vitamine C mentionnée');
+  assert(/médecin|professionnel de santé/.test(s.text), 'confirmation médicale mentionnée');
+  assert(s.source.includes('Clénin'), 'source Clénin citée');
+  const low = Calc.computeBioReadiness({ sex: 'M', ferritin: 45 });
+  const sl = low.suggestions.find(x => x.key === 'fer-low');
+  assert(sl && /40\u201360 mg/.test(sl.text), 'ferritine 45 (M) → soutien 40\u201360 mg');
+  const lowF = Calc.computeBioReadiness({ sex: 'F', ferritin: 45 });
+  assert(!lowF.suggestions.some(x => x.key === 'fer-low'), 'seuil femme = 40 : 45 ng/mL → pas de suggestion fer-low');
+  const none = Calc.computeBioReadiness({});
+  assert(!none.suggestions.some(s => /fer-deficit|fer-low/.test(s.key)), 'sans donnée → aucune prescription de fer (pas d\u2019invention)');
+})();
+
+(function testBioPrescriptionsNeverAutoWithoutData() {
+  const partial = Calc.computeBioReadiness({ sex: 'F', hb: 13 });
+  assert(partial.suggestions.every(s => !/fer-deficit|fer-low/.test(s.key)), 'ferritine absente → aucune posologie de fer proposée');
+})();
+
+console.log('\n--- Repères de protocoles par altitude (descriptifs) ---');
+(function testAltitudeProtocols() {
+  assert(Calc.ALTITUDE_PROTOCOLS.length >= 3, 'au moins 3 plages décrites');
+  let prevMax = -Infinity;
+  let ordered = true;
+  let overlap = false;
+  for (const b of Calc.ALTITUDE_PROTOCOLS) {
+    if (b.min >= b.max) ordered = false;
+    if (b.min < prevMax) overlap = true;
+    prevMax = b.max;
+    assert(b.desc && b.desc.length > 40, 'chaque plage est décrite');
+  }
+  assert(ordered, 'plages ordonnées min < max');
+  assert(!overlap, 'plages non chevauchantes');
+  const p = Calc.altitudeProtocol(1850);
+  assert(p && p.min === 1600 && p.max === 2000, '1850 m → plage classique 1600\u20132000');
+  eq(Calc.altitudeProtocol(900), null, '900 m → hors repères (null)');
+  eq(Calc.altitudeProtocol(3200), null, '3200 m → hors repères (null)');
+  eq(Calc.altitudeProtocol('abc'), null, 'entrée invalide → null');
+  eq(Calc.altitudeProtocol(), null, 'entrée absente → null');
+})();
+
+console.log('\n--- Test terrain : observation, jamais une correction automatique ---');
+(function testTerrainObservation() {
+  eq(Calc.terrainTestObservation({}), null, 'aucune valeur → null');
+  eq(Calc.terrainTestObservation({ calSpo2: '', calHrDrift: null }), null, 'valeurs vides → null');
+  const obs = Calc.terrainTestObservation({ calSpo2: 92, calHrDrift: 8 });
+  assert(obs && !obs.spo2Flag && !obs.driftFlag, 'valeurs dans les repères → pas de signal');
+  assert(/non validées|choix produit|repères.*indicatifs/i.test(obs.text), 'repères présentés comme indicatifs produit');
+  const o2 = Calc.terrainTestObservation({ calSpo2: 85, calHrDrift: 12 });
+  assert(o2.spo2Flag, 'SpO₂ 85 % → signal');
+  assert(o2.driftFlag, 'dérive 12 bpm → signal');
+  assert(/discuter/i.test(o2.text), 'signal orienté discussion');
+  assert(!/diagnostic/i.test(o2.text.replace('ni un diagnostic', '').replace('ne constituent ni un diagnostic', '')), 'pas de formulation diagnostique directe');
+  const bad = Calc.terrainTestObservation({ calSpo2: 'abc' });
+  eq(bad, null, 'valeur non numérique → null');
+})();
+
+console.log('\n--- Ajustement manuel des zones (choix utilisateur, borné) ---');
+(function testPersonalZoneOffset() {
+  eq(Calc.personalZoneOffset(5, false), 0, 'non activé → 0');
+  eq(Calc.personalZoneOffset(5, true), 5, 'activé + 5 % → 5');
+  eq(Calc.personalZoneOffset(-3, true), 0, 'négatif → 0');
+  eq(Calc.personalZoneOffset(0, true), 0, '0 → 0');
+  eq(Calc.personalZoneOffset(30, true), 20, '> 20 → plafonné à 20');
+  eq(Calc.personalZoneOffset('abc', true), 0, 'non numérique → 0');
+  eq(Calc.personalZoneOffset(undefined, true), 0, 'absent → 0');
+  eq(Calc.personalZoneOffset(7.5, true), 7.5, 'décimale conservée (pas de coefficient caché)');
+})();
+
 if (failures > 0) {
   console.error(`ÉCHEC : ${failures}/${count} tests en erreur`);
   process.exit(1);

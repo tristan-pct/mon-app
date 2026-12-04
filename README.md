@@ -13,6 +13,17 @@ Un **score de suivi 0–100** synthétise la tendance récente de l'athlète via
 - **Règle de plafond :** si le dernier dépistage Lake Louise est positif (total ≥ 3 et céphalées ≥ 1), le score total est plafonné à 45.
 - Les pondérations égales et le plafond sont des **choix produit non validés scientifiquement** ; le score est un indicateur de suivi et d'aide à la discussion, ni un diagnostic, ni une autorisation médicale, ni une garantie de performance. La biologie (ferritine, etc.) n'entre pas dans le score.
 
+## Préparation biologique & prescriptions usuelles
+
+- **Préparation biologique** : complétion du bilan (6 marqueurs : ferritine, Hb, CST, CRP, réticulocytes, sTfR) et position de chaque valeur par rapport à des **intervalles usuels indicatifs** selon le sexe (Clénin et al. 2015) ; les valeurs manquantes sont listées, jamais inventées ; les intervalles du laboratoire priment.
+- **Prescriptions usuelles** (repères de la littérature, à confirmer par un professionnel de santé) : pour un déficit martial confirmé, 50–100 mg de fer élémentaire le matin à jeun, un jour sur deux, avec vitamine C, pendant 4 à 6 semaines puis contrôle ; en soutien pré-stage (réserves limites), 40–60 mg de bisglycinate dès J-14 ; si CRP > 5 mg/L, attendre la résolution de l'inflammation avant d'interpréter la ferritine. La posologie définitive relève d'un professionnel de santé.
+
+## Repères de protocoles & ajustement des zones
+
+- **Repères de protocoles par altitude** : 4 plages descriptives (1200–1600, 1600–2000, 2000–2500, 2500–3000 m) indiquant l'usage courant dans la littérature ; la plage du réglage actuel est mise en évidence. Descriptions, pas des prescriptions.
+- **Test terrain (ex. J2)** : enregistrement de SpO₂ fin d'effort et de dérive FC comme **observations individuelles**, avec des repères indicatifs du produit (88 %, +10 bpm) explicitement non validés scientifiquement — aucune correction automatique n'en découle.
+- **Ajustement manuel des zones** : l'athlète ou l'entraîneur peut activer un ajustement personnel (0 à −20 %) affiché à côté des repères de plaine. Aucun coefficient générique automatique : le réglage est un choix explicite, révisable, et les valeurs de plaine restent affichées en référence.
+
 ## Recommandations, badges et suivi d'engagement
 
 - **Recommandations contextuelles** par rôle (sportif / entraîneur) : prochaine étape de checklist, données à compléter, tendances à observer (SpO₂, FC repos, RMSSD, poids — sur moyennes, jamais sur une mesure isolée), sujets à discuter avec l'encadrement ou un professionnel de santé. Chaque recommandation indique les **données déclencheuses**, un **niveau de confiance** et une **source** quand elle repose sur une règle scientifique ; catégories séparées (préparation / observations / entraînement / santé) ; **ignorable** (réversible). Aucune supplémentation, aucun traitement, jamais de conseil de poursuivre malgré des symptômes.
@@ -76,16 +87,17 @@ calc.js                        module de calculs purs (Calc) : PiO₂, Lake Loui
                                recommandations, badges, projection de stage
 manifest.json                  manifeste PWA (icônes, thème, mode standalone)
 sw.js                          service worker : précache des assets, réseau d'abord
-                               puis cache (cache v17)
+                               puis cache (cache v18)
 favicon.svg                    favicon navigateur (logo vectoriel)
 icon-180/192/512.png           icônes PWA (apple-touch, any, maskable)
 vendor/
   chart.umd-4.4.4.min.js         graphiques (bibliothèque embarquée, hors-ligne)
 tests/
-  calc.test.js                   166 tests du module Calc (PiO₂, Lake Louise,
+  calc.test.js                   222 tests du module Calc (PiO₂, Lake Louise,
                                  journal strict, dose, zones, disposition,
                                  migration, score de suivi, recommandations,
-                                 badges, projection de stage) —
+                                 badges, projection, bilan biologique,
+                                 protocoles, test terrain, ajustement zones) —
                                  node tests/calc.test.js
 ```
 
@@ -93,6 +105,8 @@ Icônes : jeu SVG personnalisé rempli/duotone (en-tête, cartes, navigation) �
 
 ## Limites connues
 
+- Les intervalles « usuels » du bilan biologique et les repères du test terrain (88 %, +10 bpm) sont indicatifs : les valeurs du laboratoire priment et la posologie de toute supplémentation se décide avec un professionnel de santé.
+- L'ajustement des zones est un choix manuel de l'utilisateur (0 à −20 %) : l'application n'applique aucun coefficient automatique, faute de validation individuelle.
 - Le score de suivi repose sur des pondérations égales et un plafond MAM qui sont des **choix produit non validés scientifiquement** ; il décrit une tendance, il ne décide pas d'un départ en stage.
 - Les recommandations sont des suggestions conditionnelles générées à partir des données saisies ; elles ne remplacent ni l'entraîneur ni le professionnel de santé.
 - Les équivalences normobare/hypobare et la PiO₂ sont des modèles d'atmosphère moyenne ; la pression barométrique réelle varie (météo, latitude).
