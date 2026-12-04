@@ -1,4 +1,4 @@
-const CACHE_NAME = 'passeport-altitude-v8';
+const CACHE_NAME = 'passeport-altitude-v9';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.png'];
 
 self.addEventListener('install', event => {
