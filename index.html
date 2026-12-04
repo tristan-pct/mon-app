@@ -2528,7 +2528,8 @@
       const mutedColor = isSun ? '#475569' : '#8b9bb4';
       const gridColor = isSun ? 'rgba(15, 23, 42, 0.08)' : 'rgba(148, 163, 184, 0.12)';
 
-      const ctx = canvas.getContext('2d');
+      const ctx = canvas.getContext ? canvas.getContext('2d') : null;
+      if (!ctx) return;
       const gradient = ctx.createLinearGradient(0, 0, 0, 185);
       gradient.addColorStop(0, isSun ? 'rgba(2, 132, 199, 0.24)' : 'rgba(56, 189, 248, 0.28)');
       gradient.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
