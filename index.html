@@ -15,7 +15,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="calc.js"></script>
-  <script src="vendor/lucide-0.462.0.min.js"></script>
   <script src="vendor/chart.umd-4.4.4.min.js"></script>
   <style>
     :root, [data-theme="dark"] {
@@ -792,23 +791,23 @@
       <div class="header-controls">
         <button class="profile-pill" onclick="openSheet('profileSheet')">
           <span style="display:flex; align-items:center; gap:7px;">
-            <i data-lucide="user" style="width:15px;height:15px;color:var(--accent);"></i>
+            <svg viewBox="0 0 24 24" style="width:15px;height:15px;color:var(--accent);"><circle cx="12" cy="7.6" r="4.1" fill="currentColor"/><path d="M3.8 20.8c0-4.1 3.7-6.4 8.2-6.4s8.2 2.3 8.2 6.4z" fill="currentColor"/><circle cx="18.8" cy="5.2" r="3" fill="#fbbf24"/><circle cx="18.8" cy="5.2" r="1.2" fill="#fff" opacity="0.75"/></svg>
             <span id="currentProfileName">Tristan P.</span>
           </span>
           <span style="color:var(--muted); font-size:0.73rem;">▾</span>
         </button>
 
         <button class="quick-field-btn" onclick="openFieldMode()">
-          <i data-lucide="zap" style="width:14px;height:14px;"></i>
+          <svg viewBox="0 0 24 24" style="width:14px;height:14px;"><defs><linearGradient id="igZap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><path d="M13.4 2 4.8 13.4h5.7L9.4 22l8.8-11.8h-6z" fill="url(#igZap)"/><path d="M13.4 2 12 8.4h4.2z" fill="#fff" opacity="0.5"/></svg>
           <span>Vue Séance</span>
         </button>
 
         <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Mode Soleil / Nuit" aria-label="Basculer le thème">
-          <i data-lucide="sun" style="width:17px;height:17px;"></i>
+          <svg viewBox="0 0 24 24" style="width:17px;height:17px;"><defs><linearGradient id="igSun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fef3c7"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><circle cx="12" cy="12" r="4.6" fill="url(#igSun)"/><g stroke="#fbbf24" stroke-width="2.1" stroke-linecap="round"><path d="M12 2.6v2.4M12 19v2.4M2.6 12H5M19 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></g></svg>
         </button>
 
         <button class="icon-btn" onclick="openSheet('exportSheet')" title="Partager & Exporter" aria-label="Partager et exporter">
-          <i data-lucide="share" style="width:17px;height:17px;"></i>
+          <svg viewBox="0 0 24 24" style="width:17px;height:17px;"><path d="M8.5 10.9 15.5 6.8M8.5 13.1l7 4.1" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.9" fill="currentColor"/><circle cx="18" cy="5.8" r="2.9" fill="#38bdf8"/><circle cx="18" cy="18.2" r="2.9" fill="#10b981"/></svg>
         </button>
 
         <div class="header-score-container" onclick="switchTabByIndex(3)">
@@ -826,7 +825,7 @@
         <div class="card">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-lucide="user-check" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><circle cx="10" cy="7.6" r="4" fill="currentColor"/><path d="M2.6 20.8c0-4 3.4-6.2 7.4-6.2 1.4 0 2.7.3 3.8.8l-2.9 3a1.9 1.9 0 0 0-.2 2.4z" fill="currentColor"/><circle cx="17.6" cy="16.6" r="4.7" fill="#10b981"/><path d="m15.6 16.6 1.5 1.5 2.7-3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
               Identité & Profil Aérobie
             </span>
           </h2>
@@ -886,7 +885,7 @@
           <div class="card">
             <h2>
               <span class="h2-title">
-                <span class="h2-icon"><i data-lucide="droplet" style="width:14px;height:14px;"></i></span>
+                <span class="h2-icon"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><defs><linearGradient id="igDrop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#0369a1"/></linearGradient></defs><path d="M12 2.4C8.3 7.5 5.5 10.9 5.5 14.3a6.5 6.5 0 0 0 13 0C18.5 10.9 15.7 7.5 12 2.4z" fill="url(#igDrop)"/><path d="M9 14.7a3 3 0 0 0 2.1 2.8" fill="none" stroke="#e0f2fe" stroke-width="1.6" stroke-linecap="round"/></svg></span>
                 Bilan Sanguin & Réserves en Fer
               </span>
               <span id="ferritinBadge" class="badge badge-ok">Optimal</span>
@@ -963,7 +962,7 @@
           <div class="card">
             <h2>
               <span class="h2-title">
-                <span class="h2-icon"><i data-lucide="check-circle-2" style="width:14px;height:14px;"></i></span>
+                <span class="h2-icon"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><defs><linearGradient id="igChk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><circle cx="12" cy="12" r="9.3" fill="url(#igChk)"/><path d="m7.5 12.4 3.1 3.1 5.9-6.4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                 Checklist Préparation Stage
               </span>
             </h2>
@@ -980,7 +979,7 @@
           <div class="card">
             <h2>
               <span class="h2-title">
-                <span class="h2-icon"><i data-lucide="mountain" style="width:14px;height:14px;"></i></span>
+                <span class="h2-icon"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><defs><linearGradient id="igMtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#0c4a6e"/></linearGradient></defs><path d="M2.4 19.6 9.3 6.4l3.7 7 2.6-4.2 6 10.4z" fill="url(#igMtn)"/><path d="M9.3 6.4 7.3 10.4h4.1z" fill="#f8fafc"/><path d="M15.6 9.2 14.4 11.4h2.5z" fill="#e0f2fe"/></svg></span>
                 Sites Références & Profil PiO2
               </span>
             </h2>
@@ -1018,7 +1017,7 @@
           <div class="card">
             <h2>
               <span class="h2-title">
-                <span class="h2-icon"><i data-lucide="gauge" style="width:14px;height:14px;"></i></span>
+                <span class="h2-icon"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><defs><linearGradient id="igGauge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#0369a1"/></linearGradient></defs><path d="M3.2 17.4a8.8 8.8 0 0 1 17.6 0z" fill="url(#igGauge)"/><path d="M12 16.2 15.9 9.2" stroke="#f59e0b" stroke-width="2.3" stroke-linecap="round"/><circle cx="12" cy="16.2" r="1.9" fill="#fbbf24"/></svg></span>
                 Test Calibration Terrain (J2)
               </span>
               <label style="display:flex; align-items:center; gap:5px; margin:0; cursor:pointer; color:var(--text-secondary); text-transform:none; letter-spacing:0;">
@@ -1043,7 +1042,7 @@
         <div class="card">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-lucide="sliders-horizontal" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><g fill="currentColor"><rect x="2.8" y="5.2" width="18.4" height="2.7" rx="1.35"/><rect x="2.8" y="10.65" width="18.4" height="2.7" rx="1.35"/><rect x="2.8" y="16.1" width="18.4" height="2.7" rx="1.35"/></g><circle cx="15.6" cy="6.55" r="2.7" fill="#38bdf8"/><circle cx="8.2" cy="12" r="2.7" fill="#10b981"/><circle cx="17.2" cy="17.45" r="2.7" fill="#fbbf24"/></svg></span>
               Zones Recalibrées par Phase
             </span>
           </h2>
@@ -1064,7 +1063,7 @@
         <div class="card">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-lucide="pen-line" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><defs><linearGradient id="igPen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><path d="M14.8 3.7 20.3 9.2 9.9 19.6l-6.2 1.5 1.5-6.2z" fill="url(#igPen)"/><path d="M14.8 3.7 20.3 9.2l-2.1 2.1-5.5-5.5z" fill="#0f172a" opacity="0.4"/><path d="M12.9 5.9 18.1 11.1" stroke="#fff" stroke-width="1" opacity="0.55"/><path d="M3.4 22.2h17.2" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/></svg></span>
               Relevé Matinal & Charge
             </span>
           </h2>
@@ -1157,7 +1156,7 @@
         <div class="card">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-lucide="bar-chart-3" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><rect x="3.8" y="13" width="4.2" height="7.6" rx="1.3" fill="currentColor"/><rect x="9.9" y="6.8" width="4.2" height="13.8" rx="1.3" fill="#38bdf8"/><rect x="16" y="10" width="4.2" height="10.6" rx="1.3" fill="#10b981"/></svg></span>
               Courbe Tactile d'Acclimatation
             </span>
           </h2>
@@ -1239,7 +1238,7 @@
           <div class="card">
             <h2>
               <span class="h2-title">
-                <span class="h2-icon"><i data-lucide="zap" style="width:14px;height:14px;"></i></span>
+                <span class="h2-icon"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><defs><linearGradient id="igZap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><path d="M13.4 2 4.8 13.4h5.7L9.4 22l8.8-11.8h-6z" fill="url(#igZap)"/><path d="M13.4 2 12 8.4h4.2z" fill="#fff" opacity="0.5"/></svg></span>
                 Dose Hypoxique (Garvican-Lewis)
               </span>
               <span class="badge badge-accent num" id="kmhBadge">0 km·h</span>
@@ -1256,7 +1255,7 @@
           <div class="card">
             <h2>
               <span class="h2-title">
-                <span class="h2-icon"><i data-lucide="trophy" style="width:14px;height:14px;"></i></span>
+                <span class="h2-icon"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><defs><linearGradient id="igTrophy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><path d="M6.8 3.2h10.4v5a5.2 5.2 0 0 1-10.4 0z" fill="url(#igTrophy)"/><path d="M6.8 4.8H3.9v1.7a3.6 3.6 0 0 0 3.3 3.6M17.2 4.8h2.9v1.7a3.6 3.6 0 0 1-3.3 3.6" fill="none" stroke="#fbbf24" stroke-width="1.9"/><path d="M10.9 12.8h2.2v2.8h-2.2z" fill="currentColor"/><path d="M8.2 15.6h7.6a1.5 1.5 0 0 1 1.5 1.5v.9H6.7v-.9a1.5 1.5 0 0 1 1.5-1.5z" fill="currentColor"/><rect x="5.2" y="19.4" width="13.6" height="2.2" rx="1.1" fill="currentColor"/><circle cx="12" cy="7" r="1.8" fill="#fff" opacity="0.5"/></svg></span>
                 Surcompensation Retour Plaine
               </span>
             </h2>
@@ -1297,7 +1296,7 @@
         <div class="card">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-lucide="heart-pulse" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><defs><linearGradient id="igHeart" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb7185"/><stop offset="1" stop-color="#be123c"/></linearGradient></defs><path d="M12 20.9C5.3 15.8 3.1 12.3 3.1 9.1a4.9 4.9 0 0 1 8.9-2.8 4.9 4.9 0 0 1 8.9 2.8c0 3.2-2.2 6.7-8.9 11.8z" fill="url(#igHeart)"/><path d="M6.4 11.5h2.9l1.5-2.6 2.4 4.7 1.5-2.1h2.9" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
               Indicateurs Stage & Alertes Terrain
             </span>
           </h2>
@@ -1383,19 +1382,19 @@
     <div class="nav-inner">
       <div class="nav-indicator" id="navIndicator"></div>
       <button class="active" data-tab="0" onclick="switchTabByIndex(0)">
-        <i data-lucide="droplet"></i>
+        <svg viewBox="0 0 24 24"><defs><linearGradient id="igDrop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#0369a1"/></linearGradient></defs><path d="M12 2.4C8.3 7.5 5.5 10.9 5.5 14.3a6.5 6.5 0 0 0 13 0C18.5 10.9 15.7 7.5 12 2.4z" fill="url(#igDrop)"/><path d="M9 14.7a3 3 0 0 0 2.1 2.8" fill="none" stroke="#e0f2fe" stroke-width="1.6" stroke-linecap="round"/></svg>
         <span>Profil & Sang</span>
       </button>
       <button data-tab="1" onclick="switchTabByIndex(1)">
-        <i data-lucide="mountain"></i>
+        <svg viewBox="0 0 24 24"><defs><linearGradient id="igMtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#0c4a6e"/></linearGradient></defs><path d="M2.4 19.6 9.3 6.4l3.7 7 2.6-4.2 6 10.4z" fill="url(#igMtn)"/><path d="M9.3 6.4 7.3 10.4h4.1z" fill="#f8fafc"/><path d="M15.6 9.2 14.4 11.4h2.5z" fill="#e0f2fe"/></svg>
         <span>Hypoxie</span>
       </button>
       <button data-tab="2" onclick="switchTabByIndex(2)">
-        <i data-lucide="activity"></i>
+        <svg viewBox="0 0 24 24"><defs><linearGradient id="igAct" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#10b981"/></linearGradient></defs><path d="M2.6 12.6h4.1l2.4-6.2 4.5 11.2 2.4-5h5.4" fill="none" stroke="url(#igAct)" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span>Journal</span>
       </button>
       <button data-tab="3" onclick="switchTabByIndex(3)">
-        <i data-lucide="heart-pulse"></i>
+        <svg viewBox="0 0 24 24"><defs><linearGradient id="igHeart" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb7185"/><stop offset="1" stop-color="#be123c"/></linearGradient></defs><path d="M12 20.9C5.3 15.8 3.1 12.3 3.1 9.1a4.9 4.9 0 0 1 8.9-2.8 4.9 4.9 0 0 1 8.9 2.8c0 3.2-2.2 6.7-8.9 11.8z" fill="url(#igHeart)"/><path d="M6.4 11.5h2.9l1.5-2.6 2.4 4.7 1.5-2.1h2.9" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span>Synthèse</span>
       </button>
     </div>
@@ -1520,7 +1519,6 @@
     let acclimChartInstance = null;
 
     function refreshIcons() {
-      if (window.lucide) lucide.createIcons();
     }
 
     function showToast(msg) {
@@ -1598,7 +1596,7 @@
       document.documentElement.setAttribute('data-theme', t);
       document.getElementById('metaThemeColor').setAttribute('content', t === 'sun' ? '#f1f5f9' : '#060a13');
       const btn = document.getElementById('themeBtn');
-      btn.innerHTML = `<i data-lucide="${t === 'sun' ? 'moon' : 'sun'}" style="width:17px;height:17px;"></i>`;
+      btn.innerHTML = t === 'sun' ? `<svg viewBox="0 0 24 24" style="width:17px;height:17px;"><defs><linearGradient id="igMoon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0f2fe"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs><path d="M20.4 14.6A8.8 8.8 0 1 1 9.4 3.6a7.3 7.3 0 0 0 11 11z" fill="url(#igMoon)"/><circle cx="16.6" cy="6.9" r="1.1" fill="#fbbf24"/><circle cx="19.2" cy="10.2" r="0.7" fill="#fbbf24"/></svg>` : `<svg viewBox="0 0 24 24" style="width:17px;height:17px;"><defs><linearGradient id="igSun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fef3c7"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><circle cx="12" cy="12" r="4.6" fill="url(#igSun)"/><g stroke="#fbbf24" stroke-width="2.1" stroke-linecap="round"><path d="M12 2.6v2.4M12 19v2.4M2.6 12H5M19 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></g></svg>`;
       refreshIcons();
     }
 

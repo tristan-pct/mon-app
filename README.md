@@ -44,9 +44,10 @@ manifest.json                  manifeste PWA (icônes, thème, mode standalone)
 sw.js                          service worker : précache des assets, réseau d'abord puis cache
 favicon.svg                    favicon navigateur (logo vectoriel)
 icon-180/192/512.png           icônes PWA (apple-touch, any, maskable)
-vendor/                        bibliothèques embarquées (hors-ligne, versions épinglées)
-  lucide-0.462.0.min.js          icônes
-  chart.umd-4.4.4.min.js         graphiques
+vendor/
+  chart.umd-4.4.4.min.js         graphiques (bibliothèque embarquée, hors-ligne)
+
+Icônes : jeu SVG personnalisé rempli/duotone (en-tête, cartes, navigation) — aucune dépendance d'icônes.
 tests/
   calc.test.js                   tests du module Calc — exécution : node tests/calc.test.js
 ```
