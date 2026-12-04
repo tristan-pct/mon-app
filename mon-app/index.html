@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <title>Mon App Mobile</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 20px; background: #f8fafc; color: #0f172a; }
+    button { width: 100%; padding: 15px; font-size: 16px; background: #2563eb; color: white; border: none; border-radius: 10px; }
+  </style>
+</head>
+<body>
+  <h1>Mon Application</h1>
+  <p id="statut">Prête à l'emploi.</p>
+  <button onclick="action()">Tester l'interaction</button>
+  <script>
+    function action() {
+      document.getElementById('statut').textContent = "Action exécutée à " + new Date().toLocaleTimeString();
+    }
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+</body>
+</html>
