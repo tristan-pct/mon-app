@@ -4,6 +4,19 @@ PWA (application web installable, hors-ligne) destinée aux athlètes d'enduranc
 
 **C'est un outil de suivi et de préparation, pas un dispositif médical : aucun diagnostic, aucune prescription.**
 
+## Navigation en 6 pages
+
+L'interface est répartie en **6 pages** accessibles depuis la barre de navigation basse (et par balayage horizontal) :
+
+1. **Profil** — identité sportive, bilan sanguin, préparation biologique, checklist de préparation.
+2. **Altitude** — site/protocole (LHTL/LHTH), simulations, PiO₂, repères de protocoles par altitude.
+3. **Séances** — zones recalibrées avec test terrain J2 et ajustement manuel, jauge de dose hypoxique, retour en plaine.
+4. **Journal** — relevé matinal validé, courbe d'acclimatation, carnet de stage.
+5. **Analyse** — Indice d'Aptitude, score de suivi, indicateurs, recommandations par rôle, badges.
+6. **Réglages** — dossiers athlètes, partage coach & exports, vue séance plein écran, thème, bibliographie.
+
+La disposition personnalisable (mode « Personnaliser », vues Sportif/Entraîneur, ordre, repli, masquage) s'applique au sein de chaque page et reste enregistrée par profil.
+
 ## Indice d'Aptitude & calibration des zones (modèle d'origine)
 
 - **Indice d'Aptitude 0–100** : combine le bilan hématologique (ferritine pondérée par la CRP, CST, hémoglobine — repères usuels 50/40 ng/mL selon le sexe, CST 25–50 %, Hb 14/12 g/dL) et les signaux récents du journal (SpO₂ < 90 %, FC repos +8 bpm, LnRMSSD −0,5, Lake Louise ≥ 4, poids −1,5 % → pénalités). Affiché avec pastille d'en-tête, verdict (Excellente / Modérée / Risque Élevé), **conseil d'altitude** (< 45 : < 1200 m ; 45–64 : 1300–1600 m ; 65–81 : 1600–1950 m ; ≥ 82 : 1850–2400 m) et détail du calcul. Aide à la préparation, ne remplace pas un avis médical.
@@ -93,7 +106,7 @@ calc.js                        module de calculs purs (Calc) : PiO₂, Lake Loui
                                recommandations, badges, projection de stage
 manifest.json                  manifeste PWA (icônes, thème, mode standalone)
 sw.js                          service worker : précache des assets, réseau d'abord
-                               puis cache (cache v19)
+                               puis cache (cache v20)
 favicon.svg                    favicon navigateur (logo vectoriel)
 icon-180/192/512.png           icônes PWA (apple-touch, any, maskable)
 vendor/
