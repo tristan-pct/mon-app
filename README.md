@@ -2,7 +2,24 @@
 
 PWA (application web installable, hors-ligne) destinée aux athlètes d'endurance et à leur encadrement pour préparer et suivre un stage en altitude ou en hypoxie : suivi quotidien (SpO₂, FC repos, RMSSD, poids), questionnaire de Lake Louise 2018, dose d'exposition par modalité, repères de zones, observations de terrain.
 
-**C'est un outil de suivi et de préparation, pas un dispositif médical : aucun diagnostic, aucune prescription, aucun score global d'« aptitude ».**
+**C'est un outil de suivi et de préparation, pas un dispositif médical : aucun diagnostic, aucune prescription.**
+
+## Score de suivi (transparent, non médical)
+
+Un **score de suivi 0–100** synthétise la tendance récente de l'athlète via 5 sous-scores à parts égales : acclimatation (SpO₂), récupération (FC repos + RMSSD vs références personnelles), symptômes (Lake Louise), stabilité du poids, régularité du suivi.
+
+- Les sous-scores sans données sont **exclus et listés** avec la façon de les compléter — jamais de valeur inventée.
+- Chaque facteur est explicatif (accordéon « Détail des facteurs ») et la méthode (seuils, pondérations, plafond) est documentée dans l'interface.
+- **Règle de plafond :** si le dernier dépistage Lake Louise est positif (total ≥ 3 et céphalées ≥ 1), le score total est plafonné à 45.
+- Les pondérations égales et le plafond sont des **choix produit non validés scientifiquement** ; le score est un indicateur de suivi et d'aide à la discussion, ni un diagnostic, ni une autorisation médicale, ni une garantie de performance. La biologie (ferritine, etc.) n'entre pas dans le score.
+
+## Recommandations, badges et suivi d'engagement
+
+- **Recommandations contextuelles** par rôle (sportif / entraîneur) : prochaine étape de checklist, données à compléter, tendances à observer (SpO₂, FC repos, RMSSD, poids — sur moyennes, jamais sur une mesure isolée), sujets à discuter avec l'encadrement ou un professionnel de santé. Chaque recommandation indique les **données déclencheuses**, un **niveau de confiance** et une **source** quand elle repose sur une règle scientifique ; catégories séparées (préparation / observations / entraînement / santé) ; **ignorable** (réversible). Aucune supplémentation, aucun traitement, jamais de conseil de poursuivre malgré des symptômes.
+- **Badges sans pression** : récompensent la préparation (checklist complète), la régularité du suivi, le premier relevé, le profil complété et la consultation de la bibliographie. Aucun badge lié à la tolérance aux symptômes, à une SpO₂ basse ou à une exposition plus longue ; pas de séries punitives.
+- **Comparateur de scénarios** : deux simulations côte à côte (A/B) d'altitude de sommeil/vie et d'entraînement, durée, modalité (hypobare / normobare avec FiO₂ / mixte), avec PiO₂, altitude équivalente et dose cumulée projetée — présentées comme des **simulations**, hypothèses affichées.
+- **Carnet de stage** : notes libres par profil, copie du résumé de stage dans le presse-papiers (export texte, sans partage automatique).
+- **Explications au toucher** : chaque indicateur (SpO₂, RMSSD, Lake Louise, dose, zones, PiO₂, score) ouvre une fiche avec définition, unité, méthode, limites et source.
 
 ## Fonctionnalités
 
@@ -15,7 +32,7 @@ PWA (application web installable, hors-ligne) destinée aux athlètes d'enduranc
 - **VFC : RMSSD (ms) et LnRMSSD (sans unité)** distingués partout (libellés, graphique, exports).
 - **Zones de référence plaine** : pourcentages de la référence (PMA/VMA), sans aucune recalibration automatique en altitude ; origine et limites affichées ; le terrain prime.
 - **Disposition personnalisable** : mode « Personnaliser » explicite (réordonner avec boutons ↑/↓, replier ▾, masquer ×, alternative tactile au glisser-déposer), vues « Sportif » / « Entraîneur », préférences persistées par profil, réinitialisation.
-- **Bibliographie intégrée** (bouton livre en haut à droite) : chaque calcul est associé à sa source, avec ce qu'elle soutient et ce qu'elle ne permet pas de conclure.
+- **Bibliographie intégrée** (bouton livre en haut à droite) : chaque calcul est associé à sa source, avec ce qu'elle soutient et ce qu'elle ne permet pas de conclure ; sa consultation est valorisée par un badge.
 - **Vue Séance** plein écran, thème sombre / soleil, exports CSV / JSON / PDF, partage par lien (profil de base uniquement), rappel de sauvegarde.
 - **Accessibilité** : focus visible, navigation clavier (Échap ferme les volets), cibles tactiles ≥ 44 px, libellés de champs, contrastes renforcés, `prefers-reduced-motion`.
 
@@ -55,22 +72,29 @@ Les anciens champs d'affichage supprimés (recalibration J2, phases, scores d'ap
 index.html                     application complète (HTML + CSS + JavaScript)
 calc.js                        module de calculs purs (Calc) : PiO₂, Lake Louise,
                                validateLog, dose d'exposition, zones, préférences
-                               de disposition, migration v1→v2
+                               de disposition, migration v1→v2, score de suivi,
+                               recommandations, badges, projection de stage
 manifest.json                  manifeste PWA (icônes, thème, mode standalone)
 sw.js                          service worker : précache des assets, réseau d'abord
-                               puis cache (cache v16)
+                               puis cache (cache v17)
 favicon.svg                    favicon navigateur (logo vectoriel)
 icon-180/192/512.png           icônes PWA (apple-touch, any, maskable)
 vendor/
   chart.umd-4.4.4.min.js         graphiques (bibliothèque embarquée, hors-ligne)
 tests/
-  calc.test.js                   106 tests du module Calc — node tests/calc.test.js
+  calc.test.js                   166 tests du module Calc (PiO₂, Lake Louise,
+                                 journal strict, dose, zones, disposition,
+                                 migration, score de suivi, recommandations,
+                                 badges, projection de stage) —
+                                 node tests/calc.test.js
 ```
 
 Icônes : jeu SVG personnalisé rempli/duotone (en-tête, cartes, navigation) — aucune dépendance d'icônes.
 
 ## Limites connues
 
+- Le score de suivi repose sur des pondérations égales et un plafond MAM qui sont des **choix produit non validés scientifiquement** ; il décrit une tendance, il ne décide pas d'un départ en stage.
+- Les recommandations sont des suggestions conditionnelles générées à partir des données saisies ; elles ne remplacent ni l'entraîneur ni le professionnel de santé.
 - Les équivalences normobare/hypobare et la PiO₂ sont des modèles d'atmosphère moyenne ; la pression barométrique réelle varie (météo, latitude).
 - La dose km·h est un descripteur d'exposition : aucune prédiction d'adaptation (Hbmass, performance) ni de « dose optimale ».
 - Les zones affichées sont des repères de plaine : aucun coefficient générique de réduction en altitude n'est appliqué, car aucun n'est valide individuellement.

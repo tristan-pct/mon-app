@@ -241,6 +241,193 @@ console.log('migrateProfile (v1 → v2, additive et réversible)');
 }
 
 console.log('');
+
+/* ---------------- Score de suivi (aptitude) ---------------- */
+
+console.log('\n--- Score de suivi : transparence et données manquantes ---');
+
+const EMPTY_PROFILE = {};
+
+const baseProfile = {
+  athleteName: 'Test', sport: 'W', refPerf: 380, weight: 70,
+  rhrBase: 48, lnRmssdBase: 4.4, checklist: { c1: true, c2: true, c3: true, c4: true, c5: true }
+};
+
+const mkLog = (day, over) => Object.assign({
+  day, spo2: 95, rhr: 48, rmssd: 80, lnRmssd: +Math.log(80).toFixed(3), wt: 70,
+  hypHours: 24, sleepAlt: 1850, modality: 'hypobaric', dur: 60, rpe: 3,
+  srpe: 180, llsSymptoms: 0, llsHead: 0, llsSleep: 0, demo: false
+}, over);
+
+(function testEmptyLogs() {
+  const r = Calc.computeAptitudeScore(baseProfile, []);
+  eq(r.score, null, 'aucun relevé réel → score null');
+  eq(r.coverage, 0, 'couverture 0 %');
+  eq(r.missing.length, 5, '5 sous-scores listés comme manquants');
+  assert(r.missing.every(m => typeof m.howToComplete === 'string' && m.howToComplete.length > 0),
+    'chaque donnée manquante indique comment la compléter');
+  assert(r.method && typeof r.method.weights === 'string', 'méthode documentée (pondérations)');
+})();
+
+(function testGoodData() {
+  const logs = [1, 2, 3, 4, 5, 6, 7].map(d => mkLog(d, { spo2: 95, rhr: 48, llsSymptoms: 0 }));
+  const r = Calc.computeAptitudeScore(baseProfile, logs);
+  eq(r.score, 100, 'données favorables → score 100');
+  eq(r.subscores.length, 5, '5 sous-scores présents');
+  eq(r.missing.length, 0, 'aucun sous-score manquant');
+  eq(r.coverage, 100, 'couverture 100 %');
+  eq(r.verdict.label, 'Suivi solide', 'verdict non alarmiste « Suivi solide »');
+  assert(r.factors.length >= 5, 'facteurs explicatifs listés pour chaque sous-score');
+})();
+
+(function testMissingProfileData() {
+  const logs = [mkLog(1), mkLog(2), mkLog(3)];
+  const r = Calc.computeAptitudeScore(EMPTY_PROFILE, logs);
+  const ids = r.subscores.map(s => s.id);
+  assert(!ids.includes('recovery'), 'sans base FCR/RMSSD → sous-score récupération exclu (pas de valeur fictive)');
+  assert(!ids.includes('stability'), 'sans poids de base → sous-score stabilité exclu');
+  assert(r.missing.some(m => m.id === 'recovery') && r.missing.some(m => m.id === 'stability'),
+    'sous-scores exclus listés dans missing');
+  assert(r.score !== null && r.coverage < 100, 'score calculé sur les sous-scores disponibles');
+})();
+
+(function testScreeningCapsSymptoms() {
+  const logs = [mkLog(1), mkLog(2), mkLog(3, { llsSymptoms: 6, llsHead: 2 })];
+  const r = Calc.computeAptitudeScore(baseProfile, logs);
+  const sym = r.subscores.find(s => s.id === 'symptoms');
+  assert(sym && sym.value <= 20, 'dépistage positif → sous-score symptômes plafonné à 20');
+  assert(r.score <= 45, 'dépistage positif → score total plafonné à 45 (règle produit documentée)');
+  assert(r.factors.some(f => /plafond/i.test(f)), 'le plafond apparaît dans les facteurs explicatifs');
+  assert(/plafonné à 45/.test(r.method.capRule), 'règle de plafond documentée dans la méthode');
+  assert(r.verdict.label !== 'Diagnostic', 'aucun verdict médical');
+  assert(/suivi/i.test(r.method.disclaimer), 'score présenté comme indicateur de suivi');
+})();
+
+(function testHighSymptomsNotAlarming() {
+  const logs = [mkLog(1), mkLog(2), mkLog(3, { llsSymptoms: 9, llsHead: 3, spo2: 89 })];
+  const r = Calc.computeAptitudeScore(baseProfile, logs);
+  assert(r.score < 50 && r.score >= 0, 'plusieurs signaux → score bas');
+  assert(!/interdit|dangereux|interrompre impérativement/i.test(r.verdict.text),
+    'verdict non alarmiste (pas d\u2019interdiction)');
+  assert(/discus|allègement/i.test(r.verdict.text), 'verdict orienté discussion/allègement');
+})();
+
+(function testDemoExcluded() {
+  const logs = [mkLog(1), mkLog(2, { demo: true }), mkLog(3, { demo: true })];
+  const r = Calc.computeAptitudeScore(baseProfile, logs);
+  const acclim = r.subscores.find(s => s.id === 'acclim');
+  assert(acclim && /1 relevé/.test(acclim.detail), 'entrées de démonstration exclues du score');
+})();
+
+/* ---------------- Recommandations ---------------- */
+
+console.log('\n--- Recommandations : déclencheurs, rôles, limites ---');
+
+(function testInsufficientData() {
+  const r = Calc.buildRecommendations(baseProfile, [mkLog(1)], 'athlete');
+  assert(r.some(x => x.id === 'insufficient-data'), 'moins de 3 relevés → recommandation « données insuffisantes »');
+  assert(!r.some(x => x.category === 'training' && /intensité|séance/i.test(x.title)),
+    'aucune recommandation de tendance sans données suffisantes');
+  assert(r.every(x => x.why && x.why.length > 0), 'chaque recommandation explique les données déclencheuses');
+})();
+
+(function testPositiveScreening() {
+  const logs = [mkLog(1), mkLog(2), mkLog(3, { llsSymptoms: 5, llsHead: 2 })];
+  const r = Calc.buildRecommendations(baseProfile, logs, 'athlete');
+  const ams = r.find(x => x.id === 'ams-screening');
+  assert(!!ams && ams.category === 'health', 'dépistage positif → catégorie santé, jamais entraînement');
+  assert(/pas un diagnostic/.test(ams.text), 'rappel « pas un diagnostic »');
+  assert(!r.some(x => /poursuivre l[ae']?\s*s[ée]ance intense|maintenir l.intensit[ée]/i.test(x.text + x.title)),
+    'aucune incitation à poursuivre malgré les symptômes');
+  assert(/Roach/.test(ams.source), 'source Roach 2018 citée');
+})();
+
+(function testTrendOnlyWithEnoughData() {
+  const logs3 = [mkLog(1, { spo2: 95 }), mkLog(2, { spo2: 95 }), mkLog(3, { spo2: 91 })];
+  assert(!Calc.buildRecommendations(baseProfile, logs3, 'athlete').some(x => x.id === 'spo2-downtrend'),
+    'baisse SpO₂ sur 3 relevés seulement → pas de règle de tendance (≥ 4 requis)');
+  const logs5 = [mkLog(1, { spo2: 95 }), mkLog(2, { spo2: 95 }), mkLog(3, { spo2: 94 }), mkLog(4, { spo2: 93 }), mkLog(5, { spo2: 91 })];
+  assert(Calc.buildRecommendations(baseProfile, logs5, 'athlete').some(x => x.id === 'spo2-downtrend'),
+    'baisse SpO₂ sur ≥ 4 relevés → tendance signalée');
+})();
+
+(function testNoSupplementation() {
+  const logs = [mkLog(1), mkLog(2), mkLog(3, { wt: 68 })];
+  const all = [
+    ...Calc.buildRecommendations({ ...baseProfile, crp: 2, ferritin: 20 }, logs, 'athlete'),
+    ...Calc.buildRecommendations(baseProfile, logs, 'coach')
+  ];
+  assert(all.every(x => !/fer élémentaire|bisglycinate|vitamine C|complément|supplément|dosage|mg de fer/i.test(x.title + x.text)),
+    'aucune recommandation de supplémentation ou de traitement');
+  assert(all.every(x => ['preparation', 'observed', 'training', 'health'].includes(x.category)),
+    'catégories limitées à preparation/observed/training/health');
+})();
+
+(function testAudienceFiltering() {
+  const logs = [mkLog(1), mkLog(2), mkLog(3)];
+  const athleteRecs = Calc.buildRecommendations(baseProfile, logs, 'athlete');
+  const coachRecs = Calc.buildRecommendations(baseProfile, logs, 'coach');
+  assert(!athleteRecs.some(x => x.id === 'coach-gaps'), 'vue sportif → pas de recommandations entraîneur');
+  assert(coachRecs.some(x => x.audience === 'coach'), 'vue entraîneur → recommandations dédiées présentes');
+})();
+
+(function testMissingBasePrompted() {
+  const r = Calc.buildRecommendations(EMPTY_PROFILE, [mkLog(1), mkLog(2), mkLog(3)], 'athlete');
+  assert(r.some(x => x.id === 'profile-incomplete'), 'profil sans bases → recommandation de complétion');
+})();
+
+/* ---------------- Badges ---------------- */
+
+console.log('\n--- Badges sans pression ---');
+
+(function testBadges() {
+  const b0 = Calc.computeBadges(EMPTY_PROFILE, [], {});
+  assert(b0.every(x => x.earned === false), 'profil vide → aucun badge gagné');
+  assert(b0.every(x => !/SpO2|altitude plus longue|tolérance/i.test(x.desc)), 'aucun badge lié à la tolérance aux symptômes');
+
+  const b1 = Calc.computeBadges(baseProfile, [mkLog(1), mkLog(2), mkLog(3), mkLog(4), mkLog(5)], { biblioRead: true });
+  const earned = b1.filter(x => x.earned).map(x => x.id);
+  assert(earned.includes('checklist'), 'badge checklist gagné (5/5)');
+  assert(earned.includes('first-log'), 'badge premier relevé gagné');
+  assert(earned.includes('profile'), 'badge profil complet gagné');
+  assert(earned.includes('biblio'), 'badge bibliographie consultée gagné');
+
+  const demoLogs = [mkLog(1, { demo: true }), mkLog(2, { demo: true }), mkLog(3, { demo: true }), mkLog(4, { demo: true }), mkLog(5, { demo: true })];
+  const b2 = Calc.computeBadges(baseProfile, demoLogs, {});
+  assert(!b2.find(x => x.id === 'first-log').earned, 'les relevés de démonstration ne gagnent pas de badges');
+})();
+
+/* ---------------- Projection de stage ---------------- */
+
+console.log('\n--- Projection de stage (simulation) ---');
+
+(function testProjectionHypobaric() {
+  const r = Calc.stageProjection({ sleepAlt: 1850, trainAlt: 1200, days: 7, modality: 'hypobaric', hoursPerDay: 24 });
+  assert(r !== null, 'scénario hypobare valide → projection');
+  eq(r.days.length, 7, '7 jours projetés');
+  eq(r.days[6].cumDose, 1850 * 24 * 7 / 1000, 'dose cumulée J7 = alt × h × j ÷ 1000');
+  eq(r.days[0].pio2Sleep, Calc.calcPiO2(1850).pio2, 'PiO₂ du jour = PiO₂(altitude)');
+  eq(r.doseTotal.total, 1850 * 24 * 7 / 1000, 'total dose cohérent');
+  assert(r.assumptions && /atmosph.re/i.test(r.assumptions.model), 'hypothèses du modèle incluses');
+})();
+
+(function testProjectionNormobaric() {
+  const eqAlt = Calc.normobaricEquivalentAlt(15.4);
+  const r = Calc.stageProjection({ sleepAlt: null, trainAlt: null, days: 5, modality: 'normobaric', fio2Norm: 15.4, hoursPerDay: 10 });
+  assert(r !== null, 'scénario normobare valide avec FiO₂');
+  eq(r.days[0].effSleepAlt, eqAlt, 'altitude effective = équivalent normobare de la FiO₂');
+  assert(/hypoth.se/i.test(r.note), 'note d\u2019hypothèse affichée pour l\u2019équivalence');
+})();
+
+(function testProjectionInvalid() {
+  eq(Calc.stageProjection({ sleepAlt: 1850, days: 0 }), null, '0 jour → null');
+  eq(Calc.stageProjection({ sleepAlt: 1850, days: 400 }), null, '> 365 jours → null');
+  eq(Calc.stageProjection({ days: 5, modality: 'normobaric', fio2Norm: 25 }), null, 'FiO₂ hors domaine → null');
+  eq(Calc.stageProjection({ sleepAlt: 1850, days: 5, hoursPerDay: 30 }), null, 'heures/jour > 24 → null');
+  assert(Calc.stageProjection({ sleepAlt: 1850, trainAlt: 1200, days: 3 }).days[0].effTrainAlt === 1200,
+    'altitude d\u2019entraînement distincte conservée dans la projection');
+})();
+
 if (failures > 0) {
   console.error(`ÉCHEC : ${failures}/${count} tests en erreur`);
   process.exit(1);
