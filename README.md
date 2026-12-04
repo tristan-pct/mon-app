@@ -42,7 +42,8 @@ index.html                     application complète (HTML + CSS + JavaScript)
 calc.js                        module de calculs physiologiques purs (Calc)
 manifest.json                  manifeste PWA (icônes, thème, mode standalone)
 sw.js                          service worker : précache des assets, réseau d'abord puis cache
-icon.png                       icône 512×512 (any + maskable)
+favicon.svg                    favicon navigateur (logo vectoriel)
+icon-180/192/512.png           icônes PWA (apple-touch, any, maskable)
 vendor/                        bibliothèques embarquées (hors-ligne, versions épinglées)
   lucide-0.462.0.min.js          icônes
   chart.umd-4.4.4.min.js         graphiques
