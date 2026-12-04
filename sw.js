@@ -1,5 +1,5 @@
-const CACHE_NAME = 'passeport-altitude-v11';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.png'];
+const CACHE_NAME = 'passeport-altitude-v12';
+const ASSETS = ['./', './index.html', './manifest.json', './icon.png', './calc.js', './vendor/lucide-0.462.0.min.js', './vendor/chart.umd-4.4.4.min.js'];
 
 self.addEventListener('install', event => {
   self.skipWaiting();

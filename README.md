@@ -6,13 +6,14 @@ PWA (application web installable, hors-ligne) destinée aux athlètes d'enduranc
 
 - **Profil athlète multi-comptes** : discipline (cyclisme en watts / course en km·h), PMA/VMA, poids, FC repos et VFC de référence en plaine.
 - **Bilan sanguin & réserves en fer** : ferritine (corrigée par la CRP), hémoglobine, coefficient de saturation de la transferrine, réticulocytes, sTfR — avec seuils sexués et verdict érythropoïétique.
-- **Indice d'aptitude** (0–100 %) combinant statut martial, transport d'O2, inflammation et fatigue du jour (SpO2, dérive FCR, LnRMSSD, Lake Louise, variation de poids).
+- **Double indice d'aptitude** (0–100 %) : un indice de **départ** purement biologique (fer, transport d'O2, inflammation) qui pilote le choix du site, et un indice du **jour** (SpO2, dérive FCR, LnRMSSD, Lake Louise, variation de poids) qui pilote la charge quotidienne.
 - **Choix du site** : presets Prémanon (1150 m), Font-Romeu (1850 m), Tignes (2100 m), LHTL Sierra (2320/1000 m) — ou sliders libres sommeil / entraînement, avec profil de PiO2 calculé.
 - **Zones recalibrées par phase** (J1–J5 aigu, J6–J12 transition, J13+ acclimaté), avec correction individuelle optionnelle issue du test terrain J2 (SpO2 de fin de bloc Z2 + dérive FC).
-- **Journal matinal** : SpO2, FC repos, LnRMSSD, poids, heures d'hypoxie, RPE (charge sRPE), questionnaire de Lake Louise, courbe d'acclimatation.
+- **Journal matinal** : SpO2, FC repos, LnRMSSD, poids, altitude de sommeil du jour (protocoles LHTL avec paliers), heures d'hypoxie, RPE (charge sRPE), questionnaire de Lake Louise, courbe d'acclimatation — chaque journée est supprimable individuellement.
 - **Dose hypoxique cumulée** en km·h (cible 600–1000 km·h) avec gain d'hémoglobine totale estimé.
 - **Fenêtre de surcompensation** au retour en plaine (J+1–J+3, creux J+4–J+10, optimum J+12–J+21).
-- **Vue Séance** plein écran pour le terrain, thème sombre / soleil, exports CSV / JSON / PDF, partage du passeport par lien.
+- **Vue Séance** plein écran pour le terrain, thème sombre / soleil, exports CSV / JSON / PDF, partage du passeport par lien, rappel de sauvegarde JSON périodique.
+- **Limites d'inputs** : bornes min/max sur les champs du bilan sanguin pour éviter les erreurs de saisie.
 
 ## Utilisation
 
@@ -37,8 +38,14 @@ Installation sur téléphone : ouvrir l'URL dans Chrome/Safari → « Ajouter à
 ## Structure
 
 ```
-index.html      application complète (HTML + CSS + JavaScript)
-manifest.json   manifeste PWA (icônes, thème, mode standalone)
-sw.js           service worker : précache des assets, réseau d'abord puis cache
-icon.png        icône 512×512 (any + maskable)
+index.html                     application complète (HTML + CSS + JavaScript)
+calc.js                        module de calculs physiologiques purs (Calc)
+manifest.json                  manifeste PWA (icônes, thème, mode standalone)
+sw.js                          service worker : précache des assets, réseau d'abord puis cache
+icon.png                       icône 512×512 (any + maskable)
+vendor/                        bibliothèques embarquées (hors-ligne, versions épinglées)
+  lucide-0.462.0.min.js          icônes
+  chart.umd-4.4.4.min.js         graphiques
+tests/
+  calc.test.js                   tests du module Calc — exécution : node tests/calc.test.js
 ```
