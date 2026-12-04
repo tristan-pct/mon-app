@@ -18,14 +18,14 @@
   <style>
     :root, [data-theme="dark"] {
       --bg: #060a13;
-      --bg-glow: radial-gradient(ellipse 85% 45% at 50% -8%, rgba(56, 189, 248, 0.16), transparent 65%);
+      --bg-glow: radial-gradient(ellipse 90% 45% at 50% -8%, rgba(56, 189, 248, 0.17), transparent 65%);
       --surface: #0d1424;
       --surface-elevated: #131d33;
-      --glass: rgba(6, 10, 19, 0.82);
+      --glass: rgba(6, 10, 19, 0.84);
       --input-bg: #080d18;
       --border: rgba(148, 163, 184, 0.13);
       --border-highlight: rgba(255, 255, 255, 0.06);
-      --border-strong: rgba(56, 189, 248, 0.34);
+      --border-strong: rgba(56, 189, 248, 0.36);
       --text: #f8fafc;
       --text-secondary: #cbd5e1;
       --muted: #64748b;
@@ -33,7 +33,7 @@
       --accent: #38bdf8;
       --accent-solid: #0284c7;
       --accent-soft: rgba(56, 189, 248, 0.12);
-      --accent-glow: rgba(56, 189, 248, 0.25);
+      --accent-glow: rgba(56, 189, 248, 0.28);
 
       --ok: #10b981;
       --ok-soft: rgba(16, 185, 129, 0.14);
@@ -47,13 +47,13 @@
 
     [data-theme="sun"] {
       --bg: #f1f5f9;
-      --bg-glow: radial-gradient(ellipse 85% 45% at 50% -8%, rgba(2, 132, 199, 0.1), transparent 65%);
+      --bg-glow: radial-gradient(ellipse 90% 45% at 50% -8%, rgba(2, 132, 199, 0.1), transparent 65%);
       --surface: #ffffff;
       --surface-elevated: #f8fafc;
-      --glass: rgba(255, 255, 255, 0.88);
+      --glass: rgba(255, 255, 255, 0.9);
       --input-bg: #f8fafc;
       --border: rgba(15, 23, 42, 0.09);
-      --border-highlight: rgba(255, 255, 255, 0.8);
+      --border-highlight: rgba(255, 255, 255, 0.85);
       --border-strong: rgba(2, 132, 199, 0.35);
       --text: #0f172a;
       --text-secondary: #334155;
@@ -62,7 +62,7 @@
       --accent: #0284c7;
       --accent-solid: #0369a1;
       --accent-soft: rgba(2, 132, 199, 0.1);
-      --accent-glow: rgba(2, 132, 199, 0.18);
+      --accent-glow: rgba(2, 132, 199, 0.2);
 
       --ok: #059669;
       --ok-soft: rgba(5, 150, 105, 0.12);
@@ -131,15 +131,15 @@
     .header-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .brand-box { display: flex; align-items: center; gap: 11px; }
     .brand-logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
       flex-shrink: 0;
-      box-shadow: 0 4px 16px var(--accent-glow);
+      box-shadow: 0 6px 20px var(--accent-glow);
     }
     .brand-title {
       margin: 0;
-      font-size: 1.03rem;
+      font-size: 1.04rem;
       font-weight: 800;
       letter-spacing: -0.4px;
       color: var(--text);
@@ -163,10 +163,10 @@
       justify-content: center;
       background: var(--input-bg);
       padding: 4px 11px;
-      border-radius: 10px;
+      border-radius: 11px;
       border: 1px solid var(--border);
       min-width: 68px;
-      height: 38px;
+      height: 40px;
       cursor: pointer;
     }
     .header-score-val { font-size: 1.04rem; font-weight: 800; line-height: 1.05; }
@@ -210,9 +210,9 @@
       background: var(--input-bg);
       border: 1px solid var(--border);
       color: var(--text-secondary);
-      border-radius: 10px;
-      width: 38px;
-      height: 38px;
+      border-radius: 11px;
+      width: 40px;
+      height: 40px;
       cursor: pointer;
     }
     .icon-btn:active, .profile-pill:active, .quick-field-btn:active { transform: scale(0.96); }
@@ -260,26 +260,25 @@
       flex-shrink: 0;
     }
 
-    /* Carte d'identité sportive */
+    /* Carte d'identité sportive illustrée */
     .sport-hero {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       background: var(--surface-elevated);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
+      border-radius: 15px;
+      padding: 10px 13px;
       margin-bottom: 14px;
       gap: 13px;
     }
     .sport-hero-art {
-      width: 68px;
-      height: 52px;
+      width: 104px;
+      height: 72px;
       flex-shrink: 0;
-      background: var(--input-bg);
-      border-radius: 11px;
-      padding: 6px;
-      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.22);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -288,7 +287,7 @@
     .blood-verdict-box {
       margin-top: 12px;
       padding: 12px 13px;
-      border-radius: 12px;
+      border-radius: 13px;
       background: var(--input-bg);
       border: 1px solid var(--border);
       border-left: 3px solid var(--ok);
@@ -514,9 +513,9 @@
 
     .empty-state {
       text-align: center;
-      padding: 22px 16px;
+      padding: 20px 16px;
       background: var(--input-bg);
-      border-radius: 13px;
+      border-radius: 14px;
       border: 1px dashed var(--border);
     }
     .empty-state p { font-size: 0.77rem; color: var(--muted); margin: 10px 0 14px; line-height: 1.45; }
@@ -644,26 +643,52 @@
   <header>
     <div class="header-top">
       <div class="brand-box">
-        <!-- Blason Vectoriel Passeport Altitude -->
-        <svg class="brand-logo" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+        <!-- Blason Vectoriel Haute Définition : Massif Alpin, Aurore & Onde Hypoxique -->
+        <svg class="brand-logo" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <linearGradient id="logoFrame" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#1e293b"/>
-              <stop offset="100%" stop-color="#080d18"/>
+            <radialGradient id="logoBgGrad" cx="30%" cy="15%" r="85%">
+              <stop offset="0%" stop-color="#1e3a8a"/>
+              <stop offset="55%" stop-color="#0f172a"/>
+              <stop offset="100%" stop-color="#060913"/>
+            </radialGradient>
+            <linearGradient id="logoAurora" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#10b981" stop-opacity="0.1"/>
+              <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.85"/>
+              <stop offset="100%" stop-color="#10b981" stop-opacity="0.1"/>
             </linearGradient>
-            <linearGradient id="alpineFacet" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#f8fafc"/>
-              <stop offset="45%" stop-color="#38bdf8"/>
+            <linearGradient id="peakSnowLeft" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="45%" stop-color="#7dd3fc"/>
               <stop offset="100%" stop-color="#0284c7"/>
             </linearGradient>
+            <linearGradient id="peakShadowRight" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#1d4ed8"/>
+              <stop offset="100%" stop-color="#090d16"/>
+            </linearGradient>
+            <linearGradient id="peakSecondSnow" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e0f2fe"/>
+              <stop offset="100%" stop-color="#0369a1"/>
+            </linearGradient>
           </defs>
-          <rect width="48" height="48" rx="12" fill="url(#logoFrame)"/>
-          <rect x="0.75" y="0.75" width="46.5" height="46.5" rx="11.25" fill="none" stroke="#38bdf8" stroke-opacity="0.34" stroke-width="1.2"/>
-          <path d="M9,22 A16,16 0 0,1 39,22" fill="none" stroke="#38bdf8" stroke-opacity="0.24" stroke-width="1.2" stroke-dasharray="2,2"/>
-          <polygon points="10,35 21,15 27,25 32,18 39,35" fill="#0ea5e9" opacity="0.22"/>
-          <polygon points="10,35 21,15 25.5,35" fill="url(#alpineFacet)"/>
-          <polygon points="24,35 32,18 39,35" fill="#38bdf8" opacity="0.78"/>
-          <path d="M8,31 H17 L19.5,26 L22.5,36 L25.5,23 L28,31 H40" fill="none" stroke="#f8fafc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect width="64" height="64" rx="16" fill="url(#logoBgGrad)"/>
+          <rect x="1" y="1" width="62" height="62" rx="15" fill="none" stroke="url(#logoAurora)" stroke-width="1.5"/>
+          <!-- Halo lunaire / hypoxique -->
+          <circle cx="44" cy="18" r="9" fill="#38bdf8" opacity="0.14"/>
+          <circle cx="44" cy="18" r="4.5" fill="#bae6fd" opacity="0.55"/>
+          <!-- Arc atmosphérique -->
+          <path d="M11,30 A22,22 0 0,1 53,30" fill="none" stroke="url(#logoAurora)" stroke-width="1.6" stroke-dasharray="3,2"/>
+          <!-- Sommet secondaire droite -->
+          <polygon points="31,47 43,23 53,47" fill="url(#peakShadowRight)"/>
+          <polygon points="31,47 43,23 45,47" fill="url(#peakSecondSnow)"/>
+          <!-- Sommet principal gauche -->
+          <polygon points="11,47 27,17 42,47" fill="url(#peakShadowRight)"/>
+          <polygon points="11,47 27,17 31,47" fill="url(#peakSnowLeft)"/>
+          <!-- Reflet crête neigeuse -->
+          <polygon points="27,17 22,26 26,25 28.5,28 31,24" fill="#ffffff" opacity="0.9"/>
+          <!-- Bande télémétrique inférieure -->
+          <path d="M8,43 H20 L23.5,35 L27.5,51 L31.5,32 L35,43 H56" fill="none" stroke="#060a13" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
+          <path d="M8,43 H20 L23.5,35 L27.5,51 L31.5,32 L35,43 H56" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="31.5" cy="32" r="2.3" fill="#10b981" stroke="#ffffff" stroke-width="1"/>
         </svg>
         <div>
           <h1 class="brand-title">Passeport <span>Altitude</span></h1>
@@ -711,10 +736,10 @@
 
         <div class="sport-hero">
           <div id="sportHeroArt" class="sport-hero-art"></div>
-          <div style="flex:1;">
-            <div style="font-weight:700; font-size:0.92rem; color:var(--text);" id="heroAthleteTitle">Tristan P.</div>
-            <div id="aeroLevelBadge" style="font-size:0.74rem; color:var(--accent); font-weight:700; margin-top:2px;"></div>
-            <div id="heroBaseConsts" style="font-size:0.7rem; color:var(--muted); margin-top:2px;"></div>
+          <div style="flex:1; min-width:0;">
+            <div style="font-weight:800; font-size:0.96rem; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="heroAthleteTitle">Tristan P.</div>
+            <div id="aeroLevelBadge" style="font-size:0.74rem; color:var(--accent); font-weight:700; margin-top:3px;"></div>
+            <div id="heroBaseConsts" style="font-size:0.7rem; color:var(--muted); margin-top:3px;"></div>
           </div>
         </div>
 
@@ -806,12 +831,32 @@
 
         <div class="blood-verdict-box" id="bloodVerdictBox">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-            <span style="font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--muted);">Statut Érythropoïétique</span>
-            <svg width="32" height="16" viewBox="0 0 32 16" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="8" cy="8" r="5.5" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-              <circle cx="24" cy="8" r="5.5" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-              <line x1="13.5" y1="6.8" x2="18.5" y2="6.8" stroke="var(--muted)" stroke-width="1.3"/>
-              <line x1="13.5" y1="9.2" x2="18.5" y2="9.2" stroke="var(--muted)" stroke-width="1.3"/>
+            <span style="font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--muted);">Statut Érythropoïétique & Transport O2</span>
+            <!-- Illustration 3D Hématies (Globules Rouges) + Molécules d'Oxygène -->
+            <svg width="78" height="32" viewBox="0 0 78 32" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="rbcGrad" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#fda4af"/>
+                  <stop offset="45%" stop-color="#e11d48"/>
+                  <stop offset="100%" stop-color="#881337"/>
+                </radialGradient>
+                <radialGradient id="o2Grad" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#ffffff"/>
+                  <stop offset="45%" stop-color="#38bdf8"/>
+                  <stop offset="100%" stop-color="#0369a1"/>
+                </radialGradient>
+              </defs>
+              <!-- Hématie 1 -->
+              <ellipse cx="22" cy="17" rx="13" ry="11" fill="url(#rbcGrad)"/>
+              <ellipse cx="22" cy="17" rx="6.5" ry="5" fill="#9f1239" opacity="0.65"/>
+              <!-- Hématie 2 -->
+              <ellipse cx="52" cy="16" rx="12" ry="10.5" fill="url(#rbcGrad)"/>
+              <ellipse cx="52" cy="16" rx="6" ry="4.5" fill="#9f1239" opacity="0.65"/>
+              <!-- Molécules O2 lumineuses -->
+              <circle cx="35" cy="9" r="4.5" fill="url(#o2Grad)"/>
+              <circle cx="42" cy="11" r="4.5" fill="url(#o2Grad)"/>
+              <circle cx="67" cy="21" r="4" fill="url(#o2Grad)"/>
+              <circle cx="72" cy="17" r="3.6" fill="url(#o2Grad)"/>
             </svg>
           </div>
           <div class="gauge-bar">
@@ -849,7 +894,7 @@
         </div>
 
         <div class="chart-box" style="padding:8px;">
-          <svg id="mountainSvg" viewBox="0 0 320 118" style="width:100%; height:118px; display:block;"></svg>
+          <svg id="mountainSvg" viewBox="0 0 320 132" style="width:100%; height:132px; display:block;"></svg>
           <div id="pio2Readout" class="num" style="text-align:center; font-size:0.72rem; font-weight:700; color:var(--accent); margin-top:4px;"></div>
         </div>
 
@@ -1012,12 +1057,27 @@
         </h2>
 
         <div id="emptyLogsState" class="empty-state">
-          <svg width="128" height="56" viewBox="0 0 128 56" xmlns="http://www.w3.org/2000/svg">
-            <polygon points="12,48 40,18 62,36 82,14 116,48" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" stroke-linejoin="round"/>
-            <path d="M18,41 C38,38 56,28 82,22 T110,17" fill="none" stroke="var(--text)" stroke-width="2" stroke-linecap="round"/>
-            <circle cx="60" cy="28" r="3" fill="var(--accent)"/>
-            <circle cx="84" cy="22" r="3" fill="var(--accent)"/>
-            <circle cx="110" cy="17" r="3.5" fill="var(--text)"/>
+          <!-- Illustration Paysage Alpin & Capteur Télémétrique -->
+          <svg width="160" height="72" viewBox="0 0 160 72" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="emptySkyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#10b981" stop-opacity="0.02"/>
+              </linearGradient>
+              <linearGradient id="emptyMtnGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0284c7" stop-opacity="0.5"/>
+                <stop offset="100%" stop-color="#0f172a" stop-opacity="0.85"/>
+              </linearGradient>
+            </defs>
+            <rect x="10" y="6" width="140" height="58" rx="12" fill="url(#emptySkyGrad)" stroke="var(--border)"/>
+            <circle cx="122" cy="21" r="7" fill="#38bdf8" opacity="0.25"/>
+            <polygon points="18,64 52,24 78,48 104,20 142,64" fill="url(#emptyMtnGrad)"/>
+            <polygon points="52,24 45,33 51,31 55,34 59,31" fill="#e0f2fe" opacity="0.85"/>
+            <polygon points="104,20 97,30 103,28 107,31 111,28" fill="#e0f2fe" opacity="0.85"/>
+            <path d="M22,52 C48,48 72,36 98,30 T138,23" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="72" cy="36" r="3.5" fill="#10b981" stroke="#ffffff" stroke-width="1.2"/>
+            <circle cx="106" cy="28" r="3.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.2"/>
+            <circle cx="138" cy="23" r="4" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
           </svg>
           <p>Aucune journée enregistrée pour ce profil. Saisissez votre relevé matinal ou visualisez un stage type sur 7 jours.</p>
           <button class="btn btn-secondary" style="width:auto; padding:8px 15px;" onclick="loadSampleStage()">Charger un exemple de stage (7 jours)</button>
@@ -1117,21 +1177,30 @@
           </span>
         </h2>
         <div class="chart-box" style="padding:8px; margin-bottom:10px;">
-          <svg viewBox="0 0 320 76" style="width:100%; height:76px; display:block; font-family:inherit;">
+          <svg viewBox="0 0 320 84" style="width:100%; height:84px; display:block; font-family:inherit;">
             <defs>
-              <linearGradient id="peakCurve" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
+              <linearGradient id="peakAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#10b981" stop-opacity="0.34"/>
+                <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.16"/>
                 <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0"/>
               </linearGradient>
+              <linearGradient id="peakLineGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="35%" stop-color="#f59e0b"/>
+                <stop offset="68%" stop-color="#10b981"/>
+                <stop offset="100%" stop-color="#38bdf8"/>
+              </linearGradient>
             </defs>
-            <line x1="12" y1="46" x2="308" y2="46" stroke="var(--muted)" stroke-opacity="0.4" stroke-dasharray="3,3"/>
-            <path d="M12,46 C26,25 44,25 58,46 C78,63 106,63 130,44 C166,15 226,13 272,34 L308,46 L308,68 L12,68 Z" fill="url(#peakCurve)"/>
-            <path d="M12,46 C26,25 44,25 58,46 C78,63 106,63 130,44 C166,15 226,13 272,34 L308,46" fill="none" stroke="var(--accent)" stroke-width="2.1"/>
-            <circle cx="35" cy="30" r="3.2" fill="var(--text)"/>
-            <text x="35" y="18" fill="var(--text-secondary)" font-size="8" font-weight="700" text-anchor="middle">J+1..J+3</text>
-            <text x="94" y="63" fill="var(--muted)" font-size="7.5" text-anchor="middle">J+4..J+10 (Creux)</text>
-            <circle cx="205" cy="20" r="3.8" fill="var(--ok)" stroke="var(--surface)" stroke-width="1.2"/>
-            <text x="205" y="11" fill="var(--ok)" font-size="8.2" font-weight="800" text-anchor="middle">Fenêtre Optimale J+12..J+21</text>
+            <!-- Zone fenêtre optimale surlignée -->
+            <rect x="148" y="8" width="115" height="66" rx="8" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-opacity="0.25" stroke-dasharray="2,2"/>
+            <line x1="12" y1="50" x2="308" y2="50" stroke="var(--muted)" stroke-opacity="0.35" stroke-dasharray="3,3"/>
+            <path d="M12,50 C26,28 44,28 58,50 C78,68 106,68 130,48 C166,18 226,16 272,38 L308,50 L308,74 L12,74 Z" fill="url(#peakAreaGrad)"/>
+            <path d="M12,50 C26,28 44,28 58,50 C78,68 106,68 130,48 C166,18 226,16 272,38 L308,50" fill="none" stroke="url(#peakLineGrad)" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="35" cy="33" r="3.6" fill="#38bdf8" stroke="var(--surface)" stroke-width="1.3"/>
+            <text x="35" y="21" fill="var(--text-secondary)" font-size="8" font-weight="700" text-anchor="middle">J+1..J+3</text>
+            <text x="94" y="67" fill="#f59e0b" font-size="7.5" font-weight="700" text-anchor="middle">J+4..J+10 (Creux)</text>
+            <circle cx="205" cy="23" r="4.5" fill="#10b981" stroke="#ffffff" stroke-width="1.5"/>
+            <text x="205" y="14" fill="#10b981" font-size="8.3" font-weight="800" text-anchor="middle">Fenêtre Optimale J+12..J+21</text>
           </svg>
         </div>
         <div class="rec-item" style="margin-bottom:0; border-left-color:var(--ok);">
@@ -1205,7 +1274,7 @@
   </nav>
 
   <script>
-    const STORE_KEY = 'alt_passport_db_v8';
+    const STORE_KEY = 'alt_passport_db_v9';
     const TAB_IDS = ['tab-profil', 'tab-zones', 'tab-suivi', 'tab-dash'];
     const FIELDS = [
       'athleteName', 'sex', 'sport', 'refPerf', 'weight', 'rhrBase', 'hrvBase',
@@ -1224,26 +1293,128 @@
       '5 — Soutenu', '6 — Difficile', '7 — Très difficile', '8 — Intense', '9 — Quasi-max', '10 — Maximal'
     ];
 
+    /* Illustrations vectorielles riches (dégradés, ombrages, reliefs alpins, silhouettes anatomiques pleines) */
     const SPORT_SVGS = {
-      W: `<svg viewBox="0 0 68 52" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-            <line x1="6" y1="45" x2="62" y2="45" stroke="var(--border)" stroke-width="1.2"/>
-            <circle cx="19" cy="36" r="8" fill="none" stroke="var(--accent)" stroke-width="2"/>
-            <circle cx="19" cy="36" r="2.2" fill="var(--accent)"/>
-            <circle cx="49" cy="36" r="8" fill="none" stroke="var(--accent)" stroke-width="2"/>
-            <circle cx="49" cy="36" r="2.2" fill="var(--accent)"/>
-            <polygon points="19,36 31,23 43,23 33,36" fill="none" stroke="var(--text)" stroke-width="1.9" stroke-linejoin="round"/>
-            <line x1="43" y1="23" x2="49" y2="36" stroke="var(--text)" stroke-width="1.9" stroke-linecap="round"/>
-            <line x1="29" y1="19" x2="34" y2="19" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M41,19 H46 C48,19 48,22 46,22" fill="none" stroke="var(--accent)" stroke-width="1.9" stroke-linecap="round"/>
+      W: `<svg viewBox="0 0 120 84" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="cycSky" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0f172a"/>
+                <stop offset="55%" stop-color="#0c4a6e"/>
+                <stop offset="100%" stop-color="#0284c7"/>
+              </linearGradient>
+              <linearGradient id="cycJersey" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#10b981"/>
+                <stop offset="50%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#e0f2fe"/>
+              </linearGradient>
+              <linearGradient id="cycFrame" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#0369a1"/>
+              </linearGradient>
+              <linearGradient id="cycHelmet" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#94a3b8"/>
+                <stop offset="60%" stop-color="#ffffff"/>
+                <stop offset="100%" stop-color="#38bdf8"/>
+              </linearGradient>
+            </defs>
+            <!-- Fond scène alpine -->
+            <rect width="120" height="84" fill="url(#cycSky)"/>
+            <circle cx="96" cy="18" r="14" fill="#38bdf8" opacity="0.16"/>
+            <polygon points="0,73 28,36 52,58 76,30 112,73" fill="#091526" opacity="0.55"/>
+            <polygon points="76,30 68,40 74,38 78,42 83,38" fill="#bae6fd" opacity="0.65"/>
+            <!-- Lignes de vitesse aérodynamiques -->
+            <path d="M8,24 H28 M4,34 H22 M10,44 H25" stroke="#7dd3fc" stroke-opacity="0.45" stroke-width="1.8" stroke-linecap="round"/>
+            <!-- Route -->
+            <rect x="0" y="72" width="120" height="12" fill="#060a13"/>
+            <line x1="0" y1="72" x2="120" y2="72" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2"/>
+
+            <!-- Roue arrière carbone jante haute -->
+            <circle cx="33" cy="57" r="14.5" fill="#060a13"/>
+            <circle cx="33" cy="57" r="12.5" fill="none" stroke="#1e293b" stroke-width="3.2"/>
+            <circle cx="33" cy="57" r="11" fill="none" stroke="#38bdf8" stroke-width="1.3"/>
+            <circle cx="33" cy="57" r="3" fill="#f8fafc"/>
+
+            <!-- Roue avant carbone jante haute -->
+            <circle cx="88" cy="57" r="14.5" fill="#060a13"/>
+            <circle cx="88" cy="57" r="12.5" fill="none" stroke="#1e293b" stroke-width="3.2"/>
+            <circle cx="88" cy="57" r="11" fill="none" stroke="#38bdf8" stroke-width="1.3"/>
+            <circle cx="88" cy="57" r="3" fill="#f8fafc"/>
+
+            <!-- Cadre vélo profilé plein -->
+            <polygon points="33,57 54,58 49,39" fill="none" stroke="url(#cycFrame)" stroke-width="2.6" stroke-linejoin="round"/>
+            <polygon points="49,39 74,37 54,58" fill="none" stroke="url(#cycFrame)" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M73,34 L88,57" stroke="#e0f2fe" stroke-width="2.8" stroke-linecap="round"/>
+            <!-- Cintre route -->
+            <path d="M73,34 H81 C84,34 84,40 80,40" fill="none" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round"/>
+
+            <!-- Jambe arrière -->
+            <path d="M43,35 L47,48 L43,57" fill="none" stroke="#64748b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Buste cycliste profilé (maillot dégradé) -->
+            <path d="M41,34 C43,25 56,22 69,25 L66,33 C56,33 49,36 44,38 Z" fill="url(#cycJersey)"/>
+            <!-- Cuissard & Jambe avant en puissance -->
+            <path d="M41,34 C46,33 52,35 56,43 L60,57 L55,58 L50,46 L42,38 Z" fill="#0f172a"/>
+            <path d="M55,45 L60,58" stroke="#cbd5e1" stroke-width="4.2" stroke-linecap="round"/>
+            <!-- Chaussure pro -->
+            <path d="M57,58 H65 L64,61 H56 Z" fill="#ffffff"/>
+            <!-- Bras profilé -->
+            <path d="M65,27 L73,36 L80,36" fill="none" stroke="#e2e8f0" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Casque aéro + visière teintée -->
+            <path d="M64,21 C66,15 76,14 81,19 C78,22 70,23 64,21 Z" fill="url(#cycHelmet)"/>
+            <path d="M76,18.5 L81.5,19.5 L79,22 L75,21 Z" fill="#0284c7"/>
+            <circle cx="54" cy="58" r="3.6" fill="#38bdf8" stroke="#060a13" stroke-width="1"/>
           </svg>`,
-      kmh: `<svg viewBox="0 0 68 52" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-              <line x1="6" y1="45" x2="62" y2="45" stroke="var(--border)" stroke-width="1.2"/>
-              <path d="M12,18 H22 M9,25 H20 M14,32 H23" stroke="var(--accent)" stroke-opacity="0.45" stroke-width="1.6" stroke-linecap="round"/>
-              <circle cx="39" cy="12" r="3.6" fill="var(--accent)"/>
-              <path d="M28,23 L36,19 L43,24 L49,21" fill="none" stroke="var(--text)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M36,19 L33,30 L24,39" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M33,30 L42,34 L46,43" fill="none" stroke="var(--text)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>`
+
+      kmh: `<svg viewBox="0 0 120 84" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="runSky" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0f172a"/>
+                <stop offset="55%" stop-color="#064e3b"/>
+                <stop offset="100%" stop-color="#0284c7"/>
+              </linearGradient>
+              <linearGradient id="runSinglet" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#10b981"/>
+              </linearGradient>
+              <linearGradient id="runTrail" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#10b981" stop-opacity="0"/>
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.75"/>
+              </linearGradient>
+            </defs>
+            <!-- Fond scène montagne & piste -->
+            <rect width="120" height="84" fill="url(#runSky)"/>
+            <circle cx="28" cy="20" r="13" fill="#10b981" opacity="0.18"/>
+            <polygon points="10,72 44,32 70,56 94,26 124,72" fill="#07131e" opacity="0.52"/>
+            <polygon points="94,26 86,36 92,34 96,38 101,34" fill="#d1fae5" opacity="0.65"/>
+            <!-- Rubans dynamiques de foulée -->
+            <path d="M12,32 Q32,28 48,32" fill="none" stroke="url(#runTrail)" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M8,44 Q28,40 44,44" fill="none" stroke="url(#runTrail)" stroke-width="2" stroke-linecap="round"/>
+            <!-- Piste -->
+            <rect x="0" y="72" width="120" height="12" fill="#060a13"/>
+            <line x1="0" y1="72" x2="120" y2="72" stroke="#10b981" stroke-opacity="0.5" stroke-width="1.3"/>
+
+            <!-- Bras arrière -->
+            <path d="M56,28 L46,35 L40,31" fill="none" stroke="#94a3b8" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Jambe arrière en propulsion -->
+            <path d="M53,45 L39,55 L26,57" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M23,55 L27,62 L22,63 L19,56 Z" fill="#38bdf8"/>
+
+            <!-- Torse athlétique incliné (débardeur dégradé) -->
+            <path d="M54,24 L65,25 L62,45 L51,44 Z" fill="url(#runSinglet)"/>
+            <!-- Short running -->
+            <path d="M51,43 L62,44 L65,51 L50,50 Z" fill="#0f172a"/>
+
+            <!-- Jambe avant levée en attaque -->
+            <path d="M60,46 L74,52 L71,67" fill="none" stroke="#f8fafc" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Chaussure carbone avant -->
+            <path d="M69,67 H79 L80,71 H68 Z" fill="#ffffff"/>
+            <line x1="68" y1="70.5" x2="80" y2="70.5" stroke="#10b981" stroke-width="1.8"/>
+
+            <!-- Bras avant fléchi -->
+            <path d="M62,28 L71,36 L78,31" fill="none" stroke="#f8fafc" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Tête + bandeau -->
+            <circle cx="64" cy="16" r="5.2" fill="#f8fafc"/>
+            <path d="M59,14.5 Q64,13 69,15" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>`
     };
 
     let db = { theme: 'dark', currentId: null, profiles: {} };
@@ -1277,11 +1448,10 @@
     function loadDB() {
       try {
         const raw = localStorage.getItem(STORE_KEY)
+                 || localStorage.getItem('alt_passport_db_v8')
                  || localStorage.getItem('alt_passport_db_v7')
                  || localStorage.getItem('alt_passport_db_v6')
-                 || localStorage.getItem('alt_passport_db_v5')
-                 || localStorage.getItem('alt_passport_db_v4')
-                 || localStorage.getItem('alt_passport_db_v3');
+                 || localStorage.getItem('alt_passport_db_v5');
         if (raw) db = JSON.parse(raw);
       } catch (e) {}
 
@@ -1543,7 +1713,7 @@
     function renderMountainProfile(sleepAlt, trainAlt) {
       const svg = document.getElementById('mountainSvg');
       const mapX = a => 16 + (Math.min(3000, Math.max(0, a)) / 3000) * 268;
-      const mapY = a => 100 - (Math.min(3000, Math.max(0, a)) / 3000) * 82;
+      const mapY = a => 112 - (Math.min(3000, Math.max(0, a)) / 3000) * 88;
 
       const y1500 = mapY(1500), y2200 = mapY(2200);
       const sx = mapX(sleepAlt), sy = mapY(sleepAlt);
@@ -1551,25 +1721,43 @@
 
       svg.innerHTML = `
         <defs>
-          <linearGradient id="ridgeFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28" />
-            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.01" />
+          <linearGradient id="mtnSnow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.45" />
+            <stop offset="30%" stop-color="#38bdf8" stop-opacity="0.32" />
+            <stop offset="100%" stop-color="#0284c7" stop-opacity="0.06" />
+          </linearGradient>
+          <linearGradient id="mtnBackRange" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1e3a8a" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="#0f172a" stop-opacity="0.02" />
           </linearGradient>
         </defs>
-        <rect x="16" y="${y2200}" width="268" height="${y1500 - y2200}" fill="rgba(16,185,129,0.08)" />
-        <line x1="16" y1="${y2200}" x2="284" y2="${y2200}" stroke="#10b981" stroke-opacity="0.35" stroke-dasharray="3,3" />
+
+        <!-- Chaîne alpine lointaine -->
+        <polygon points="16,112 78,64 134,88 198,42 252,66 284,48 284,112" fill="url(#mtnBackRange)" />
+
+        <!-- Bande optimale 1500-2200m -->
+        <rect x="16" y="${y2200}" width="268" height="${y1500 - y2200}" fill="rgba(16,185,129,0.11)" />
+        <line x1="16" y1="${y2200}" x2="284" y2="${y2200}" stroke="#10b981" stroke-opacity="0.4" stroke-dasharray="3,3" />
         <line x1="16" y1="${y1500}" x2="284" y2="${y1500}" stroke="var(--muted)" stroke-opacity="0.3" stroke-dasharray="3,3" />
         <text x="287" y="${y2200 + 3}" fill="#10b981" font-size="7" font-weight="700">2200m</text>
         <text x="287" y="${y1500 + 3}" fill="var(--muted)" font-size="7">1500m</text>
-        <text x="20" y="${y2200 + 10}" fill="#10b981" font-size="7.2" font-weight="700" opacity="0.9">Fenêtre hypoxique optimale</text>
-        <path d="M16,100 C72,82 118,56 168,38 C212,23 248,18 284,18 L284,100 Z" fill="url(#ridgeFill)" />
-        <path d="M16,100 C72,82 118,56 168,38 C212,23 248,18 284,18" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" />
-        <line x1="16" y1="100" x2="284" y2="100" stroke="var(--border)" stroke-width="1" />
-        <line x1="${sx}" y1="${sy}" x2="${sx}" y2="100" stroke="var(--accent)" stroke-opacity="0.45" stroke-dasharray="2,2" />
-        <circle cx="${sx}" cy="${sy}" r="4.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.5" />
-        <text x="${sx}" y="${sy - 8}" fill="var(--accent)" font-size="8.5" font-weight="800" text-anchor="middle">Sommeil ${sleepAlt}m</text>
-        <circle cx="${tx}" cy="${ty}" r="4.2" fill="var(--text)" stroke="var(--surface)" stroke-width="1.5" />
-        <text x="${tx}" y="${ty + 13}" fill="var(--text)" font-size="8.5" font-weight="700" text-anchor="middle">Séance ${trainAlt}m</text>
+        <text x="22" y="${y2200 + 11}" fill="#10b981" font-size="7.3" font-weight="700">Fenêtre hypoxique optimale</text>
+
+        <!-- Massif principal -->
+        <path d="M16,112 L74,84 L126,66 L176,44 L232,26 L284,22 L284,112 Z" fill="url(#mtnSnow)" />
+        <path d="M16,112 L74,84 L126,66 L176,44 L232,26 L284,22" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        <line x1="16" y1="112" x2="284" y2="112" stroke="var(--border)" stroke-width="1" />
+
+        <!-- Balise Sommeil -->
+        <line x1="${sx}" y1="${sy}" x2="${sx}" y2="112" stroke="var(--accent)" stroke-opacity="0.55" stroke-dasharray="2,2" />
+        <circle cx="${sx}" cy="${sy}" r="8" fill="var(--accent)" opacity="0.22" />
+        <circle cx="${sx}" cy="${sy}" r="4.5" fill="var(--accent)" stroke="#ffffff" stroke-width="1.5" />
+        <text x="${sx}" y="${sy - 10}" fill="var(--accent)" font-size="8.5" font-weight="800" text-anchor="middle">Sommeil ${sleepAlt}m</text>
+
+        <!-- Balise Entraînement -->
+        <circle cx="${tx}" cy="${ty}" r="7" fill="#10b981" opacity="0.22" />
+        <circle cx="${tx}" cy="${ty}" r="4.2" fill="#10b981" stroke="#ffffff" stroke-width="1.5" />
+        <text x="${tx}" y="${ty + 14}" fill="var(--text)" font-size="8.5" font-weight="700" text-anchor="middle">Séance ${trainAlt}m</text>
       `;
 
       const sGas = calcPiO2(sleepAlt);
