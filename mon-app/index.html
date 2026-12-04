@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
@@ -8,105 +8,273 @@
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon.png">
   <style>
-    :root {
+    :root, [data-theme="dark"] {
       --bg: #0f172a;
       --card: #1e293b;
+      --input-bg: #0f172a;
+      --border: #334155;
       --text: #f8fafc;
       --muted: #94a3b8;
       --primary: #38bdf8;
       --ok: #22c55e;
       --warn: #f59e0b;
       --danger: #ef4444;
+      --header-bg: linear-gradient(135deg, #0f172a, #1e3a8a);
     }
+    [data-theme="sun"] {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --input-bg: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0284c7;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --header-bg: linear-gradient(135deg, #ffffff, #e0f2fe);
+    }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 0 0 92px 0; background: var(--bg); color: var(--text); }
-    
-    header { background: linear-gradient(135deg, #0f172a, #1e3a8a); padding: 14px 16px; border-bottom: 1px solid #334155; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 20px rgba(0,0,0,0.35); }
-    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    header h1 { margin: 0; font-size: 1.1rem; display: flex; align-items: center; gap: 6px; }
-    .profile-bar { display: flex; gap: 6px; margin-top: 10px; align-items: center; }
-    .profile-bar select { padding: 7px 10px; font-size: 0.85rem; background: rgba(15,23,42,0.85); border-color: #475569; flex: 1; }
-    .icon-btn { background: rgba(15,23,42,0.85); border: 1px solid #475569; color: var(--text); border-radius: 8px; padding: 7px 10px; font-size: 0.85rem; cursor: pointer; }
-    .icon-btn:active { transform: scale(0.96); }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0 0 94px 0;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.2s, color 0.2s;
+    }
 
-    .header-score-container { display: flex; flex-direction: column; align-items: center; background: rgba(15,23,42,0.7); padding: 5px 11px; border-radius: 10px; border: 1px solid #334155; min-width: 82px; cursor: pointer; }
-    .header-score-val { font-size: 1.3rem; font-weight: 800; line-height: 1.1; }
-    .header-score-label { font-size: 0.56rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-top: 2px; }
+    /* Header */
+    header {
+      background: var(--header-bg);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    header h1 { margin: 0; font-size: 1.05rem; display: flex; align-items: center; gap: 6px; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
 
-    .container { padding: 16px; max-width: 640px; margin: 0 auto; }
-    .tab-content { display: none; opacity: 0; transform: translateY(6px); transition: opacity 0.25s ease, transform 0.25s ease; }
+    .header-score-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--input-bg);
+      padding: 4px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      min-width: 76px;
+      cursor: pointer;
+    }
+    .header-score-val { font-size: 1.25rem; font-weight: 800; line-height: 1.1; }
+    .header-score-label { font-size: 0.55rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-top: 1px; }
+
+    .profile-bar { display: flex; gap: 6px; margin-top: 8px; align-items: center; }
+    .profile-bar select { padding: 6px 10px; font-size: 0.84rem; background: var(--input-bg); border-color: var(--border); flex: 1; }
+    .icon-btn {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+
+    .container { padding: 14px; max-width: 660px; margin: 0 auto; }
+    .tab-content { display: none; opacity: 0; transform: translateY(6px); transition: opacity 0.22s ease, transform 0.22s ease; }
     .tab-content.active { display: block; opacity: 1; transform: translateY(0); }
 
-    .card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 16px; border: 1px solid #334155; }
-    .card h2 { margin: 0 0 12px; font-size: 0.92rem; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; justify-content: space-between; }
+    .card { background: var(--card); border-radius: 14px; padding: 15px; margin-bottom: 14px; border: 1px solid var(--border); }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 0.88rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-    .field { margin-bottom: 11px; }
-    label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
-    input, select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: var(--text); font-size: 0.9rem; }
+    .field { margin-bottom: 10px; }
+    label { display: block; font-size: 0.73rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
     input:focus, select:focus { outline: none; border-color: var(--primary); }
     input[type="range"] { padding: 0; accent-color: var(--primary); cursor: pointer; }
 
-    .btn { width: 100%; padding: 11px; border-radius: 8px; border: none; background: var(--primary); color: #0f172a; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
-    .btn-secondary { background: #334155; color: var(--text); }
-    .btn-outline { background: transparent; border: 1px solid #475569; color: var(--muted); font-size: 0.75rem; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
+    /* Stepper tactile -/+ */
+    .stepper { display: flex; align-items: center; gap: 4px; }
+    .stepper button {
+      width: 34px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .stepper button:active { background: var(--primary); color: #0f172a; }
+    .stepper input { text-align: center; padding: 8px 4px; font-weight: 700; }
 
-    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
-    .badge-ok { background: rgba(34,197,94,0.15); color: var(--ok); border: 1px solid rgba(34,197,94,0.3); }
-    .badge-warn { background: rgba(245,158,11,0.15); color: var(--warn); border: 1px solid rgba(245,158,11,0.3); }
-    .badge-danger { background: rgba(239,68,68,0.15); color: var(--danger); border: 1px solid rgba(239,68,68,0.3); }
+    /* Sélecteur RPE visuel */
+    .rpe-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-top: 4px; }
+    .rpe-btn {
+      padding: 8px 0;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .rpe-btn.active { border-color: transparent; color: #ffffff; transform: scale(1.05); }
 
-    .gauge-bar { height: 8px; background: #0f172a; border-radius: 999px; overflow: hidden; margin: 8px 0; }
-    .gauge-fill { height: 100%; transition: width 0.4s ease, background-color 0.3s; }
+    .btn {
+      width: 100%;
+      padding: 11px;
+      border-radius: 8px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    [data-theme="dark"] .btn { color: #0f172a; }
+    .btn-secondary { background: var(--input-bg); color: var(--text); border: 1px solid var(--border); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 0.74rem; padding: 5px 9px; border-radius: 6px; cursor: pointer; }
 
-    .aptitude-banner { display: flex; align-items: center; gap: 14px; background: linear-gradient(135deg, #1e293b, #0f172a); border-radius: 14px; padding: 16px; margin-bottom: 16px; border: 1px solid #334155; }
-    .circle-score { position: relative; width: 72px; height: 72px; border-radius: 50%; background: conic-gradient(var(--score-color, var(--ok)) calc(var(--score-pct, 0) * 1%), #0f172a 0); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    /* Presets altitudes */
+    .preset-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+    .preset-btn {
+      padding: 7px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.25;
+    }
+    .preset-btn span { display: block; color: var(--primary); font-weight: 800; font-size: 0.75rem; }
+
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; }
+    .badge-ok { background: rgba(34,197,94,0.16); color: var(--ok); border: 1px solid rgba(34,197,94,0.35); }
+    .badge-warn { background: rgba(245,158,11,0.16); color: var(--warn); border: 1px solid rgba(245,158,11,0.35); }
+    .badge-danger { background: rgba(239,68,68,0.16); color: var(--danger); border: 1px solid rgba(239,68,68,0.35); }
+
+    .gauge-bar { height: 8px; background: var(--input-bg); border-radius: 999px; overflow: hidden; margin: 8px 0; border: 1px solid var(--border); }
+    .gauge-fill { height: 100%; transition: width 0.35s ease, background-color 0.3s; }
+
+    /* Aptitude Banner */
+    .aptitude-banner { display: flex; align-items: center; gap: 14px; background: var(--card); border-radius: 14px; padding: 15px; margin-bottom: 14px; border: 1px solid var(--border); }
+    .circle-score { position: relative; width: 72px; height: 72px; border-radius: 50%; background: conic-gradient(var(--score-color, var(--ok)) calc(var(--score-pct, 0) * 1%), var(--input-bg) 0); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .circle-score::after { content: ""; position: absolute; width: 58px; height: 58px; border-radius: 50%; background: var(--card); }
     .circle-score span { position: relative; z-index: 2; font-size: 1.25rem; font-weight: 800; }
 
-    .phase-pills { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 12px; }
-    .phase-btn { padding: 8px 4px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: var(--muted); font-size: 0.74rem; font-weight: 600; cursor: pointer; text-align: center; }
-    .phase-btn.active { background: rgba(56,189,248,0.15); border-color: var(--primary); color: var(--primary); }
+    /* Phases & Zones */
+    .phase-pills { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+    .phase-btn { padding: 8px 4px; border-radius: 8px; border: 1px solid var(--border); background: var(--input-bg); color: var(--muted); font-size: 0.73rem; font-weight: 600; cursor: pointer; text-align: center; }
+    .phase-btn.active { background: rgba(56,189,248,0.16); border-color: var(--primary); color: var(--primary); }
 
-    .zone-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 8px; background: #0f172a; margin-bottom: 8px; border-left: 4px solid var(--primary); }
-    .zone-row.z1 { border-color: #94a3b8; }
-    .zone-row.z2 { border-color: #22c55e; }
-    .zone-row.z3 { border-color: #eab308; }
-    .zone-row.z4 { border-color: #f97316; }
-    .zone-row.z5 { border-color: #ef4444; }
+    .zone-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 8px; background: var(--input-bg); margin-bottom: 8px; border: 1px solid var(--border); border-left: 4px solid var(--primary); }
+    .zone-row.z1 { border-left-color: #94a3b8; }
+    .zone-row.z2 { border-left-color: #22c55e; }
+    .zone-row.z3 { border-left-color: #eab308; }
+    .zone-row.z4 { border-left-color: #f97316; }
+    .zone-row.z5 { border-left-color: #ef4444; }
     .zone-name { font-weight: 700; font-size: 0.85rem; }
     .zone-desc { font-size: 0.71rem; color: var(--muted); }
     .zone-vals { text-align: right; }
-    .zone-alt { font-weight: 800; color: var(--primary); font-size: 0.9rem; }
-    .zone-pace { font-size: 0.74rem; color: #e2e8f0; font-weight: 600; }
+    .zone-alt { font-weight: 800; color: var(--primary); font-size: 0.92rem; }
+    .zone-pace { font-size: 0.74rem; font-weight: 600; }
     .zone-plain { font-size: 0.69rem; color: var(--muted); text-decoration: line-through; }
 
-    .rec-item { background: #0f172a; padding: 12px; border-radius: 10px; margin-bottom: 10px; border-left: 3.5px solid var(--primary); }
-    .rec-item h3 { margin: 0 0 4px; font-size: 0.85rem; }
-    .rec-item p { margin: 0; font-size: 0.78rem; color: #cbd5e1; line-height: 1.45; }
+    /* Checklist interactive */
+    .check-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; background: var(--input-bg); border-radius: 8px; margin-bottom: 6px; border: 1px solid var(--border); cursor: pointer; font-size: 0.8rem; }
+    .check-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--ok); margin: 0; }
+    .check-item.done span { text-decoration: line-through; color: var(--muted); }
 
-    .kpi-box { background: #0f172a; padding: 10px; border-radius: 10px; text-align: center; border: 1px solid #334155; }
-    .kpi-val { font-size: 1.1rem; font-weight: 800; color: var(--primary); }
-    .kpi-lbl { font-size: 0.64rem; color: var(--muted); margin-top: 2px; text-transform: uppercase; }
+    .rec-item { background: var(--input-bg); padding: 11px 12px; border-radius: 10px; margin-bottom: 9px; border: 1px solid var(--border); border-left: 4px solid var(--primary); }
+    .rec-item h3 { margin: 0 0 4px; font-size: 0.84rem; }
+    .rec-item p { margin: 0; font-size: 0.77rem; color: var(--muted); line-height: 1.45; }
 
-    .log-item { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 9px 12px; border-radius: 8px; margin-bottom: 7px; font-size: 0.78rem; }
-    .chart-box { background: #0f172a; border-radius: 10px; padding: 10px; border: 1px solid #334155; margin-bottom: 12px; }
-    .chart-legend { display: flex; justify-content: center; gap: 14px; font-size: 0.7rem; color: var(--muted); margin-top: 6px; }
+    .kpi-box { background: var(--input-bg); padding: 9px 6px; border-radius: 10px; text-align: center; border: 1px solid var(--border); }
+    .kpi-val { font-size: 1.05rem; font-weight: 800; color: var(--primary); }
+    .kpi-lbl { font-size: 0.62rem; color: var(--muted); margin-top: 2px; text-transform: uppercase; }
 
-    nav { position: fixed; bottom: 0; left: 0; right: 0; background: #1e293b; border-top: 1px solid #334155; display: flex; justify-content: space-around; padding: 6px 0 10px 0; z-index: 100; }
-    nav button { background: none; border: none; color: var(--muted); font-size: 0.7rem; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding: 4px 8px; flex: 1; }
+    .log-item { display: flex; justify-content: space-between; align-items: center; background: var(--input-bg); padding: 9px 11px; border-radius: 8px; margin-bottom: 6px; font-size: 0.76rem; border: 1px solid var(--border); }
+    .chart-box { background: var(--input-bg); border-radius: 10px; padding: 10px; border: 1px solid var(--border); margin-bottom: 10px; }
+    .chart-legend { display: flex; justify-content: center; gap: 12px; font-size: 0.68rem; color: var(--muted); margin-top: 6px; flex-wrap: wrap; }
+    .chart-tooltip { margin-top: 8px; padding: 7px 10px; border-radius: 6px; background: var(--card); border: 1px solid var(--border); font-size: 0.74rem; text-align: center; color: var(--text); }
+
+    /* Overlay Mode Terrain Grand Format */
+    .field-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 999;
+      padding: 18px;
+      overflow-y: auto;
+    }
+    .field-overlay.open { display: block; }
+    .field-zone-big {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-left-width: 8px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 0 10px 0;
+      z-index: 100;
+    }
+    nav button { background: none; border: none; color: var(--muted); font-size: 0.69rem; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding: 4px 6px; flex: 1; }
     nav button.active { color: var(--primary); font-weight: 700; }
     nav span.icon { font-size: 1.15rem; }
 
-    /* Mode Impression / Export PDF */
     @media print {
       body { background: #ffffff; color: #0f172a; padding: 0; }
-      header, nav, .profile-bar, .no-print { display: none !important; }
+      header, nav, .profile-bar, .no-print, .field-overlay { display: none !important; }
       .tab-content { display: block !important; opacity: 1 !important; transform: none !important; }
       .card, .aptitude-banner, .zone-row, .rec-item, .kpi-box, .chart-box { background: #f8fafc !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
-      .card h2, .zone-alt, .kpi-val { color: #0369a1 !important; }
-      .rec-item p, #ferritinSummary, #aptitudeSub { color: #334155 !important; }
     }
   </style>
 </head>
@@ -115,11 +283,14 @@
     <div class="header-top">
       <div>
         <h1>🏔️ Passeport Altitude</h1>
-        <div id="header-sub" style="font-size:0.74rem; color:#cbd5e1; margin-top:2px;">Suivi Hypoxique & Performance</div>
+        <div id="header-sub" style="font-size:0.72rem; color:var(--muted); margin-top:1px;">Cockpit Hypoxique & Performance</div>
       </div>
-      <div class="header-score-container" onclick="switchTab('tab-dash', document.getElementById('nav-dash-btn'))">
-        <span class="header-score-val" id="headerScoreVal">--%</span>
-        <span class="header-score-label">Aptitude</span>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Mode Soleil / Nuit">☀️</button>
+        <div class="header-score-container" onclick="switchTab('tab-dash', document.getElementById('nav-dash-btn'))">
+          <span class="header-score-val" id="headerScoreVal">--%</span>
+          <span class="header-score-label">Aptitude</span>
+        </div>
       </div>
     </div>
     <div class="profile-bar">
@@ -130,10 +301,10 @@
   </header>
 
   <div class="container">
-    <!-- ONGLET 1 : PASSEPORT & BIOLOGIE -->
+    <!-- ONGLET 1 : PASSEPORT, BIOLOGIE & CHECKLIST -->
     <div id="tab-profil" class="tab-content active">
       <div class="card">
-        <h2>Identité & Niveau Aérobie</h2>
+        <h2>Identité & Références Plaine</h2>
         <div class="grid-2">
           <div class="field">
             <label>Nom / Prénom</label>
@@ -160,26 +331,30 @@
             <input type="number" step="0.1" id="refPerf" value="380" oninput="saveAndCompute()">
           </div>
           <div class="field">
-            <label>Poids (kg)</label>
+            <label>Poids Base (kg)</label>
             <input type="number" step="0.1" id="weight" value="72" oninput="saveAndCompute()">
           </div>
         </div>
-        <div id="aeroLevelBadge" style="font-size:0.75rem; color:var(--muted);"></div>
+        <div class="grid-2">
+          <div class="field" style="margin-bottom:0;">
+            <label>FC Repos Plaine (bpm)</label>
+            <input type="number" id="rhrBase" value="48" oninput="saveAndCompute()">
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>VFC Plaine LnRMSSD (ms)</label>
+            <input type="number" step="0.1" id="hrvBase" value="4.4" oninput="saveAndCompute()">
+          </div>
+        </div>
+        <div id="aeroLevelBadge" style="font-size:0.74rem; color:var(--muted); margin-top:8px;"></div>
       </div>
 
       <div class="card">
         <h2>Bilan Sanguin Pré-Stage (J-21 à J-14)</h2>
-        <div class="grid-2">
+        <div class="grid-3">
           <div class="field">
             <label>Ferritine (ng/mL)</label>
             <input type="number" id="ferritin" value="65" oninput="saveAndCompute()">
           </div>
-          <div class="field">
-            <label>CRP Inflammation (mg/L)</label>
-            <input type="number" step="0.1" id="crp" value="1.2" oninput="saveAndCompute()">
-          </div>
-        </div>
-        <div class="grid-3">
           <div class="field">
             <label>Hémoglobine (g/dL)</label>
             <input type="number" step="0.1" id="hb" value="14.8" oninput="saveAndCompute()">
@@ -188,127 +363,231 @@
             <label>Sat. Transf. (%)</label>
             <input type="number" id="cst" value="28" oninput="saveAndCompute()">
           </div>
-          <div class="field">
-            <label>FC Repos (bpm)</label>
-            <input type="number" id="rhrBase" value="48" oninput="saveAndCompute()">
+        </div>
+        <div class="grid-3">
+          <div class="field" style="margin-bottom:0;">
+            <label>CRP (mg/L)</label>
+            <input type="number" step="0.1" id="crp" value="1.2" oninput="saveAndCompute()">
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>Réticulocytes (%)</label>
+            <input type="number" step="0.1" id="retic" value="1.1" oninput="saveAndCompute()">
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>sTfR (mg/L)</label>
+            <input type="number" step="0.1" id="stfr" value="1.4" oninput="saveAndCompute()">
           </div>
         </div>
+      </div>
+
+      <div class="card">
+        <h2>Checklist Préparation Stage</h2>
+        <div id="checklistContainer"></div>
       </div>
     </div>
 
-    <!-- ONGLET 2 : CALIBRATEUR ZONES & LHTL -->
+    <!-- ONGLET 2 : PROFIL ALTITUDE, CALIBRATION J2 & ZONES -->
     <div id="tab-zones" class="tab-content">
       <div class="card">
-        <h2>Configuration Hypoxique (LHTH / LHTL)</h2>
+        <h2>Sites Références & Profil PiO2</h2>
+        <div class="preset-row">
+          <button class="preset-btn" onclick="applyPreset(1150, 1150)">Prémanon<span>1150 m</span></button>
+          <button class="preset-btn" onclick="applyPreset(1850, 1850)">Font-Romeu<span>1850 m</span></button>
+          <button class="preset-btn" onclick="applyPreset(2100, 2100)">Tignes<span>2100 m</span></button>
+          <button class="preset-btn" onclick="applyPreset(2320, 1000)">LHTL Sierra<span>2320/1000</span></button>
+        </div>
+
+        <div class="chart-box" style="padding:8px;">
+          <svg id="mountainSvg" viewBox="0 0 320 95" style="width:100%; height:95px; display:block;"></svg>
+          <div id="pio2Readout" style="text-align:center; font-size:0.74rem; font-weight:700; color:var(--primary); margin-top:4px;"></div>
+        </div>
+
         <div class="field">
           <div style="display:flex; justify-content:space-between;">
-            <label>Altitude de Sommeil / Vie (Érythropoïèse)</label>
-            <strong style="color:var(--primary); font-size:0.85rem;" id="sleepAltVal">1850 m</strong>
+            <label>Altitude de Sommeil / Vie (Stimulus EPO)</label>
+            <strong style="color:var(--primary); font-size:0.84rem;" id="sleepAltVal">1850 m</strong>
           </div>
           <input type="range" id="sleepAlt" min="1000" max="3000" step="50" value="1850" oninput="saveAndCompute()">
         </div>
-        <div class="field" style="margin-bottom:4px;">
+        <div class="field" style="margin-bottom:6px;">
           <div style="display:flex; justify-content:space-between;">
             <label>Altitude d'Entraînement (Zones)</label>
-            <strong style="color:var(--ok); font-size:0.85rem;" id="trainAltVal">1850 m</strong>
+            <strong style="color:var(--ok); font-size:0.84rem;" id="trainAltVal">1850 m</strong>
           </div>
           <input type="range" id="trainAlt" min="0" max="2800" step="50" value="1850" oninput="saveAndCompute()">
         </div>
-        <div id="protocolModeTag" style="font-size:0.75rem; color:#cbd5e1; margin-top:8px;"></div>
+        <div id="protocolModeTag" style="font-size:0.74rem; color:var(--muted);"></div>
       </div>
 
       <div class="card">
-        <h2>Zones Recalibrées par Phase</h2>
+        <h2>
+          <span>Test Calibration Terrain (J2)</span>
+          <label style="display:flex; align-items:center; gap:5px; margin:0; cursor:pointer; color:var(--text);">
+            <input type="checkbox" id="calActive" style="width:16px; height:16px;" onchange="saveAndCompute()"> Activer
+          </label>
+        </h2>
+        <p style="font-size:0.73rem; color:var(--muted); margin:0 0 10px;">10 min à puissance/allure Z2 plaine : mesurez la réponse individuelle réelle à J2.</p>
+        <div class="grid-2">
+          <div class="field" style="margin-bottom:0;">
+            <label>SpO2 fin de bloc Z2 (%)</label>
+            <input type="number" id="calSpo2" value="90" min="75" max="100" oninput="saveAndCompute()">
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>Dérive FC (+bpm vs plaine)</label>
+            <input type="number" id="calHrDrift" value="8" min="-5" max="35" oninput="saveAndCompute()">
+          </div>
+        </div>
+        <div id="calSummary" style="font-size:0.74rem; color:var(--primary); margin-top:8px; font-weight:600;"></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Zones Recalibrées</span>
+          <button class="btn-outline no-print" onclick="openFieldMode()">☀️ Vue Séance</button>
+        </h2>
         <div class="phase-pills">
           <button class="phase-btn active" id="phase-1" onclick="setPhase(1)">J1–J5 (Aigu)</button>
           <button class="phase-btn" id="phase-2" onclick="setPhase(2)">J6–J12 (Trans.)</button>
           <button class="phase-btn" id="phase-3" onclick="setPhase(3)">J13+ (Acclim.)</button>
         </div>
-        <div id="altDropInfo" style="font-size:0.78rem; color:var(--muted); margin-bottom:10px; text-align:center;"></div>
+        <div id="altDropInfo" style="font-size:0.76rem; color:var(--muted); margin-bottom:10px; text-align:center;"></div>
         <div id="zonesList"></div>
       </div>
     </div>
 
-    <!-- ONGLET 3 : SUIVI QUOTIDIEN & GRAPHIQUE -->
+    <!-- ONGLET 3 : SUIVI QUOTIDIEN, LAKE LOUISE & GRAPHIQUE TACTILE -->
     <div id="tab-suivi" class="tab-content">
       <div class="card">
-        <h2>Saisie Quotidienne (Matin & Charge)</h2>
+        <h2>Relevé Matinal & Exposition Hypoxique</h2>
         <div class="grid-3">
           <div class="field">
             <label>Jour Stage</label>
-            <input type="number" id="logDay" value="1" min="1" max="35">
+            <div class="stepper">
+              <button type="button" onclick="stepInput('logDay', -1, 1, 40)">-</button>
+              <input type="number" id="logDay" value="1" min="1" max="40">
+              <button type="button" onclick="stepInput('logDay', 1, 1, 40)">+</button>
+            </div>
           </div>
           <div class="field">
             <label>SpO2 Matin (%)</label>
-            <input type="number" id="logSpo2" value="94" min="75" max="100">
+            <div class="stepper">
+              <button type="button" onclick="stepInput('logSpo2', -1, 75, 100)">-</button>
+              <input type="number" id="logSpo2" value="94" min="75" max="100">
+              <button type="button" onclick="stepInput('logSpo2', 1, 75, 100)">+</button>
+            </div>
           </div>
           <div class="field">
             <label>FC Repos (bpm)</label>
-            <input type="number" id="logRhr" value="53" min="30" max="130">
+            <div class="stepper">
+              <button type="button" onclick="stepInput('logRhr', -1, 30, 130)">-</button>
+              <input type="number" id="logRhr" value="53" min="30" max="130">
+              <button type="button" onclick="stepInput('logRhr', 1, 30, 130)">+</button>
+            </div>
           </div>
         </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label>LnRMSSD (ms)</label>
+            <input type="number" step="0.1" id="logHrv" value="4.3" min="1.5" max="6.5">
+          </div>
+          <div class="field">
+            <label>Poids Jeun (kg)</label>
+            <input type="number" step="0.1" id="logWeight" value="72.0" min="35" max="150">
+          </div>
+          <div class="field">
+            <label>Heures Hypoxie</label>
+            <input type="number" id="logHypHours" value="24" min="1" max="24">
+          </div>
+        </div>
+
         <div class="grid-2">
           <div class="field">
             <label>Durée séance (min)</label>
             <input type="number" id="logDur" value="90" min="0" max="600">
           </div>
           <div class="field">
-            <label>RPE Séance (1 à 10)</label>
-            <input type="number" id="logRpe" value="4" min="1" max="10">
+            <label>Score Lake Louise (MAM 0–12)</label>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px;">
+              <select id="llsHead" title="Céphalées"><option value="0">Tête: 0</option><option value="1">Tête: 1</option><option value="2">Tête: 2</option><option value="3">Tête: 3</option></select>
+              <select id="llsSleep" title="Sommeil"><option value="0">Sommeil: 0</option><option value="1">Sommeil: 1</option><option value="2">Sommeil: 2</option><option value="3">Sommeil: 3</option></select>
+              <select id="llsFatigue" title="Fatigue"><option value="0">Fatigue: 0</option><option value="1">Fatigue: 1</option><option value="2">Fatigue: 2</option><option value="3">Fatigue: 3</option></select>
+              <select id="llsDizzy" title="Vertiges"><option value="0">Vertige: 0</option><option value="1">Vertige: 1</option><option value="2">Vertige: 2</option><option value="3">Vertige: 3</option></select>
+            </div>
           </div>
         </div>
+
+        <div class="field">
+          <label>RPE Séance : <strong id="rpeLabelText" style="color:var(--primary);">4 — Modéré</strong></label>
+          <input type="hidden" id="logRpe" value="4">
+          <div class="rpe-grid" id="rpeButtons"></div>
+        </div>
+
         <button class="btn" onclick="addLog()">+ Enregistrer la journée</button>
       </div>
 
       <div class="card">
-        <h2>Courbe d'Acclimatation (SpO2 & FC Repos)</h2>
+        <h2>Courbe Tactile d'Acclimatation</h2>
         <div class="chart-box">
-          <svg id="acclimChart" viewBox="0 0 320 110" style="width:100%; height:110px; display:block;"></svg>
+          <svg id="acclimChart" viewBox="0 0 320 130" style="width:100%; height:130px; display:block;"></svg>
           <div class="chart-legend">
             <span style="color:#38bdf8;">● SpO2 (%)</span>
             <span style="color:#f59e0b;">● FC Repos (bpm)</span>
+            <span style="color:#94a3b8;">▮ Charge sRPE</span>
           </div>
+          <div class="chart-tooltip" id="chartTooltip">Touchez un point du graphique pour inspecter la journée.</div>
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <strong style="font-size:0.8rem; color:var(--muted);">Journal enregistré</strong>
+          <strong style="font-size:0.78rem; color:var(--muted);">Historique quotidien</strong>
           <button class="btn-outline" onclick="clearLogs()">Vider</button>
         </div>
         <div id="logsList"></div>
       </div>
     </div>
 
-    <!-- ONGLET 4 : DASHBOARD, EXPORT & RETOUR PLAINE -->
+    <!-- ONGLET 4 : BILAN, DOSE HYPOXIQUE & EXPORT -->
     <div id="tab-dash" class="tab-content">
       <div class="aptitude-banner">
         <div class="circle-score" id="aptitudeCircle" style="--score-pct: 82; --score-color: var(--ok);">
           <span id="aptitudeScore">82%</span>
         </div>
         <div style="flex:1;">
-          <div style="font-size:0.7rem; text-transform:uppercase; font-weight:700; color:var(--muted);">Indice d'Aptitude Altitude</div>
+          <div style="font-size:0.68rem; text-transform:uppercase; font-weight:700; color:var(--muted);">Indice Global d'Aptitude</div>
           <div style="font-size:1.05rem; font-weight:800; margin-top:2px;" id="aptitudeLabel">Aptitude Excellente</div>
-          <div style="font-size:0.76rem; color:#cbd5e1; margin-top:3px;" id="aptitudeSub">Prêt pour le stage.</div>
+          <div style="font-size:0.75rem; color:var(--muted); margin-top:3px;" id="aptitudeSub">Prêt pour le protocole hypoxique.</div>
         </div>
       </div>
 
       <div class="card">
+        <h2>
+          <span>Dose Hypoxique (Garvican-Lewis)</span>
+          <span class="badge badge-ok" id="kmhBadge">0 km·h</span>
+        </h2>
+        <div class="gauge-bar">
+          <div id="kmhGauge" class="gauge-fill" style="width:0%; background:var(--primary);"></div>
+        </div>
+        <p id="kmhSummary" style="font-size:0.77rem; color:var(--muted); margin:6px 0 0; line-height:1.4;"></p>
+      </div>
+
+      <div class="card">
         <h2>Altitude Cible Recommandée</h2>
-        <div id="altAdviceBox" style="background:#0f172a; padding:12px; border-radius:10px; border-left:4px solid var(--primary); font-size:0.8rem; line-height:1.45;"></div>
+        <div id="altAdviceBox" style="background:var(--input-bg); padding:11px; border-radius:10px; border:1px solid var(--border); border-left:4px solid var(--primary); font-size:0.79rem; line-height:1.45;"></div>
       </div>
 
       <div class="card">
         <h2>
-          <span>Statut Martial & Inflammation</span>
+          <span>Biologie Martiale & Érythropoïèse</span>
           <span id="ferritinBadge" class="badge badge-ok">Optimal</span>
         </h2>
         <div class="gauge-bar">
           <div id="ferritinGauge" class="gauge-fill" style="width:70%; background:var(--ok);"></div>
         </div>
-        <p id="ferritinSummary" style="font-size:0.78rem; color:#cbd5e1; margin:6px 0 0; line-height:1.4;"></p>
+        <p id="ferritinSummary" style="font-size:0.77rem; color:var(--muted); margin:6px 0 0; line-height:1.4;"></p>
       </div>
 
       <div class="card">
-        <h2>Indicateurs Stage & Fenêtre Retour Plaine</h2>
-        <div class="grid-3" style="margin-bottom:10px;">
+        <h2>Indicateurs Stage & Fenêtres Retour Plaine</h2>
+        <div class="grid-3" style="margin-bottom:8px;">
           <div class="kpi-box">
             <div class="kpi-val" id="kpiSpo2">-- %</div>
             <div class="kpi-lbl">SpO2 Moy.</div>
@@ -318,30 +597,48 @@
             <div class="kpi-lbl">Dérive FCR</div>
           </div>
           <div class="kpi-box">
+            <div class="kpi-val" id="kpiHrv">--</div>
+            <div class="kpi-lbl">LnRMSSD</div>
+          </div>
+        </div>
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div class="kpi-box">
+            <div class="kpi-val" id="kpiWeight">--</div>
+            <div class="kpi-lbl">Var. Poids</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val" id="kpiLls">--</div>
+            <div class="kpi-lbl">Lake Louise</div>
+          </div>
+          <div class="kpi-box">
             <div class="kpi-val" id="kpiTrimp">0</div>
             <div class="kpi-lbl">Charge sRPE</div>
           </div>
         </div>
-        <div class="rec-item" style="margin-bottom:0; border-color:var(--ok);">
-          <h3>🏁 Fenêtres de Compétition Post-Stage</h3>
-          <p><strong>J+1 à J+3 :</strong> Pic aigu post-descente (bénéfice ventilatoire et hématologique immédiat avant relâchement).<br>
-          <strong>J+4 à J+10 :</strong> Phase de réadaptation neuromusculaire (éviter les compétitions majeures).<br>
+        <div class="rec-item" style="margin-bottom:0; border-left-color:var(--ok);">
+          <h3>🏁 Fenêtres de Compétition Post-Descente</h3>
+          <p><strong>J+1 à J+3 :</strong> Pic aigu post-descente (bénéfice ventilatoire et hématologique immédiat).<br>
+          <strong>J+4 à J+10 :</strong> Réadaptation neuromusculaire (éviter les objectifs majeurs).<br>
           <strong>J+12 à J+21 :</strong> Fenêtre optimale de surcompensation maximale.</p>
         </div>
       </div>
 
       <div class="card">
-        <h2>Prescriptions & Protocole</h2>
+        <h2>Prescriptions & Alertes Terrain</h2>
         <div id="recommendationsList"></div>
       </div>
 
       <div class="card no-print">
-        <h2>Partage & Sauvegarde</h2>
+        <h2>Partage Coach & Exports</h2>
         <div class="grid-2" style="margin-bottom:8px;">
-          <button class="btn" onclick="window.print()">📄 Exporter PDF / Imprimer</button>
-          <button class="btn btn-secondary" onclick="exportBackup()">💾 Sauvegarder JSON</button>
+          <button class="btn" onclick="copyShareUrl()">🔗 Copier Lien Athlète</button>
+          <button class="btn btn-secondary" onclick="exportCSV()">📊 Export CSV (Excel/R)</button>
         </div>
-        <label class="btn btn-outline" style="display:block; text-align:center; padding:9px;">
+        <div class="grid-2" style="margin-bottom:8px;">
+          <button class="btn btn-secondary" onclick="window.print()">📄 Imprimer / PDF</button>
+          <button class="btn btn-secondary" onclick="exportBackup()">💾 Sauvegarde JSON</button>
+        </div>
+        <label class="btn btn-outline" style="display:block; text-align:center; padding:8px;">
           📂 Restaurer une sauvegarde JSON
           <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)">
         </label>
@@ -349,23 +646,52 @@
     </div>
   </div>
 
+  <!-- VUE TERRAIN GRAND FORMAT -->
+  <div id="fieldModeOverlay" class="field-overlay">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <div>
+        <h2 style="margin:0; font-size:1.15rem; color:var(--primary);" id="fieldModeTitle">Zones Séance</h2>
+        <div style="font-size:0.78rem; color:var(--muted);" id="fieldModeSub"></div>
+      </div>
+      <button class="btn" style="width:auto; padding:8px 14px;" onclick="closeFieldMode()">✕ Fermer</button>
+    </div>
+    <div id="fieldZonesContainer"></div>
+  </div>
+
   <nav class="no-print">
     <button class="active" onclick="switchTab('tab-profil', this)"><span class="icon">🪪</span><span>Passeport</span></button>
-    <button onclick="switchTab('tab-zones', this)"><span class="icon">📊</span><span>Zones</span></button>
+    <button onclick="switchTab('tab-zones', this)"><span class="icon">🏔️</span><span>Altitude</span></button>
     <button onclick="switchTab('tab-suivi', this)"><span class="icon">📈</span><span>Suivi</span></button>
     <button id="nav-dash-btn" onclick="switchTab('tab-dash', this)"><span class="icon">🩺</span><span>Bilan</span></button>
   </nav>
 
   <script>
-    const STORE_KEY = 'alt_passport_db_v2';
-    const FIELDS = ['athleteName', 'sex', 'sport', 'refPerf', 'weight', 'ferritin', 'crp', 'hb', 'cst', 'rhrBase', 'sleepAlt', 'trainAlt'];
-    let db = { currentId: null, profiles: {} };
+    const STORE_KEY = 'alt_passport_db_v3';
+    const FIELDS = [
+      'athleteName', 'sex', 'sport', 'refPerf', 'weight', 'rhrBase', 'hrvBase',
+      'ferritin', 'hb', 'cst', 'crp', 'retic', 'stfr',
+      'sleepAlt', 'trainAlt', 'calSpo2', 'calHrDrift'
+    ];
+    const CHECKLIST_ITEMS = [
+      { id: 'c1', text: 'J-21 : Bilan sanguin complet (Ferritine, Hb, CST, CRP, Rétic.)' },
+      { id: 'c2', text: 'J-14 : Démarrage supplémentation martiale + Vitamine C si besoin' },
+      { id: 'c3', text: 'J-2 : Validation aptitude & recalibrage des zones sur montre GPS' },
+      { id: 'c4', text: 'J-1 : Hyperhydratation bicarbonatée/sodée (+750 mL) avant montée' },
+      { id: 'c5', text: 'J+2 : Réalisation du test terrain Z2 (10 min) pour individualiser les zones' }
+    ];
+    const RPE_DESC = [
+      '', '1 — Très facile', '2 — Facile', '3 — Modéré léger', '4 — Modéré',
+      '5 — Soutenu', '6 — Difficile', '7 — Très difficile', '8 — Intense', '9 — Quasi-max', '10 — Maximal'
+    ];
+
+    let db = { theme: 'dark', currentId: null, profiles: {} };
 
     function defaultProfile(name = 'Athlète 1') {
       return {
         athleteName: name, sex: 'M', sport: 'W', refPerf: 380, weight: 72,
-        ferritin: 65, crp: 1.2, hb: 14.8, cst: 28, rhrBase: 48,
-        sleepAlt: 1850, trainAlt: 1850, phase: 1, logs: []
+        rhrBase: 48, hrvBase: 4.4, ferritin: 65, hb: 14.8, cst: 28, crp: 1.2, retic: 1.1, stfr: 1.4,
+        sleepAlt: 1850, trainAlt: 1850, phase: 1, calActive: false, calSpo2: 90, calHrDrift: 8,
+        checklist: {}, logs: []
       };
     }
 
@@ -374,11 +700,30 @@
         const raw = localStorage.getItem(STORE_KEY);
         if (raw) db = JSON.parse(raw);
       } catch (e) {}
+
       if (!db.profiles || Object.keys(db.profiles).length === 0) {
         const id = 'p_' + Date.now();
-        db = { currentId: id, profiles: { [id]: defaultProfile('Tristan P.') } };
+        db = { theme: 'dark', currentId: id, profiles: { [id]: defaultProfile('Tristan P.') } };
       }
       if (!db.profiles[db.currentId]) db.currentId = Object.keys(db.profiles)[0];
+
+      // Vérifier si un lien partagé (?p=...) est présent dans l'URL
+      const params = new URLSearchParams(window.location.search);
+      const shared = params.get('p');
+      if (shared) {
+        try {
+          const decoded = JSON.parse(decodeURIComponent(atob(shared)));
+          if (decoded && decoded.athleteName) {
+            const newId = 'p_' + Date.now();
+            db.profiles[newId] = Object.assign(defaultProfile(decoded.athleteName), decoded);
+            db.currentId = newId;
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+        } catch (e) {}
+      }
+
+      applyTheme(db.theme || 'dark');
+      buildRpeButtons();
       renderProfileSelector();
       populateFields();
     }
@@ -389,6 +734,43 @@
 
     function getCur() {
       return db.profiles[db.currentId];
+    }
+
+    function toggleTheme() {
+      db.theme = db.theme === 'sun' ? 'dark' : 'sun';
+      applyTheme(db.theme);
+      saveDB();
+    }
+
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      document.getElementById('themeBtn').textContent = t === 'sun' ? '🌙' : '☀️';
+    }
+
+    function buildRpeButtons() {
+      const container = document.getElementById('rpeButtons');
+      const colors = ['', '#22c55e', '#22c55e', '#4ade80', '#84cc16', '#eab308', '#f59e0b', '#f97316', '#ef4444', '#dc2626', '#991b1b'];
+      container.innerHTML = [1,2,3,4,5,6,7,8,9,10].map(n =>
+        `<button type="button" class="rpe-btn" id="rpe-b-${n}" onclick="selectRpe(${n})" style="--c:${colors[n]}">${n}</button>`
+      ).join('');
+      selectRpe(4);
+    }
+
+    function selectRpe(n) {
+      document.getElementById('logRpe').value = n;
+      document.getElementById('rpeLabelText').textContent = RPE_DESC[n];
+      const colors = ['', '#22c55e', '#22c55e', '#4ade80', '#84cc16', '#eab308', '#f59e0b', '#f97316', '#ef4444', '#dc2626', '#991b1b'];
+      for (let i = 1; i <= 10; i++) {
+        const btn = document.getElementById('rpe-b-' + i);
+        btn.classList.toggle('active', i === n);
+        btn.style.background = i === n ? colors[i] : '';
+      }
+    }
+
+    function stepInput(id, delta, min, max) {
+      const el = document.getElementById(id);
+      const val = Math.min(max, Math.max(min, (parseFloat(el.value) || 0) + delta));
+      el.value = val;
     }
 
     function renderProfileSelector() {
@@ -416,8 +798,7 @@
     }
 
     function deleteCurrentProfile() {
-      const keys = Object.keys(db.profiles);
-      if (keys.length <= 1) { alert('Impossible de supprimer le dernier profil.'); return; }
+      if (Object.keys(db.profiles).length <= 1) { alert('Impossible de supprimer le dernier profil.'); return; }
       if (!confirm('Supprimer le profil de ' + (getCur().athleteName || 'cet athlète') + ' ?')) return;
       delete db.profiles[db.currentId];
       db.currentId = Object.keys(db.profiles)[0];
@@ -433,16 +814,41 @@
           document.getElementById(f).value = p[f];
         }
       });
+      document.getElementById('calActive').checked = !!p.calActive;
+      document.getElementById('logWeight').value = p.weight || 72;
       setPhase(p.phase || 1, false);
+      renderChecklist();
       renderLogs();
+      saveAndCompute();
+    }
+
+    function renderChecklist() {
+      const p = getCur();
+      if (!p.checklist) p.checklist = {};
+      document.getElementById('checklistContainer').innerHTML = CHECKLIST_ITEMS.map(item => {
+        const checked = !!p.checklist[item.id];
+        return `<label class="check-item ${checked ? 'done' : ''}">
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck('${item.id}', this.checked)">
+          <span>${item.text}</span>
+        </label>`;
+      }).join('');
+    }
+
+    function toggleCheck(id, val) {
+      getCur().checklist[id] = val;
+      saveDB();
+      renderChecklist();
+    }
+
+    function applyPreset(sleepA, trainA) {
+      document.getElementById('sleepAlt').value = sleepA;
+      document.getElementById('trainAlt').value = trainA;
       saveAndCompute();
     }
 
     function setPhase(phaseNum, recompute = true) {
       getCur().phase = phaseNum;
-      [1, 2, 3].forEach(n => {
-        document.getElementById('phase-' + n).classList.toggle('active', n === phaseNum);
-      });
+      [1, 2, 3].forEach(n => document.getElementById('phase-' + n).classList.toggle('active', n === phaseNum));
       if (recompute) saveAndCompute();
     }
 
@@ -464,15 +870,52 @@
       return `${mins}:${secs < 10 ? '0' : ''}${secs}/km`;
     }
 
+    function calcPiO2(altMeters) {
+      const pb = 760 * Math.pow(1 - 2.25577e-5 * altMeters, 5.25588);
+      const pio2 = (pb - 47) * 0.2093;
+      return { pb: Math.round(pb), pio2: Math.round(pio2) };
+    }
+
+    function renderMountainProfile(sleepAlt, trainAlt) {
+      const svg = document.getElementById('mountainSvg');
+      const mapX = a => 20 + (Math.min(3000, Math.max(0, a)) / 3000) * 280;
+      const mapY = a => 82 - (Math.min(3000, Math.max(0, a)) / 3000) * 65;
+
+      const sx = mapX(sleepAlt), sy = mapY(sleepAlt);
+      const tx = mapX(trainAlt), ty = mapY(trainAlt);
+
+      svg.innerHTML = `
+        <polygon points="20,82 140,42 220,25 300,17 300,82" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="1.8" />
+        <line x1="20" y1="82" x2="300" y2="82" stroke="#64748b" stroke-width="1" />
+        <circle cx="${sx}" cy="${sy}" r="5.5" fill="#38bdf8" />
+        <text x="${sx}" y="${sy - 9}" fill="#38bdf8" font-size="9" font-weight="bold" text-anchor="middle">Sommeil ${sleepAlt}m</text>
+        <circle cx="${tx}" cy="${ty}" r="5" fill="#22c55e" />
+        <text x="${tx}" y="${ty + 13}" fill="#22c55e" font-size="9" font-weight="bold" text-anchor="middle">Train ${trainAlt}m</text>
+      `;
+
+      const sGas = calcPiO2(sleepAlt);
+      const tGas = calcPiO2(trainAlt);
+      document.getElementById('pio2Readout').textContent =
+        `Sommeil : PB ${sGas.pb} mmHg • PiO2 ${sGas.pio2} mmHg | Entraînement : PiO2 ${tGas.pio2} mmHg`;
+    }
+
     function addLog() {
       const p = getCur();
       const day = parseInt(document.getElementById('logDay').value, 10) || 1;
       const spo2 = parseInt(document.getElementById('logSpo2').value, 10) || 95;
       const rhr = parseInt(document.getElementById('logRhr').value, 10) || 50;
+      const hrv = parseFloat(document.getElementById('logHrv').value) || p.hrvBase || 4.4;
+      const wt = parseFloat(document.getElementById('logWeight').value) || p.weight || 72;
+      const hypHours = parseInt(document.getElementById('logHypHours').value, 10) || 24;
       const dur = parseInt(document.getElementById('logDur').value, 10) || 0;
       const rpe = parseInt(document.getElementById('logRpe').value, 10) || 0;
+      const lls = (parseInt(document.getElementById('llsHead').value, 10) || 0)
+                + (parseInt(document.getElementById('llsSleep').value, 10) || 0)
+                + (parseInt(document.getElementById('llsFatigue').value, 10) || 0)
+                + (parseInt(document.getElementById('llsDizzy').value, 10) || 0);
+
       p.logs = (p.logs || []).filter(l => l.day !== day);
-      p.logs.push({ day, spo2, rhr, dur, rpe, srpe: dur * rpe });
+      p.logs.push({ day, spo2, rhr, hrv, wt, hypHours, dur, rpe, srpe: dur * rpe, lls });
       p.logs.sort((a, b) => a.day - b.day);
       document.getElementById('logDay').value = day + 1;
       renderLogs();
@@ -490,11 +933,11 @@
       const logs = getCur().logs || [];
       const container = document.getElementById('logsList');
       if (logs.length === 0) {
-        container.innerHTML = '<p style="font-size:0.76rem; color:var(--muted); margin:0;">Aucun relevé quotidien saisi.</p>';
+        container.innerHTML = '<p style="font-size:0.75rem; color:var(--muted); margin:0;">Aucun relevé quotidien saisi.</p>';
       } else {
         container.innerHTML = logs.map(l => `
           <div class="log-item">
-            <div><strong>J${l.day}</strong> • SpO2 : ${l.spo2}% • FCR : ${l.rhr} bpm</div>
+            <div><strong>J${l.day}</strong> • SpO2 ${l.spo2}% • FCR ${l.rhr} • VFC ${l.hrv} • MAM ${l.lls}/12</div>
             <div style="color:var(--primary); font-weight:700;">${l.srpe} UA</div>
           </div>
         `).join('');
@@ -502,37 +945,64 @@
       renderChart(logs);
     }
 
+    function inspectDay(idx) {
+      const logs = getCur().logs || [];
+      const l = logs[idx];
+      if (!l) return;
+      document.getElementById('chartTooltip').innerHTML =
+        `<strong>Jour ${l.day} :</strong> SpO2 <strong>${l.spo2}%</strong> • FC Repos <strong>${l.rhr} bpm</strong> • LnRMSSD <strong>${l.hrv}</strong> • Poids <strong>${l.wt} kg</strong> • MAM <strong>${l.lls}/12</strong> • Charge <strong>${l.srpe} UA</strong>`;
+    }
+
     function renderChart(logs) {
       const svg = document.getElementById('acclimChart');
       if (logs.length < 2) {
-        svg.innerHTML = '<text x="160" y="58" fill="#64748b" font-size="11" text-anchor="middle">Ajoutez au moins 2 jours pour afficher la courbe</text>';
+        svg.innerHTML = '<text x="160" y="68" fill="#64748b" font-size="11" text-anchor="middle">Saisissez au moins 2 jours pour afficher la courbe tactile</text>';
         return;
       }
-      const w = 320, h = 110, pad = 16;
+      const w = 320, h = 130, padL = 26, padR = 14, padT = 14, padB = 20;
       const maxX = logs.length - 1;
-      const spo2Pts = logs.map((l, i) => {
-        const x = pad + (i / maxX) * (w - pad * 2);
-        const y = h - pad - ((Math.min(100, Math.max(82, l.spo2)) - 82) / 18) * (h - pad * 2);
-        return `${x},${y}`;
-      }).join(' ');
-      const rhrPts = logs.map((l, i) => {
-        const x = pad + (i / maxX) * (w - pad * 2);
-        const y = h - pad - ((Math.min(90, Math.max(35, l.rhr)) - 35) / 55) * (h - pad * 2);
-        return `${x},${y}`;
-      }).join(' ');
+      const maxSrpe = Math.max(800, ...logs.map(l => l.srpe));
+
+      let bars = '', spo2Pts = [], rhrPts = [], dots = '';
+      logs.forEach((l, i) => {
+        const x = padL + (i / maxX) * (w - padL - padR);
+        const barH = (l.srpe / maxSrpe) * (h - padT - padB);
+        bars += `<rect x="${x - 5}" y="${h - padB - barH}" width="10" height="${barH}" fill="rgba(148,163,184,0.22)" rx="2" />`;
+
+        const ySpo2 = h - padB - ((Math.min(100, Math.max(82, l.spo2)) - 82) / 18) * (h - padT - padB);
+        const yRhr = h - padB - ((Math.min(90, Math.max(35, l.rhr)) - 35) / 55) * (h - padT - padB);
+        spo2Pts.push(`${x},${ySpo2}`);
+        rhrPts.push(`${x},${yRhr}`);
+
+        dots += `
+          <circle cx="${x}" cy="${ySpo2}" r="3.5" fill="#38bdf8" />
+          <circle cx="${x}" cy="${yRhr}" r="3" fill="#f59e0b" />
+          <text x="${x}" y="${h - 5}" fill="#64748b" font-size="8" text-anchor="middle">J${l.day}</text>
+          <rect x="${x - 12}" y="0" width="24" height="${h}" fill="transparent" style="cursor:pointer;" onclick="inspectDay(${i})" />
+        `;
+      });
 
       svg.innerHTML = `
-        <polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="${spo2Pts}" />
-        <polyline fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4,3" points="${rhrPts}" />
+        <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="#334155" stroke-dasharray="2,2" />
+        <line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="#475569" />
+        <text x="2" y="${padT + 4}" fill="#64748b" font-size="8">100%</text>
+        <text x="2" y="${h - padB}" fill="#64748b" font-size="8">82%</text>
+        ${bars}
+        <polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="${spo2Pts.join(' ')}" />
+        <polyline fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4,3" points="${rhrPts.join(' ')}" />
+        ${dots}
       `;
     }
+
+    let lastComputedZones = [];
 
     function saveAndCompute() {
       const p = getCur();
       FIELDS.forEach(f => {
         const el = document.getElementById(f);
-        if (el) p[f] = el.type === 'number' || el.type === 'range' ? parseFloat(el.value) || 0 : el.value;
+        if (el) p[f] = (el.type === 'number' || el.type === 'range') ? (parseFloat(el.value) || 0) : el.value;
       });
+      p.calActive = document.getElementById('calActive').checked;
       saveDB();
       renderProfileSelector();
 
@@ -546,81 +1016,115 @@
       document.getElementById('refLabel').textContent = sport === 'W' ? 'PMA Plaine (W)' : 'VMA Plaine (km/h)';
       document.getElementById('sleepAltVal').textContent = `${sleepAlt} m`;
       document.getElementById('trainAltVal').textContent = `${trainAlt} m`;
+      renderMountainProfile(sleepAlt, trainAlt);
 
-      // Détection mode LHTL vs LHTH
       const isLHTL = (sleepAlt - trainAlt) >= 400;
       document.getElementById('protocolModeTag').innerHTML = isLHTL
-        ? `<span class="badge badge-ok">Mode LHTL</span> Sommeil en hypoxie (${sleepAlt} m) & entraînement bas (${trainAlt} m) : préservation de la puissance mécanique.`
+        ? `<span class="badge badge-ok">Mode LHTL</span> Sommeil hypoxique (${sleepAlt} m) & séances basses (${trainAlt} m) : puissance mécanique préservée.`
         : `<span class="badge badge-warn">Mode LHTH</span> Vie et entraînement en altitude (${trainAlt} m).`;
 
-      // Pondération niveau aérobie (W/kg ou VMA)
+      // Niveau aérobie & Calibration J2
       const wPerKg = sport === 'W' ? (refPerf / weight) : (refPerf / 3.4);
       const isHighAero = wPerKg >= 5.2;
       document.getElementById('aeroLevelBadge').textContent = sport === 'W'
-        ? `Rapport poids/puissance : ${wPerKg.toFixed(2)} W/kg (${isHighAero ? 'Haut niveau : désaturation hypoxique plus marquée' : 'Niveau standard'})`
-        : `Allure VMA plaine : ${formatPace(refPerf)} (${isHighAero ? 'Haut niveau : désaturation hypoxique plus marquée' : 'Niveau standard'})`;
+        ? `Rapport poids/puissance : ${wPerKg.toFixed(2)} W/kg (${isHighAero ? 'Haut niveau : désaturation accrue' : 'Niveau standard'})`
+        : `Allure VMA plaine : ${formatPace(refPerf)} (${isHighAero ? 'Haut niveau : désaturation accrue' : 'Niveau standard'})`;
 
-      // Calcul perte aérobie selon altitude d'entraînement, niveau et phase
       const baseRate = isHighAero ? 7.2 : 5.8;
       const phaseRecovery = phase === 1 ? 1.0 : (phase === 2 ? 0.82 : 0.68);
       const effectiveAlt = Math.max(0, trainAlt - 1000);
-      const dropPct = (effectiveAlt / 1000) * baseRate * phaseRecovery;
+      let dropPct = (effectiveAlt / 1000) * baseRate * phaseRecovery;
+
+      // Ajustement individuel via test J2
+      let calDelta = 0;
+      if (p.calActive && trainAlt > 1000) {
+        if (p.calSpo2 < 88) calDelta += (88 - p.calSpo2) * 0.6;
+        if (p.calHrDrift > 10) calDelta += (p.calHrDrift - 10) * 0.25;
+        if (p.calSpo2 >= 92 && p.calHrDrift <= 5) calDelta -= 1.2;
+        dropPct = Math.max(0, dropPct + calDelta);
+        document.getElementById('calSummary').textContent =
+          `Correction J2 appliquée : ${calDelta >= 0 ? '+' : ''}${calDelta.toFixed(1)} % (SpO2 effort ${p.calSpo2}%, dérive +${p.calHrDrift} bpm).`;
+      } else {
+        document.getElementById('calSummary').textContent = 'Modèle théorique standard actif.';
+      }
+
       const factor = 1 - (dropPct / 100);
+      document.getElementById('altDropInfo').textContent = `Perte aérobie calibrée à ${trainAlt} m (Phase ${phase}) : -${dropPct.toFixed(1)} %`;
 
-      document.getElementById('altDropInfo').textContent = `Perte aérobie estimée à ${trainAlt} m (Phase ${phase}) : -${dropPct.toFixed(1)} %`;
-
-      // Zones d'entraînement
       const zones = [
-        { code: 'z1', name: 'Z1 • Récupération', desc: '< 55% PMA/VMA', min: 0.45, max: 0.55 },
-        { code: 'z2', name: 'Z2 • Endurance (Sous SV1)', desc: '56–70% PMA/VMA', min: 0.56, max: 0.70 },
-        { code: 'z3', name: 'Z3 • Tempo / Inter-seuils', desc: '71–82% PMA/VMA', min: 0.71, max: 0.82 },
-        { code: 'z4', name: 'Z4 • Seuil (SV2)', desc: '83–92% PMA/VMA', min: 0.83, max: 0.92 },
-        { code: 'z5', name: 'Z5 • VO2max', desc: '93–105% PMA/VMA', min: 0.93, max: 1.05 }
+        { code: 'z1', color: '#94a3b8', name: 'Z1 • Récupération', desc: '< 55% PMA/VMA', min: 0.45, max: 0.55 },
+        { code: 'z2', color: '#22c55e', name: 'Z2 • Endurance (SV1)', desc: '56–70% PMA/VMA', min: 0.56, max: 0.70 },
+        { code: 'z3', color: '#eab308', name: 'Z3 • Tempo / Inter-seuils', desc: '71–82% PMA/VMA', min: 0.71, max: 0.82 },
+        { code: 'z4', color: '#f97316', name: 'Z4 • Seuil (SV2)', desc: '83–92% PMA/VMA', min: 0.83, max: 0.92 },
+        { code: 'z5', color: '#ef4444', name: 'Z5 • VO2max', desc: '93–105% PMA/VMA', min: 0.93, max: 1.05 }
       ];
 
       const unit = sport === 'W' ? 'W' : 'km/h';
       const dec = sport === 'W' ? 0 : 1;
+      lastComputedZones = [];
 
       document.getElementById('zonesList').innerHTML = zones.map(z => {
         const pMin = refPerf * z.min, pMax = refPerf * z.max;
         const aMin = pMin * factor, aMax = pMax * factor;
-        const paceHtml = sport === 'kmh' ? `<div class="zone-pace">${formatPace(aMin)} – ${formatPace(aMax)}</div>` : '';
+        const altStr = `${aMin.toFixed(dec)} – ${aMax.toFixed(dec)} ${unit}`;
+        const paceStr = sport === 'kmh' ? `${formatPace(aMin)} – ${formatPace(aMax)}` : '';
+        lastComputedZones.push({ ...z, altStr, paceStr });
         return `<div class="zone-row ${z.code}">
           <div><div class="zone-name">${z.name}</div><div class="zone-desc">${z.desc}</div></div>
           <div class="zone-vals">
-            <div class="zone-alt">${aMin.toFixed(dec)} – ${aMax.toFixed(dec)} ${unit}</div>
-            ${paceHtml}
+            <div class="zone-alt">${altStr}</div>
+            ${paceStr ? `<div class="zone-pace">${paceStr}</div>` : ''}
             <div class="zone-plain">Plaine : ${pMin.toFixed(dec)} – ${pMax.toFixed(dec)} ${unit}</div>
           </div>
         </div>`;
       }).join('');
 
-      // KPIs Suivi
+      // Traitement des logs & Dose Hypoxique (km.h)
       const logs = p.logs || [];
-      let lastSpo2 = null, rhrDiff = 0, fatiguePenalty = 0;
+      let totalKmh = 0, lastSpo2 = null, rhrDiff = 0, lastHrv = null, weightDiffPct = 0, lastLls = 0, fatiguePenalty = 0;
+
       if (logs.length > 0) {
+        totalKmh = logs.reduce((sum, l) => sum + ((sleepAlt / 1000) * (l.hypHours || 24)), 0);
         const avgSpo2 = (logs.reduce((s, l) => s + l.spo2, 0) / logs.length).toFixed(1);
         const totalSrpe = logs.reduce((s, l) => s + l.srpe, 0);
         const last = logs[logs.length - 1];
         lastSpo2 = last.spo2;
         rhrDiff = last.rhr - (p.rhrBase || 50);
+        lastHrv = last.hrv;
+        lastLls = last.lls || 0;
+        weightDiffPct = (((last.wt - weight) / weight) * 100);
+
         document.getElementById('kpiSpo2').textContent = `${avgSpo2} %`;
         document.getElementById('kpiRhr').textContent = (rhrDiff >= 0 ? `+${rhrDiff}` : rhrDiff) + ' bpm';
+        document.getElementById('kpiHrv').textContent = lastHrv ? `${lastHrv} ms` : '--';
+        document.getElementById('kpiWeight').textContent = (weightDiffPct >= 0 ? `+${weightDiffPct.toFixed(1)}` : weightDiffPct.toFixed(1)) + '%';
+        document.getElementById('kpiLls').textContent = `${lastLls}/12`;
         document.getElementById('kpiTrimp').textContent = totalSrpe;
-        if (lastSpo2 < 91) fatiguePenalty += 15;
-        if (rhrDiff >= 8) fatiguePenalty += 18;
+
+        if (lastSpo2 < 90) fatiguePenalty += 14;
+        if (rhrDiff >= 8) fatiguePenalty += 14;
+        if (lastHrv && (p.hrvBase - lastHrv) >= 0.5) fatiguePenalty += 10;
+        if (lastLls >= 4) fatiguePenalty += 15;
+        if (weightDiffPct <= -1.5) fatiguePenalty += 10;
       } else {
-        document.getElementById('kpiSpo2').textContent = '-- %';
-        document.getElementById('kpiRhr').textContent = '--';
+        ['kpiSpo2', 'kpiRhr', 'kpiHrv', 'kpiWeight', 'kpiLls'].forEach(id => document.getElementById(id).textContent = '--');
         document.getElementById('kpiTrimp').textContent = '0';
       }
 
-      // Calcul Score Aptitude (%) avec correction CRP
+      // Dose hypoxique Garvican-Lewis
+      const expectedHbGain = Math.min(6.5, totalKmh * 0.005);
+      document.getElementById('kmhBadge').textContent = `${Math.round(totalKmh)} km·h`;
+      document.getElementById('kmhGauge').style.width = Math.min(100, Math.round((totalKmh / 1000) * 100)) + '%';
+      document.getElementById('kmhSummary').textContent = totalKmh > 0
+        ? `Cumul : ${Math.round(totalKmh)} km·h (cible optimale : 600–1000 km·h). Gain estimé en masse d'hémoglobine (Hbmass) : +${expectedHbGain.toFixed(1)} %.`
+        : `Enregistrez vos journées de stage pour suivre la dose hypoxique cumulée (objectif 600–1000 km·h).`;
+
+      // Score Aptitude (%)
       const crpHigh = (p.crp || 0) > 5;
       const effectiveFerritin = crpHigh ? (p.ferritin * 0.7) : p.ferritin;
       const minOp = p.sex === 'M' ? 50 : 40;
 
-      let score = 15; // Base profil
+      let score = 15;
       if (effectiveFerritin >= minOp) score += 45;
       else if (effectiveFerritin >= 30) score += 25 + ((effectiveFerritin - 30) / (minOp - 30)) * 20;
       else score += (effectiveFerritin / 30) * 25;
@@ -645,14 +1149,14 @@
       if (score >= 75) {
         color = 'var(--ok)';
         document.getElementById('aptitudeLabel').textContent = 'Aptitude Excellente';
-        document.getElementById('aptitudeSub').textContent = 'Réserves hématologiques optimales pour l\'hypoxie.';
+        document.getElementById('aptitudeSub').textContent = 'Profil hématologique et autonome optimal.';
       } else if (score >= 50) {
         color = 'var(--warn)';
         document.getElementById('aptitudeLabel').textContent = 'Aptitude Modérée';
-        document.getElementById('aptitudeSub').textContent = 'Acclimatation progressive et soutien martial requis.';
+        document.getElementById('aptitudeSub').textContent = 'Vigilance requise sur les réserves ou la récupération.';
       } else {
         document.getElementById('aptitudeLabel').textContent = 'Risque Élevé / Carence';
-        document.getElementById('aptitudeSub').textContent = 'Stage en altitude déconseillé avant correction biologique.';
+        document.getElementById('aptitudeSub').textContent = 'Correction biologique ou allègement immédiat requis.';
       }
       circle.style.setProperty('--score-color', color);
       document.getElementById('headerScoreVal').style.color = color;
@@ -660,20 +1164,20 @@
       // Conseil d'altitude cible
       const advBox = document.getElementById('altAdviceBox');
       if (score < 45) {
-        advBox.style.borderColor = 'var(--danger)';
-        advBox.innerHTML = `<strong>🚫 Altitude Déconseillée (< 1200 m) :</strong> Indice d'aptitude insuffisant (${score}%). Traiter la carence martiale ou l'inflammation en plaine avant toute exposition hypoxique.`;
+        advBox.style.borderLeftColor = 'var(--danger)';
+        advBox.innerHTML = `<strong>🚫 Altitude Déconseillée (< 1200 m) :</strong> Indice d'aptitude insuffisant (${score}%). Traiter la carence martiale, l'inflammation ou le MAM avant toute exposition.`;
       } else if (score < 65) {
-        advBox.style.borderColor = 'var(--warn)';
+        advBox.style.borderLeftColor = 'var(--warn)';
         advBox.innerHTML = `<strong>🏔️ Hypoxie Modérée Ciblée (1300 m – 1600 m) :</strong> Privilégier la moyenne altitude ou un protocole LHTL doux avec supplémentation en fer dès J-14.`;
       } else if (score < 82) {
-        advBox.style.borderColor = 'var(--primary)';
-        advBox.innerHTML = `<strong>🗻 Altitude Classique Optimale (1600 m – 1950 m) :</strong> Profil adapté pour des sites comme <strong>Font-Romeu (1850 m)</strong>. Respecter 4 à 5 jours en Z1–Z2 à l'arrivée.`;
+        advBox.style.borderLeftColor = 'var(--primary)';
+        advBox.innerHTML = `<strong>🗻 Altitude Classique Optimale (1600 m – 1950 m) :</strong> Profil adapté pour des sites comme <strong>Font-Romeu (1850 m)</strong> avec 4–5 jours en Z1–Z2 à l'arrivée.`;
       } else {
-        advBox.style.borderColor = 'var(--ok)';
-        advBox.innerHTML = `<strong>⛰️ Haute Altitude ou LHTL Poussé (1850 m – 2400 m) :</strong> Réserves optimales (${score}%) permettant de maximiser la réponse érythropoïétique (Font-Romeu, Tignes, Sierra Nevada).`;
+        advBox.style.borderLeftColor = 'var(--ok)';
+        advBox.innerHTML = `<strong>⛰️ Haute Altitude ou LHTL Poussé (1850 m – 2400 m) :</strong> Réserves optimales (${score}%) permettant d'atteindre 600–1000 km·h (Font-Romeu, Tignes, Sierra Nevada).`;
       }
 
-      // Statut Ferritine + CRP
+      // Biologie & Alertes
       const badge = document.getElementById('ferritinBadge');
       const gauge = document.getElementById('ferritinGauge');
       const summary = document.getElementById('ferritinSummary');
@@ -681,31 +1185,88 @@
 
       let recs = [];
       if (crpHigh) {
-        recs.push({ title: '🔥 Alerte Inflammation (CRP > 5 mg/L)', text: `CRP à ${p.crp} mg/L : la ferritine mesurée (${p.ferritin} ng/mL) est probablement surestimée par un état inflammatoire ou une surcharge d'entraînement.` });
+        recs.push({ title: '🔥 Inflammation Détectée (CRP > 5 mg/L)', text: `CRP à ${p.crp} mg/L : la ferritine (${p.ferritin} ng/mL) est faussement élevée par la phase aiguë inflammatoire.` });
       }
-
-      if (effectiveFerritin < 30 || p.cst < 20) {
+      if (effectiveFerritin < 30 || p.cst < 20 || p.stfr > 1.8) {
         badge.className = 'badge badge-danger'; badge.textContent = 'Carence Fer'; gauge.style.background = 'var(--danger)';
-        summary.textContent = `Ferritine corrigée à ${Math.round(effectiveFerritin)} ng/mL (< 30 ng/mL) : blocage de l'érythropoïèse en altitude.`;
-        recs.push({ title: '🚨 Protocole Martial Médical', text: 'Avis médical requis : 50 à 100 mg de fer élémentaire + Vitamine C à jeun (idéalement 1 jour sur 2 pour limiter le pic d\'hepcidine).' });
+        summary.textContent = `Ferritine corrigée ${Math.round(effectiveFerritin)} ng/mL, Rétic. ${p.retic}%, sTfR ${p.stfr} mg/L : déficit martial fonctionnel.`;
+        recs.push({ title: '🚨 Urgence Martiale', text: 'Avis médical requis : 50–100 mg de fer élémentaire + Vitamine C à jeun (1 jour sur 2 pour éviter le blocage par l\'hepcidine).' });
       } else if (effectiveFerritin < minOp) {
         badge.className = 'badge badge-warn'; badge.textContent = 'Réserves Limites'; gauge.style.background = 'var(--warn)';
-        summary.textContent = `Ferritine à ${p.ferritin} ng/mL (cible ≥ ${minOp} ng/mL pour soutenir le stage).`;
-        recs.push({ title: '💊 Soutien Pré-Stage', text: '40–60 mg de bisglycinate de fer le matin à jeun avec vitamine C dès J-14 et pendant tout le séjour.' });
+        summary.textContent = `Ferritine à ${p.ferritin} ng/mL (cible ≥ ${minOp} ng/mL), Réticulocytes à ${p.retic}%.`;
+        recs.push({ title: '💊 Soutien Pré-Stage', text: '40–60 mg de bisglycinate de fer le matin à jeun avec vitamine C dès J-14 et durant tout le stage.' });
       } else {
         badge.className = 'badge badge-ok'; badge.textContent = 'Optimal'; gauge.style.background = 'var(--ok)';
-        summary.textContent = `Ferritine à ${p.ferritin} ng/mL, Hb à ${p.hb} g/dL, CST à ${p.cst}% : feu vert hématologique.`;
-        recs.push({ title: '✅ Maintien Martial', text: 'Apports alimentaires riches en fer héminique (soutien léger 30–40 mg/j uniquement si stage > 14 jours au-dessus de 2000 m).' });
+        summary.textContent = `Ferritine ${p.ferritin} ng/mL, Hb ${p.hb} g/dL, CST ${p.cst}%, Réticulocytes ${p.retic}% : érythropoïèse prête.`;
+        recs.push({ title: '✅ Feu Vert Hématologique', text: 'Maintenir les apports en fer héminique (soutien léger 30–40 mg/j uniquement si exposition > 14 jours au-dessus de 2000 m).' });
       }
 
-      if ((lastSpo2 !== null && lastSpo2 < 91) || rhrDiff >= 8) {
-        recs.unshift({ title: '⚠️ Dérive d\'Acclimatation', text: `SpO2 matinale à ${lastSpo2}% ou FC repos +${rhrDiff} bpm : basculer en Z1/repos pendant 24–48h.` });
+      if (lastLls >= 3) {
+        recs.unshift({ title: `🤕 Alerte Mal Aigu des Montagnes (Lake Louise ${lastLls}/12)`, text: 'Symptômes d\'intolérance hypoxique : suspendre toute intensité, hydrater et surveiller la SpO2 toutes les 6h.' });
+      }
+      if (weightDiffPct <= -1.5) {
+        recs.unshift({ title: `⚖️ Alerte Perte de Poids (${weightDiffPct.toFixed(1)}%)`, text: 'Contraction plasmatique (déshydratation) ou déficit énergétique (RED-S) : l\'hypoxie augmente le métabolisme de repos de 10–15%. Augmenter l\'hydratation et les glucides.' });
+      }
+      if ((lastSpo2 !== null && lastSpo2 < 90) || rhrDiff >= 8 || (lastHrv && (p.hrvBase - lastHrv) >= 0.5)) {
+        recs.unshift({ title: '⚠️ Fatigue Autonome / Acclimatation', text: 'Dérive cardiaque, baisse de LnRMSSD ou SpO2 < 90% : basculer en Z1/repos complet pendant 24 à 48h.' });
       }
 
-      recs.push({ title: `📉 Intensités Cibles (${trainAlt} m)`, text: `Appliquer une réduction de -${dropPct.toFixed(1)} % sur vos zones en phase ${phase}.` });
-      recs.push({ title: '💧 Hydratation & Sommeil', text: 'Ajouter +500 à +750 mL/jour d\'eau bicarbonatée/sodée pour compenser la diurèse hypoxique et l\'hyperventilation.' });
-
+      recs.push({ title: `📉 Intensités Cibles (${trainAlt} m)`, text: `Appliquer une réduction calibrée de -${dropPct.toFixed(1)} % sur vos zones en phase ${phase}.` });
       document.getElementById('recommendationsList').innerHTML = recs.map(r => `<div class="rec-item"><h3>${r.title}</h3><p>${r.text}</p></div>`).join('');
+    }
+
+    function openFieldMode() {
+      const p = getCur();
+      document.getElementById('fieldModeTitle').textContent = `Zones • ${p.athleteName || 'Athlète'}`;
+      document.getElementById('fieldModeSub').textContent = `Entraînement ${p.trainAlt} m • Phase ${p.phase}`;
+      document.getElementById('fieldZonesContainer').innerHTML = lastComputedZones.map(z => `
+        <div class="field-zone-big" style="border-left-color:${z.color};">
+          <div>
+            <div style="font-weight:800; font-size:1rem;">${z.name}</div>
+            <div style="font-size:0.78rem; color:var(--muted);">${z.desc}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:1.25rem; font-weight:900; color:var(--primary);">${z.altStr}</div>
+            ${z.paceStr ? `<div style="font-size:0.9rem; font-weight:700;">${z.paceStr}</div>` : ''}
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('fieldModeOverlay').classList.add('open');
+    }
+
+    function closeFieldMode() {
+      document.getElementById('fieldModeOverlay').classList.remove('open');
+    }
+
+    function copyShareUrl() {
+      const p = getCur();
+      const payload = {
+        athleteName: p.athleteName, sex: p.sex, sport: p.sport, refPerf: p.refPerf, weight: p.weight,
+        rhrBase: p.rhrBase, hrvBase: p.hrvBase, ferritin: p.ferritin, hb: p.hb, cst: p.cst,
+        crp: p.crp, retic: p.retic, stfr: p.stfr, sleepAlt: p.sleepAlt, trainAlt: p.trainAlt, phase: p.phase
+      };
+      const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
+      const url = `${window.location.origin}${window.location.pathname}?p=${encoded}`;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(() => alert('Lien du passeport copié dans le presse-papiers !'));
+      } else {
+        prompt('Copiez ce lien :', url);
+      }
+    }
+
+    function exportCSV() {
+      const p = getCur();
+      const logs = p.logs || [];
+      if (logs.length === 0) { alert('Aucune donnée quotidienne à exporter.'); return; }
+      const header = 'Athlete;Jour;Altitude_Sommeil_m;SpO2_pct;FC_Repos_bpm;LnRMSSD_ms;Poids_kg;Heures_Hypoxie;Duree_min;RPE;sRPE_UA;Score_Lake_Louise\n';
+      const rows = logs.map(l =>
+        `"${p.athleteName}";${l.day};${p.sleepAlt};${l.spo2};${l.rhr};${l.hrv};${l.wt};${l.hypHours};${l.dur};${l.rpe};${l.srpe};${l.lls}`
+      ).join('\n');
+      const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `suivi-altitude-${(p.athleteName || 'athlete').replace(/\s+/g, '_')}.csv`;
+      a.click();
     }
 
     function exportBackup() {
