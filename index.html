@@ -1550,7 +1550,10 @@
               <div id="chartSummary" style="font-size:0.72rem; color:var(--muted); text-align:center; margin-top:6px; line-height:1.4;"></div>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <strong style="font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;">Journal quotidien</strong>
+              <span style="display:flex; align-items:center; gap:8px;">
+                <strong style="font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;">Journal quotidien</strong>
+                <span id="streakBadge" class="badge badge-accent" style="display:none;"></span>
+              </span>
               <button class="btn-outline" onclick="clearLogs()">Vider</button>
             </div>
             <div id="logsList"></div>
@@ -1773,7 +1776,9 @@
       <div style="font-size:1.02rem; font-weight:800; color:var(--text); margin-bottom:8px;">Bienvenue sur Passeport Altitude</div>
       <p style="margin:0 0 14px; font-size:0.8rem; color:var(--text-secondary); line-height:1.5;">
         Votre carnet de bord pour un stage en altitude ou en hypoxie : biologie, dose hypoxique, zones ajustées et suivi quotidien.
-        Tout reste sur votre appareil.
+        Tout reste sur votre appareil. Au quotidien : un relevé le matin (2 min), vos zones avant la séance,
+        votre progression dans la Synthèse le soir. Chaque jour noté fait grandir votre série de suivi —
+        un jour sauté et la série repart de zéro.
       </p>
       <div style="display:flex; gap:8px;">
         <button class="btn btn-secondary" style="width:auto; padding:10px 14px; font-size:0.78rem;" onclick="endOnboarding(false)">Passer</button>
@@ -1781,13 +1786,15 @@
       </div>
     </div>
     <div class="onboard-step">
-      <div style="font-size:1.02rem; font-weight:800; color:var(--text); margin-bottom:8px;">1. Créez votre profil</div>
-      <p style="margin:0 0 14px; font-size:0.8rem; color:var(--text-secondary); line-height:1.5;">
-        Renseignez votre bilan sanguin (ferritine, hémoglobine) et vos repères de plaine : l'app en déduit votre aptitude au départ.
+      <div style="font-size:1.02rem; font-weight:800; color:var(--text); margin-bottom:8px;">1. Votre nom</div>
+      <p style="margin:0 0 10px; font-size:0.8rem; color:var(--text-secondary); line-height:1.5;">
+        Comment vous appelez-vous ? Vous pourrez ensuite compléter votre bilan sanguin (ferritine, hémoglobine)
+        et vos repères de plaine : l'app en déduira votre aptitude au départ.
       </p>
+      <input type="text" id="onboardNameInput" placeholder="Votre nom…" maxlength="40" style="margin-bottom:10px;">
       <div style="display:flex; gap:8px;">
-        <button class="btn btn-secondary" style="width:auto; padding:10px 14px; font-size:0.78rem;" onclick="endOnboarding(false)">Passer</button>
-        <button class="btn" onclick="endOnboarding(true); openSheet('profileSheet');">Ouvrir mon profil</button>
+        <button class="btn btn-secondary" style="width:auto; padding:10px 14px; font-size:0.78rem;" onclick="endOnboarding(false)">Plus tard</button>
+        <button class="btn" onclick="saveOnboardName()">Valider et compléter mon profil</button>
       </div>
     </div>
     <div class="onboard-step">
@@ -1805,7 +1812,8 @@
       <div style="font-size:1.02rem; font-weight:800; color:var(--text); margin-bottom:8px;">3. Relevé matinal</div>
       <p style="margin:0 0 14px; font-size:0.8rem; color:var(--text-secondary); line-height:1.5;">
         Chaque matin, notez SpO2, FC repos, LnRMSSD, poids et score Lake Louise dans le <strong>Journal</strong>.
-        La Synthèse suit votre acclimatation jour après jour.
+        La Synthèse suit votre acclimatation jour après jour, et chaque journée consécutive alimente votre
+        <strong>série de suivi</strong> — elle s'arrête dès qu'un jour passe sans relevé.
       </p>
       <div style="display:flex; gap:8px;">
         <button class="btn btn-secondary" style="width:auto; padding:10px 14px; font-size:0.78rem;" onclick="endOnboarding(false)">Passer</button>
@@ -2412,7 +2420,7 @@
       document.getElementById('logDay').value = day + 1;
       renderLogs();
       saveAndCompute();
-      showToast(`Journée J${day} enregistrée (${dur * rpe} UA)`, 'ok');
+      showToast(`Journée J${day} enregistrée (${dur * rpe} UA) • série de ${computeStreak(getCur().logs)} jour${computeStreak(getCur().logs) > 1 ? 's' : ''}`, 'ok');
     }
 
     function loadSampleStage() {
@@ -2456,6 +2464,7 @@
         emptyEl.style.display = 'block';
         filledEl.style.display = 'none';
         if (acclimChartInstance) { acclimChartInstance.destroy(); acclimChartInstance = null; }
+        updateStreakBadge(logs);
         return;
       }
 
@@ -2464,6 +2473,7 @@
       const pCur = getCur();
       const banner = document.getElementById('demoBanner');
       if (banner) banner.style.display = pCur.demoLogs ? 'flex' : 'none';
+      updateStreakBadge(logs);
 
       const weeks = [];
       logs.forEach(l => {
@@ -2487,6 +2497,32 @@
       });
       document.getElementById('logsList').innerHTML = html;
       renderChart(logs);
+    }
+
+    function computeStreak(logs) {
+      if (!logs || logs.length === 0) return 0;
+      let streak = 1;
+      for (let i = logs.length - 1; i > 0; i--) {
+        if (logs[i].day - logs[i - 1].day === 1) streak++;
+        else break;
+      }
+      return streak;
+    }
+
+    function updateStreakBadge(logs) {
+      const badge = document.getElementById('streakBadge');
+      if (!badge) return;
+      const streak = computeStreak(logs);
+      if (streak === 0) { badge.style.display = 'none'; return; }
+      badge.style.display = 'inline-block';
+      if (streak >= 2) {
+        badge.textContent = `Série : ${streak} jours`;
+        badge.className = 'badge badge-ok';
+      } else {
+        const gap = logs.length > 1 && logs[logs.length - 1].day - logs[logs.length - 2].day > 1;
+        badge.textContent = gap ? 'Série à reprendre' : 'Série : 1 jour';
+        badge.className = 'badge ' + (gap ? 'badge-warn' : 'badge-accent');
+      }
     }
 
     let logDelTimer = null;
@@ -3019,6 +3055,23 @@
       document.getElementById('onboardBackdrop').classList.add('open');
       document.getElementById('onboardCard').classList.add('open');
       showOnboardStep(0);
+      const inp = document.getElementById('onboardNameInput');
+      if (inp && !inp.value) inp.value = getCur().athleteName || '';
+    }
+
+    function saveOnboardName() {
+      const inp = document.getElementById('onboardNameInput');
+      const name = inp ? inp.value.trim() : '';
+      if (name) {
+        getCur().athleteName = name;
+        const formName = document.getElementById('athleteName');
+        if (formName) formName.value = name;
+        saveDB();
+        saveAndCompute();
+        showToast(`Bienvenue, ${name} !`, 'ok');
+      }
+      endOnboarding(true);
+      openSheet('profileSheet');
     }
 
     function endOnboarding(finished) {
