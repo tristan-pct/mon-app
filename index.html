@@ -15,7 +15,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
   <script src="calc.js"></script>
-  <script src="vendor/lucide-0.462.0.min.js"></script>
   <script src="vendor/chart.umd-4.4.4.min.js"></script>
   <style>
     :root, [data-theme="dark"] {
@@ -912,10 +911,169 @@
     @media (prefers-reduced-motion: reduce) {
       * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
+
+    /* ==========================================================
+       FINITION UX/UI (v22) — tokens, etats, composants, PWA
+       ========================================================== */
+    :root, [data-theme="dark"] {
+      --r-sm: 10px; --r-md: 12px; --r-lg: 14px; --r-xl: 18px; --r-2xl: 20px;
+      --sh-1: 0 4px 12px rgba(2, 6, 18, 0.28);
+      --sh-3: 0 24px 60px rgba(2, 6, 18, 0.6);
+      --tab-0: #f9a8a8; --tab-1: #38bdf8; --tab-2: #34d399; --tab-3: #a5b4fc; --tab-4: #94a3b8;
+    }
+    [data-theme="sun"] {
+      --sh-1: 0 2px 8px rgba(15, 23, 42, 0.07);
+      --sh-3: 0 18px 44px rgba(15, 23, 42, 0.16);
+      --tab-0: #dc2626; --tab-1: #0284c7; --tab-2: #059669; --tab-3: #4f46e5; --tab-4: #64748b;
+    }
+    .tab-content { animation-duration: 0.18s; }
+    .nav-indicator { width: 20%; }
+    nav button { min-height: 48px; }
+
+    /* Cibles tactiles */
+    input, select { min-height: 44px; }
+    .stepper input { min-height: 0; }
+    .btn-outline { min-height: 36px; }
+
+    /* Repli natif des cartes */
+    .card-chev {
+      background: var(--input-bg); border: 1px solid var(--border); color: var(--muted);
+      width: 28px; height: 28px; border-radius: 8px; cursor: pointer; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center; padding: 0;
+    }
+    .card-chev svg { transition: transform 0.2s ease; }
+    .card.is-collapsed .card-chev svg { transform: rotate(-90deg); }
+    .card.is-collapsed > *:not(h2):not(.card-chev) { display: none !important; }
+
+    /* Anneau de progression autour de la pastille Aptitude */
+    .header-score-container {
+      border: 2px solid transparent;
+      background:
+        linear-gradient(var(--input-bg), var(--input-bg)) padding-box,
+        conic-gradient(var(--score-color, var(--ok)) calc(var(--score-pct, 0) * 1%), var(--border) 0) border-box;
+    }
+    #currentProfileName { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: middle; }
+
+    /* Menu debordement en-tete (<380px) */
+    .more-wrap { position: relative; display: none; }
+    .header-menu {
+      position: absolute; top: calc(100% + 8px); right: 0; min-width: 200px;
+      background: var(--surface-elevated); border: 1px solid var(--border-strong);
+      border-radius: var(--r-md); box-shadow: var(--sh-3); padding: 6px;
+      display: none; flex-direction: column; gap: 2px; z-index: 220;
+    }
+    .header-menu.open { display: flex; }
+    .header-menu button {
+      background: none; border: none; color: var(--text); font-family: inherit;
+      font-size: 0.8rem; font-weight: 600; text-align: left; padding: 11px 12px;
+      border-radius: 8px; cursor: pointer; min-height: 44px;
+    }
+    .header-menu button:active { background: var(--accent-soft); }
+    @media (max-width: 380px) {
+      .header-controls > .icon-btn:not(.more-wrap .icon-btn) { display: none; }
+      .more-wrap { display: block; }
+      .quick-field-btn span { display: none; }
+      .nav button span, nav button span { font-size: 0.58rem; }
+    }
+
+    /* Retour-haut */
+    #toTop {
+      position: fixed; right: 14px; bottom: calc(86px + env(safe-area-inset-bottom));
+      width: 42px; height: 42px; border-radius: 999px; background: var(--surface-elevated);
+      border: 1px solid var(--border-strong); color: var(--accent); font-size: 1.05rem;
+      cursor: pointer; z-index: 90; opacity: 0; pointer-events: none; transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease; box-shadow: var(--sh-1);
+    }
+    #toTop.show { opacity: 1; pointer-events: auto; transform: none; }
+
+    /* Bandeau hors-ligne */
+    #offlineBar {
+      display: none; position: sticky; top: 0; z-index: 99;
+      background: var(--warn-soft); color: var(--warn);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 0.72rem; font-weight: 700; text-align: center; padding: 6px 10px;
+    }
+    #offlineBar.show { display: block; }
+
+    /* Phase pills : perte aerobie par phase */
+    .phase-drop { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin: -3px 0 10px; }
+    .phase-drop span { text-align: center; font-size: 0.66rem; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    /* Presets : etat selectionne */
+    .preset-btn.active { border-color: var(--accent); background: var(--accent-soft); }
+
+    /* Zones interactives */
+    .zone-row { cursor: pointer; }
+    .zone-row:active { filter: brightness(1.12); }
+
+    /* Jauge : marqueur de cible 600 km-h */
+    .gauge-bar { position: relative; }
+    .gauge-tick { position: absolute; top: -1px; bottom: -1px; width: 2px; background: var(--border-strong); border-radius: 1px; z-index: 1; }
+
+    /* KPI explicables */
+    .kpi-box { cursor: pointer; transition: transform 0.12s ease; }
+    .kpi-box:active { transform: scale(0.97); }
+
+    /* Legende chips interactives */
+    .lg-chip {
+      cursor: pointer; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--input-bg); color: var(--muted); font-family: inherit;
+      font-size: 0.69rem; font-weight: 600;
+    }
+    .lg-chip.off { opacity: 0.4; text-decoration: line-through; }
+
+    /* Toast : variantes */
+    .toast.toast-ok { border-color: rgba(16, 185, 129, 0.55); color: var(--ok); }
+    .toast.toast-warn { border-color: rgba(245, 158, 11, 0.55); color: var(--warn); }
+
+    /* Journal : semaines + suppression confirmee */
+    .week-head {
+      font-size: 0.66rem; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;
+      color: var(--muted); margin: 10px 0 6px; display: flex; justify-content: space-between;
+    }
+    .week-head:first-child { margin-top: 0; }
+    .log-del.arm { background: var(--danger); color: #ffffff; border-color: var(--danger); }
+
+    /* Demo badge */
+    .demo-banner {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--warn-soft); border: 1px dashed rgba(245, 158, 11, 0.5);
+      color: var(--warn); border-radius: 10px; padding: 7px 11px;
+      font-size: 0.72rem; font-weight: 700; margin-bottom: 10px;
+    }
+
+    /* Mode terrain : inversion plein soleil + chiffres display */
+    .field-overlay.invert { filter: invert(0.93) hue-rotate(180deg); }
+    .field-overlay.invert svg, .field-overlay.invert canvas { filter: invert(0.93) hue-rotate(180deg); }
+    .field-zone-big .num { font-family: var(--font-display); }
+
+    /* Onboarding premier lancement */
+    .onboard-backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 6, 18, 0.72); backdrop-filter: blur(6px); z-index: 1100; }
+    .onboard-backdrop.open { display: block; }
+    .onboard-card {
+      position: fixed; left: 16px; right: 16px; bottom: calc(24px + env(safe-area-inset-bottom));
+      max-width: 480px; margin: 0 auto; background: var(--surface);
+      border: 1px solid var(--border-strong); border-radius: var(--r-2xl);
+      padding: 20px; z-index: 1101; box-shadow: var(--sh-3);
+    }
+    .onboard-step { display: none; }
+    .onboard-step.active { display: block; }
+    .onboard-dots { display: flex; gap: 6px; justify-content: center; margin-top: 14px; }
+    .onboard-dots i { width: 7px; height: 7px; border-radius: 999px; background: var(--border); }
+    .onboard-dots i.on { background: var(--accent); }
+
+    /* Squelette de chargement */
+    body.booting .card::after, body.booting .aptitude-banner::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.05) 50%, transparent 70%);
+      animation: shimmer 0.8s infinite;
+    }
+    @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
   </style>
 </head>
 <body>
   <div id="toast" class="toast"></div>
+  <div id="offlineBar">Mode hors-ligne — les fonctions restent disponibles</div>
 
   <header>
     <div class="header-inner">
@@ -988,9 +1146,19 @@
           <i data-lucide="share" style="width:17px;height:17px;"></i>
         </button>
 
-        <div class="header-score-container" onclick="switchTabByIndex(3)">
+        <div class="header-score-container" id="headerScoreChip" onclick="switchTabByIndex(3)" title="Voir la Synthèse" role="button" tabindex="0">
           <span class="header-score-val" id="headerScoreVal">--%</span>
           <span class="header-score-label">Aptitude</span>
+        </div>
+
+        <div class="more-wrap">
+          <button class="icon-btn" id="moreBtn" aria-label="Plus d'actions" aria-expanded="false">⋯</button>
+          <div class="header-menu" id="headerMenu">
+            <button onclick="toggleTheme(); document.getElementById('headerMenu').classList.remove('open');">Thème Soleil / Nuit</button>
+            <button onclick="document.getElementById('headerMenu').classList.remove('open'); openSheet('exportSheet');">Partager & Exporter</button>
+            <button onclick="document.getElementById('headerMenu').classList.remove('open'); openFieldMode();">Vue Séance</button>
+            <button onclick="document.getElementById('headerMenu').classList.remove('open'); switchTabByIndex(4);">Réglages</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1162,10 +1330,10 @@
               </span>
             </h2>
             <div class="preset-row">
-              <button class="preset-btn" onclick="applyPreset(1150, 1150)">Prémanon<span>1150 m</span></button>
-              <button class="preset-btn" onclick="applyPreset(1850, 1850)">Font-Romeu<span>1850 m</span></button>
-              <button class="preset-btn" onclick="applyPreset(2100, 2100)">Tignes<span>2100 m</span></button>
-              <button class="preset-btn" onclick="applyPreset(2320, 1000)">LHTL Sierra<span>2320/1000</span></button>
+              <button class="preset-btn" data-sleep="1150" data-train="1150" onclick="applyPreset(1150, 1150)">Prémanon<span>1150 m</span></button>
+              <button class="preset-btn" data-sleep="1850" data-train="1850" onclick="applyPreset(1850, 1850)">Font-Romeu<span>1850 m</span></button>
+              <button class="preset-btn" data-sleep="2100" data-train="2100" onclick="applyPreset(2100, 2100)">Tignes<span>2100 m</span></button>
+              <button class="preset-btn" data-sleep="2320" data-train="1000" onclick="applyPreset(2320, 1000)">LHTL Sierra<span>2320/1000</span></button>
             </div>
 
             <div class="chart-box" style="padding:8px;">
@@ -1229,6 +1397,7 @@
             <button class="phase-btn" id="phase-2" onclick="setPhase(2)">J6–J12 (Trans.)</button>
             <button class="phase-btn" id="phase-3" onclick="setPhase(3)">J13+ (Acclim.)</button>
           </div>
+          <div id="phaseDropRow" class="phase-drop" aria-hidden="true"><span></span><span></span><span></span></div>
           <div id="altDropInfo" class="num" style="font-size:0.75rem; color:var(--muted); margin-bottom:10px; text-align:center;"></div>
           <div id="zonesList"></div>
         </div>
@@ -1249,25 +1418,25 @@
             <div class="field">
               <label>Jour Stage</label>
               <div class="stepper">
-                <button type="button" onclick="stepInput('logDay', -1, 1, 60)">-</button>
+                <button type="button" data-step="logDay|-1|1|60">-</button>
                 <input type="number" id="logDay" value="1" min="1" max="60">
-                <button type="button" onclick="stepInput('logDay', 1, 1, 60)">+</button>
+                <button type="button" data-step="logDay|1|1|60">+</button>
               </div>
             </div>
             <div class="field">
               <label>SpO2 Matin (%)</label>
               <div class="stepper">
-                <button type="button" onclick="stepInput('logSpo2', -1, 75, 100)">-</button>
+                <button type="button" data-step="logSpo2|-1|75|100">-</button>
                 <input type="number" id="logSpo2" value="94" min="75" max="100">
-                <button type="button" onclick="stepInput('logSpo2', 1, 75, 100)">+</button>
+                <button type="button" data-step="logSpo2|1|75|100">+</button>
               </div>
             </div>
             <div class="field">
               <label>FC Repos (bpm)</label>
               <div class="stepper">
-                <button type="button" onclick="stepInput('logRhr', -1, 30, 130)">-</button>
+                <button type="button" data-step="logRhr|-1|30|130">-</button>
                 <input type="number" id="logRhr" value="53" min="30" max="130">
-                <button type="button" onclick="stepInput('logRhr', 1, 30, 130)">+</button>
+                <button type="button" data-step="logRhr|1|30|130">+</button>
               </div>
             </div>
           </div>
@@ -1366,16 +1535,17 @@
           </div>
 
           <div id="filledLogsState" style="display:none;">
-            <div class="chart-box">
+            <div id="demoBanner" class="demo-banner" style="display:none;">⚠ Données de démonstration — chargez vos vraies mesures dans le journal pour un suivi réel.</div>            <div class="chart-box">
               <div class="chart-canvas-wrap">
                 <canvas id="acclimCanvas"></canvas>
               </div>
               <div class="chart-legend">
-                <span style="color:var(--accent);">● SpO2 (%)</span>
-                <span style="color:var(--text);">● FC Repos (bpm)</span>
-                <span style="color:var(--muted);">▮ Charge sRPE</span>
+                <button type="button" class="lg-chip" id="lg-spo2" aria-pressed="true">● SpO2 (%)</button>
+                <button type="button" class="lg-chip" id="lg-rhr" aria-pressed="true">● FC Repos (bpm)</button>
+                <button type="button" class="lg-chip" id="lg-srpe" aria-pressed="true">▮ Charge sRPE (UA)</button>
               </div>
               <div class="chart-tooltip" id="chartTooltip">Touchez ou glissez sur la courbe pour inspecter chaque journée.</div>
+              <div id="chartSummary" style="font-size:0.72rem; color:var(--muted); text-align:center; margin-top:6px; line-height:1.4;"></div>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
               <strong style="font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;">Journal quotidien</strong>
@@ -1422,7 +1592,7 @@
               <span class="badge badge-accent num" id="kmhBadge">0 km·h</span>
             </h2>
             <div class="gauge-bar">
-              <div id="kmhGauge" class="gauge-fill" style="width:0%; background:var(--accent);"></div>
+              <div id="kmhGauge" class="gauge-fill" style="width:0%; background:var(--accent);"></div><span class="gauge-tick" style="left:60%;" title="Cible 600 km·h"></span><span class="gauge-tick" style="left:100%;" title="Cible 1000 km·h"></span>
             </div>
             <p id="kmhSummary" style="font-size:0.76rem; color:var(--text-secondary); margin:6px 0 0; line-height:1.45;"></p>
             <div id="dashEmptyAction" style="margin-top:11px; display:none;">
@@ -1430,7 +1600,7 @@
             </div>
           </div>
 
-          <div class="card">
+          <div class="card" id="cardSurcomp">
             <h2>
               <span class="h2-title">
                 <span class="h2-icon"><i data-lucide="trophy" style="width:14px;height:14px;"></i></span>
@@ -1512,9 +1682,53 @@
     </div>
   </div>
 
+  <!-- PAGE 5 : RÉGLAGES -->
+  <div id="tab-reglages" class="tab-content">
+    <div class="desktop-grid">
+      <div class="card">
+        <h2>
+          <span class="h2-title">
+            <span class="h2-icon"><i data-lucide="sliders-horizontal" style="width:14px;height:14px;"></i></span>
+            Réglages & Données
+          </span>
+        </h2>
+        <div style="display:flex; flex-direction:column; gap:9px;">
+          <button class="btn btn-secondary" onclick="openSheet('profileSheet')">Dossiers Athlètes — profils, création, suppression</button>
+          <button class="btn btn-secondary" onclick="openSheet('exportSheet')">Partage & Exports — lien coach, CSV, PDF, JSON</button>
+          <button class="btn btn-secondary" onclick="openFieldMode()">Vue Séance plein écran (zones affichables au bord du bassin)</button>
+          <button class="btn btn-secondary" onclick="toggleTheme()">Thème Soleil / Nuit</button>
+          <button class="btn btn-secondary" onclick="startOnboarding()">Revoir l'écran d'accueil (3 étapes)</button>
+        </div>
+        <div style="font-size:0.74rem; color:var(--muted); margin-top:12px; line-height:1.45;">
+          Toutes vos données restent sur cet appareil (stockage local du navigateur). Aucun compte, aucun serveur.
+          Pensez à télécharger une sauvegarde .JSON depuis « Partage & Exports » avant de changer de téléphone ou de vider le navigateur.
+        </div>
+      </div>
+      <div class="card">
+        <h2>
+          <span class="h2-title">
+            <span class="h2-icon"><i data-lucide="check-circle-2" style="width:14px;height:14px;"></i></span>
+            À propos & Limites
+          </span>
+        </h2>
+        <div style="font-size:0.78rem; color:var(--text-secondary); line-height:1.5;">
+          <p style="margin:0 0 10px;"><strong style="color:var(--text);">Ce que calcule l'app.</strong>
+          Les zones en altitude, la perte aérobie par phase, la dose hypoxique (km·h), l'indice d'aptitude biologique
+          et le suivi Lake Louise sont des <strong>estimations</strong> issues de modèles publiés, recalculées sur votre appareil.</p>
+          <p style="margin:0 0 10px;"><strong style="color:var(--text);">Ce que l'app n'est pas.</strong>
+          Ce n'est pas un dispositif médical et ce n'est pas une prescription. Les repères de supplémentation en fer
+          (dosages usuels cités) sont à discuter avec votre médecin, idéalement avec un bilan sanguin récent.</p>
+          <p style="margin:0;"><strong style="color:var(--text);">Références.</strong>
+          Score Lake Louise 2018 (consensus : total des 4 symptômes 0–12, sommeil suivi à part),
+          Roels et al. pour la perte de performance en hypoxie aiguë, modèle de dose hypoxique km·h (alt × heures/n).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- TIROIR COULISSANT : GESTION PROFILS ATHLÈTES -->
   <div id="profileSheetBackdrop" class="sheet-backdrop" onclick="closeSheets()"></div>
-  <div id="profileSheet" class="bottom-sheet">
+  <div id="profileSheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-label="Dossiers Athlètes">
     <div class="sheet-handle"></div>
     <h2 style="margin:0 0 12px; font-size:0.88rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--accent);">Dossiers Athlètes</h2>
     <div id="profileListContainer" style="margin-bottom:14px;"></div>
@@ -1526,7 +1740,7 @@
   </div>
 
   <!-- TIROIR COULISSANT : PARTAGE & EXPORTS -->
-  <div id="exportSheet" class="bottom-sheet">
+  <div id="exportSheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-label="Partage et Exports">
     <div class="sheet-handle"></div>
     <h2 style="margin:0 0 12px; font-size:0.88rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--accent);">Partage Coach & Exports</h2>
     <div id="backupReminder" style="font-size:0.74rem; font-weight:600; padding:9px 11px; border-radius:10px; background:var(--input-bg); border:1px solid var(--border); line-height:1.4;"></div>
@@ -1542,6 +1756,63 @@
     </div>
   </div>
 
+  <!-- TIROIR : FICHE INFO GÉNÉRIQUE (KPI, zones) -->
+  <div id="infoSheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-label="Explication">
+    <div class="sheet-handle"></div>
+    <h2 id="infoSheetTitle" style="margin:0 0 10px; font-size:0.88rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--accent);">Info</h2>
+    <div id="infoSheetBody" style="font-size:0.8rem; line-height:1.55; color:var(--text-secondary);"></div>
+    <button class="btn btn-secondary" style="margin-top:14px;" onclick="closeSheets()">Fermer</button>
+  </div>
+
+  <!-- ONBOARDING PREMIER LANCEMENT -->
+  <div id="onboardBackdrop" class="onboard-backdrop"></div>
+  <div id="onboardCard" class="onboard-card">
+    <div class="onboard-step active">
+      <div style="font-size:1.02rem; font-weight:800; color:var(--text); margin-bottom:8px;">Bienvenue sur Passeport Altitude</div>
+      <p style="margin:0 0 14px; font-size:0.8rem; color:var(--text-secondary); line-height:1.5;">
+        Votre carnet de bord pour un stage en altitude ou en hypoxie : biologie, dose hypoxique, zones ajustées et suivi quotidien.
+        Tout reste sur votre appareil.
+      </p>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary" style="width:auto; padding:10px 14px; font-size:0.78rem;" onclick="endOnboarding(false)">Passer</button>
+        <button class="btn" onclick="showOnboardStep(1)">Suivant</button>
+      </div>
+    </div>
+    <div class="onboard-step">
+      <div style="font-size:1.02rem; font-weight:800; color:var(--text); margin-bottom:8px;">1. Créez votre profil</div>
+      <p style="margin:0 0 14px; font-size:0.8rem; color:var(--text-secondary); line-height:1.5;">
+        Renseignez votre bilan sanguin (ferritine, hémoglobine) et vos repères de plaine : l'app en déduit votre aptitude au départ.
+      </p>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary" style="width:auto; padding:10px 14px; font-size:0.78rem;" onclick="endOnboarding(false)">Passer</button>
+        <button class="btn" onclick="endOnboarding(true); openSheet('profileSheet');">Ouvrir mon profil</button>
+      </div>
+    </div>
+    <div class="onboard-step">
+      <div style="font-size:1.02rem; font-weight:800; color:var(--text); margin-bottom:8px;">2. Choisissez votre site</div>
+      <p style="margin:0 0 10px; font-size:0.8rem; color:var(--text-secondary); line-height:1.5;">
+        Onglet <strong>Hypoxie</strong> : un preset (Prémanon, Font-Romeu, Tignes, LHTL Sierra…) calibre les altitudes sommeil / séance
+        et affiche les zones ajustées.
+      </p>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary" style="width:auto; padding:10px 14px; font-size:0.78rem;" onclick="endOnboarding(false)">Passer</button>
+        <button class="btn" onclick="endOnboarding(true); switchTabByIndex(1);">Voir les sites</button>
+      </div>
+    </div>
+    <div class="onboard-step">
+      <div style="font-size:1.02rem; font-weight:800; color:var(--text); margin-bottom:8px;">3. Relevé matinal</div>
+      <p style="margin:0 0 14px; font-size:0.8rem; color:var(--text-secondary); line-height:1.5;">
+        Chaque matin, notez SpO2, FC repos, LnRMSSD, poids et score Lake Louise dans le <strong>Journal</strong>.
+        La Synthèse suit votre acclimatation jour après jour.
+      </p>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary" style="width:auto; padding:10px 14px; font-size:0.78rem;" onclick="endOnboarding(false)">Passer</button>
+        <button class="btn" onclick="endOnboarding(true); switchTabByIndex(2);">Commencer le suivi</button>
+      </div>
+    </div>
+    <div class="onboard-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+  </div>
+
   <!-- VUE TERRAIN GRAND FORMAT -->
   <div id="fieldModeOverlay" class="field-overlay">
     <div class="field-overlay-inner">
@@ -1550,11 +1821,16 @@
           <h2 style="margin:0; font-size:1.12rem; color:var(--text);" id="fieldModeTitle">Zones Séance</h2>
           <div style="font-size:0.78rem; color:var(--accent); font-weight:600; margin-top:2px;" id="fieldModeSub"></div>
         </div>
-        <button class="btn" style="width:auto; padding:8px 15px;" onclick="closeFieldMode()">Fermer</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-secondary" style="width:auto; padding:8px 15px;" onclick="toggleFieldInvert()" aria-label="Inverser les couleurs pour une lisibilité plein soleil">Inverser</button>
+          <button class="btn" style="width:auto; padding:8px 15px;" onclick="closeFieldMode()">Fermer</button>
+        </div>
       </div>
       <div id="fieldZonesContainer"></div>
     </div>
   </div>
+
+  <button id="toTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Revenir en haut de page">↑</button>
 
   <nav class="no-print">
     <div class="nav-inner">
@@ -1575,12 +1851,17 @@
         <i data-lucide="heart-pulse"></i>
         <span>Synthèse</span>
       </button>
+      <button data-tab="4" onclick="switchTabByIndex(4)">
+        <i data-lucide="sliders-horizontal"></i>
+        <span>Réglages</span>
+      </button>
     </div>
   </nav>
 
   <script>
     const STORE_KEY = 'alt_passport_db_v10';
-    const TAB_IDS = ['tab-profil', 'tab-zones', 'tab-suivi', 'tab-dash'];
+    const TAB_IDS = ['tab-profil', 'tab-zones', 'tab-suivi', 'tab-dash', 'tab-reglages'];
+    const TAB_ACCENTS = ['var(--tab-0)', 'var(--tab-1)', 'var(--tab-2)', 'var(--tab-3)', 'var(--tab-4)'];
     const FIELDS = [
       'athleteName', 'sex', 'sport', 'refPerf', 'weight', 'rhrBase', 'hrvBase',
       'ferritin', 'hb', 'cst', 'crp', 'retic', 'stfr',
@@ -1695,17 +1976,61 @@
     let deleteConfirmTimer = null;
     let deleteArmed = false;
     let acclimChartInstance = null;
+    let chartVis = [true, true, true];
 
-    function refreshIcons() {
-      if (window.lucide) lucide.createIcons();
+    const ICONS = {
+      'user': '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+      'user-check': '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>',
+      'zap': '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+      'sun': '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+      'moon': '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+      'share': '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>',
+      'droplet': '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+      'check-circle-2': '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+      'mountain': '<path d="m8 3 4 8 5-5 5 15H2L8 3z"/>',
+      'gauge': '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+      'sliders-horizontal': '<line x1="21" y1="4" x2="14" y2="4"/><line x1="10" y1="4" x2="3" y2="4"/><line x1="21" y1="12" x2="12" y2="12"/><line x1="8" y1="12" x2="3" y2="12"/><line x1="21" y1="20" x2="16" y2="20"/><line x1="12" y1="20" x2="3" y2="20"/><line x1="14" y1="2" x2="14" y2="6"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="16" y1="18" x2="16" y2="22"/>',
+      'pen-line': '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+      'bar-chart-3': '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+      'heart-pulse': '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>',
+      'trophy': '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+      'activity': '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>'
+    };
+
+    function renderIcons() {
+      document.querySelectorAll('i[data-lucide]').forEach(el => {
+        const name = el.getAttribute('data-lucide');
+        const path = ICONS[name];
+        if (!path) return;
+        const size = el.style.width || '19px';
+        const sizeH = el.style.height || size;
+        const extra = el.style.color ? 'color:' + el.style.color + ';' : '';
+        const span = document.createElement('span');
+        span.setAttribute('aria-hidden', 'true');
+        span.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:' + size + ';height:' + sizeH + ';' + extra;
+        span.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:100%;height:100%;display:block;">' + path + '</svg>';
+        el.replaceWith(span);
+      });
     }
 
-    function showToast(msg) {
+    function refreshIcons() { renderIcons(); }
+
+    let toastQueue = [];
+    function showToast(msg, type = 'info') {
       const el = document.getElementById('toast');
+      if (el.classList.contains('show')) { toastQueue.push([msg, type]); return; }
       el.textContent = msg;
+      el.classList.toggle('toast-ok', type === 'ok');
+      el.classList.toggle('toast-warn', type === 'warn');
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+        if (toastQueue.length) {
+          const [m, t] = toastQueue.shift();
+          setTimeout(() => showToast(m, t), 260);
+        }
+      }, 2400);
     }
 
     function defaultProfile(name = 'Athlète 1') {
@@ -1775,8 +2100,7 @@
       document.documentElement.setAttribute('data-theme', t);
       document.getElementById('metaThemeColor').setAttribute('content', t === 'sun' ? '#eef2f7' : '#04070f');
       const btn = document.getElementById('themeBtn');
-      btn.innerHTML = `<i data-lucide="${t === 'sun' ? 'moon' : 'sun'}" style="width:17px;height:17px;"></i>`;
-      refreshIcons();
+      btn.innerHTML = `<span aria-hidden="true" style="display:inline-flex;width:17px;height:17px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:100%;height:100%;">${t === 'sun' ? ICONS.moon : ICONS.sun}</svg></span>`;
     }
 
     function switchTabByIndex(idx) {
@@ -1787,8 +2111,11 @@
       });
       document.querySelectorAll('nav button').forEach((b, i) => {
         b.classList.toggle('active', i === idx);
+        b.style.color = i === idx ? TAB_ACCENTS[idx] : '';
       });
-      document.getElementById('navIndicator').style.transform = `translateX(${idx * 100}%)`;
+      const indicator = document.getElementById('navIndicator');
+      indicator.style.transform = `translateX(${idx * 100}%)`;
+      indicator.style.background = TAB_ACCENTS[idx];
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (idx === 2) renderChart(getCur().logs || []);
     }
@@ -1814,18 +2141,27 @@
       }, { passive: true });
     }
 
+    let lastFocusedElement = null;
     function openSheet(id) {
       closeSheets();
       if (id === 'profileSheet') renderProfileSheetList();
       if (id === 'exportSheet') updateBackupReminder();
       document.getElementById('profileSheetBackdrop').classList.add('open');
-      document.getElementById(id).classList.add('open');
+      const sheet = document.getElementById(id);
+      sheet.classList.add('open');
+      lastFocusedElement = document.activeElement;
+      const firstField = sheet.querySelector('input, button, select');
+      if (firstField) setTimeout(() => firstField.focus(), 80);
     }
 
     function closeSheets() {
       document.getElementById('profileSheetBackdrop').classList.remove('open');
       document.querySelectorAll('.bottom-sheet').forEach(s => s.classList.remove('open'));
       resetDeleteBtn();
+      if (lastFocusedElement && document.contains(lastFocusedElement)) {
+        try { lastFocusedElement.focus(); } catch (e) {}
+      }
+      lastFocusedElement = null;
     }
 
     function renderProfileSheetList() {
@@ -1909,11 +2245,11 @@
 
     function updateLlsPreview() {
       const total = (parseInt(document.getElementById('llsHead').value, 10) || 0)
-                  + (parseInt(document.getElementById('llsSleep').value, 10) || 0)
                   + (parseInt(document.getElementById('llsFatigue').value, 10) || 0)
                   + (parseInt(document.getElementById('llsDizzy').value, 10) || 0);
+      const sleep = parseInt(document.getElementById('llsSleep').value, 10) || 0;
       const badge = document.getElementById('llsLiveBadge');
-      badge.textContent = `${total} / 12`;
+      badge.textContent = `4 symptômes ${total}/12 • Sommeil ${sleep}/3`;
       badge.className = 'badge ' + (total >= 3 ? 'badge-danger' : (total > 0 ? 'badge-warn' : 'badge-ok'));
     }
 
@@ -1962,6 +2298,12 @@
       document.getElementById('trainAlt').value = trainA;
       saveAndCompute();
       showToast(`Site calibré : ${sleepA} m`);
+    }
+
+    function markPresets(sleepAlt, trainAlt) {
+      document.querySelectorAll('.preset-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.sleep) === sleepAlt && Number(b.dataset.train) === trainAlt);
+      });
     }
 
     function setPhase(phaseNum, recompute = true) {
@@ -2041,7 +2383,7 @@
       const sGas = calcPiO2(sleepAlt);
       const tGas = calcPiO2(trainAlt);
       document.getElementById('pio2Readout').textContent =
-        `Sommeil : PB ${sGas.pb} mmHg • PiO2 ${sGas.pio2} mmHg  |  Entraînement : PiO2 ${tGas.pio2} mmHg`;
+        `Sommeil : PB ${sGas.pb} mmHg • PiO2 ${sGas.pio2} mmHg  |  Entraînement : PiO2 ${tGas.pio2} mmHg  (estimation)`;
     }
 
     function addLog() {
@@ -2055,18 +2397,19 @@
       const logAlt = Math.min(3000, Math.max(0, parseFloat(document.getElementById('logAlt').value) || (p.sleepAlt || 1850)));
       const dur = parseInt(document.getElementById('logDur').value, 10) || 0;
       const rpe = parseInt(document.getElementById('logRpe').value, 10) || 0;
+      const llsSleep = parseInt(document.getElementById('llsSleep').value, 10) || 0;
       const lls = (parseInt(document.getElementById('llsHead').value, 10) || 0)
-                + (parseInt(document.getElementById('llsSleep').value, 10) || 0)
                 + (parseInt(document.getElementById('llsFatigue').value, 10) || 0)
                 + (parseInt(document.getElementById('llsDizzy').value, 10) || 0);
 
       p.logs = (p.logs || []).filter(l => l.day !== day);
-      p.logs.push({ day, spo2, rhr, hrv, wt, hypHours, alt: logAlt, dur, rpe, srpe: dur * rpe, lls });
+      p.logs.push({ day, spo2, rhr, hrv, wt, hypHours, alt: logAlt, dur, rpe, srpe: dur * rpe, lls, llsSleep });
+      p.demoLogs = false;
       p.logs.sort((a, b) => a.day - b.day);
       document.getElementById('logDay').value = day + 1;
       renderLogs();
       saveAndCompute();
-      showToast(`Journée J${day} enregistrée (${dur * rpe} UA)`);
+      showToast(`Journée J${day} enregistrée (${dur * rpe} UA)`, 'ok');
     }
 
     function loadSampleStage() {
@@ -2076,22 +2419,25 @@
       const baseWt = p.weight || 72;
       const baseAlt = p.sleepAlt || 1850;
       p.logs = [
-        { day: 1, spo2: 91, rhr: baseRhr + 7, hrv: +(baseHrv - 0.4).toFixed(1), wt: +(baseWt - 0.3).toFixed(1), hypHours: 24, alt: baseAlt, dur: 60, rpe: 3, srpe: 180, lls: 2 },
-        { day: 2, spo2: 92, rhr: baseRhr + 6, hrv: +(baseHrv - 0.3).toFixed(1), wt: +(baseWt - 0.5).toFixed(1), hypHours: 24, alt: baseAlt, dur: 75, rpe: 4, srpe: 300, lls: 1 },
-        { day: 3, spo2: 93, rhr: baseRhr + 4, hrv: +(baseHrv - 0.2).toFixed(1), wt: +(baseWt - 0.4).toFixed(1), hypHours: 24, alt: baseAlt, dur: 90, rpe: 4, srpe: 360, lls: 0 },
-        { day: 4, spo2: 94, rhr: baseRhr + 3, hrv: baseHrv, wt: +(baseWt - 0.2).toFixed(1), hypHours: 24, alt: baseAlt, dur: 45, rpe: 2, srpe: 90, lls: 0 },
-        { day: 5, spo2: 94, rhr: baseRhr + 2, hrv: +(baseHrv + 0.1).toFixed(1), wt: baseWt, hypHours: 24, alt: baseAlt, dur: 110, rpe: 5, srpe: 550, lls: 0 },
-        { day: 6, spo2: 95, rhr: baseRhr + 2, hrv: +(baseHrv + 0.1).toFixed(1), wt: baseWt, hypHours: 24, alt: baseAlt, dur: 120, rpe: 6, srpe: 720, lls: 0 },
-        { day: 7, spo2: 95, rhr: baseRhr + 1, hrv: +(baseHrv + 0.2).toFixed(1), wt: baseWt, hypHours: 24, alt: baseAlt, dur: 60, rpe: 3, srpe: 180, lls: 0 }
+        { day: 1, spo2: 91, rhr: baseRhr + 7, hrv: +(baseHrv - 0.4).toFixed(1), wt: +(baseWt - 0.3).toFixed(1), hypHours: 24, alt: baseAlt, dur: 60, rpe: 3, srpe: 180, lls: 2, llsSleep: 1 },
+        { day: 2, spo2: 92, rhr: baseRhr + 6, hrv: +(baseHrv - 0.3).toFixed(1), wt: +(baseWt - 0.5).toFixed(1), hypHours: 24, alt: baseAlt, dur: 75, rpe: 4, srpe: 300, lls: 1, llsSleep: 1 },
+        { day: 3, spo2: 93, rhr: baseRhr + 4, hrv: +(baseHrv - 0.2).toFixed(1), wt: +(baseWt - 0.4).toFixed(1), hypHours: 24, alt: baseAlt, dur: 90, rpe: 4, srpe: 360, lls: 0, llsSleep: 0 },
+        { day: 4, spo2: 94, rhr: baseRhr + 3, hrv: baseHrv, wt: +(baseWt - 0.2).toFixed(1), hypHours: 24, alt: baseAlt, dur: 45, rpe: 2, srpe: 90, lls: 0, llsSleep: 0 },
+        { day: 5, spo2: 94, rhr: baseRhr + 2, hrv: +(baseHrv + 0.1).toFixed(1), wt: baseWt, hypHours: 24, alt: baseAlt, dur: 110, rpe: 5, srpe: 550, lls: 0, llsSleep: 0 },
+        { day: 6, spo2: 95, rhr: baseRhr + 2, hrv: +(baseHrv + 0.1).toFixed(1), wt: baseWt, hypHours: 24, alt: baseAlt, dur: 120, rpe: 6, srpe: 720, lls: 0, llsSleep: 0 },
+        { day: 7, spo2: 95, rhr: baseRhr + 1, hrv: +(baseHrv + 0.2).toFixed(1), wt: baseWt, hypHours: 24, alt: baseAlt, dur: 60, rpe: 3, srpe: 180, lls: 0, llsSleep: 0 }
       ];
+      p.demoLogs = true;
       document.getElementById('logDay').value = 8;
       renderLogs();
       saveAndCompute();
-      showToast('Stage exemple (7 jours) chargé');
+      showToast('Stage exemple chargé — données de démonstration', 'warn');
     }
 
     function clearLogs() {
-      getCur().logs = [];
+      const p = getCur();
+      p.logs = [];
+      p.demoLogs = false;
       document.getElementById('logDay').value = 1;
       renderLogs();
       saveAndCompute();
@@ -2112,19 +2458,47 @@
 
       emptyEl.style.display = 'none';
       filledEl.style.display = 'block';
-      document.getElementById('logsList').innerHTML = logs.map(l => `
+      const pCur = getCur();
+      const banner = document.getElementById('demoBanner');
+      if (banner) banner.style.display = pCur.demoLogs ? 'flex' : 'none';
+
+      const weeks = [];
+      logs.forEach(l => {
+        const w = Math.floor((l.day - 1) / 7);
+        (weeks[w] = weeks[w] || []).push(l);
+      });
+      let html = '';
+      weeks.forEach((wk, wi) => {
+        if (!wk) return;
+        const tot = wk.reduce((s, l) => s + (l.srpe || 0), 0);
+        html += `<div class="week-head"><span>Semaine ${wi + 1} • J${wk[0].day}–J${wk[wk.length - 1].day}</span><span>${tot} UA</span></div>`;
+        html += wk.map(l => `
         <div class="log-item num">
-          <div><strong>J${l.day}</strong> • SpO2 <span style="color:var(--accent); font-weight:700;">${l.spo2}%</span> • FCR ${l.rhr} • VFC ${l.hrv} • Alt ${l.alt != null ? l.alt : '—'} m • MAM ${l.lls}/12</div>
+          <div><strong>J${l.day}</strong> • SpO2 <span style="color:var(--accent); font-weight:700;">${l.spo2}%</span> • FCR ${l.rhr} • LnRMSSD ${l.hrv} • Alt ${l.alt != null ? l.alt : '—'} m • LL ${l.lls}/12</div>
           <div style="display:flex; align-items:center; gap:10px;">
             <div style="color:var(--text); font-weight:700;">${l.srpe} UA</div>
-            <button class="log-del" onclick="deleteLog(${l.day})" aria-label="Supprimer la journée J${l.day}">✕</button>
+            <button class="log-del" data-day="${l.day}" onclick="deleteLog(${l.day})" aria-label="Supprimer la journée J${l.day} (toucher deux fois pour confirmer)">✕</button>
           </div>
         </div>
       `).join('');
+      });
+      document.getElementById('logsList').innerHTML = html;
       renderChart(logs);
     }
 
+    let logDelTimer = null;
     function deleteLog(day) {
+      const btn = document.querySelector(`.log-del[data-day="${day}"]`);
+      if (!btn || !btn.classList.contains('arm')) {
+        document.querySelectorAll('.log-del.arm').forEach(b => b.classList.remove('arm'));
+        if (btn) {
+          btn.classList.add('arm');
+          clearTimeout(logDelTimer);
+          logDelTimer = setTimeout(() => btn.classList.remove('arm'), 3000);
+          showToast('Touchez encore pour confirmer la suppression', 'warn');
+        }
+        return;
+      }
       const p = getCur();
       p.logs = (p.logs || []).filter(l => l.day !== day);
       saveDB();
@@ -2136,6 +2510,14 @@
     function renderChart(logs) {
       const canvas = document.getElementById('acclimCanvas');
       if (!canvas || typeof Chart === 'undefined' || logs.length === 0) return;
+
+      const firstL = logs[0], lastL = logs[logs.length - 1];
+      const dSpo2 = lastL.spo2 - firstL.spo2;
+      const dRhr = lastL.rhr - firstL.rhr;
+      const summaryEl = document.getElementById('chartSummary');
+      if (summaryEl) {
+        summaryEl.textContent = `Tendance depuis J${firstL.day} : SpO2 ${dSpo2 >= 0 ? '+' : ''}${dSpo2} pt(s), FC repos ${dRhr >= 0 ? '+' : ''}${dRhr} bpm, sur ${logs.length} jour(s) enregistrés.`;
+      }
 
       const isSun = document.documentElement.getAttribute('data-theme') === 'sun';
       const accentColor = isSun ? '#0284c7' : '#38bdf8';
@@ -2168,7 +2550,8 @@
               pointBackgroundColor: accentColor,
               pointBorderColor: isSun ? '#ffffff' : '#080d18',
               pointBorderWidth: 1.5,
-              yAxisID: 'y'
+              yAxisID: 'y',
+              hidden: !chartVis[0]
             },
             {
               label: 'FC Repos (bpm)',
@@ -2181,7 +2564,8 @@
               pointRadius: 3,
               pointHoverRadius: 5,
               pointBackgroundColor: textColor,
-              yAxisID: 'y1'
+              yAxisID: 'y1',
+              hidden: !chartVis[1]
             },
             {
               type: 'bar',
@@ -2190,7 +2574,8 @@
               backgroundColor: isSun ? 'rgba(2, 132, 199, 0.11)' : 'rgba(56, 189, 248, 0.13)',
               borderRadius: 4,
               barPercentage: 0.45,
-              yAxisID: 'y2'
+              yAxisID: 'y2',
+              hidden: !chartVis[2]
             }
           ]
         },
@@ -2249,6 +2634,10 @@
           }
         }
       });
+      document.querySelectorAll('.lg-chip').forEach(chip => {
+        const cIdx = { 'lg-spo2': 0, 'lg-rhr': 1, 'lg-srpe': 2 }[chip.id];
+        if (cIdx !== undefined) chip.classList.toggle('off', !chartVis[cIdx]);
+      });
     }
 
     let lastComputedZones = [];
@@ -2264,6 +2653,7 @@
 
       const displayName = p.athleteName || 'Sans nom';
       document.getElementById('currentProfileName').textContent = displayName;
+      document.getElementById('currentProfileName').title = displayName;
       document.getElementById('heroAthleteTitle').textContent = displayName;
 
       const sport = p.sport;
@@ -2274,11 +2664,12 @@
       const phase = p.phase || 1;
 
       document.getElementById('sportHeroArt').innerHTML = SPORT_SVGS[sport] || SPORT_SVGS.W;
-      document.getElementById('heroBaseConsts').textContent = `Poids ${weight} kg • FC Repos ${p.rhrBase} bpm • VFC ${p.hrvBase} (log)`;
+      document.getElementById('heroBaseConsts').textContent = `Poids ${weight} kg • FC Repos ${p.rhrBase} bpm • LnRMSSD ${p.hrvBase} (log)`;
 
       document.getElementById('refLabel').textContent = sport === 'W' ? 'PMA Plaine (W)' : 'VMA Plaine (km/h)';
       document.getElementById('sleepAltVal').textContent = `${sleepAlt} m`;
       document.getElementById('trainAltVal').textContent = `${trainAlt} m`;
+      markPresets(sleepAlt, trainAlt);
       renderMountainProfile(sleepAlt, trainAlt);
 
       const isLHTL = (sleepAlt - trainAlt) >= 400;
@@ -2312,7 +2703,16 @@
       }
 
       const factor = 1 - (dropPct / 100);
-      document.getElementById('altDropInfo').textContent = `Perte aérobie calibrée à ${trainAlt} m (Phase ${phase}) : -${dropPct.toFixed(1)} %`;
+      document.getElementById('altDropInfo').textContent = `Perte aérobie calibrée à ${trainAlt} m (Phase ${phase}) : -${dropPct.toFixed(1)} % · estimation`;
+      const dropRow = document.getElementById('phaseDropRow');
+      if (dropRow) {
+        [1, 2, 3].forEach(n => {
+          const rec = n === 1 ? 1.0 : (n === 2 ? 0.82 : 0.68);
+          const d = Math.max(0, (Math.max(0, trainAlt - 1000) / 1000) * baseRate * rec + (p.calActive && trainAlt > 1000 ? calDelta : 0));
+          const cell = dropRow.children[n - 1];
+          if (cell) cell.textContent = `Phase ${n} : -${d.toFixed(1)} %`;
+        });
+      }
 
       const zones = [
         { code: 'z1', color: '#64748b', name: 'Z1 • Récupération', desc: '< 55% PMA/VMA', min: 0.45, max: 0.55 },
@@ -2404,6 +2804,11 @@
 
       document.getElementById('headerScoreVal').textContent = `${bioScore}%`;
       document.getElementById('headerScoreVal').style.color = scoreColor(bioScore);
+      const scoreChip = document.getElementById('headerScoreChip');
+      if (scoreChip) {
+        scoreChip.style.setProperty('--score-pct', bioScore);
+        scoreChip.style.setProperty('--score-color', scoreColor(bioScore));
+      }
 
       if (bioScore >= 75) {
         document.getElementById('aptitudeLabel').textContent = 'Aptitude Excellente';
@@ -2475,7 +2880,9 @@
       document.getElementById('recommendationsList').innerHTML = recs.map(r => `<div class="rec-item"><h3>${r.title}</h3><p>${r.text}</p></div>`).join('');
     }
 
-    function openFieldMode() {
+    let fieldWakeLock = null;
+
+    async function openFieldMode() {
       const p = getCur();
       document.getElementById('fieldModeTitle').textContent = `Zones • ${p.athleteName || 'Athlète'}`;
       document.getElementById('fieldModeSub').textContent = `Entraînement ${p.trainAlt} m • Phase ${p.phase}`;
@@ -2492,10 +2899,19 @@
         </div>
       `).join('');
       document.getElementById('fieldModeOverlay').classList.add('open');
+      try {
+        fieldWakeLock = await navigator.wakeLock?.request('screen');
+      } catch (e) { fieldWakeLock = null; }
     }
 
     function closeFieldMode() {
       document.getElementById('fieldModeOverlay').classList.remove('open');
+      try { if (fieldWakeLock) fieldWakeLock.release(); } catch (e) {}
+      fieldWakeLock = null;
+    }
+
+    function toggleFieldInvert() {
+      document.getElementById('fieldModeOverlay').classList.toggle('invert');
     }
 
     function copyShareUrl() {
@@ -2516,9 +2932,9 @@
       const p = getCur();
       const logs = p.logs || [];
       if (logs.length === 0) { showToast('Aucune journée à exporter'); return; }
-      const header = 'Athlete;Jour;Altitude_Sommeil_m;SpO2_pct;FC_Repos_bpm;LnRMSSD_ms;Poids_kg;Heures_Hypoxie;Duree_min;RPE;sRPE_UA;Score_Lake_Louise\n';
+      const header = 'Athlete;Jour;Altitude_Sommeil_m;SpO2_pct;FC_Repos_bpm;LnRMSSD;Poids_kg;Heures_Hypoxie;Duree_min;RPE;sRPE_UA;Score_Lake_Louise;Sommeil_Lake_Louise_0_3\n';
       const rows = logs.map(l =>
-        `"${p.athleteName}";${l.day};${p.sleepAlt};${l.spo2};${l.rhr};${l.hrv};${l.wt};${l.hypHours};${l.dur};${l.rpe};${l.srpe};${l.lls}`
+        `"${p.athleteName}";${l.day};${p.sleepAlt};${l.spo2};${l.rhr};${l.hrv};${l.wt};${l.hypHours};${l.dur};${l.rpe};${l.srpe};${l.lls};${l.llsSleep != null ? l.llsSleep : ''}`
       ).join('\n');
       const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
@@ -2561,22 +2977,210 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = e => {
+        let imported = null;
         try {
-          const imported = JSON.parse(e.target.result);
-          if (imported && imported.profiles) {
-            db = imported;
-            db.lastBackup = new Date().toISOString();
-            saveDB();
-            populateFields();
-            closeSheets();
-            showToast('Sauvegarde restaurée');
-          }
-        } catch { showToast('Fichier JSON invalide'); }
+          imported = JSON.parse(e.target.result);
+        } catch {
+          showToast('Fichier illisible (JSON invalide)', 'warn');
+          return;
+        }
+        if (!imported || !imported.profiles || Object.keys(imported.profiles).length === 0) {
+          showToast('Structure inconnue (aucun profil trouvé)', 'warn');
+          return;
+        }
+        if (!confirm('Écraser les données actuelles par cette sauvegarde ?')) return;
+        db = imported;
+        if (!db.profiles[db.currentId]) db.currentId = Object.keys(db.profiles)[0];
+        db.lastBackup = new Date().toISOString();
+        saveDB();
+        populateFields();
+        closeSheets();
+        showToast('Sauvegarde restaurée', 'ok');
       };
       reader.readAsText(file);
     }
 
-    window.addEventListener('DOMContentLoaded', loadDB);
+    function openInfoSheet(title, html) {
+      document.getElementById('infoSheetTitle').textContent = title;
+      document.getElementById('infoSheetBody').innerHTML = html;
+      openSheet('infoSheet');
+    }
+
+    function showOnboardStep(n) {
+      document.querySelectorAll('.onboard-step').forEach((s, i) => s.classList.toggle('active', i === n));
+      document.querySelectorAll('.onboard-dots i').forEach((d, i) => d.classList.toggle('on', i <= n));
+    }
+
+    function startOnboarding() {
+      document.getElementById('onboardBackdrop').classList.add('open');
+      showOnboardStep(0);
+    }
+
+    function endOnboarding(finished) {
+      document.getElementById('onboardBackdrop').classList.remove('open');
+      if (finished) {
+        getCur().onboarded = true;
+        saveDB();
+      }
+    }
+
+    const KPI_INFO = {
+      kpiSpo2: ['SpO2 moyenne', "Saturation pulsée en oxygène mesurée au doigt (oxymètre), moyennée sur les jours enregistrés. Repère : ≥ 92 % en altitude est confortable ; < 90 % = vigilance et allègement. Mesure d'estimation, non un diagnostic."],
+      kpiRhr: ['FC Repos — dérive', 'Différence entre la FC de repos du dernier jour et votre FC de repos de plaine. Une dérive ≥ +8 bpm signale une fatigue autonome : passer en Z1 ou repos 24–48 h.'],
+      kpiHrv: ['LnRMSSD', 'Logarithme du RMSSD (variabilité de la fréquence cardiaque), valeur sans unité — ne pas comparer à un RMSSD en ms. Une baisse ≥ 0,5 vs votre baseline de plaine indique un stress autonomiche.'],
+      kpiWeight: ['Poids — variation', 'Variation en % par rapport à votre poids de base. Une perte > 1,5 % évoque une déshydratation (contraction plasmatique) ou un déficit énergétique : boire plus et augmenter les glucides.'],
+      kpiLls: ['Lake Louise (2018)', "Somme des 4 symptômes (céphalée, digestif, fatigue, vertige), de 0 à 12 — le sommeil est suivi à part (consensus 2018). ≥ 3 = mal aigu des montagnes : stopper l'intensité, hydrater, surveiller la SpO2. Avis médical si aggravation."],
+      kpiTrimp: ['Charge cumulée (sRPE)', "Somme des charges de séance : durée (min) × RPE, en unités arbitraires (UA). Méthode subjective validée de suivi de charge, à interpréter avec votre entraîneur."]
+    };
+
+    function initUx() {
+      const p = getCur();
+
+      document.querySelectorAll('.stepper button[data-step]').forEach(btn => {
+        const parts = btn.dataset.step.split('|');
+        const sid = parts[0], delta = parseFloat(parts[1]), mn = parseFloat(parts[2]), mx = parseFloat(parts[3]);
+        let iv = null;
+        const stepOnce = () => {
+          stepInput(sid, delta, mn, mx);
+          if (navigator.vibrate) { try { navigator.vibrate(10); } catch (e) {} }
+        };
+        const stop = () => { if (iv) { clearInterval(iv); iv = null; } };
+        btn.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          stepOnce();
+          stop();
+          iv = setInterval(stepOnce, 120);
+        });
+        ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stop));
+      });
+
+      const cards = Array.from(document.querySelectorAll('#swipeArea .card'));
+      const collapsed = Array.isArray(p.uiCollapsed) ? p.uiCollapsed : [];
+      cards.forEach((card, i) => {
+        const h2 = card.querySelector('h2');
+        if (!h2 || h2.querySelector('.card-chev')) return;
+        const chev = document.createElement('button');
+        chev.type = 'button';
+        chev.className = 'card-chev';
+        chev.setAttribute('aria-label', 'Replier ou déplier cette carte');
+        chev.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="m6 9 6 6 6-6"/></svg>';
+        chev.addEventListener('click', e => {
+          e.stopPropagation();
+          const cur = getCur();
+          if (!Array.isArray(cur.uiCollapsed)) cur.uiCollapsed = [];
+          cur.uiCollapsed[i] = card.classList.toggle('is-collapsed');
+          saveDB();
+        });
+        h2.appendChild(chev);
+        if (collapsed[i]) card.classList.add('is-collapsed');
+      });
+
+      document.querySelectorAll('.kpi-box').forEach(box => {
+        const val = box.querySelector('.kpi-val');
+        const info = val && KPI_INFO[val.id];
+        if (!info) return;
+        box.setAttribute('role', 'button');
+        box.setAttribute('tabindex', '0');
+        box.setAttribute('aria-label', 'Explication : ' + info[0]);
+        const open = () => openInfoSheet(info[0], info[1]);
+        box.addEventListener('click', open);
+        box.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+        });
+      });
+
+      const zonesList = document.getElementById('zonesList');
+      zonesList.addEventListener('click', e => {
+        const row = e.target.closest('.zone-row');
+        if (!row) return;
+        const z = lastComputedZones[Array.from(zonesList.children).indexOf(row)];
+        if (!z) return;
+        row.style.background = 'var(--accent-soft)';
+        setTimeout(() => { row.style.background = ''; }, 300);
+        openInfoSheet(z.name, `${z.desc}<br><br>Plage en altitude : <strong>${z.altStr}</strong>${z.paceStr ? ' — allure ' + z.paceStr : ''}<br><br>Répère d'entraînement indicatif, ajusté par le modèle de perte aérobie (estimation). Ce n'est pas une prescription : validez vos intensités avec votre entraîneur.`);
+      });
+
+      document.querySelectorAll('.lg-chip').forEach(chip => {
+        const cIdx = { 'lg-spo2': 0, 'lg-rhr': 1, 'lg-srpe': 2 }[chip.id];
+        if (cIdx === undefined) return;
+        chip.addEventListener('click', () => {
+          chartVis[cIdx] = !chartVis[cIdx];
+          chip.classList.toggle('off', !chartVis[cIdx]);
+          chip.setAttribute('aria-pressed', String(chartVis[cIdx]));
+          if (acclimChartInstance) {
+            acclimChartInstance.setDatasetVisibility(cIdx, chartVis[cIdx]);
+            acclimChartInstance.update();
+          }
+        });
+      });
+
+      document.querySelectorAll('.bottom-sheet').forEach(sheet => {
+        let startY = null;
+        sheet.addEventListener('touchstart', e => { startY = e.touches[0].clientY; }, { passive: true });
+        sheet.addEventListener('touchend', e => {
+          if (startY === null) return;
+          if (e.changedTouches[0].clientY - startY > 70 && sheet.scrollTop < 10) closeSheets();
+          startY = null;
+        }, { passive: true });
+      });
+
+      document.addEventListener('keydown', e => {
+        const openSheetEl = document.querySelector('.bottom-sheet.open');
+        if (e.key === 'Escape') {
+          if (openSheetEl) { closeSheets(); return; }
+          if (document.getElementById('fieldModeOverlay').classList.contains('open')) { closeFieldMode(); return; }
+          const menu = document.getElementById('headerMenu');
+          if (menu && menu.classList.contains('open')) { menu.classList.remove('open'); return; }
+          return;
+        }
+        if (e.key === 'Tab' && openSheetEl) {
+          const focusables = openSheetEl.querySelectorAll('button, input, select, a[href], [tabindex]:not([tabindex="-1"])');
+          if (!focusables.length) return;
+          const first = focusables[0], last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+          return;
+        }
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        const t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+        if (openSheetEl || document.getElementById('fieldModeOverlay').classList.contains('open')) return;
+        if (e.key === 'ArrowRight' && currentTabIndex < TAB_IDS.length - 1) switchTabByIndex(currentTabIndex + 1);
+        else if (e.key === 'ArrowLeft' && currentTabIndex > 0) switchTabByIndex(currentTabIndex - 1);
+      });
+
+      const offlineBar = document.getElementById('offlineBar');
+      const syncOnline = () => offlineBar.classList.toggle('show', !navigator.onLine);
+      window.addEventListener('online', syncOnline);
+      window.addEventListener('offline', syncOnline);
+      syncOnline();
+
+      window.addEventListener('scroll', () => {
+        document.getElementById('toTop').classList.toggle('show', window.scrollY > 400);
+      }, { passive: true });
+
+      const moreBtn = document.getElementById('moreBtn');
+      const headerMenu = document.getElementById('headerMenu');
+      if (moreBtn && headerMenu) {
+        moreBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          const opened = headerMenu.classList.toggle('open');
+          moreBtn.setAttribute('aria-expanded', String(opened));
+        });
+        document.addEventListener('click', e => {
+          if (!headerMenu.contains(e.target)) headerMenu.classList.remove('open');
+        });
+      }
+
+      if (!p.onboarded) setTimeout(startOnboarding, 600);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.body.classList.add('booting');
+      loadDB();
+      initUx();
+      requestAnimationFrame(() => setTimeout(() => document.body.classList.remove('booting'), 400));
+    });
     if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
   </script>
 </body>
