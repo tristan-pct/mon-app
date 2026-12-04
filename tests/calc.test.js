@@ -539,6 +539,95 @@ console.log('\n--- Ajustement manuel des zones (choix utilisateur, borné) ---')
   eq(Calc.personalZoneOffset(7.5, true), 7.5, 'décimale conservée (pas de coefficient caché)');
 })();
 
+
+console.log('\n--- Indice d\u2019Aptitude (version d\u2019origine) ---');
+(function testAptitudeIndexEmpty() {
+  const r = Calc.computeAptitudeIndex({}, []);
+  eq(r.score, 15, 'aucune donnée → socle 15');
+  eq(r.label, 'Risque Élevé / Carence', 'verdict d\u2019origine à score bas');
+  assert(/Bilan sanguin non renseigné/i.test(r.sub), 'précision quand le bilan est absent');
+  assert(r.factors.some(f => /non renseignée/.test(f.label)), 'axes non renseignés listés');
+})();
+
+(function testAptitudeIndexOriginal() {
+  const p = { sex: 'M', ferritin: 65, hb: 14.8, cst: 28, crp: 1.2, weight: 72, rhrBase: 48, lnRmssdBase: 4.4 };
+  const r = Calc.computeAptitudeIndex(p, []);
+  eq(r.score, 90, 'profil favorable (ferritine 65, Hb 14.8, CST 28) → 90 comme l\u2019original');
+  eq(r.label, 'Aptitude Excellente', 'verdict Aptitude Excellente');
+  eq(r.advice.title, 'Haute Altitude ou LHTL Poussé (1850\u20132400 m)', 'conseil haute altitude');
+})();
+
+(function testAptitudeIndexFatigue() {
+  const p = { sex: 'M', ferritin: 65, hb: 14.8, cst: 28, crp: 1.2, weight: 72, rhrBase: 48, lnRmssdBase: 4.4 };
+  const logs = [{ demo: false, spo2: 88, rhr: 58, lnRmssd: 3.8, weight: 70.5, llsSymptoms: 5, day: 3 }];
+  const r = Calc.computeAptitudeIndex(p, logs);
+  eq(r.score, 27, 'pénalités fatigue d\u2019origine : 90 − (14+14+10+15+10) = 27');
+  eq(r.advice.title, 'Altitude Déconseillée (< 1200 m)', 'conseil altitude déconseillée < 45');
+  assert(r.factors.some(f => /SpO₂ récente/.test(f.label)), 'facteur SpO₂ listé');
+})();
+
+(function testAptitudeIndexCrp() {
+  const p = { sex: 'M', ferritin: 65, cst: 28, hb: 14.8, crp: 8 };
+  const r = Calc.computeAptitudeIndex(p, []);
+  eq(r.score, 76, 'CRP 8 → ferritine corrigée 45,5 → +41 pts, pénalité −10');
+  assert(r.factors.some(f => /inflammation/.test(f.label)), 'facteur inflammation listé');
+})();
+
+(function testAptitudeIndexBands() {
+  const base = { sex: 'M', ferritin: 50, hb: 14, cst: 25, crp: 1 };
+  eq(Calc.computeAptitudeIndex(base, []).score, 90, 'aux seuils → contributions max');
+  const mod = Calc.computeAptitudeIndex({ sex: 'M', ferritin: 32, cst: 20, hb: 12.5, crp: 1 }, []);
+  assert(mod.score >= 50 && mod.score < 75, 'profil intermédiaire → band 50\u201374');
+  eq(mod.label, 'Aptitude Modérée', 'verdict Aptitude Modérée');
+  const adv65 = Calc.computeAptitudeIndex({ sex: 'M', ferritin: 30, cst: 25, hb: 13, crp: 1 }, []);
+  assert(adv65.score >= 45 && adv65.score < 65, 'bande 45\u201364 pour conseil hypoxie modérée');
+  eq(adv65.advice.title, 'Hypoxie Modérée Ciblée (1300\u20131600 m)', 'conseil moyenne altitude');
+  const adv82 = Calc.computeAptitudeIndex({ sex: 'M', ferritin: 38, cst: 30, hb: 13.5, crp: 1 }, []);
+  if (adv82.score >= 65 && adv82.score < 82) {
+    eq(adv82.advice.title, 'Altitude Classique Optimale (1600\u20131950 m)', 'conseil altitude classique');
+  }
+})();
+
+(function testAptitudeIndexDemoExcluded() {
+  const p = { sex: 'M', ferritin: 65, hb: 14.8, cst: 28, crp: 1.2 };
+  const demoLogs = [{ demo: true, spo2: 88, rhr: 58, lnRmssd: 3.8, weight: 70.5, llsSymptoms: 5 }];
+  eq(Calc.computeAptitudeIndex(p, demoLogs).score, 90, 'les relevés de démonstration ne pénalisent pas l\u2019indice');
+})();
+
+console.log('\n--- Modèle de perte aérobie (phase + J2, version d\u2019origine) ---');
+(function testDropOriginal() {
+  const r = Calc.altitudeDropPct({ trainAlt: 1850, phase: 1, sport: 'W', refPerf: 380, weight: 72 });
+  eq(r.modelDrop, (1850 - 1000) / 1000 * 7.2, 'modèle haut niveau : (1850−1000)/1000 × 7,2');
+  eq(r.calDelta, 0, 'sans test J2 → correction nulle');
+  eq(r.dropPct, r.modelDrop, 'dropPct = modelDrop');
+  assert(r.isHighAero, '380 W / 72 kg = 5,28 W/kg → haut niveau (7,2)');
+})();
+
+(function testDropPhaseAndCal() {
+  const r2 = Calc.altitudeDropPct({ trainAlt: 1850, phase: 2, sport: 'W', refPerf: 380, weight: 72 });
+  eq(r2.phaseRecovery, 0.82, 'phase 2 → facteur 0,82');
+  const r3 = Calc.altitudeDropPct({ trainAlt: 1850, phase: 3, sport: 'W', refPerf: 380, weight: 72 });
+  eq(r3.phaseRecovery, 0.68, 'phase 3 → facteur 0,68');
+  const cal = Calc.altitudeDropPct({ trainAlt: 1850, phase: 1, sport: 'W', refPerf: 380, weight: 72, calSpo2: 85, calHrDrift: 12 });
+  eq(cal.calDelta, (88 - 85) * 0.6 + (12 - 10) * 0.25, 'correction J2 : +0,6/pt sous 88 %, +0,25/bpm au-delà de 10');
+  const good = Calc.altitudeDropPct({ trainAlt: 1850, phase: 1, sport: 'W', refPerf: 380, weight: 72, calSpo2: 93, calHrDrift: 4 });
+  eq(good.calDelta, -1.2, 'bonne réponse J2 → −1,2 %');
+  const bad = Calc.altitudeDropPct({ trainAlt: 500, phase: 1, sport: 'W', refPerf: 380, weight: 72, calSpo2: 80 });
+  eq(bad.dropPct, 0, 'drop jamais négatif (clamp à 0)');
+  eq(Calc.altitudeDropPct({ trainAlt: 'abc' }), null, 'altitude invalide → null');
+  eq(Calc.altitudeDropPct(null), null, 'options absentes → null');
+})();
+
+console.log('\n--- Gain Hbmass estimé (version d\u2019origine) ---');
+(function testHbmassGain() {
+  eq(Calc.hbmassGainPct(0), 0, 'dose nulle → 0');
+  eq(Calc.hbmassGainPct(400), 2, '400 km·h → +2 %');
+  eq(Calc.hbmassGainPct(1000), 5, '1000 km·h → +5 %');
+  eq(Calc.hbmassGainPct(2000), 6.5, 'plafonné à +6,5 %');
+  eq(Calc.hbmassGainPct(-5), 0, 'entrée négative → 0');
+  eq(Calc.hbmassGainPct('abc'), 0, 'entrée invalide → 0');
+})();
+
 if (failures > 0) {
   console.error(`ÉCHEC : ${failures}/${count} tests en erreur`);
   process.exit(1);

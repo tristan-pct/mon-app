@@ -930,6 +930,182 @@
     return Math.min(20, Math.round(n * 10) / 10);
   }
 
+  // ------------------------------------------------------------------
+  // Indice d'Aptitude (version d'origine rétablie) : préparation
+  // hématologique + signaux récents du journal. Aide à la préparation ;
+  // ne remplace pas un avis médical.
+  // ------------------------------------------------------------------
+  function computeAptitudeIndex(profile, logs) {
+    const p = profile || {};
+    const realLogs = (logs || []).filter(l => l.demo !== true);
+    const sex = p.sex === 'F' ? 'F' : 'M';
+    const ferMin = sex === 'F' ? 40 : 50;
+    const targetHb = sex === 'F' ? 12 : 14;
+    const factors = [];
+    const num = v => (v === undefined || v === null || v === '' || !Number.isFinite(Number(v))) ? null : Number(v);
+
+    const ferritin = num(p.ferritin);
+    const cst = num(p.cst);
+    const hb = num(p.hb);
+    const crp = num(p.crp);
+    const crpHigh = crp !== null && crp > 5;
+    const effectiveFerritin = ferritin === null ? null : (crpHigh ? ferritin * 0.7 : ferritin);
+    let bioPresent = false;
+
+    let score = 15;
+    factors.push({ label: 'Base', pts: '+15', detail: 'socle de départ de l\u2019indice' });
+
+    if (effectiveFerritin !== null) {
+      bioPresent = true;
+      let pts;
+      if (effectiveFerritin >= ferMin) pts = 45;
+      else if (effectiveFerritin >= 30) pts = 25 + ((effectiveFerritin - 30) / (ferMin - 30)) * 20;
+      else pts = (effectiveFerritin / 30) * 25;
+      pts = Math.round(pts);
+      score += pts;
+      factors.push({ label: `Ferritine ${ferritin} ng/mL${crpHigh ? ' (corrigée CRP)' : ''}`, pts: `+${pts}`, detail: `seuil usuel de discussion : ${ferMin} ng/mL (sexe ${sex === 'F' ? 'F' : 'M'})` });
+    } else {
+      factors.push({ label: 'Ferritine non renseignée', pts: '+0', detail: 'renseigne le bilan sanguin pour cet axe (contribution maximale : +45)' });
+    }
+
+    if (cst !== null) {
+      bioPresent = true;
+      let pts;
+      if (cst >= 25 && cst <= 50) pts = 15;
+      else if (cst >= 20) pts = 8;
+      else pts = (cst / 20) * 5;
+      pts = Math.round(pts);
+      score += pts;
+      factors.push({ label: `CST ${cst} %`, pts: `+${pts}`, detail: 'plage usuelle 25–50 %' });
+    } else {
+      factors.push({ label: 'CST non renseigné', pts: '+0', detail: 'contribution maximale : +15' });
+    }
+
+    if (hb !== null) {
+      bioPresent = true;
+      let pts;
+      if (hb >= targetHb) pts = 15;
+      else if (hb >= targetHb - 2) pts = 8;
+      else pts = 3;
+      score += pts;
+      factors.push({ label: `Hb ${hb} g/dL`, pts: `+${pts}`, detail: `cible usuelle ${targetHb} g/dL (sexe ${sex === 'F' ? 'F' : 'M'})` });
+    } else {
+      factors.push({ label: 'Hémoglobine non renseignée', pts: '+0', detail: 'contribution maximale : +15' });
+    }
+
+    if (crpHigh) {
+      score -= 10;
+      factors.push({ label: `CRP ${crp} mg/L (inflammation)`, pts: '-10', detail: 'ferritine potentiellement surestimée — avis médical recommandé' });
+    }
+
+    const last = realLogs.length > 0 ? realLogs[realLogs.length - 1] : null;
+    let fatigue = 0;
+    if (last) {
+      const rhrBase = num(p.rhrBase);
+      const hrvBase = num(p.lnRmssdBase);
+      const weightBase = num(p.weight);
+      if (last.spo2 !== undefined && last.spo2 < 90) {
+        fatigue += 14;
+        factors.push({ label: `SpO₂ récente ${last.spo2} % (< 90)`, pts: '-14', detail: 'signal d\u2019acclimatation du dernier relevé' });
+      }
+      if (rhrBase !== null && (last.rhr - rhrBase) >= 8) {
+        fatigue += 14;
+        factors.push({ label: `FC repos +${last.rhr - rhrBase} bpm vs base`, pts: '-14', detail: 'dérive cardiaque du dernier relevé' });
+      }
+      const ln = num(last.lnRmssd);
+      if (hrvBase !== null && ln !== null && (hrvBase - ln) >= 0.5) {
+        fatigue += 10;
+        factors.push({ label: `LnRMSSD −${(hrvBase - ln).toFixed(2)} vs base`, pts: '-10', detail: 'baisse de variabilité cardiaque du dernier relevé' });
+      }
+      if ((last.llsSymptoms !== undefined ? last.llsSymptoms : last.lls) >= 4) {
+        fatigue += 15;
+        factors.push({ label: `Lake Louise élevé (${(last.llsSymptoms !== undefined ? last.llsSymptoms : last.lls)}/12)`, pts: '-15', detail: 'symptômes récents — allègement et discussion' });
+      }
+      if (weightBase !== null && last.weight !== undefined && weightBase > 0) {
+        const wDiff = ((last.weight - weightBase) / weightBase) * 100;
+        if (wDiff <= -1.5) {
+          fatigue += 10;
+          factors.push({ label: `Poids ${wDiff.toFixed(1)} % vs base`, pts: '-10', detail: 'perte de poids à contextualiser (hydratation, apports)' });
+        }
+      }
+    } else {
+      factors.push({ label: 'Aucun relevé journal', pts: '+0', detail: 'les signaux récents (SpO₂, FCR, RMSSD, poids, symptômes) ne peuvent pas être évalués' });
+    }
+
+    score = Math.max(0, Math.min(100, Math.round(score - fatigue)));
+
+    let color, label, sub;
+    if (score >= 75) {
+      color = 'var(--ok)';
+      label = 'Aptitude Excellente';
+      sub = 'Profil hématologique et autonome optimal.';
+    } else if (score >= 50) {
+      color = 'var(--warn)';
+      label = 'Aptitude Modérée';
+      sub = 'Vigilance requise sur les réserves ou la récupération.';
+    } else {
+      color = 'var(--danger)';
+      label = 'Risque Élevé / Carence';
+      sub = 'Correction biologique ou allègement requis.';
+      if (!bioPresent) sub = 'Bilan sanguin non renseigné : l\u2019indice reflète surtout les signaux du journal. Complète le bilan pour un indice exploitable.';
+    }
+
+    let advice;
+    if (score < 45) {
+      advice = { color: 'var(--danger)', title: 'Altitude Déconseillée (< 1200 m)', text: `Indice d'aptitude insuffisant (${score} %). Traiter les carences ou signaux identifiés, et discuter du calendrier avec un professionnel de santé avant toute exposition.` };
+    } else if (score < 65) {
+      advice = { color: 'var(--warn)', title: 'Hypoxie Modérée Ciblée (1300–1600 m)', text: 'Privilégier la moyenne altitude ou un protocole LHTL doux ; revoir l\u2019indice après correction des points identifiés.' };
+    } else if (score < 82) {
+      advice = { color: 'var(--accent)', title: 'Altitude Classique Optimale (1600–1950 m)', text: 'Profil adapté pour des sites comme Font-Romeu (1850 m), avec 4–5 jours en Z1–Z2 à l\u2019arrivée.' };
+    } else {
+      advice = { color: 'var(--ok)', title: 'Haute Altitude ou LHTL Poussé (1850–2400 m)', text: 'Réserves optimales permettant d\u2019atteindre 600–1000 km·h (Font-Romeu, Tignes, Sierra Nevada).' };
+    }
+
+    return { score, color, label, sub, factors, advice, bioPresent };
+  }
+
+  // ------------------------------------------------------------------
+  // Modèle de perte aérobie en altitude (version d'origine rétablie) :
+  // calibration par phase + correction issue du test terrain J2.
+  // Modèle empirique du produit, ajustable manuellement par l'utilisateur.
+  // ------------------------------------------------------------------
+  function altitudeDropPct(opts) {
+    const o = opts || {};
+    const num = v => (v === undefined || v === null || v === '' || !Number.isFinite(Number(v))) ? null : Number(v);
+    const trainAlt = num(o.trainAlt);
+    if (trainAlt === null || trainAlt < 0) return null;
+    const phase = [1, 2, 3].includes(o.phase) ? o.phase : 1;
+    const refPerf = num(o.refPerf) || 0;
+    const weight = num(o.weight) || 70;
+    const sport = o.sport === 'kmh' ? 'kmh' : 'W';
+    const wPerKg = sport === 'W' ? (refPerf / weight) : (refPerf / 3.4);
+    const isHighAero = wPerKg >= 5.2;
+    const baseRate = isHighAero ? 7.2 : 5.8;
+    const phaseRecovery = phase === 1 ? 1.0 : (phase === 2 ? 0.82 : 0.68);
+    const effectiveAlt = Math.max(0, trainAlt - 1000);
+    const modelDrop = (effectiveAlt / 1000) * baseRate * phaseRecovery;
+
+    const calSpo2 = num(o.calSpo2);
+    const calHrDrift = num(o.calHrDrift);
+    let calDelta = 0;
+    let calApplied = false;
+    if ((calSpo2 !== null || calHrDrift !== null) && trainAlt > 1000) {
+      calApplied = true;
+      if (calSpo2 !== null && calSpo2 < 88) calDelta += (88 - calSpo2) * 0.6;
+      if (calHrDrift !== null && calHrDrift > 10) calDelta += (calHrDrift - 10) * 0.25;
+      if (calSpo2 !== null && calHrDrift !== null && calSpo2 >= 92 && calHrDrift <= 5) calDelta -= 1.2;
+    }
+
+    const dropPct = Math.max(0, modelDrop + calDelta);
+    return { dropPct, modelDrop, calDelta, calApplied, wPerKg, isHighAero, baseRate, phaseRecovery, phase };
+  }
+
+  function hbmassGainPct(totalKmh) {
+    const k = Number(totalKmh);
+    if (!Number.isFinite(k) || k <= 0) return 0;
+    return Math.min(6.5, k * 0.005);
+  }
+
   const api = {
     PIO2_ASSUMPTIONS,
     calcPiO2,
@@ -957,7 +1133,10 @@
     ALTITUDE_PROTOCOLS,
     altitudeProtocol,
     terrainTestObservation,
-    personalZoneOffset
+    personalZoneOffset,
+    computeAptitudeIndex,
+    altitudeDropPct,
+    hbmassGainPct
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

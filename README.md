@@ -4,6 +4,12 @@ PWA (application web installable, hors-ligne) destinée aux athlètes d'enduranc
 
 **C'est un outil de suivi et de préparation, pas un dispositif médical : aucun diagnostic, aucune prescription.**
 
+## Indice d'Aptitude & calibration des zones (modèle d'origine)
+
+- **Indice d'Aptitude 0–100** : combine le bilan hématologique (ferritine pondérée par la CRP, CST, hémoglobine — repères usuels 50/40 ng/mL selon le sexe, CST 25–50 %, Hb 14/12 g/dL) et les signaux récents du journal (SpO₂ < 90 %, FC repos +8 bpm, LnRMSSD −0,5, Lake Louise ≥ 4, poids −1,5 % → pénalités). Affiché avec pastille d'en-tête, verdict (Excellente / Modérée / Risque Élevé), **conseil d'altitude** (< 45 : < 1200 m ; 45–64 : 1300–1600 m ; 65–81 : 1600–1950 m ; ≥ 82 : 1850–2400 m) et détail du calcul. Aide à la préparation, ne remplace pas un avis médical.
+- **Zones recalibrées par phase** : modèle de perte aérobie `(altitude − 1000 m)/1000 × taux de base (7,2 % /k·1000 si ≥ 5,2 W/kg, sinon 5,8) × facteur de phase (1,00 / 0,82 / 0,68)`, avec correction issue du test terrain J2 (SpO₂ < 88 % et dérive FC > 10 bpm majorent ; SpO₂ ≥ 92 % et dérive ≤ 5 minorent de 1,2 %). Les repères de plaine restent affichés (barrés) en référence, et l'ajustement manuel optionnel s'ajoute.
+- **Dose hypoxique** : jauge vers la cible usuelle 600–1000 km·h et gain estimé de masse d'hémoglobine `min(6,5 % ; 0,005 × km·h)` — estimation empirique de groupe, pas une prédiction individuelle.
+
 ## Score de suivi (transparent, non médical)
 
 Un **score de suivi 0–100** synthétise la tendance récente de l'athlète via 5 sous-scores à parts égales : acclimatation (SpO₂), récupération (FC repos + RMSSD vs références personnelles), symptômes (Lake Louise), stabilité du poids, régularité du suivi.
@@ -87,13 +93,13 @@ calc.js                        module de calculs purs (Calc) : PiO₂, Lake Loui
                                recommandations, badges, projection de stage
 manifest.json                  manifeste PWA (icônes, thème, mode standalone)
 sw.js                          service worker : précache des assets, réseau d'abord
-                               puis cache (cache v18)
+                               puis cache (cache v19)
 favicon.svg                    favicon navigateur (logo vectoriel)
 icon-180/192/512.png           icônes PWA (apple-touch, any, maskable)
 vendor/
   chart.umd-4.4.4.min.js         graphiques (bibliothèque embarquée, hors-ligne)
 tests/
-  calc.test.js                   222 tests du module Calc (PiO₂, Lake Louise,
+  calc.test.js                   258 tests du module Calc (PiO₂, Lake Louise,
                                  journal strict, dose, zones, disposition,
                                  migration, score de suivi, recommandations,
                                  badges, projection, bilan biologique,
