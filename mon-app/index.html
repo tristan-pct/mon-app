@@ -10,90 +10,242 @@
     :root {
       --bg: #0f172a;
       --card: #1e293b;
-      --card-light: #334155;
       --text: #f8fafc;
       --muted: #94a3b8;
       --primary: #38bdf8;
-      --accent: #0ea5e9;
       --ok: #22c55e;
       --warn: #f59e0b;
       --danger: #ef4444;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      margin: 0;
-      padding: 0 0 85px 0;
-      background: var(--bg);
-      color: var(--text);
-    }
-    header {
-      background: linear-gradient(135deg, #0f172a, #1e3a8a);
-      padding: 20px 16px;
-      border-bottom: 1px solid #334155;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 0 0 85px 0; background: var(--bg); color: var(--text); }
+    header { background: linear-gradient(135deg, #0f172a, #1e3a8a); padding: 20px 16px; border-bottom: 1px solid #334155; position: sticky; top: 0; z-index: 10; }
     header h1 { margin: 0; font-size: 1.25rem; display: flex; align-items: center; gap: 8px; }
     header p { margin: 4px 0 0; font-size: 0.8rem; color: #cbd5e1; }
     .container { padding: 16px; max-width: 600px; margin: 0 auto; }
-    .tab-content { display: none; animation: fadeIn 0.2s ease; }
+    .tab-content { display: none; }
     .tab-content.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-
-    .card {
-      background: var(--card);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 16px;
-      border: 1px solid #334155;
-    }
+    .card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 16px; border: 1px solid #334155; }
     .card h2 { margin: 0 0 12px; font-size: 1rem; color: var(--primary); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .field { margin-bottom: 12px; }
     label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
-    input, select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: var(--text);
-      font-size: 0.95rem;
-    }
-    input:focus, select:focus { outline: none; border-color: var(--primary); }
-
-    /* Jauges & Badges */
-    .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-    }
+    input, select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: var(--text); font-size: 0.95rem; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
     .badge-ok { background: rgba(34, 197, 94, 0.2); color: var(--ok); }
     .badge-warn { background: rgba(245, 158, 11, 0.2); color: var(--warn); }
     .badge-danger { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
-
-    .gauge-bar {
-      height: 10px;
-      background: #0f172a;
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 8px 0;
-    }
+    .gauge-bar { height: 10px; background: #0f172a; border-radius: 999px; overflow: hidden; margin: 8px 0; }
     .gauge-fill { height: 100%; transition: width 0.4s ease, background 0.4s ease; }
-
-    /* Slider Altitude */
-    input[type="range"] {
-      padding: 0;
-      accent-color: var(--primary);
-      cursor: pointer;
+    input[type="range"] { padding: 0; accent-color: var(--primary); cursor: pointer; }
+    .alt-display { text-align: center; font-size: 1.8rem; font-weight: 800; color: var(--primary); margin: 4px 0; }
+    .alt-sub { text-align: center; font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; }
+    .zone-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 8px; background: #0f172a; margin-bottom: 8px; border-left: 4px solid var(--primary); }
+    .zone-row.z1 { border-color: #94a3b8; }
+    .zone-row.z2 { border-color: #22c55e; }
+    .zone-row.z3 { border-color: #eab308; }
+    .zone-row.z4 { border-color: #f97316; }
+    .zone-row.z5 { border-color: #ef4444; }
+    .zone-name { font-weight: 700; font-size: 0.9rem; }
+    .zone-desc { font-size: 0.75rem; color: var(--muted); }
+    .zone-vals { text-align: right; }
+    .zone-alt { font-weight: 800; color: var(--primary); font-size: 0.95rem; }
+    .zone-plain { font-size: 0.72rem; color: var(--muted); text-decoration: line-through; }
+    .rec-item { background: #0f172a; padding: 12px; border-radius: 10px; margin-bottom: 10px; border-left: 3px solid var(--primary); }
+    .rec-item h3 { margin: 0 0 4px; font-size: 0.9rem; }
+    .rec-item p { margin: 0; font-size: 0.82rem; color: #cbd5e1; line-height: 1.4; }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: #1e293b; border-top: 1px solid #334155; display: flex; justify-content: space-around; padding: 8px 0; z-index: 20; }
+    nav button { background: none; border: none; color: var(--muted); font-size: 0.75rem; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; padding: 4px 12px; }
+    nav button.active { color: var(--primary); font-weight: 700; }
+    nav span.icon { font-size: 1.25rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🏔️ Passeport Altitude</h1>
+    <p id="header-athlete">Profil athlète & Calibration hypoxique</p>
+  </header>
+  <div class="container">
+    <div id="tab-profil" class="tab-content active">
+      <div class="card">
+        <h2>Identité & Discipline</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label>Nom / Prénom</label>
+            <input type="text" id="athleteName" placeholder="Ex: Alex Martin" oninput="saveAndCompute()">
+          </div>
+          <div class="field">
+            <label>Sexe (seuils ferritine)</label>
+            <select id="sex" onchange="saveAndCompute()">
+              <option value="M">Homme</option>
+              <option value="F">Femme</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Sport / Unité</label>
+            <select id="sport" onchange="saveAndCompute()">
+              <option value="W">Cyclisme (Watts)</option>
+              <option value="kmh">Course à pied (km/h)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label id="refLabel">PMA Plaine (Watts)</label>
+            <input type="number" id="refPerf" value="380" oninput="saveAndCompute()">
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Bilan Sanguin Pré-Stage (J-21 à J-14)</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label>Ferritine (ng/mL)</label>
+            <input type="number" id="ferritin" value="65" oninput="saveAndCompute()">
+          </div>
+          <div class="field">
+            <label>Hémoglobine (g/dL)</label>
+            <input type="number" step="0.1" id="hb" value="14.8" oninput="saveAndCompute()">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Coef. Saturation Transferrine (%)</label>
+            <input type="number" id="cst" value="28" oninput="saveAndCompute()">
+          </div>
+          <div class="field">
+            <label>VFC Matinale Repos (RMSSD ms)</label>
+            <input type="number" id="hrv" value="72" oninput="saveAndCompute()">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="tab-zones" class="tab-content">
+      <div class="card">
+        <h2>Altitude du Stage</h2>
+        <div class="alt-display" id="altValue">1850 m</div>
+        <div class="alt-sub" id="altDrop">Baisse aérobie estimée : -5.5 %</div>
+        <input type="range" id="altitude" min="1200" max="2800" step="50" value="1850" oninput="saveAndCompute()">
+        <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--muted); margin-top:4px;">
+          <span>1200 m</span>
+          <span>Font-Romeu (1850 m)</span>
+          <span>2800 m</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Zones Recalibrées (Phase Acclimatation J1–J7)</h2>
+        <div id="zonesList"></div>
+      </div>
+    </div>
+    <div id="tab-dash" class="tab-content">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2 style="margin:0;">Statut Érythropoïèse & Fer</h2>
+          <span id="ferritinBadge" class="badge badge-ok">Optimal</span>
+        </div>
+        <div class="gauge-bar">
+          <div id="ferritinGauge" class="gauge-fill" style="width:70%; background:var(--ok);"></div>
+        </div>
+        <p id="ferritinSummary" style="font-size:0.82rem; color:#cbd5e1; margin:6px 0 0;"></p>
+      </div>
+      <div class="card">
+        <h2>Protocole & Prescriptions Automatiques</h2>
+        <div id="recommendationsList"></div>
+      </div>
+    </div>
+  </div>
+  <nav>
+    <button class="active" onclick="switchTab('tab-profil', this)"><span class="icon">🪪</span><span>Passeport</span></button>
+    <button onclick="switchTab('tab-zones', this)"><span class="icon">📊</span><span>Zones Alt.</span></button>
+    <button onclick="switchTab('tab-dash', this)"><span class="icon">🩺</span><span>Dashboard</span></button>
+  </nav>
+  <script>
+    const FIELDS = ['athleteName', 'sex', 'sport', 'refPerf', 'ferritin', 'hb', 'cst', 'hrv', 'altitude'];
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
     }
-    .alt-display {
-      text-align: center;
-      font-size: 1.8rem;
-      font-weight: 800;
-      color: var(--primary);
-      margin
+    function loadData() {
+      FIELDS.forEach(id => {
+        const val = localStorage.getItem('alt_pass_' + id);
+        if (val !== null) document.getElementById(id).value = val;
+      });
+      saveAndCompute();
+    }
+    function saveAndCompute() {
+      const data = {};
+      FIELDS.forEach(id => {
+        const val = document.getElementById(id).value;
+        localStorage.setItem('alt_pass_' + id, val);
+        data[id] = val;
+      });
+      const name = data.athleteName.trim() || 'Athlète';
+      const alt = parseInt(data.altitude, 10);
+      const refPerf = parseFloat(data.refPerf) || 0;
+      const ferritin = parseFloat(data.ferritin) || 0;
+      const hb = parseFloat(data.hb) || 0;
+      const cst = parseFloat(data.cst) || 0;
+      const sport = data.sport;
+      const sex = data.sex;
+      document.getElementById('header-athlete').textContent = `${name} • Stage à ${alt} m`;
+      document.getElementById('refLabel').textContent = sport === 'W' ? 'PMA Plaine (Watts)' : 'VMA Plaine (km/h)';
+      const effectiveAlt = Math.max(0, alt - 1000);
+      const dropPct = (effectiveAlt / 1000) * 6.5;
+      const factor = 1 - (dropPct / 100);
+      document.getElementById('altValue').textContent = `${alt} m`;
+      document.getElementById('altDrop').textContent = `Baisse puissance/vitesse aérobie estimée : -${dropPct.toFixed(1)} %`;
+      const zones = [
+        { code: 'z1', name: 'Z1 • Récupération active', desc: '< 55% PMA / VMA', min: 0.45, max: 0.55 },
+        { code: 'z2', name: 'Z2 • Endurance fondamentale', desc: '56–70% (Sous SV1)', min: 0.56, max: 0.70 },
+        { code: 'z3', name: 'Z3 • Tempo / Aérobie soutenu', desc: '71–82% (Zone inter-seuils)', min: 0.71, max: 0.82 },
+        { code: 'z4', name: 'Z4 • Seuil lactique (SV2)', desc: '83–92% (Limiter J1–J7)', min: 0.83, max: 0.92 },
+        { code: 'z5', name: 'Z5 • Puissance Aérobie (VO2)', desc: '93–105% (Éviter en J1–J5)', min: 0.93, max: 1.05 }
+      ];
+      const unit = sport === 'W' ? 'W' : 'km/h';
+      const dec = sport === 'W' ? 0 : 1;
+      document.getElementById('zonesList').innerHTML = zones.map(z => {
+        const pMin = (refPerf * z.min).toFixed(dec);
+        const pMax = (refPerf * z.max).toFixed(dec);
+        const aMin = (refPerf * z.min * factor).toFixed(dec);
+        const aMax = (refPerf * z.max * factor).toFixed(dec);
+        return `<div class="zone-row ${z.code}"><div><div class="zone-name">${z.name}</div><div class="zone-desc">${z.desc}</div></div><div class="zone-vals"><div class="zone-alt">${aMin} – ${aMax} ${unit}</div><div class="zone-plain">Plaine : ${pMin} – ${pMax} ${unit}</div></div></div>`;
+      }).join('');
+      const minOptimal = sex === 'M' ? 50 : 40;
+      const badge = document.getElementById('ferritinBadge');
+      const gauge = document.getElementById('ferritinGauge');
+      const summary = document.getElementById('ferritinSummary');
+      gauge.style.width = Math.min(100, Math.round((ferritin / 120) * 100)) + '%';
+      let recs = [];
+      if (ferritin < 30 || cst < 20) {
+        badge.className = 'badge badge-danger';
+        badge.textContent = 'Carence / Risque Échec';
+        gauge.style.background = 'var(--danger)';
+        summary.textContent = `Ferritine à ${ferritin} ng/mL (seuil critique < 30 ng/mL) : réponse érythropoïétique compromise en hypoxie.`;
+        recs.push({ title: '🚨 Urgence Martiale Pré-Stage', text: 'Réserves insuffisantes pour soutenir l\'augmentation de la masse d\'hémoglobine. Avis médical requis pour supplémentation (50 à 100 mg de fer élémentaire/jour avec Vitamine C à jeun, idéalement un jour sur deux).' });
+      } else if (ferritin < minOptimal) {
+        badge.className = 'badge badge-warn';
+        badge.textContent = 'Réserves Limites';
+        gauge.style.background = 'var(--warn)';
+        summary.textContent = `Ferritine à ${ferritin} ng/mL (cible optimale ≥ ${minOptimal} ng/mL avant montée à ${alt} m).`;
+        recs.push({ title: '💊 Optimisation des Réserves en Fer', text: 'Supplémentation préventive recommandée dès J-14 et durant le stage (40–60 mg de bisglycinate de fer le matin à jeun avec 200 mg de vitamine C, à distance du café/thé).' });
+      } else {
+        badge.className = 'badge badge-ok';
+        badge.textContent = 'Optimal Hypoxie';
+        gauge.style.background = 'var(--ok)';
+        summary.textContent = `Ferritine à ${ferritin} ng/mL et Hb à ${hb} g/dL : réserves martiales adaptées pour stimuler l'érythropoïèse à ${alt} m.`;
+        recs.push({ title: '✅ Feu Vert Hématologique', text: `Maintenir les apports alimentaires en fer héminique et envisager un soutien léger (30–50 mg/jour ou 1 jour/2) si le stage dépasse 2 semaines à ${alt} m.` });
+      }
+      recs.push({ title: `📉 Calibration Charge J1–J7 (${alt} m)`, text: `Réduire les intensités cibles de ${dropPct.toFixed(1)} % dès l'arrivée. Limiter les séances aux zones Z1–Z2 durant les 4 à 5 premiers jours et supprimer les blocs Z4/Z5 jusqu'à stabilisation de la VFC matinale.` });
+      recs.push({ title: '💧 Hydratation & Ventilation', text: 'La diurèse hypoxique et l\'hyperventilation augmentent les pertes hydriques : ajouter +500 à +750 mL d\'eau riche en bicarbonates/sodium par jour et surveiller la densité urinaire au réveil.' });
+      if (alt >= 2200) {
+        recs.push({ title: '😴 Sommeil & Respiration Périodique', text: 'Au-dessus de 2200 m, la fragmentation du sommeil est fréquente les 3 premières nuits. Éviter toute caféine après 12h et surveiller la SpO2 matinale au repos (alerte si < 90 %).' });
+      }
+      document.getElementById('recommendationsList').innerHTML = recs.map(r => `<div class="rec-item"><h3>${r.title}</h3><p>${r.text}</p></div>`).join('');
+    }
+    window.addEventListener('DOMContentLoaded', loadData);
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
+  </script>
+</body>
+</html>
