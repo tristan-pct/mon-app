@@ -934,6 +934,8 @@
     h2 .info-btn { margin-left: 4px; }
     label .info-btn { vertical-align: middle; margin-left: 4px; }
 
+    .zone-plain { font-size: 0.69rem; color: var(--muted); text-decoration: line-through; margin-top: 2px; }
+
     @media print {
       body { background: #ffffff; color: #0f172a; padding: 0; }
       header, nav, .no-print, .field-overlay, .bottom-sheet, .sheet-backdrop, .toast,
@@ -1236,6 +1238,15 @@
             <div id="protocolModeTag" style="font-size:0.76rem; color:var(--text-secondary); margin-bottom:10px;"></div>
 
             <div class="field">
+              <label>Phase du stage (calibration du modèle de perte aérobie)</label>
+              <div class="phase-pills" role="group" aria-label="Phase du stage">
+                <button type="button" class="phase-btn" id="phaseBtn1" onclick="setPhase(1)">1 · Arrivée</button>
+                <button type="button" class="phase-btn" id="phaseBtn2" onclick="setPhase(2)">2 · Acclimaté</button>
+                <button type="button" class="phase-btn" id="phaseBtn3" onclick="setPhase(3)">3 · Affûtage</button>
+              </div>
+            </div>
+
+            <div class="field">
               <label>FiO₂ en hypoxie normobare (% O₂, si chambre / tente)</label>
               <input type="number" step="0.1" id="fio2Norm" min="10" max="20.9" placeholder="Ex : 15,4" oninput="saveAndCompute()">
             </div>
@@ -1304,6 +1315,8 @@
               <button type="button" class="info-btn" onclick="openInfoSheet('zones')" aria-label="Explication : zones de référence et limites">?</button>
           </h2>
           <p style="font-size:0.78rem; color:var(--text-secondary); margin:0 0 10px; line-height:1.5;">Repères calculés en pourcentage de votre référence en plaine. Ils ne sont pas recalibrés automatiquement en altitude.</p>
+          <div id="altDropInfo" class="num" style="font-size:0.8rem; font-weight:700; color:var(--accent); margin:0 0 6px;"></div>
+          <div id="calSummary" class="src-note" style="margin:0 0 8px;"></div>
           <div id="zonesList"></div>
           <details class="accordion">
             <summary>Test terrain (ex. J2) — observation individuelle</summary>
@@ -1545,6 +1558,29 @@
     <div id="tab-dash" class="tab-content">
       <div class="desktop-grid">
         <div class="col-stack">
+          <div class="card" data-block="cardAptitude">
+            <h2>
+              <span class="h2-title">
+                <span class="h2-icon"><svg viewBox="0 0 24 24" style="width:14px;height:14px;"><defs><linearGradient id="igApt" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#34d399"/></linearGradient></defs><circle cx="12" cy="12" r="9" fill="none" stroke="url(#igApt)" stroke-width="2.6"/><circle cx="12" cy="12" r="4.2" fill="url(#igApt)"/><path d="M12 1.4v3M12 19.6v3M1.4 12h3M19.6 12h3" stroke="#34d399" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                Indice d’Aptitude
+              </span>
+              <button type="button" class="info-btn" onclick="openInfoSheet('apt')" aria-label="Explication : indice d’aptitude, calcul et limites">?</button>
+            </h2>
+            <div class="score-wrap">
+              <div class="circle-score" id="aptCircle" style="--score-pct: 0; --score-color: var(--accent);"><span id="aptScore">--</span></div>
+              <div style="flex:1; min-width:0;">
+                <div style="font-size:1.02rem; font-weight:800; color:var(--text);" id="aptLabel">Renseigne ton profil</div>
+                <div style="font-size:0.77rem; color:var(--text-secondary); margin-top:3px; line-height:1.45;" id="aptSub">L’indice combine ton bilan sanguin et les signaux récents du journal.</div>
+              </div>
+            </div>
+            <details class="accordion" style="margin-top:10px;">
+              <summary>Détail du calcul</summary>
+              <div class="acc-body"><ul id="aptFactors" style="margin:0; padding-left:18px; font-size:0.74rem; color:var(--text-secondary); line-height:1.55;"></ul></div>
+            </details>
+            <div class="blood-verdict-box" id="altAdviceBox" style="margin-top:10px; border-left:3px solid var(--accent);"></div>
+            <p class="src-note" style="margin-top:8px;">Indice d’aide à la préparation, basé sur les repères usuels de médecine du sport : il ne remplace pas un avis médical et ne garantit pas une performance.</p>
+          </div>
+
           <div class="card" data-block="cardScore">
             <h2>
               <span class="h2-title">
@@ -1588,6 +1624,8 @@
               <span class="badge badge-accent num" id="doseBadge">0 km·h</span>
             </h2>
             <div id="doseByModality" style="margin:10px 0;"></div>
+            <div class="gauge-bar"><div class="gauge-fill" id="kmhGauge" style="width:0%; background:var(--accent);"></div></div>
+            <p id="kmhSummary" style="font-size:0.78rem; color:var(--text-secondary); margin:4px 0 0; line-height:1.5;"></p>
             <p id="doseSummary" style="font-size:0.78rem; color:var(--text-secondary); margin:6px 0 0; line-height:1.5;"></p>
             <div id="dashEmptyAction" style="margin-top:11px; display:none;">
               <button class="btn btn-secondary" style="padding:9px 12px; font-size:0.8rem;" onclick="loadSampleStage()">Simuler un stage de 7 jours</button>
@@ -1794,17 +1832,17 @@
     const FIELDS = [
       'athleteName', 'sex', 'sport', 'refPerf', 'weight', 'rhrBase', 'lnRmssdBase',
       'ferritin', 'hb', 'cst', 'crp', 'retic', 'stfr',
-      'sleepAlt', 'trainAlt', 'fio2Norm', 'calSpo2', 'calHrDrift', 'zoneAdjustPct'
+      'sleepAlt', 'trainAlt', 'fio2Norm', 'calSpo2', 'calHrDrift', 'zoneAdjustPct', 'phase'
     ];
     const DEFAULT_BLOCK_ORDER = [
       'cardProfile', 'cardBlood', 'cardChecklist',
       'cardHypoxia', 'cardSim', 'cardZones', 'cardAltAdvice',
       'cardJournal', 'cardChart',
-      'cardBioReadiness', 'cardScore', 'cardDose', 'cardIndicators', 'cardRecommend', 'cardBadges', 'cardSurcomp'
+      'cardBioReadiness', 'cardAptitude', 'cardScore', 'cardDose', 'cardIndicators', 'cardRecommend', 'cardBadges', 'cardSurcomp'
     ];
     const VIEW_PRESETS = {
       athlete: { order: [...DEFAULT_BLOCK_ORDER], hidden: ['cardSurcomp'], collapsed: [], customize: false, view: 'athlete' },
-      coach: { order: ['cardIndicators', 'cardScore', 'cardRecommend', 'cardBadges', 'cardDose', 'cardJournal', 'cardChart', 'cardBlood', 'cardBioReadiness', 'cardZones', 'cardAltAdvice', 'cardSim', 'cardHypoxia', 'cardProfile', 'cardChecklist', 'cardSurcomp'], hidden: [], collapsed: ['cardChecklist'], customize: false, view: 'coach' }
+      coach: { order: ['cardIndicators', 'cardAptitude', 'cardScore', 'cardRecommend', 'cardBadges', 'cardDose', 'cardJournal', 'cardChart', 'cardBlood', 'cardBioReadiness', 'cardZones', 'cardAltAdvice', 'cardSim', 'cardHypoxia', 'cardProfile', 'cardChecklist', 'cardSurcomp'], hidden: [], collapsed: ['cardChecklist'], customize: false, view: 'coach' }
     };
     const CHECKLIST_ITEMS = [
       { id: 'c1', text: 'J-21 : bilan biologique complet planifié avec un professionnel de santé (ferritine, Hb, CST, CRP, réticulocytes, sTfR)' },
@@ -2769,9 +2807,23 @@
 
       const adjustCk = document.getElementById('applyZoneAdjust');
       const applyAdjust = !!(adjustCk && adjustCk.checked);
-      const off = Calc.personalZoneOffset(p.zoneAdjustPct, applyAdjust);
+      const manualOff = Calc.personalZoneOffset(p.zoneAdjustPct, applyAdjust);
       const offEl = document.getElementById('zoneAdjustOut');
-      if (offEl) offEl.textContent = '−' + off.toFixed(1).replace('.', ',') + ' %';
+      if (offEl) offEl.textContent = '−' + manualOff.toFixed(1).replace('.', ',') + ' %';
+
+      const dropM = Calc.altitudeDropPct({
+        trainAlt: p.trainAlt, phase: Number(p.phase) || 1, sport,
+        refPerf: refPerf || 0, weight: p.weight || 70,
+        calSpo2: p.calSpo2, calHrDrift: p.calHrDrift
+      });
+      const totalDrop = dropM ? Math.min(35, dropM.dropPct + manualOff) : 0;
+
+      const altDropInfo = document.getElementById('altDropInfo');
+      if (altDropInfo) altDropInfo.textContent = `Perte aérobie calibrée à ${p.trainAlt || 1850} m (Phase ${Number(p.phase) || 1}) : −${totalDrop.toFixed(1).replace('.', ',')} %`;
+      const calSum = document.getElementById('calSummary');
+      if (calSum) calSum.textContent = dropM && dropM.calApplied
+        ? `Correction J2 appliquée : ${dropM.calDelta >= 0 ? '+' : ''}${dropM.calDelta.toFixed(1).replace('.', ',')} % (SpO₂ effort ${p.calSpo2 === undefined || p.calSpo2 === null ? '—' : p.calSpo2} %, dérive +${p.calHrDrift === undefined || p.calHrDrift === null ? '—' : p.calHrDrift} bpm).`
+        : 'Modèle théorique standard actif (renseigne le test terrain J2 pour une calibration individuelle).';
 
       const zonesList = document.getElementById('zonesList');
       if (zonesList) {
@@ -2779,23 +2831,18 @@
           zonesList.innerHTML = '<div class="empty-state"><p>Renseignez votre référence de plaine (PMA ou VMA) pour afficher les zones de référence.</p></div>';
         } else {
           zonesList.innerHTML = zones.map(z => {
-            const altStr = `${z.min.toFixed(dec)} – ${z.max.toFixed(dec)} ${unit}`;
-            const paceStr = sport === 'kmh' ? `${formatPace(z.min)} – ${formatPace(z.max)}` : '';
-            let adjStr = '';
-            let adjPace = '';
-            if (off > 0) {
-              const aMin = z.min * (1 - off / 100);
-              const aMax = z.max * (1 - off / 100);
-              adjStr = `${aMin.toFixed(dec)} – ${aMax.toFixed(dec)} ${unit}`;
-              adjPace = sport === 'kmh' ? `${formatPace(aMin)} – ${formatPace(aMax)}` : '';
-            }
-            lastComputedZones.push({ ...z, altStr, paceStr, adjStr, adjPace, off });
+            const aMin = z.min * (1 - totalDrop / 100);
+            const aMax = z.max * (1 - totalDrop / 100);
+            const altStr = `${aMin.toFixed(dec)} – ${aMax.toFixed(dec)} ${unit}`;
+            const paceStr = sport === 'kmh' ? `${formatPace(aMin)} – ${formatPace(aMax)}` : '';
+            const plainStr = `${z.min.toFixed(dec)} – ${z.max.toFixed(dec)} ${unit}`;
+            lastComputedZones.push({ ...z, altStr, paceStr });
             return `<div class="zone-row ${z.code}">
               <div><div class="zone-name">${z.name}</div><div class="zone-desc">${z.desc}</div></div>
               <div class="zone-vals">
                 <div class="zone-alt">${altStr}</div>
                 ${paceStr ? `<div class="zone-pace">${paceStr}</div>` : ''}
-                ${off > 0 ? `<div class="zone-pace" style="color:var(--warn);">Ajusté (−${off.toFixed(1).replace('.', ',')} %) : ${adjStr}${adjPace ? ' • ' + adjPace : ''}</div>` : ''}
+                <div class="zone-plain">Plaine : ${plainStr}</div>
               </div>
             </div>`;
           }).join('');
@@ -2825,6 +2872,16 @@
         ? `Formule : dose = Σ (altitude de sommeil en m × heures d'exposition) ÷ 1000, exprimée en km·h. Descripteur d'exposition uniquement : aucune prédiction d'adaptation individuelle (Hbmass, performance) n'en découle, et il n'existe pas de dose optimale universelle. Les entrées de démonstration sont exclues.`
         : `Enregistrez vos journées dans l'onglet Journal pour cumuler la dose d'exposition (altitude × durée, en km·h). Descripteur descriptif sans valeur prédictive.`;
       document.getElementById('dashEmptyAction').style.display = (logs.length === 0) ? 'block' : 'none';
+
+      const kmhGauge = document.getElementById('kmhGauge');
+      if (kmhGauge) kmhGauge.style.width = Math.min(100, Math.round((dose.total / 1000) * 100)) + '%';
+      const kmhSummaryEl = document.getElementById('kmhSummary');
+      if (kmhSummaryEl) {
+        const gain = Calc.hbmassGainPct(dose.total);
+        kmhSummaryEl.textContent = dose.total > 0
+          ? `Cumul : ${Math.round(dose.total)} km·h (cible usuelle : 600–1000 km·h). Gain estimé en masse d'hémoglobine (Hbmass) : +${gain.toFixed(1).replace('.', ',')} % — estimation empirique de groupe, pas une prédiction individuelle.`
+          : `Enregistre tes journées dans l'onglet Journal ou simule un stage pour suivre la dose hypoxique cumulée (cible usuelle : 600–1000 km·h).`;
+      }
 
       if (last) {
         const avgSpo2 = logs.reduce((s, l) => s + l.spo2, 0) / logs.length;
@@ -2906,6 +2963,7 @@
         }
       }
       renderScore();
+      renderAptitude();
       renderRecommendations();
       renderBadges();
       renderBioReadiness();
@@ -3149,6 +3207,14 @@
     const CAT_LABELS = { preparation: 'Préparation', observed: 'Observation', training: 'Entraînement', health: 'Santé — en discuter' };
 
     const INFO_SHEETS = {
+      apt: {
+        title: 'Indice d’Aptitude — calcul et limites',
+        definition: 'Indice 0–100 combinant la préparation hématologique (ferritine pondérée par la CRP, CST, hémoglobine) et les signaux récents du journal (SpO₂, FC repos, LnRMSSD, poids, Lake Louise).',
+        unit: 'Pourcentage sans dimension ; départ à 15 points, contribution maximale du bilan : +75, pénalités de fatigue jusqu’à −63.',
+        method: 'Repères usuels de médecine du sport : ferritine ≥ 50 ng/mL (H) / 40 (F), CST 25–50 %, Hb ≥ 14 (H) / 12 (F) g/dL ; CRP > 5 mg/L corrige la ferritine (×0,7) et retire 10 points. Test terrain J2 : SpO₂ < 88 % et dérive FC > 10 bpm majorent la perte aérobie ; SpO₂ ≥ 92 % et dérive ≤ 5 la minorent légèrement.',
+        limits: 'Seuils indicatifs : les intervalles du laboratoire et l’avis d’un professionnel de santé priment. Un indice bas n’interdit pas un stage et un indice haut n’en garantit pas la réussite : la réponse individuelle en altitude reste très variable.',
+        source: 'Clénin G et al. 2015 (DOI 10.4414/smw.2015.14196) ; Imray C et al. 2010 (DOI 10.1016/j.pcad.2010.02.003)'
+      },
       bio: {
         title: 'Préparation biologique — méthode et limites',
         definition: 'Complétion du bilan sanguin (6 marqueurs) et position de chaque valeur par rapport à des intervalles usuels indicatifs selon le sexe.',
@@ -3423,6 +3489,45 @@
       if (navigator.clipboard) {
         navigator.clipboard.writeText(text).then(() => showToast('Résumé copié — choisis où le partager'));
       }
+    }
+
+    function setPhase(n) {
+      const p = getCur();
+      p.phase = [1, 2, 3].includes(n) ? n : 1;
+      saveDB();
+      renderPhasePills();
+      saveAndCompute();
+    }
+
+    function renderPhasePills() {
+      const cur = Number(getCur().phase) || 1;
+      [1, 2, 3].forEach(n => {
+        const btn = document.getElementById('phaseBtn' + n);
+        if (btn) btn.classList.toggle('active', n === cur);
+      });
+    }
+
+    function renderAptitude() {
+      const p = getCur();
+      const circle = document.getElementById('aptCircle');
+      if (!circle) return;
+      const r = Calc.computeAptitudeIndex(p, p.logs || []);
+      circle.style.setProperty('--score-pct', r.score);
+      circle.style.setProperty('--score-color', r.color);
+      document.getElementById('aptScore').textContent = r.score + '%';
+      document.getElementById('aptLabel').textContent = r.label;
+      document.getElementById('aptSub').textContent = r.sub;
+      document.getElementById('aptFactors').innerHTML = r.factors.map(f =>
+        `<li><strong>${escapeHtml(f.label)}</strong> — ${f.pts} pts <span style="color:var(--muted);">(${escapeHtml(f.detail)})</span></li>`).join('');
+      const box = document.getElementById('altAdviceBox');
+      box.style.borderLeftColor = r.advice.color;
+      box.innerHTML = `<strong>${r.advice.title} :</strong> ${r.advice.text}`;
+      const headerVal = document.getElementById('headerScoreVal');
+      if (headerVal) {
+        headerVal.textContent = String(r.score);
+        headerVal.style.color = r.color;
+      }
+      renderPhasePills();
     }
 
     function renderBioReadiness() {
