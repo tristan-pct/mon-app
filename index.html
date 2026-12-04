@@ -3046,6 +3046,8 @@
       openSheet('infoSheet');
     }
 
+    const ONBOARD_VERSION = 2;
+
     function showOnboardStep(n) {
       document.querySelectorAll('.onboard-step').forEach((s, i) => s.classList.toggle('active', i === n));
       document.querySelectorAll('.onboard-dots i').forEach((d, i) => d.classList.toggle('on', i <= n));
@@ -3079,6 +3081,7 @@
       document.getElementById('onboardCard').classList.remove('open');
       if (finished) {
         getCur().onboarded = true;
+        getCur().onboardVersion = ONBOARD_VERSION;
         saveDB();
       }
     }
@@ -3231,7 +3234,7 @@
         });
       }
 
-      if (!p.onboarded) setTimeout(startOnboarding, 600);
+      if (p.onboardVersion !== ONBOARD_VERSION) setTimeout(startOnboarding, 600);
     }
 
     window.addEventListener('DOMContentLoaded', () => {

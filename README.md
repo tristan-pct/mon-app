@@ -31,7 +31,7 @@ Typographie d'affichage **Sora** sur les titres et valeurs, fond « aurore » à
 
 - `index.html` — application complète (HTML + CSS + JS inline)
 - `manifest.json` — manifeste PWA
-- `sw.js` — service worker : précache des assets, réseau d'abord puis cache (**v26**)
+- `sw.js` — service worker : précache des assets, réseau d'abord puis cache (**v27**)
 - `favicon.svg`, `icon-180/192/512.png` — icônes
 - `vendor/chart.umd-4.4.4.min.js` — Chart.js embarqué (hors-ligne)
 - `calc.js`, `tests/calc.test.js` — module de calculs historique et ses tests (258 tests Node, non chargé par l'interface de cette édition)
