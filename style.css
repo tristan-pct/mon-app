@@ -325,31 +325,31 @@
 
     /* Cartes studio */
     .card {
-      background: linear-gradient(180deg, var(--surface-elevated), var(--surface) 46%);
-      border-radius: 20px;
-      padding: 16px;
+      background: linear-gradient(180deg, var(--surface-elevated), var(--surface) 52%);
+      border-radius: 22px;
+      padding: 18px;
       margin-bottom: 0;
       border: 1px solid var(--border);
       box-shadow: var(--shadow), inset 0 1px 0 var(--border-highlight);
       position: relative;
     }
     .card h2 {
-      margin: 0 0 14px;
-      font-size: 0.74rem;
+      margin: 0 0 16px;
+      font-size: 0.76rem;
       color: var(--text-secondary);
       text-transform: uppercase;
-      letter-spacing: 0.85px;
+      letter-spacing: 0.9px;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
-    .h2-title { display: flex; align-items: center; gap: 8px; }
+    .h2-title { display: flex; align-items: center; gap: 9px; }
     .h2-icon {
-      width: 25px;
-      height: 25px;
-      border-radius: 7px;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
       background: var(--accent-soft);
       color: var(--accent);
       display: inline-flex;
@@ -881,6 +881,16 @@
       border: 1px solid rgba(2, 132, 199, 0.3);
     }
     nav button svg { width: 19px; height: 19px; stroke-width: 1.9; }
+    /* Icônes de nav premium : tuile en dégradé */
+    .nav-ic {
+      width: 30px; height: 30px;
+      display: inline-flex;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.35));
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s;
+    }
+    nav button .nav-ic { opacity: 0.62; filter: saturate(0.4) drop-shadow(0 1px 3px rgba(0,0,0,0.25)); }
+    nav button.active .nav-ic { opacity: 1; filter: saturate(1.15) drop-shadow(0 4px 12px var(--accent-glow)); transform: scale(1.08); }
+    nav button:active .nav-ic { transform: scale(0.92); }
 
     @media print {
       body { background: #ffffff; color: #0f172a; padding: 0; }
@@ -963,7 +973,7 @@
 
     /* Cartes : liseré dégradé, rayon, ombre, survol */
     .card, .aptitude-banner { border-radius: 20px; }
-    .card { padding: 17px 17px 16px; overflow: hidden; }
+    .card { padding: 19px 19px 18px; overflow: hidden; }
     .card::before {
       content: "";
       position: absolute;
