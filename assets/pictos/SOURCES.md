@@ -19,8 +19,8 @@ recolorés en duotone (dégradé marque sky → émeraude) pour « Passeport Alt
 
 | Élément | Icône d'origine | Auteur | Licence |
 |---|---|---|---|
-| Héros carte profil (cyclisme) | SVG flat dessiné sur mesure (vélo orange, maillot bleu, casque orange) | — | — |
-| Héros carte profil (course) | SVG flat dessiné sur mesure (débardeur turquoise, short marine, chaussures orange) | — | — |
+| Héros carte profil (cyclisme) | [Cyclist](https://www.flaticon.com/free-icon/cycling_10735636) | Freepik | [Flaticon](https://support.flaticon.com/s/article/Attribution-required-FIB) — attribution requise |
+| Héros carte profil (course) | [Runner](https://www.flaticon.com/free-icon/runner_10928160) | Magnific | [Flaticon](https://support.flaticon.com/s/article/Attribution-required-FIB) — attribution requise |
 | Logo d'en-tête de l'app | `mountains` | Lorc | CC BY 3.0 |
 | Avatars de profil (8) | `mountains`, `cycling`, `run`, `high-tide`, `heart-beats`, `snowflake-2`, `compass`, `moon` | Lorc / Delapouite | CC BY 3.0 |
 | Icônes de navigation et titres de cartes (8) | Phosphor Icons `fill` (`user`, `mountains`, `pulse`, `heartbeat`, `sliders-horizontal`, `drop`, `user-check`, `check-circle`) | Phosphor Icons | MIT |
@@ -31,3 +31,4 @@ recolorés en duotone (dégradé marque sky → émeraude) pour « Passeport Alt
   de la carte À propos & Limites dans l’application et le README du dépôt.
 - **Phosphor Icons** : MIT.
 - **Tabler Icons** : MIT.
+- **Flaticon** (héros cycliste et coureur de la carte profil) : licence gratuite pour usage personnel et commercial **avec attribution obligatoire** — crédits inclus dans l'application (« À propos & Limites ») et dans ce fichier.
