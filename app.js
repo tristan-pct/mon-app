@@ -40,13 +40,13 @@
     };
 
     const AVATARS = {
-      sommet:    { label: 'Sommet',    ini: 'S',  g: 'linear-gradient(135deg,#6366f1,#4f46e5)' },
+      sommet:    { label: 'Sommet',    ini: 'S',  g: 'linear-gradient(135deg,#0e7490,#155e75)' },
       cycliste:  { label: 'Cycliste',  ini: 'C',  g: 'linear-gradient(135deg,#0ea5e9,#0369a1)' },
       coureur:   { label: 'Coureur',   ini: 'R',  g: 'linear-gradient(135deg,#10b981,#047857)' },
       nageur:    { label: 'Nageur',    ini: 'N',  g: 'linear-gradient(135deg,#38bdf8,#0284c7)' },
       coeur:     { label: 'Coeur',     ini: '♥',  g: 'linear-gradient(135deg,#f43f5e,#be123c)' },
       flocon:    { label: 'Flocon',    ini: '❄',  g: 'linear-gradient(135deg,#7dd3fc,#0284c7)' },
-      boussole:  { label: 'Boussole',  ini: '◈',  g: 'linear-gradient(135deg,#a78bfa,#7c3aed)' },
+      boussole:  { label: 'Boussole',  ini: '◈',  g: 'linear-gradient(135deg,#475569,#1e293b)' },
       nuit:      { label: 'Nuit',      ini: '☾',  g: 'linear-gradient(135deg,#475569,#0f172a)' }
     };
 
