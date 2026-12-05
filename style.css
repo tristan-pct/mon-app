@@ -880,17 +880,8 @@
       box-shadow: 0 8px 22px rgba(2, 132, 199, 0.28);
       border: 1px solid rgba(2, 132, 199, 0.3);
     }
-    nav button svg { width: 19px; height: 19px; stroke-width: 1.9; }
-    /* Icônes de nav premium : tuile en dégradé */
-    .nav-ic {
-      width: 30px; height: 30px;
-      display: inline-flex;
-      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.35));
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s;
-    }
-    nav button .nav-ic { opacity: 0.62; filter: saturate(0.4) drop-shadow(0 1px 3px rgba(0,0,0,0.25)); }
-    nav button.active .nav-ic { opacity: 1; filter: saturate(1.15) drop-shadow(0 4px 12px var(--accent-glow)); transform: scale(1.08); }
-    nav button:active .nav-ic { transform: scale(0.92); }
+    nav button svg { width: 21px; height: 21px; stroke-width: 2; transition: filter 0.2s, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s; opacity: 0.55; }
+    nav button.active svg { opacity: 1; transform: scale(1.12); filter: drop-shadow(0 0 8px currentColor); }
 
     @media print {
       body { background: #ffffff; color: #0f172a; padding: 0; }
