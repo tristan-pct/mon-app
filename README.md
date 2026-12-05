@@ -16,6 +16,11 @@ PWA (application web installable, hors-ligne) destinée aux athlètes d'enduranc
 - **Journal matinal** : SpO₂, FC repos, LnRMSSD, poids, heures d'hypoxie, durée/RPE (charge sRPE), questionnaire Lake Louise (consensus 2018 : total des 4 symptômes 0–12, sommeil suivi à part). Journal groupé par semaine avec sous-total de charge, suppression confirmée en deux touches.
 - **Rituel du matin** : rappel quotidien configurable (Notification locale, heure au choix dans Réglages), aperçu du relevé de la veille sous le formulaire, tendance 3 jours (SpO2 / FCR / VFC), encart « Test terrain J2 » au bon moment.
 - **Série de suivi** : badge dans le journal (« Série : X jours » en vert, « Série à reprendre » en ambre après un jour sans relevé) et bloc « Série » dans la Synthèse (plage J1 → Jn, jour de reprise après un trou) ; la série repart de zéro dès qu'une journée manque.
+- **Quick-Log matinal** : relevé express en tête de Journal (SpO₂, FC repos, LnRMSSD, poids, sommeil en heures) en quelques secondes, avec badge de complétion du jour.
+- **Fusion séance FIT ↔ relevé** : un fichier `.fit` dont la date correspond à un relevé matinal existant est associé à cette journée (présélection + badge), sans doublon.
+- **Cibles Plaine / Altitude** : basculeur dans « Zones & Calibration terrain » et dans la Vue Séance pour alterner cibles recalibrées altitude et repères de plaine.
+- **Charge & Risque (7–28 j)** : monotonie de Foster et ratio aiguë/chronique (ACWR) calculés sur les charges sRPE, avec alertes dans la carte dédiée du Journal.
+- **Rapport enrichi** : gain estimé d'Hbmass et fenêtres de surcompensation (J+1 → J+21) ajoutés au rapport de stage imprimable.
 - **Courbe d'acclimatation** : graphique SpO₂ / FC repos / charge, légende interactive (tap = masquer/afficher une série), résumé texte de tendance, inspectable au toucher.
 - **Relevés optionnels** : les séances importées en FIT sans relevé matinal n'ajoutent plus de valeurs fictives (SpO2, FCR, LnRMSSD, poids) — seules les mesures réelles alimentent journal, KPI, graphique, calendrier, rapport et CSV (les champs non mesurés apparaissent vides ou « — »).
 - **Import FIT** : lecture locale de fichiers `.fit` (Garmin, Wahoo, Polar, Coros…) — durée, FC moyenne/max, puissance, distance, calories, altitude moyenne et temps dans les zones (référence zones plaine) ; la séance est ajoutée au journal avec son milieu (Plaine/Altitude).
@@ -39,15 +44,18 @@ Typographie d'affichage **Sora** sur les titres et valeurs, fond « aurore » à
 
 ## Fichiers
 
-- `index.html` — structure, styles et logique applicative (HTML + CSS + JS inline, sans build)
+- `index.html` — structure HTML seule (liens vers `style.css`, `calc.js`, `chart.js`, `fit.js`, `app.js`), sans build
+- `style.css` — styles et tokens de design (LF)
+- `app.js` — logique UI et métier (LF)
+- `fit.js` — parseur/encodeur binaire `.fit` pur, testé en Node (LF)
 - `assets/` — textures locales hors-ligne : `grain.png` (grain des cartes), `rock.webp` (fond Vue Séance, thème nuit), `stars.webp` (fond de l'onboarding), `heroes/cycling.png` + `heroes/running.png` (héros carte profil) — **144 Ko au total**
 - `assets/pictos/` — pack de 9 pictogrammes sport duotone (CC BY 3.0, game-icons.net — Lorc, Delapouite, Carl Olsen, Caro Asercion ; crédits détaillés dans `SOURCES.md`) prêts pour de futures disciplines, + emblème sommet intégré au bloc Série de la Synthèse
-- `assets/icon-variants/` — 3 variantes d'icône d'app proposées (duotone, nuit, soleil, 512 px) avec aperçu ; l'icône active reste inchangée tant que vous n'avez pas choisi
+- `assets/icon-variants/` — 3 variantes d'icône d'app intégrées au manifest (sommet-duo maskable, nuit, soleil, 512 px) avec aperçu
 - `manifest.json` — manifeste PWA
-- `sw.js` — service worker : précache des assets, réseau d'abord puis cache (**v58**)
+- `sw.js` — service worker : précache des assets, réseau d'abord puis cache (**v59**)
 - `favicon.svg`, `icon-180/192/512.png` — icônes
 - `vendor/chart.umd-4.4.4.min.js` — Chart.js embarqué (hors-ligne)
-- `calc.js`, `tests/calc.test.js` — module de calculs historique et ses tests (269 tests Node, non chargé par l'interface de cette édition)
+- `calc.js`, `tests/calc.test.js` — module de calculs physiologiques (monotonie de Foster, ACWR…) chargé par l'interface et ses tests (278 tests Node)
 
 ## Lancer
 
@@ -57,6 +65,5 @@ Typographie d'affichage **Sora** sur les titres et valeurs, fond « aurore » à
 ## Limites
 
 - Textures de `assets/` : `rock.webp` dérivée de Rock030 (ambientCG, licence CC0), `stars.webp` dérivée de la photo NASA KSC-20191031-PH-GEB01_0002 (domaine public NASA), `grain.png` généré. Libre réutilisation.
-- Les icônes lucide sont chargées depuis un CDN (`unpkg.com`) : hors-ligne, elles sont servies par le cache du service worker après la première visite.
-- Lake Louise : le sommeil est additionné au total des symptômes dans cette édition (le consensus 2018 le tient apart) ; l'indicateur reste un outil de suivi, pas un diagnostic.
+- Lake Louise (consensus 2018) : total des 4 symptômes 0–12 (tête, gastro-intestinaux, fatigue, vertiges), sommeil suivi à part ; l'indicateur reste un outil de suivi, pas un diagnostic.
 - Les pondérations de l'indice d'aptitude, du modèle de zones et du gain d'Hbmass sont des choix produit empiriques, non validés individuellement.

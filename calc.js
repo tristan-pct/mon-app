@@ -1175,6 +1175,25 @@
     return Math.max(0, 100 - penalty);
   }
 
+  function fosterMonotony(dailyLoads) {
+    const L = (dailyLoads || []).filter(v => v != null && v >= 0);
+    if (L.length < 4) return null;
+    const mean = L.reduce((a, b) => a + b, 0) / L.length;
+    if (mean <= 0) return null;
+    const sd = Math.sqrt(L.reduce((s, x) => s + (x - mean) * (x - mean), 0) / L.length);
+    if (sd <= 0) return null;
+    return +(mean / sd).toFixed(2);
+  }
+
+  function acwr(dailyLoads) {
+    const L = (dailyLoads || []).filter(v => v != null && v >= 0);
+    if (L.length < 10) return null;
+    const acute = L.slice(-7).reduce((a, b) => a + b, 0) / 7;
+    const chronic = L.slice(-28).reduce((a, b) => a + b, 0) / Math.min(28, L.length);
+    if (chronic <= 0) return null;
+    return +(acute / chronic).toFixed(2);
+  }
+
   const api = {
     PIO2_ASSUMPTIONS,
     calcPiO2,
@@ -1211,7 +1230,9 @@
     hypoxicDoseKmh,
     bloodAptitudeScore,
     dayAptitudeScore,
-    questAptitudeScore
+    questAptitudeScore,
+    fosterMonotony,
+    acwr
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

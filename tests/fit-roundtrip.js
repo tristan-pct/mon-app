@@ -1,30 +1,4 @@
-const fs = require('fs');
-const path = require('path');
-
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').replace(/\r\n/g, '\n');
-
-function grabFn(name) {
-  const re = new RegExp('    function ' + name + '\\([\\s\\S]*?\\n    }\\n');
-  const m = src.match(re);
-  if (!m) throw new Error('fonction introuvable : ' + name);
-  return m[0].replace(/^    /gm, '');
-}
-function grabConst(name) {
-  const re = new RegExp('    const ' + name + ' = ([^;]+);');
-  const m = src.match(re);
-  if (!m) throw new Error('constante introuvable : ' + name);
-  return 'globalThis.' + name + ' = ' + m[1] + ';';
-}
-
-eval(grabConst('FIT_EPOCH'));
-eval(grabConst('FIT_BASE_SIZE'));
-eval(grabFn('fitCrc'));
-eval(grabFn('fitReadNum'));
-eval(grabFn('fitInvalid'));
-eval(grabFn('fitParse'));
-eval(grabFn('fitReadData'));
-eval(grabFn('fitCollect'));
-eval(grabFn('fitBuildSession'));
+const { fitBuildSession, fitParse, fitCrc } = require('../fit.js');
 
 const log = { day: 3, dur: 92, rpe: 6, fit: { avgHr: 148, maxHr: 172, avgPwr: 210, kcal: 812 } };
 const profile = { sport: 'W', rhrBase: 48, pz: { W: [[100, 150], [151, 200], [201, 250], [251, 300], [301, 400]] } };

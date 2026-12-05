@@ -1,7 +1,7 @@
 {
   "name": "Passeport Altitude Pro",
   "short_name": "Altitude Pro",
-  "description": "Suivi de stage en altitude ou en hypoxie : bilan sanguin, zones recalibrées, journal matinal et dose hypoxique. Estimations de suivi, pas un dispositif médical.", 
+  "description": "Suivi de stage en altitude ou en hypoxie : bilan sanguin, zones recalibrées, journal matinal et dose hypoxique. Estimations de suivi, pas un dispositif médical.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
@@ -25,6 +25,24 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "assets/icon-variants/sommet-duo-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/icon-variants/nuit-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-variants/soleil-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
