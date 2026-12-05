@@ -1371,6 +1371,9 @@
               <span class="h2-icon"><i data-cicon="drop-blood" style="width:14px;height:14px;"></i></span>
               Bilan Sanguin & Réserves en Fer
             </span>
+            <label style="display:flex; align-items:center; gap:6px; font-size:0.72rem; font-weight:700; color:var(--text-secondary); cursor:pointer; white-space:nowrap;">
+              <input type="checkbox" id="bloodEnabled" style="width:16px; height:16px; accent-color:var(--accent);" onchange="toggleBloodEnabled(this.checked)"> Bilan sanguin
+            </label>
             <span id="ferritinBadge" class="badge badge-ok">Optimal</span>
           </h2>
           <div id="bloodMissing" class="demo-banner" style="display:none;"></div>
@@ -2230,7 +2233,7 @@
         athleteName: name, sex: 'M', sport: 'W', refPerf: 380, weight: 72,
         rhrBase: 48, hrvBase: 4.4, ferritin: 65, hb: 14.8, cst: 28, crp: 1.2, retic: 1.1, stfr: 1.4,
         sleepAlt: 1850, trainAlt: 1850, phase: 1, calActive: false, calSpo2: 90, calHrDrift: 8,
-        checklist: {}, logs: [], pz: {}, q: {}, bloodDone: false, planStart: '', planEnd: '', avatar: 'sommet'
+        checklist: {}, logs: [], pz: {}, q: {}, bloodEnabled: true, bloodDone: false, planStart: '', planEnd: '', avatar: 'sommet'
       };
     }
 
@@ -2497,6 +2500,7 @@
         }
       });
       document.getElementById('calActive').checked = !!p.calActive;
+      document.getElementById('bloodEnabled').checked = p.bloodEnabled !== false;
       const sbEl = document.getElementById('stageBaseline');
       if (sbEl) sbEl.checked = !!p.stageBaseline;
       document.getElementById('logWeight').value = p.weight || 72;
@@ -3082,13 +3086,16 @@
         ? `Cumul : ${Math.round(totalKmh)} km·h (cible optimale : 600–1000 km·h). Gain estimé en masse d'hémoglobine (Hbmass) : +${expectedHbGain.toFixed(1)} %.`
         : `Enregistrez vos journées dans l'onglet Suivi stage ou simulez un stage pour suivre la dose hypoxique cumulée.`;
 
+      const bloodEnabled = p.bloodEnabled !== false;
+      document.getElementById('bloodCard').style.display = bloodEnabled ? '' : 'none';
+
       const crpHigh = (p.crp || 0) > 5;
       const effectiveFerritin = crpHigh ? (p.ferritin * 0.7) : p.ferritin;
       const minOp = p.sex === 'M' ? 50 : 40;
 
-      const bioScore = Calc.bloodAptitudeScore({
+      const bioScore = bloodEnabled ? Calc.bloodAptitudeScore({
         sex: p.sex, ferritin: effectiveFerritin, cst: p.cst, hb: p.hb, crpHigh
-      });
+      }) : null;
       const hasLogs = logs.length > 0;
       const dayScore = hasLogs ? Calc.dayAptitudeScore({
         spo2: lastSpo2, rhrDiff, hrv: lastHrv, hrvBase: baseHrvEff,
@@ -3098,9 +3105,9 @@
       function scoreColor(s) { return s >= 75 ? 'var(--ok)' : (s >= 50 ? 'var(--warn)' : 'var(--danger)'); }
 
       const bioCircle = document.getElementById('bioCircle');
-      document.getElementById('bioScore').textContent = `${bioScore}%`;
-      bioCircle.style.setProperty('--score-pct', bioScore);
-      bioCircle.style.setProperty('--score-color', scoreColor(bioScore));
+      document.getElementById('bioScore').textContent = bioScore !== null ? `${bioScore}%` : '--';
+      bioCircle.style.setProperty('--score-pct', bioScore !== null ? bioScore : 0);
+      bioCircle.style.setProperty('--score-color', bioScore !== null ? scoreColor(bioScore) : 'var(--muted)');
 
       const dayCircle = document.getElementById('dayCircle');
       document.getElementById('dayScore').textContent = hasLogs ? `${dayScore}%` : '--';
@@ -3123,20 +3130,25 @@
       questCircle.style.setProperty('--score-pct', questAnswered ? questScore : 0);
       questCircle.style.setProperty('--score-color', questAnswered ? scoreColor(questScore) : 'var(--muted)');
 
-      const aptScore = Math.max(0, Math.min(100, bioScore - questPenalty));
+      const aptScore = !bloodEnabled
+        ? (questAnswered ? Math.max(0, Math.min(100, questScore)) : null)
+        : Math.max(0, Math.min(100, bioScore - questPenalty));
 
-      document.getElementById('headerScoreVal').textContent = `${aptScore}%`;
-      document.getElementById('headerScoreVal').style.color = scoreColor(aptScore);
+      document.getElementById('headerScoreVal').textContent = aptScore !== null ? `${aptScore}%` : '--';
+      document.getElementById('headerScoreVal').style.color = aptScore !== null ? scoreColor(aptScore) : 'var(--muted)';
       const scoreChip = document.getElementById('headerScoreChip');
       if (scoreChip) {
-        scoreChip.style.setProperty('--score-pct', aptScore);
-        scoreChip.style.setProperty('--score-color', scoreColor(aptScore));
+        scoreChip.style.setProperty('--score-pct', aptScore !== null ? aptScore : 0);
+        scoreChip.style.setProperty('--score-color', aptScore !== null ? scoreColor(aptScore) : 'var(--muted)');
       }
 
       const questNote = questPenalty > 0
         ? ` Questionnaires pré-stage : −${questPenalty} pt(s).`
         : (questAnswered ? '' : ' Complétez les questionnaires pré-stage pour affiner l\'indice.');
-      if (aptScore >= 75) {
+      if (aptScore === null) {
+        document.getElementById('aptitudeLabel').textContent = 'Indice Indisponible';
+        document.getElementById('aptitudeSub').textContent = 'Bilan sanguin désactivé : activez-le ou complétez les questionnaires pour une estimation partielle.' + questNote;
+      } else if (aptScore >= 75) {
         document.getElementById('aptitudeLabel').textContent = 'Aptitude Excellente';
         document.getElementById('aptitudeSub').textContent = 'Profil hématologique optimal pour partir en altitude.' + questNote;
       } else if (aptScore >= 50) {
@@ -3148,7 +3160,10 @@
       }
 
       const advBox = document.getElementById('altAdviceBox');
-      if (aptScore < 45) {
+      if (aptScore === null) {
+        advBox.style.borderLeftColor = 'var(--muted)';
+        advBox.innerHTML = `<strong>Indice d'aptitude indisponible :</strong> le bilan sanguin est désactivé. Activez la case « Bilan sanguin » et renseignez vos valeurs pour calibrer l'altitude recommandée.`;
+      } else if (aptScore < 45) {
         advBox.style.borderLeftColor = 'var(--danger)';
         advBox.innerHTML = `<strong>Altitude Déconseillée (< 1200 m) :</strong> Indice de départ insuffisant (${aptScore}%). Traiter la carence martiale, l'inflammation ou la forme avant toute exposition.`;
       } else if (aptScore < 65) {
@@ -3162,13 +3177,14 @@
         advBox.innerHTML = `<strong>Haute Altitude ou LHTL Poussé (1850 m – 2400 m) :</strong> Profil optimal (${aptScore}%) permettant d'atteindre 600–1000 km·h (Font-Romeu, Tignes, Sierra Nevada).`;
       }
 
+      let recs = [];
+      if (bloodEnabled) {
       const badge = document.getElementById('ferritinBadge');
       const gauge = document.getElementById('ferritinGauge');
       const summary = document.getElementById('ferritinSummary');
       const verdictBox = document.getElementById('bloodVerdictBox');
       gauge.style.width = Math.min(100, Math.round((effectiveFerritin / 120) * 100)) + '%';
 
-      let recs = [];
       if (crpHigh) {
         recs.push({ title: 'Inflammation Détectée (CRP > 5 mg/L)', text: `CRP à ${p.crp} mg/L : la ferritine (${p.ferritin} ng/mL) est faussement élevée par la phase aiguë inflammatoire.` });
       }
@@ -3187,6 +3203,7 @@
         verdictBox.style.borderLeftColor = 'var(--ok)';
         summary.innerHTML = `Ferritine <strong>${p.ferritin} ng/mL</strong>, Hb ${p.hb} g/dL, CST ${p.cst}%, Réticulocytes ${p.retic}% : réserves optimales pour l'érythropoïèse en altitude.`;
         recs.push({ title: 'Feu Vert Hématologique', text: 'Maintenir les apports en fer héminique (soutien léger 30–40 mg/j uniquement si exposition > 14 jours au-dessus de 2000 m).' });
+      }
       }
 
       if (lastLls >= 3) {
@@ -3274,7 +3291,10 @@
     }
 
     function initPreStage() {
-      document.getElementById('bloodCard').addEventListener('input', () => { getCur().bloodDone = true; }, true);
+      document.getElementById('bloodCard').addEventListener('input', e => {
+        if (e.target.id === 'bloodEnabled') return;
+        getCur().bloodDone = true;
+      }, true);
       document.getElementById('pzModes').addEventListener('click', e => {
         const b = e.target.closest('[data-m]'); if (!b) return;
         pzMode = b.dataset.m; renderPzInputs();
@@ -3296,21 +3316,29 @@
       }));
     }
 
+    function toggleBloodEnabled(val) {
+      getCur().bloodEnabled = val;
+      saveAndCompute();
+    }
+
     function renderPreStage(p) {
       const M = p.sex === 'M', done = !!p.bloodDone;
+      const bloodEnabled = p.bloodEnabled !== false;
       const crpHigh = p.crp > 5, fer = crpHigh ? p.ferritin * 0.7 : p.ferritin;
       const minF = M ? 50 : 40, minHb = M ? 13 : 12;
       const fails = [];
-      if (fer < minF) fails.push(`ferritine ${Math.round(fer)} < ${minF} ng/mL`);
-      if (p.cst < 20) fails.push(`saturation transferrine ${p.cst}% < 20%`);
-      if (p.hb < minHb) fails.push(`hémoglobine ${p.hb} < ${minHb} g/dL`);
-      if (p.stfr > 1.8) fails.push(`sTfR ${p.stfr} > 1,8 mg/L`);
-      if (crpHigh) fails.push('CRP > 5 mg/L (inflammation : ferritine faussée)');
+      if (bloodEnabled) {
+        if (fer < minF) fails.push(`ferritine ${Math.round(fer)} < ${minF} ng/mL`);
+        if (p.cst < 20) fails.push(`saturation transferrine ${p.cst}% < 20%`);
+        if (p.hb < minHb) fails.push(`hémoglobine ${p.hb} < ${minHb} g/dL`);
+        if (p.stfr > 1.8) fails.push(`sTfR ${p.stfr} > 1,8 mg/L`);
+        if (crpHigh) fails.push('CRP > 5 mg/L (inflammation : ferritine faussée)');
+      }
 
       const note = document.getElementById('bloodNote'), miss = document.getElementById('bloodMissing');
-      miss.style.display = done ? 'none' : 'flex';
-      miss.textContent = '⚠ Bilan sanguin non renseigné : c\'est essentiel. Sans réserves de fer suffisantes, les gains en altitude sont fortement réduits.';
-      if (!done) { note.textContent = ''; }
+      miss.style.display = (bloodEnabled && !done) ? 'flex' : 'none';
+      if (!bloodEnabled) { note.style.color = 'var(--muted)'; note.textContent = 'Bilan sanguin désactivé : non pris en compte dans l\'indice d\'aptitude.'; }
+      else if (!done) { note.textContent = ''; miss.textContent = '⚠ Bilan sanguin non renseigné : c\'est essentiel. Sans réserves de fer suffisantes, les gains en altitude sont fortement réduits.'; }
       else if (fails.length) { note.style.color = 'var(--warn)'; note.textContent = '⚠ Seuils non respectés : ' + fails.join(' · ') + '. À corriger (avis médical) pour maximiser les gains.'; }
       else { note.style.color = 'var(--ok)'; note.textContent = '✓ Tous les seuils sont respectés, aucune carence : conditions réunies pour maximiser les gains.'; }
 
@@ -3320,7 +3348,8 @@
       const pss = S.every(x => x !== null) ? S.reduce((a, x, i) => a + (i > 1 ? 4 - x : x), 0) : null;
 
       const items = [];
-      if (!done) items.push(['bad', 'Bilan sanguin non renseigné', 'Étape prioritaire : ferritine, Hb, CST et CRP conditionnent vos gains.']);
+      if (!bloodEnabled) items.push(['neutral', 'Bilan sanguin désactivé', 'Bilan non réalisé ou masqué : il n\'est pas pris en compte dans l\'indice d\'aptitude.']);
+      else if (!done) items.push(['bad', 'Bilan sanguin non renseigné', 'Étape prioritaire : ferritine, Hb, CST et CRP conditionnent vos gains.']);
       else if (fails.length) items.push(['bad', 'Réserves de fer / sang', fails.join(' · ')]);
       else items.push(['ok', 'Réserves de fer / sang', 'Aucune carence détectée.']);
       if (hoop === null) items.push(['warn', 'Fatigue (Hooper) non renseignée', 'Complétez les 4 items.']);
@@ -3332,7 +3361,7 @@
       if (v('a3') === 1) items.push(['warn', 'Dette de sommeil', 'Rétablissez 7–9 h de sommeil avant le départ.']);
 
       const bad = items.filter(i => i[0] === 'bad').length, warn = items.filter(i => i[0] === 'warn').length;
-      const col = { ok: 'var(--ok)', warn: 'var(--warn)', bad: 'var(--danger)' };
+      const col = { ok: 'var(--ok)', warn: 'var(--warn)', bad: 'var(--danger)', neutral: 'var(--muted)' };
       const verdict = bad ? ['Corrections nécessaires avant le départ', 'bad'] : warn > 1 ? ['Départ possible avec vigilance', 'warn'] : ['Conditions favorables pour partir', 'ok'];
       const html = `<div class="rec-item" style="border-left-color:${col[verdict[1]]};"><h3 style="color:${col[verdict[1]]};">${verdict[0]}</h3>
         <p>${bad} point(s) bloquant(s) · ${warn} point(s) de vigilance. Estimation indicative, pas un avis médical.</p></div>`
