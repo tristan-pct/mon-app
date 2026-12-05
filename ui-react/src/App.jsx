@@ -2,11 +2,10 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   User, Mountain, BookOpen, LayoutDashboard, UtensilsCrossed, Settings,
-  Mountain as Logo, Bell, Search, ChevronRight
+  Command, Bell
 } from 'lucide-react';
 import { useDB, getProfile, Calc } from './lib/store.js';
 import Dashboard from './pages/Dashboard.jsx';
-import ScoreRing from './components/ScoreRing.jsx';
 
 const TABS = [
   { id: 'profil',    label: 'Profil',    icon: User },
@@ -22,27 +21,25 @@ export default function App() {
   useDB();
   const p = getProfile();
   const logs = (p.logs || []).filter(l => l && l.demo !== true);
-  const global = Calc.computeGlobalAptitude(p, logs);
-  const gScore = global && global.score != null ? global.score : null;
+  const g = Calc.computeGlobalAptitude(p, logs);
+  const gScore = g && g.score != null ? g.score : null;
+  const gCol = gScore == null ? '#52525B' : gScore >= 75 ? '#34D399' : gScore >= 50 ? '#FBBF24' : '#FB7185';
 
   return (
-    <div className="flex h-full min-h-screen">
-      {/* Sidebar — style Raycast/Linear */}
-      <aside className="hidden md:flex w-[232px] shrink-0 flex-col border-r border-white/[0.06] bg-ink-900/70 backdrop-blur-xl px-3 py-4 fixed inset-y-0 left-0 z-20">
-        <div className="flex items-center gap-2.5 px-2 pb-5 pt-1">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-accent to-sky-600 flex items-center justify-center shadow-glow">
-            <Logo size={17} className="text-white" strokeWidth={2.2} />
+    <div className="flex h-full min-h-screen bg-base">
+      {/* Sidebar */}
+      <aside className="hidden md:flex w-[220px] shrink-0 flex-col border-r border-line px-3 py-4 fixed inset-y-0 left-0">
+        <div className="flex items-center gap-2 px-2 pb-5">
+          <div className="w-6 h-6 rounded-md bg-accent flex items-center justify-center">
+            <Mountain size={13} className="text-white" strokeWidth={2.5} />
           </div>
-          <div>
-            <div className="font-display text-[13px] font-bold text-white leading-tight">Passeport Altitude</div>
-            <div className="text-[10px] text-slate-500 font-medium">Hypoxic Telemetry Lab</div>
-          </div>
+          <span className="text-[13px] font-semibold text-white tracking-tight">Passeport Altitude</span>
         </div>
 
-        <div className="flex items-center gap-2 rounded-lg bg-white/[0.04] border border-white/[0.06] px-2.5 py-1.5 mb-4 text-slate-500">
-          <Search size={13} />
-          <input placeholder="Rechercher…" className="bg-transparent outline-none text-[12px] w-full placeholder:text-slate-600" />
-          <kbd className="text-[9px] font-mono bg-white/[0.06] rounded px-1 py-0.5 text-slate-500">⌘K</kbd>
+        <div className="flex items-center gap-2 rounded-md border border-line bg-white/[0.02] px-2 py-1.5 mb-4 text-txt3">
+          <Command size={12} />
+          <span className="text-[12px] flex-1">Rechercher</span>
+          <kbd className="text-[10px] font-mono text-txt3">⌘K</kbd>
         </div>
 
         <nav className="flex flex-col gap-0.5">
@@ -50,57 +47,54 @@ export default function App() {
             const Icon = t.icon;
             const active = tab === t.id;
             return (
-              <button key={t.id} onClick={() => setTab(t.id)}
-                className={'nav-item ' + (active ? 'active' : '')}>
-                <Icon size={16} strokeWidth={active ? 2.2 : 1.8} className={active ? 'text-accent' : ''} />
+              <button key={t.id} onClick={() => setTab(t.id)} className={'nav-item' + (active ? ' active' : '')}>
+                <Icon size={15} strokeWidth={active ? 2.2 : 1.7} />
                 {t.label}
-                {active && <ChevronRight size={13} className="ml-auto text-accent/70" />}
               </button>
             );
           })}
         </nav>
 
         <div className="mt-auto">
-          <div className="glass-card !rounded-xl p-3 flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center text-[11px] font-bold text-white">
+          <div className="flex items-center gap-2.5 rounded-lg border border-line bg-surface/60 px-2.5 py-2">
+            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-[10px] font-bold text-white">
               {(p.athleteName || 'TP').slice(0, 2).toUpperCase()}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-[12px] font-semibold text-white truncate">{p.athleteName || 'Athlète'}</div>
-              <div className="text-[10px] text-slate-500">{p.sport === 'W' ? 'Cyclisme' : 'Course'} · {p.sleepAlt} m</div>
+              <div className="text-[12px] font-medium text-white truncate">{p.athleteName || 'Athlète'}</div>
+              <div className="text-[10px] text-txt3">{p.sport === 'W' ? 'Cyclisme' : 'Course'}</div>
             </div>
-            <Bell size={14} className="text-slate-500 hover:text-slate-300 cursor-pointer transition-colors" />
+            <Bell size={13} className="text-txt3" />
           </div>
         </div>
       </aside>
 
       {/* Main */}
-      <div className="flex-1 md:pl-[232px] flex flex-col min-w-0">
-        {/* Header */}
-        <header className="sticky top-0 z-10 border-b border-white/[0.06] bg-ink-950/70 backdrop-blur-xl">
-          <div className="flex items-center gap-3 px-5 md:px-8 h-[57px]">
-            <h1 className="font-display text-[15px] font-bold text-white capitalize">{TABS.find(t => t.id === tab)?.label}</h1>
-            <div className="ml-auto flex items-center gap-3">
-              <span className="hidden sm:inline text-[11px] text-slate-500">Indice global</span>
-              <ScoreRing score={gScore} label="" size={34} stroke={4} />
-            </div>
+      <div className="flex-1 md:pl-[220px] flex flex-col min-w-0">
+        <header className="sticky top-0 z-10 h-14 border-b border-line bg-base/80 backdrop-blur-md flex items-center px-6">
+          <h1 className="text-[14px] font-semibold text-white tracking-tight">
+            {TABS.find(t => t.id === tab)?.label}
+          </h1>
+          <div className="ml-auto flex items-center gap-2 rounded-full border border-line bg-surface/80 pl-3 pr-1.5 py-1">
+            <span className="text-[11px] text-txt3">Indice global</span>
+            <span className="font-mono text-[13px] font-bold tabular-nums" style={{ color: gCol }}>
+              {gScore != null ? gScore + '%' : '—'}
+            </span>
           </div>
         </header>
 
-        {/* Content */}
-        <main className="flex-1 px-5 md:px-8 py-6 max-w-[1200px] w-full mx-auto">
+        <main className="flex-1 p-6 max-w-[1100px] w-full mx-auto">
           <AnimatePresence mode="wait">
             <motion.div
               key={tab}
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             >
-              {tab === 'dashboard' && <Dashboard />}
-              {tab !== 'dashboard' && (
-                <div className="glass-card p-10 text-center">
-                  <p className="text-slate-400 text-sm">Section <span className="text-white font-semibold">{TABS.find(t => t.id === tab)?.label}</span> — migration React en cours. Le Dashboard est fonctionnel.</p>
+              {tab === 'dashboard' ? <Dashboard /> : (
+                <div className="card p-10 text-center">
+                  <p className="text-[13px] text-txt2">Section <span className="text-white font-medium">{TABS.find(t => t.id === tab)?.label}</span> — en cours de migration.</p>
                 </div>
               )}
             </motion.div>
@@ -109,14 +103,14 @@ export default function App() {
       </div>
 
       {/* Bottom nav mobile */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-20 border-t border-white/[0.06] bg-ink-900/90 backdrop-blur-xl flex">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-20 border-t border-line bg-base/90 backdrop-blur-md flex">
         {TABS.map(t => {
           const Icon = t.icon;
           const active = tab === t.id;
           return (
             <button key={t.id} onClick={() => setTab(t.id)}
-              className={'flex-1 flex flex-col items-center gap-0.5 py-2 text-[9px] font-medium transition-colors ' + (active ? 'text-accent' : 'text-slate-500')}>
-              <Icon size={18} strokeWidth={active ? 2.2 : 1.8} />
+              className={'flex-1 flex flex-col items-center gap-0.5 py-2 text-[9px] font-medium transition-colors ' + (active ? 'text-accent' : 'text-txt3')}>
+              <Icon size={17} strokeWidth={active ? 2.2 : 1.7} />
               {t.label}
             </button>
           );
