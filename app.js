@@ -1178,20 +1178,37 @@
       const questAnswered = hoopParts.some(x => x !== null) || pssParts.some(x => x !== null)
         || qv('a1') !== null || qv('a2') !== null || qv('a3') !== null;
       const questPenalty = 100 - questScore;
+
+      /* Score d'acclimatation (tendances) et indice global unifié */
+      const acclimResult = logs.length >= 2 ? Calc.computeAcclimatationScore(p, logs) : null;
+      const acclimScore = acclimResult && acclimResult.score != null ? acclimResult.score : null;
+      const globalResult = Calc.computeGlobalAptitude(p, logs);
+      const globalScore = globalResult && globalResult.score != null ? globalResult.score : null;
+
       const questCircle = document.getElementById('questCircle');
       document.getElementById('questScore').textContent = questAnswered ? `${questScore}%` : '--';
       questCircle.style.setProperty('--score-pct', questAnswered ? questScore : 0);
       questCircle.style.setProperty('--score-color', questAnswered ? scoreColor(questScore) : 'var(--muted)');
 
-      const aptScore = !bloodEnabled
+      /* Cercle Acclimatation (tendances) */
+      const acclimCircle = document.getElementById('acclimCircle');
+      if (acclimCircle) {
+        document.getElementById('acclimScore').textContent = acclimScore !== null ? `${acclimScore}%` : '--';
+        acclimCircle.style.setProperty('--score-pct', acclimScore !== null ? acclimScore : 0);
+        acclimCircle.style.setProperty('--score-color', acclimScore !== null ? scoreColor(acclimScore) : 'var(--muted)');
+      }
+
+      /* Indice affiché = indice global unifié si disponible, sinon fallback sur l'ancien calcul */
+      const aptScore = globalScore !== null ? globalScore : (!bloodEnabled
         ? (questAnswered ? Math.max(0, Math.min(100, questScore)) : null)
-        : Math.max(0, Math.min(100, bioScore - questPenalty));
+        : Math.max(0, Math.min(100, bioScore - questPenalty)));
 
       scoreBreakdowns = {
         bio: bloodEnabled ? Calc.bloodScoreBreakdown({ sex: p.sex, ferritin: effectiveFerritin, cst: p.cst, hb: p.hb, crpHigh: crpHigh }) : null,
         day: dayScore !== null ? Calc.dayScoreBreakdown({ spo2: lastSpo2, rhrDiff, hrv: lastHrv, hrvBase: baseHrvEff, lls: lastLls, weightDiffPct, sleepH: lastSleepH, acwr: acwrNow, monotony: monoNow }) : null,
         quest: Calc.questScoreBreakdown({ hoop: hoopQ, pss: pssQ, mamHistory: qv('a1') === 1, infection: qv('a2') === 1, sleepDebt: qv('a3') === 1 }),
-        global: { aptitude: aptScore, bioScore: bioScore, questScore: questScore, questPenalty: questPenalty, bloodEnabled: bloodEnabled }
+        acclim: acclimResult,
+        global: globalResult && globalResult.score != null ? globalResult : { aptitude: aptScore, bioScore: bioScore, questScore: questScore, questPenalty: questPenalty, bloodEnabled: bloodEnabled }
       };
 
       document.getElementById('headerScoreVal').textContent = aptScore !== null ? `${aptScore}%` : '--';
@@ -1205,9 +1222,15 @@
       const questNote = questPenalty > 0
         ? ` Questionnaires pré-stage : −${questPenalty} pt(s).`
         : (questAnswered ? '' : ' Complétez les questionnaires pré-stage pour affiner l\'indice.');
+      const globalVerdict = globalResult && globalResult.verdict ? globalResult.verdict : null;
       if (aptScore === null) {
         document.getElementById('aptitudeLabel').textContent = 'Indice Indisponible';
-        document.getElementById('aptitudeSub').textContent = 'Bilan sanguin désactivé : activez-le ou complétez les questionnaires pour une estimation partielle.' + questNote;
+        document.getElementById('aptitudeSub').textContent = 'Renseignez le bilan sanguin, les questionnaires et au moins 2 relevés pour activer l\'indice global unifié.' + questNote;
+      } else if (globalVerdict) {
+        document.getElementById('aptitudeLabel').textContent = globalVerdict.label;
+        const compLabels = (globalResult.components || []).filter(c => c.value != null)
+          .map(c => `${c.label} ${c.value}%`).join(' · ');
+        document.getElementById('aptitudeSub').textContent = (compLabels ? compLabels + '. ' : '') + globalVerdict.text + questNote;
       } else if (aptScore >= 75) {
         document.getElementById('aptitudeLabel').textContent = 'Aptitude Excellente';
         document.getElementById('aptitudeSub').textContent = 'Profil hématologique optimal pour partir en altitude.' + questNote;
@@ -2118,14 +2141,36 @@
           intro('Hooper (sommeil, stress, fatigue, douleurs sur 7) et PSS-4 (stress perçu) évaluent ta forme déclarée ; les antécédents (mal aigu, maladie récente, dette de sommeil) pèsent aussi. Rien n\'est pénalisé tant que ce n\'est pas renseigné.') +
           b.quest.factors.map(row).join('') +
           fin('Score final', b.quest.score + ' %'));
+      } else if (key === 'acclim') {
+        const bareme = '<div class="rec-item" style="border-left-color:var(--muted);"><h3>Barème complet</h3><p>7 composantes à poids égal : tendance SpO₂ (3 derniers vs 3 premiers), tendance FC repos, tendance VFC, tendance Lake Louise, stabilité du poids, dose hypoxique cumulée (cible 600–1000 km·h), régularité sur 7 jours. Chaque composante manquante est exclue et listée, jamais remplacée par une valeur fictive.</p></div>';
+        if (!b.acclim || b.acclim.score == null) { openInfoSheet('Notation — Acclimatation (tendances)', intro('Il faut au moins 2 relevés pour calculer les tendances. Continue le rituel du matin : chaque relevé affine le score d\'acclimatation.') + bareme); return; }
+        const subRows = b.acclim.subscores.map(s => row({ label: s.label, pts: s.value + '/100', detail: s.detail })).join('');
+        const missRows = (b.acclim.missing || []).map(m => '<div class="rec-item" style="border-left-color:var(--muted);"><h3>' + m.label + ' : non disponible</h3><p>' + m.howToComplete + '</p></div>').join('');
+        openInfoSheet('Notation — Acclimatation (tendances)',
+          intro('Ce score mesure si ton corps s\'adapte à l\'altitude en croisant les <strong>tendances</strong> de toutes tes métriques (pas seulement le dernier jour) : SpO₂ qui monte, FC repos qui descend, VFC qui remonte, symptômes qui baissent, poids stable, dose hypoxique qui progresse.') +
+          subRows + missRows +
+          fin('Score d\'acclimatation', b.acclim.score + ' %') +
+          bareme);
       } else if (key === 'global') {
-        let html = intro('L\'indice global combine ton <strong>Indice Départ</strong> (biologie) et ta <strong>Forme</strong> (questionnaires) : indice global = Indice Départ − pénalité de forme. En parallèle, l\'aptitude du jour suit ton acclimatation en croisant SpO2, FC repos, VFC, poids, sommeil, symptômes et charge.');
-        if (b.bio) html += row({ label: 'Indice Départ (biologie)', pts: b.bio.score + ' %', detail: 'détail via la pastille « Départ »' });
-        else html += '<div class="rec-item" style="border-left-color:var(--muted);"><h3>Indice Départ : non calculé</h3><p>Bilan sanguin désactivé ou non renseigné — l\'app se base alors sur les questionnaires seuls.</p></div>';
-        html += row({ label: 'Forme (questionnaires)', pts: b.quest.score + ' %', detail: 'Hooper + PSS-4 + antécédents — détail via la pastille « Forme »' });
-        if (b.global.questPenalty > 0) html += row({ label: 'Pénalité de forme appliquée', pts: '−' + b.global.questPenalty, detail: 'soustraite de l\'Indice Départ pour donner l\'indice global' });
-        if (b.day) html += row({ label: 'Aptitude du jour (acclimatation)', pts: b.day.score + ' %', detail: 'croisement quotidien des métriques — détail via la pastille « Jour »' });
-        html += fin('Indice global actuel', (b.global.aptitude !== null && b.global.aptitude !== undefined ? b.global.aptitude + ' %' : '--'));
+        let html;
+        if (b.global && b.global.components) {
+          html = intro('L\'indice global unifié relie <strong>toutes les métriques</strong> de l\'app en 4 composantes pondérées : <strong>Biologie</strong> (départ, 25 %), <strong>Forme</strong> (questionnaires, 15 %), <strong>Signaux du jour</strong> (30 %) et <strong>Acclimatation</strong> (tendances, 30 %). Si une composante est manquante, les poids sont redistribués sur les autres.');
+          b.global.components.forEach(c => {
+            if (c.value != null) html += row({ label: c.label, pts: c.value + ' %', detail: 'poids appliqué : ' + (c.weightApplied || 0) + ' % — détail via la pastille correspondante' });
+            else html += '<div class="rec-item" style="border-left-color:var(--muted);"><h3>' + c.label + ' : non disponible</h3><p>Composante exclue du calcul, poids redistribué sur les autres.</p></div>';
+          });
+          if (b.global.verdict) html += '<div class="rec-item" style="border-left-color:var(--accent);"><h3>' + b.global.verdict.label + '</h3><p>' + b.global.verdict.text + '</p></div>';
+          html += fin('Indice global unifié', b.global.score + ' %');
+        } else {
+          html = intro('L\'indice global combine ton <strong>Indice Départ</strong> (biologie) et ta <strong>Forme</strong> (questionnaires) : indice global = Indice Départ − pénalité de forme. En parallèle, l\'aptitude du jour suit ton acclimatation en croisant SpO2, FC repos, VFC, poids, sommeil, symptômes et charge.');
+          if (b.bio) html += row({ label: 'Indice Départ (biologie)', pts: b.bio.score + ' %', detail: 'détail via la pastille « Départ »' });
+          else html += '<div class="rec-item" style="border-left-color:var(--muted);"><h3>Indice Départ : non calculé</h3><p>Bilan sanguin désactivé ou non renseigné — l\'app se base alors sur les questionnaires seuls.</p></div>';
+          html += row({ label: 'Forme (questionnaires)', pts: b.quest.score + ' %', detail: 'Hooper + PSS-4 + antécédents — détail via la pastille « Forme »' });
+          if (b.global.questPenalty > 0) html += row({ label: 'Pénalité de forme appliquée', pts: '−' + b.global.questPenalty, detail: 'soustraite de l\'Indice Départ pour donner l\'indice global' });
+          if (b.day) html += row({ label: 'Aptitude du jour (acclimatation)', pts: b.day.score + ' %', detail: 'croisement quotidien des métriques — détail via la pastille « Jour »' });
+          if (b.acclim && b.acclim.score != null) html += row({ label: 'Acclimatation (tendances)', pts: b.acclim.score + ' %', detail: 'progression sur la durée du stage — détail via la pastille « Acclim. »' });
+          html += fin('Indice global actuel', (b.global.aptitude !== null && b.global.aptitude !== undefined ? b.global.aptitude + ' %' : '--'));
+        }
         openInfoSheet('Notation — Indice global d\'Aptitude', html);
       }
     }

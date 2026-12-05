@@ -1384,6 +1384,319 @@
     return out;
   }
 
+  /* ------------------------------------------------------------------ *
+   *  Score d'ACCLIMATATION (tendances) — 0-100.                        *
+   *  Mesure la progression de l'adaptation à l'altitude en croisant    *
+   *  les tendances des métriques sur la durée du stage, pas seulement  *
+   *  le dernier relevé. Chaque composante manquante est exclue et     *
+   *  listée, jamais remplacée par une valeur fictive.                  *
+   * ------------------------------------------------------------------ */
+  const ACCLIM_METHOD = {
+    weights: 'Les composantes disponibles ont le même poids (choix produit, non validé scientifiquement).',
+    subscores: [
+      { id: 'spo2Trend',  label: 'Tendance SpO₂',       window: '3 derniers relevés vs 3 premiers' },
+      { id: 'rhrTrend',   label: 'Tendance FC repos',   window: 'dernier relevé vs moyenne des 3 premiers' },
+      { id: 'hrvTrend',   label: 'Tendance VFC',        window: 'dernier relevé vs moyenne des 3 premiers' },
+      { id: 'llsTrend',   label: 'Tendance symptômes',  window: 'dernier relevé vs moyenne des 3 premiers' },
+      { id: 'weightStab', label: 'Stabilité du poids',  window: 'dernier relevé vs poids de base' },
+      { id: 'dose',       label: 'Dose hypoxique',      window: 'cumul km·h vs cible 600–1000' },
+      { id: 'regularity', label: 'Régularité',          window: 'relevés sur les 7 derniers jours de stage' }
+    ],
+    thresholds: [
+      { min: 75, label: 'Acclimatation avancée', text: 'Les tendances convergent vers une bonne adaptation. Maintenir le rythme.' },
+      { min: 50, label: 'Acclimatation en cours', text: 'Progression positive mais hétérogène : poursuivre et surveiller les composantes faibles.' },
+      { min: 0,  label: 'Acclimatation lente',   text: 'Peu de signes d\u2019adaptation ou signaux contradictoires : envisager un avis avec l\u2019encadrement.' }
+    ],
+    disclaimer: 'Indicateur de suivi de tendance : ni un diagnostic, ni une prédiction individuelle validée.'
+  };
+
+  function computeAcclimatationScore(profile, logs) {
+    const p = (profile && typeof profile === 'object') ? profile : {};
+    const real = (Array.isArray(logs) ? logs : []).filter(l => l && l.demo !== true);
+    const subscores = [];
+    const missing = [];
+    const factors = [];
+    const num = v => (v == null || v === '' || isNaN(+v)) ? null : +v;
+    const f1 = v => v.toFixed(1).replace('.', ',');
+    const f2 = v => v.toFixed(2).replace('.', ',');
+    const avgN = arr => { const v = arr.filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+
+    if (real.length === 0) {
+      ACCLIM_METHOD.subscores.forEach(s => missing.push({ id: s.id, label: s.label, howToComplete: 'Enregistre des relevés quotidiens dans le journal.' }));
+      return { score: null, coverage: 0, subscores: [], missing, factors, verdict: null, method: ACCLIM_METHOD };
+    }
+
+    const last = real[real.length - 1];
+    const first3 = real.slice(0, 3);
+    const last3 = real.slice(-3);
+
+    /* Tendance SpO₂ — moyenne 3 derniers vs moyenne 3 premiers */
+    const spo2First = avgN(first3.map(l => num(l.spo2)));
+    const spo2Last = avgN(last3.map(l => num(l.spo2)));
+    if (spo2First != null && spo2Last != null) {
+      const trend = spo2Last - spo2First;
+      let v;
+      if (trend >= 2) v = 100;
+      else if (trend >= 1) v = 85;
+      else if (trend >= 0) v = 70;
+      else if (trend >= -1) v = 50;
+      else if (trend >= -2) v = 30;
+      else v = 15;
+      v = clamp100(v);
+      subscores.push({ id: 'spo2Trend', label: ACCLIM_METHOD.subscores[0].label, value: v, detail: `SpO₂ ${f1(spo2First)}% → ${f1(spo2Last)}% (${trend >= 0 ? '+' : ''}${f1(trend)} pt)` });
+      factors.push(`Tendance SpO₂ ${trend >= 0 ? '+' : ''}${f1(trend)} pt (${f1(spo2First)}% → ${f1(spo2Last)}%) → ${v}/100.`);
+    } else {
+      missing.push({ id: 'spo2Trend', label: ACCLIM_METHOD.subscores[0].label, howToComplete: 'Enregistre la SpO₂ du matin sur au moins 3 relevés.' });
+    }
+
+    /* Tendance FC repos — dernier vs moyenne 3 premiers */
+    const rhrBase = num(p.rhrBase);
+    const rhrFirst = avgN(first3.map(l => num(l.rhr)));
+    const rhrLast = num(last.rhr);
+    if (rhrFirst != null && rhrLast != null) {
+      const trend = rhrLast - rhrFirst;
+      let v;
+      if (trend <= -3) v = 100;
+      else if (trend <= -1) v = 85;
+      else if (trend <= 1) v = 70;
+      else if (trend <= 3) v = 50;
+      else if (trend <= 6) v = 30;
+      else v = 15;
+      v = clamp100(v);
+      subscores.push({ id: 'rhrTrend', label: ACCLIM_METHOD.subscores[1].label, value: v, detail: `FC repos ${f1(rhrFirst)} → ${rhrLast} bpm (${trend >= 0 ? '+' : ''}${trend})` });
+      factors.push(`Tendance FC repos ${trend >= 0 ? '+' : ''}${trend} bpm → ${v}/100.`);
+    } else if (rhrBase != null && rhrLast != null) {
+      const drift = rhrLast - rhrBase;
+      let v;
+      if (drift <= 0) v = 90;
+      else if (drift <= 3) v = 70;
+      else if (drift <= 6) v = 50;
+      else v = 30;
+      v = clamp100(v);
+      subscores.push({ id: 'rhrTrend', label: ACCLIM_METHOD.subscores[1].label, value: v, detail: `FC repos ${drift >= 0 ? '+' : ''}${drift} bpm vs base plaine` });
+      factors.push(`FC repos ${drift >= 0 ? '+' : ''}${drift} bpm vs base plaine → ${v}/100.`);
+    } else {
+      missing.push({ id: 'rhrTrend', label: ACCLIM_METHOD.subscores[1].label, howToComplete: 'Renseigne la FC repos base dans le profil et enregistre des relevés.' });
+    }
+
+    /* Tendance VFC — dernier vs moyenne 3 premiers */
+    const hrvBase = num(p.hrvBase) != null ? num(p.hrvBase) : num(p.lnRmssdBase);
+    const hrvFirst = avgN(first3.map(l => num(l.hrv) != null ? num(l.hrv) : num(l.lnRmssd)));
+    const hrvLastVal = num(last.hrv) != null ? num(last.hrv) : num(last.lnRmssd);
+    if (hrvFirst != null && hrvLastVal != null) {
+      const trend = hrvLastVal - hrvFirst;
+      let v;
+      if (trend >= 0.3) v = 100;
+      else if (trend >= 0) v = 85;
+      else if (trend >= -0.3) v = 65;
+      else if (trend >= -0.6) v = 45;
+      else v = 25;
+      v = clamp100(v);
+      subscores.push({ id: 'hrvTrend', label: ACCLIM_METHOD.subscores[2].label, value: v, detail: `VFC ${f2(hrvFirst)} → ${f2(hrvLastVal)} (${trend >= 0 ? '+' : ''}${f2(trend)})` });
+      factors.push(`Tendance VFC ${trend >= 0 ? '+' : ''}${f2(trend)} → ${v}/100.`);
+    } else if (hrvBase != null && hrvLastVal != null) {
+      const delta = hrvLastVal - hrvBase;
+      let v;
+      if (delta >= 0) v = 90;
+      else if (delta >= -0.3) v = 70;
+      else if (delta >= -0.6) v = 50;
+      else v = 30;
+      v = clamp100(v);
+      subscores.push({ id: 'hrvTrend', label: ACCLIM_METHOD.subscores[2].label, value: v, detail: `VFC ${delta >= 0 ? '+' : ''}${f2(delta)} vs base plaine` });
+      factors.push(`VFC ${delta >= 0 ? '+' : ''}${f2(delta)} vs base plaine → ${v}/100.`);
+    } else {
+      missing.push({ id: 'hrvTrend', label: ACCLIM_METHOD.subscores[2].label, howToComplete: 'Renseigne la VFC base dans le profil et enregistre des relevés.' });
+    }
+
+    /* Tendance Lake Louise — dernier vs moyenne 3 premiers */
+    const llsFirst = avgN(first3.map(l => num(l.llsSymptoms) != null ? num(l.llsSymptoms) : num(l.lls)));
+    const llsLast = num(last.llsSymptoms) != null ? num(last.llsSymptoms) : num(last.lls);
+    if (llsFirst != null && llsLast != null) {
+      const trend = llsLast - llsFirst;
+      let v;
+      if (trend <= -2) v = 100;
+      else if (trend <= -1) v = 85;
+      else if (trend <= 0) v = 70;
+      else if (trend === 1) v = 50;
+      else v = 25;
+      v = clamp100(v);
+      subscores.push({ id: 'llsTrend', label: ACCLIM_METHOD.subscores[3].label, value: v, detail: `Lake Louise ${f1(llsFirst)} → ${llsLast}/12 (${trend >= 0 ? '+' : ''}${trend})` });
+      factors.push(`Tendance Lake Louise ${trend >= 0 ? '+' : ''}${trend} → ${v}/100.`);
+    } else if (llsLast != null) {
+      let v;
+      if (llsLast === 0) v = 90;
+      else if (llsLast <= 2) v = 70;
+      else if (llsLast <= 4) v = 45;
+      else v = 20;
+      v = clamp100(v);
+      subscores.push({ id: 'llsTrend', label: ACCLIM_METHOD.subscores[3].label, value: v, detail: `Lake Louise ${llsLast}/12 (dernier relevé)` });
+      factors.push(`Lake Louise ${llsLast}/12 (dernier relevé) → ${v}/100.`);
+    } else {
+      missing.push({ id: 'llsTrend', label: ACCLIM_METHOD.subscores[3].label, howToComplete: 'Complète le questionnaire Lake Louise dans le journal.' });
+    }
+
+    /* Stabilité du poids — dernier vs base */
+    const weight0 = num(p.weight) || num(real[0] && real[0].wt);
+    const wtLast = num(last.wt);
+    if (weight0 != null && wtLast != null && weight0 > 0) {
+      const diffPct = ((wtLast - weight0) / weight0) * 100;
+      let v;
+      if (Math.abs(diffPct) <= 0.5) v = 100;
+      else if (Math.abs(diffPct) <= 1) v = 80;
+      else if (Math.abs(diffPct) <= 1.5) v = 60;
+      else if (Math.abs(diffPct) <= 2) v = 40;
+      else v = 20;
+      v = clamp100(v);
+      subscores.push({ id: 'weightStab', label: ACCLIM_METHOD.subscores[4].label, value: v, detail: `Poids ${diffPct >= 0 ? '+' : ''}${f1(diffPct)} % vs base` });
+      factors.push(`Poids ${diffPct >= 0 ? '+' : ''}${f1(diffPct)} % vs base → ${v}/100.`);
+    } else {
+      missing.push({ id: 'weightStab', label: ACCLIM_METHOD.subscores[4].label, howToComplete: 'Renseigne le poids de base dans le profil et le poids du jour.' });
+    }
+
+    /* Dose hypoxique — cumul vs cible 600–1000 km·h */
+    const kmh = hypoxicDoseKmh(real, num(p.sleepAlt) || 0);
+    if (real.length > 0) {
+      let v;
+      if (kmh >= 1000) v = 100;
+      else if (kmh >= 600) v = 90;
+      else if (kmh >= 400) v = 70;
+      else if (kmh >= 200) v = 50;
+      else if (kmh >= 100) v = 35;
+      else v = 20;
+      v = clamp100(v);
+      subscores.push({ id: 'dose', label: ACCLIM_METHOD.subscores[5].label, value: v, detail: `${Math.round(kmh)} km·h cumulés (cible 600–1000)` });
+      factors.push(`Dose hypoxique ${Math.round(kmh)} km·h → ${v}/100.`);
+    } else {
+      missing.push({ id: 'dose', label: ACCLIM_METHOD.subscores[5].label, howToComplete: 'Enregistre tes journées avec altitude et heures d\u2019hypoxie.' });
+    }
+
+    /* Régularité — relevés sur les 7 derniers jours de stage */
+    const lastDay = real[real.length - 1].day || real.length;
+    const days = new Set(real.filter(l => (l.day || 0) > lastDay - 7 && (l.day || 0) <= lastDay).map(l => l.day || 0));
+    const vReg = clamp100((days.size / 7) * 100);
+    subscores.push({ id: 'regularity', label: ACCLIM_METHOD.subscores[6].label, value: vReg, detail: `${days.size} jour(s) renseigné(s) sur les 7 derniers` });
+    factors.push(`${days.size}/7 derniers jours renseignés → ${vReg}/100.`);
+
+    if (subscores.length === 0) {
+      return { score: null, coverage: 0, subscores: [], missing, factors, verdict: null, method: ACCLIM_METHOD };
+    }
+
+    const score = clamp100(avgN(subscores.map(s => s.value)));
+    const coverage = clamp100((subscores.length / ACCLIM_METHOD.subscores.length) * 100);
+    const th = ACCLIM_METHOD.thresholds.find(t => score >= t.min);
+    return {
+      score,
+      coverage,
+      subscores,
+      missing,
+      factors,
+      verdict: { label: th.label, text: th.text },
+      method: ACCLIM_METHOD
+    };
+  }
+
+  function acclimScoreBreakdown(profile, logs) {
+    return computeAcclimatationScore(profile, logs);
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  INDICE D'APTITUDE GLOBAL UNIFIÉ — relie toutes les métriques.     *
+   *  Combine 4 composantes avec poids produit (non validés) :          *
+   *    - Biologie (départ)     25 %                                    *
+   *    - Forme (questionnaires) 15 %                                   *
+   *    - Signaux du jour        30 %                                   *
+   *    - Acclimatation (tendance) 30 %                                 *
+   *  Les composantes manquantes sont exclues et les poids rééquilibrés.*
+   * ------------------------------------------------------------------ */
+  const GLOBAL_APTITUDE_METHOD = {
+    weights: { bio: 25, quest: 15, day: 30, acclim: 30 },
+    weightsNote: 'Poids choisis par le produit (25/15/30/30), non validés scientifiquement. Composante manquante = poids redistribué proportionnellement sur les autres.',
+    thresholds: [
+      { min: 75, label: 'Aptitude Excellente', text: 'Profil biologique, forme, signaux du jour et acclimatation convergent favorablement.' },
+      { min: 50, label: 'Aptitude Modérée', text: 'Quelques signaux à surveiller : discuter avec l\u2019encadrement avant d\u2019augmenter la charge ou l\u2019altitude.' },
+      { min: 0,  label: 'Aptitude Limitée', text: 'Plusieurs composantes dégradées : alléger, traiter les signaux identifiés et consulter avant toute exposition.' }
+    ],
+    disclaimer: 'Indice de suivi et d\u2019aide à la discussion : ni un diagnostic, ni une autorisation médicale, ni une garantie de performance.'
+  };
+
+  function computeGlobalAptitude(profile, logs) {
+    const p = (profile && typeof profile === 'object') ? profile : {};
+    const real = (Array.isArray(logs) ? logs : []).filter(l => l && l.demo !== true);
+    const num = v => (v == null || v === '' || isNaN(+v)) ? null : +v;
+
+    /* Composante Biologie (départ) */
+    const bloodEnabled = p.bloodEnabled !== false;
+    const crpHigh = (num(p.crp) || 0) > 5;
+    const effectiveFerritin = crpHigh ? (num(p.ferritin) || 0) * 0.7 : num(p.ferritin);
+    const hasBlood = bloodEnabled && ['ferritin', 'cst', 'hb'].some(k => num(p[k]) != null);
+    const bio = hasBlood ? bloodScoreBreakdown({ sex: p.sex, ferritin: effectiveFerritin, cst: num(p.cst), hb: num(p.hb), crpHigh }) : null;
+
+    /* Composante Forme (questionnaires) */
+    const q = p.q || {};
+    const qv = id => (q[id] === undefined || q[id] === '') ? null : +q[id];
+    const hoopParts = ['h1', 'h2', 'h3', 'h4'].map(qv), pssParts = ['s1', 's2', 's3', 's4'].map(qv);
+    const hoopQ = hoopParts.every(x => x !== null) ? hoopParts.reduce((a, b) => a + b, 0) : null;
+    const pssQ = pssParts.every(x => x !== null) ? pssParts.reduce((a, x, i) => a + (i > 1 ? 4 - x : x), 0) : null;
+    const questAnswered = hoopParts.some(x => x !== null) || pssParts.some(x => x !== null)
+      || qv('a1') !== null || qv('a2') !== null || qv('a3') !== null;
+    const quest = questAnswered ? questScoreBreakdown({ hoop: hoopQ, pss: pssQ, mamHistory: qv('a1') === 1, infection: qv('a2') === 1, sleepDebt: qv('a3') === 1 }) : null;
+
+    /* Composante Signaux du jour */
+    const hasMorning = real.some(l => l.spo2 != null || l.rhr != null || l.hrv != null || l.wt != null || l.lnRmssd != null);
+    let day = null;
+    if (hasMorning && real.length > 0) {
+      const last = real[real.length - 1];
+      const rhrLogs = real.filter(l => l.rhr != null);
+      const hrvLogs = real.filter(l => l.hrv != null || l.lnRmssd != null);
+      const wtLogs = real.filter(l => l.wt != null);
+      const baseRhrEff = num(p.rhrBase);
+      const baseHrvEff = num(p.hrvBase) != null ? num(p.hrvBase) : num(p.lnRmssdBase);
+      const weight = num(p.weight);
+      const lastRhrLog = rhrLogs[rhrLogs.length - 1];
+      const lastHrvLog = hrvLogs[hrvLogs.length - 1];
+      const lastWtLog = wtLogs[wtLogs.length - 1];
+      const rhrDiff = lastRhrLog && baseRhrEff != null ? lastRhrLog.rhr - baseRhrEff : null;
+      const lastHrv = lastHrvLog ? (lastHrvLog.hrv != null ? lastHrvLog.hrv : lastHrvLog.lnRmssd) : null;
+      const lastLls = last.llsSymptoms != null ? last.llsSymptoms : (last.lls || 0);
+      const weightDiffPct = lastWtLog && weight > 0 ? (((lastWtLog.wt - weight) / weight) * 100) : null;
+      const dayLoads = real.map(l => l.srpe != null ? l.srpe : (l.dur != null && l.rpe != null ? l.dur * l.rpe : null));
+      day = dayScoreBreakdown({
+        spo2: num(last.spo2), rhrDiff, hrv: lastHrv, hrvBase: baseHrvEff,
+        lls: lastLls, weightDiffPct, sleepH: num(last.sleepH),
+        acwr: acwr(dayLoads), monotony: fosterMonotony(dayLoads.slice(-7))
+      });
+    }
+
+    /* Composante Acclimatation (tendance) */
+    const acclim = real.length >= 2 ? computeAcclimatationScore(p, real) : null;
+
+    /* Pondération avec rééquilibrage si composante manquante */
+    const comps = [
+      { id: 'bio',    label: 'Biologie (départ)',      value: bio ? bio.score : null, w: GLOBAL_APTITUDE_METHOD.weights.bio,    detail: bio ? bio.factors : null },
+      { id: 'quest',  label: 'Forme (questionnaires)', value: quest ? quest.score : null, w: GLOBAL_APTITUDE_METHOD.weights.quest, detail: quest ? quest.factors : null },
+      { id: 'day',    label: 'Signaux du jour',        value: day ? day.score : null, w: GLOBAL_APTITUDE_METHOD.weights.day,    detail: day ? day.factors : null },
+      { id: 'acclim', label: 'Acclimatation (tendance)', value: acclim && acclim.score != null ? acclim.score : null, w: GLOBAL_APTITUDE_METHOD.weights.acclim, detail: acclim ? acclim.factors : null }
+    ];
+    const avail = comps.filter(c => c.value != null);
+    const totalW = avail.reduce((s, c) => s + c.w, 0);
+
+    if (avail.length === 0) {
+      return { score: null, coverage: 0, components: comps, method: GLOBAL_APTITUDE_METHOD };
+    }
+
+    const score = clamp100(avail.reduce((s, c) => s + c.value * (c.w / totalW), 0));
+    const coverage = clamp100((avail.length / comps.length) * 100);
+    const th = GLOBAL_APTITUDE_METHOD.thresholds.find(t => score >= t.min);
+
+    return {
+      score,
+      coverage,
+      components: comps.map(c => ({ ...c, weightApplied: totalW > 0 ? +(c.w / totalW * 100).toFixed(1) : 0 })),
+      verdict: { label: th.label, text: th.text },
+      method: GLOBAL_APTITUDE_METHOD
+    };
+  }
+
   const api = {
     PIO2_ASSUMPTIONS,
     calcPiO2,
@@ -1428,7 +1741,12 @@
     crossInsights,
     dayScoreBreakdown,
     bloodScoreBreakdown,
-    questScoreBreakdown
+    questScoreBreakdown,
+    ACCLIM_METHOD,
+    computeAcclimatationScore,
+    acclimScoreBreakdown,
+    GLOBAL_APTITUDE_METHOD,
+    computeGlobalAptitude
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
