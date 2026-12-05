@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v59';
+    const APP_VERSION = 'v60';
     const TAB_IDS = ['tab-profil', 'tab-zones', 'tab-suivi', 'tab-dash', 'tab-reglages'];
     const TAB_ACCENTS = ['var(--tab-0)', 'var(--tab-1)', 'var(--tab-2)', 'var(--tab-3)', 'var(--tab-4)'];
     const FIELDS = [
@@ -413,10 +413,17 @@
       container.innerHTML = [1,2,3,4,5,6,7,8,9,10].map(n =>
         `<button type="button" class="rpe-btn rpe-${n <= 3 ? 'low' : (n <= 6 ? 'mid' : 'high')}" id="rpe-b-${n}" onclick="selectRpe(${n})">${n}</button>`
       ).join('');
-      selectRpe(4);
+      clearRpe();
+    }
+
+    function clearRpe() {
+      document.getElementById('logRpe').value = '';
+      document.getElementById('rpeLabelText').textContent = 'Aucune — facultatif';
+      for (let i = 1; i <= 10; i++) document.getElementById('rpe-b-' + i).classList.remove('active');
     }
 
     function selectRpe(n) {
+      if (parseInt(document.getElementById('logRpe').value, 10) === n) { clearRpe(); return; }
       document.getElementById('logRpe').value = n;
       document.getElementById('rpeLabelText').textContent = RPE_DESC[n];
       for (let i = 1; i <= 10; i++) {
@@ -584,13 +591,19 @@
     function addLog() {
       const p = getCur();
       const day = parseInt(document.getElementById('logDay').value, 10) || 1;
-      const spo2 = parseInt(document.getElementById('logSpo2').value, 10) || 95;
-      const rhr = parseInt(document.getElementById('logRhr').value, 10) || 50;
+      const numOrNull = (id, min) => {
+        const v = parseFloat(document.getElementById(id).value);
+        return (Number.isFinite(v) && v > (min || 0)) ? v : null;
+      };
+      const spo2 = numOrNull('logSpo2');
+      const rhr = numOrNull('logRhr');
       const hrvMsIn = parseFloat(document.getElementById('logHrv').value);
-      const hrv = hrvMsIn > 0 ? msToLn(hrvMsIn) : (p.hrvBase || 4.4);
-      const wt = parseFloat(document.getElementById('logWeight').value) || p.weight || 72;
-      const hypHours = parseInt(document.getElementById('logHypHours').value, 10) || 24;
-      const logAlt = Math.min(3000, Math.max(0, parseFloat(document.getElementById('logAlt').value) || (p.sleepAlt || 1850)));
+      const hrv = hrvMsIn > 0 ? msToLn(hrvMsIn) : null;
+      const wt = numOrNull('logWeight');
+      const hypHoursIn = parseInt(document.getElementById('logHypHours').value, 10);
+      const hypHours = (Number.isFinite(hypHoursIn) && hypHoursIn >= 0) ? hypHoursIn : null;
+      const altIn = parseFloat(document.getElementById('logAlt').value);
+      const logAlt = (Number.isFinite(altIn) && altIn > 0) ? Math.min(3000, Math.max(0, altIn)) : null;
       const dur = parseInt(document.getElementById('logDur').value, 10) || 0;
       const rpe = parseInt(document.getElementById('logRpe').value, 10) || 0;
       const llsSleep = parseInt(document.getElementById('llsSleep').value, 10) || 0;
@@ -603,7 +616,7 @@
       p.logs = (p.logs || []).filter(l => l.day !== day);
       const dateVal = document.getElementById('logDate') ? document.getElementById('logDate').value : '';
       const dateMs = dateVal ? new Date(dateVal + 'T12:00:00').getTime() : Date.now();
-      p.logs.push({ day, spo2, rhr, hrv, wt, hypHours, alt: logAlt, dur, rpe, srpe: dur * rpe, lls, llsSleep, date: dateMs, env: logEnv || ((logAlt || 0) >= 1200 ? 'alt' : 'plaine'), fit: prevLog && prevLog.fit ? prevLog.fit : undefined });
+      p.logs.push({ day, spo2, rhr, hrv, wt, hypHours, alt: logAlt, dur, rpe, srpe: dur * rpe, lls, llsSleep, date: dateMs, env: logEnv || (((logAlt != null ? logAlt : (p.sleepAlt || 0)) >= 1200) ? 'alt' : 'plaine'), fit: prevLog && prevLog.fit ? prevLog.fit : undefined });
       p.demoLogs = false;
       p.logs.sort((a, b) => a.day - b.day);
       document.getElementById('logDay').value = day + 1;
@@ -679,7 +692,7 @@
       p.logs = p.logs || [];
       const prev = p.logs.find(l => l.day === day);
       const entry = prev ? Object.assign({}, prev)
-        : { day, hypHours: parseInt(document.getElementById('logHypHours').value, 10) || 24, alt: p.sleepAlt || 1850 };
+        : { day, hypHours: (parseInt(document.getElementById('logHypHours').value, 10) || null), alt: p.sleepAlt || 1850 };
       Object.assign(entry, patch);
       if (!entry.env) entry.env = (entry.alt || 0) >= 1200 ? 'alt' : 'plaine';
       p.demoLogs = false;
@@ -733,7 +746,7 @@
         <div class="log-item num">
           <div><strong>J${l.day}</strong>${l.spo2 != null ? ` • SpO2 <span style="color:var(--accent); font-weight:700;">${l.spo2}%</span>` : ''}${l.rhr != null ? ` • FCR ${l.rhr}` : ''}${l.hrv != null ? ` • VFC ${hrvMs(l.hrv)} ms` : ''} • Alt ${l.alt != null ? l.alt : '—'} m • ${l.env === 'plaine' ? 'séance plaine' : 'séance altitude'}${l.dur ? ` • ${l.dur} min` : ''}${l.lls ? ` • LL ${l.lls}/12` : ''}</div>
           <div style="display:flex; align-items:center; gap:10px;">
-            <div style="color:var(--text); font-weight:700;">${l.srpe} UA</div>
+            <div style="color:var(--text); font-weight:700;">${l.srpe || 0} UA</div>
             <button class="log-del" data-day="${l.day}" onclick="deleteLog(${l.day})" aria-label="Supprimer la journée J${l.day} (toucher deux fois pour confirmer)">✕</button>
           </div>
         </div>

@@ -13,6 +13,7 @@ PWA (application web installable, hors-ligne) destinée aux athlètes d'enduranc
 - **Baseline adaptative (option)** : alertes fatigue calculées sur les 3 premiers jours de stage au lieu des valeurs de plaine.
 - **Calibration terrain J2** : SpO₂ effort et dérive FC individualisent la perte aérobie.
 - **Zones recalibrées par phase** : modèle `(alt − 1000 m)/1000 × taux de base (7,2/5,8 %) × facteur de phase (1,00/0,82/0,68)` + correction J2 ; repères de plaine affichés en référence (barrés).
+- **Saisie 100 % facultative** : aucun champ n'est obligatoire ni pré-rempli — une donnée laissée vide reste vide (—), aucune valeur par défaut n'est inventée ; l'intensité RPE est désélectionnable (re-toucher le niveau actif).
 - **Journal matinal** : SpO₂, FC repos, LnRMSSD, poids, heures d'hypoxie, durée/RPE (charge sRPE), questionnaire Lake Louise (consensus 2018 : total des 4 symptômes 0–12, sommeil suivi à part). Journal groupé par semaine avec sous-total de charge, suppression confirmée en deux touches.
 - **Rituel du matin** : rappel quotidien configurable (Notification locale, heure au choix dans Réglages), aperçu du relevé de la veille sous le formulaire, tendance 3 jours (SpO2 / FCR / VFC), encart « Test terrain J2 » au bon moment.
 - **Série de suivi** : badge dans le journal (« Série : X jours » en vert, « Série à reprendre » en ambre après un jour sans relevé) et bloc « Série » dans la Synthèse (plage J1 → Jn, jour de reprise après un trou) ; la série repart de zéro dès qu'une journée manque.
@@ -52,7 +53,7 @@ Typographie d'affichage **Sora** sur les titres et valeurs, fond « aurore » à
 - `assets/pictos/` — pack de 9 pictogrammes sport duotone (CC BY 3.0, game-icons.net — Lorc, Delapouite, Carl Olsen, Caro Asercion ; crédits détaillés dans `SOURCES.md`) prêts pour de futures disciplines, + emblème sommet intégré au bloc Série de la Synthèse
 - `assets/icon-variants/` — 3 variantes d'icône d'app intégrées au manifest (sommet-duo maskable, nuit, soleil, 512 px) avec aperçu
 - `manifest.json` — manifeste PWA
-- `sw.js` — service worker : précache des assets, réseau d'abord puis cache (**v59**)
+- `sw.js` — service worker : précache des assets, réseau d'abord puis cache (**v60**)
 - `favicon.svg`, `icon-180/192/512.png` — icônes
 - `vendor/chart.umd-4.4.4.min.js` — Chart.js embarqué (hors-ligne)
 - `calc.js`, `tests/calc.test.js` — module de calculs physiologiques (monotonie de Foster, ACWR…) chargé par l'interface et ses tests (278 tests Node)
