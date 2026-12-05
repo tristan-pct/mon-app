@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v64';
+    const APP_VERSION = 'v65';
     const TAB_IDS = ['tab-profil', 'tab-zones', 'tab-suivi', 'tab-dash', 'tab-nutrition', 'tab-reglages'];
     const TAB_ACCENTS = ['var(--tab-0)', 'var(--tab-1)', 'var(--tab-2)', 'var(--tab-3)', 'var(--tab-5)', 'var(--tab-4)'];
     const FIELDS = [
@@ -1272,7 +1272,11 @@
         recs.unshift({ title: `Forme dégradée (questionnaires : −${questPenalty} pt(s))`, text: 'Hooper, PSS-4 ou antécédents défavorables : ils réduisent l\'indice d\'aptitude. Récupération, sommeil et avis médical avant le départ.' });
       }
       recs.push({ title: `Intensités Cibles (${trainAlt} m)`, text: `Appliquer une réduction calibrée de -${dropPct.toFixed(1)} % sur vos zones en phase ${phase}.` });
-      document.getElementById('recommendationsList').innerHTML = recs.map(r => `<div class="rec-item"><h3>${r.title}</h3><p>${r.text}</p></div>`).join('');
+      const cross = Calc.crossInsights(p, logs);
+      const crossCol = { bad: 'var(--danger)', warn: 'var(--warn)', info: 'var(--accent)', ok: 'var(--ok)' };
+      document.getElementById('recommendationsList').innerHTML =
+        cross.map(c => `<div class="rec-item" style="border-left-color:${crossCol[c.sev]};"><h3>Analyse croisée · ${c.title}</h3><p>${c.text}</p></div>`).join('')
+        + recs.map(r => `<div class="rec-item"><h3>${r.title}</h3><p>${r.text}</p></div>`).join('');
 
       renderPreStage(p);
       renderNutrition(p);
