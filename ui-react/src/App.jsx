@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { useDB, getProfile, Calc } from './lib/store.js';
 import Dashboard from './pages/Dashboard.jsx';
+import Logo from './components/Logo.jsx';
 
 const TABS = [
   { id: 'profil',    label: 'Profil',    icon: User },
@@ -30,10 +31,8 @@ export default function App() {
       {/* Sidebar */}
       <aside className="hidden md:flex w-[220px] shrink-0 flex-col border-r border-line px-3 py-4 fixed inset-y-0 left-0">
         <div className="flex items-center gap-2 px-2 pb-5">
-          <div className="w-6 h-6 rounded-md bg-accent flex items-center justify-center">
-            <Mountain size={13} className="text-white" strokeWidth={2.5} />
-          </div>
-          <span className="text-[13px] font-semibold text-white tracking-tight">Passeport Altitude</span>
+          <Logo size={24} />
+          <span className="text-[13px] font-bold text-white tracking-tight">Passeport Altitude</span>
         </div>
 
         <div className="flex items-center gap-2 rounded-md border border-line bg-white/[0.02] px-2 py-1.5 mb-4 text-txt3">
@@ -48,7 +47,7 @@ export default function App() {
             const active = tab === t.id;
             return (
               <button key={t.id} onClick={() => setTab(t.id)} className={'nav-item' + (active ? ' active' : '')}>
-                <Icon size={15} strokeWidth={active ? 2.2 : 1.7} />
+                <Icon size={15} strokeWidth={1.75} />
                 {t.label}
               </button>
             );
@@ -110,7 +109,7 @@ export default function App() {
           return (
             <button key={t.id} onClick={() => setTab(t.id)}
               className={'flex-1 flex flex-col items-center gap-0.5 py-2 text-[9px] font-medium transition-colors ' + (active ? 'text-accent' : 'text-txt3')}>
-              <Icon size={17} strokeWidth={active ? 2.2 : 1.7} />
+              <Icon size={17} strokeWidth={1.75} />
               {t.label}
             </button>
           );

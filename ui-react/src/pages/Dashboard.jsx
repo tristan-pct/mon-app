@@ -5,6 +5,7 @@ import {
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip } from 'recharts';
 import { useDB, getProfile, Calc, loadSampleStage } from '../lib/store.js';
 import ScoreRing from '../components/ScoreRing.jsx';
+import BrandBadge from '../components/BrandBadge.jsx';
 
 const list = {
   hidden: { opacity: 0 },
@@ -22,7 +23,7 @@ function Kpi({ icon: Icon, label, value, accent }) {
       className="card p-4 flex flex-col gap-1.5 transition-colors duration-150 hover:border-white/[0.14] cursor-default"
     >
       <div className="flex items-center gap-1.5">
-        <Icon size={13} style={{ color: accent || '#6366F1' }} strokeWidth={2} />
+        <Icon size={13} style={{ color: accent || '#6366F1' }} strokeWidth={1.75} />
         <span className="kpi-label">{label}</span>
       </div>
       <span className="font-mono text-[20px] font-bold tabular-nums text-white tracking-tight leading-none">{value}</span>
@@ -98,7 +99,7 @@ export default function Dashboard() {
       <div className="grid lg:grid-cols-3 gap-4">
         <motion.div variants={cell} className="card p-5 lg:col-span-2">
           <div className="flex items-center gap-2 mb-4">
-            <TrendingUp size={14} className="text-accent" strokeWidth={2} />
+            <TrendingUp size={14} className="text-accent" strokeWidth={1.75} />
             <h2 className="text-[13px] font-medium text-white tracking-tight">Progression de l'acclimatation</h2>
             {chartData.length > 1 && (
               <span className="ml-auto chip font-mono tabular-nums" style={{ color: chartData[chartData.length-1].score >= chartData[0].score ? '#34D399' : '#FB7185' }}>
@@ -124,7 +125,7 @@ export default function Dashboard() {
                       <stop offset="100%" stopColor="#6366F1" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <Area type="monotone" dataKey="score" stroke="#6366F1" strokeWidth={2} fill="url(#accFill)"
+                  <Area type="monotone" dataKey="score" stroke="#6366F1" strokeWidth={1.75} fill="url(#accFill)"
                     dot={{ fill: '#121215', stroke: '#6366F1', strokeWidth: 2, r: 3 }} activeDot={{ r: 4, fill: '#6366F1' }} />
                 </AreaChart>
               </ResponsiveContainer>
@@ -139,7 +140,7 @@ export default function Dashboard() {
 
         <motion.div variants={cell} className="card p-5 flex flex-col">
           <div className="flex items-center gap-2 mb-4">
-            <Droplets size={14} className="text-sky-400" strokeWidth={2} />
+            <Droplets size={14} className="text-sky-400" strokeWidth={1.75} />
             <h2 className="text-[13px] font-medium text-white tracking-tight">Dose hypoxique</h2>
             <span className="ml-auto chip font-mono tabular-nums text-sky-300">{Math.round(kmh)} km·h</span>
           </div>
@@ -161,6 +162,17 @@ export default function Dashboard() {
           </div>
         </motion.div>
       </div>
+
+      {/* Sources compatibles — badges monochromes */}
+      <motion.div variants={cell} className="card px-5 py-3.5 flex items-center gap-3">
+        <span className="text-[11px] text-txt3 font-medium">Import .fit compatible</span>
+        <div className="flex items-center gap-1.5 ml-auto">
+          <BrandBadge name="garmin" />
+          <BrandBadge name="wahoo" />
+          <BrandBadge name="polar" />
+          <BrandBadge name="strava" />
+        </div>
+      </motion.div>
     </motion.div>
   );
 }
