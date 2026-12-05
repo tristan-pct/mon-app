@@ -21,6 +21,7 @@ PWA (application web installable, hors-ligne) destinée aux athlètes d'enduranc
 - **Comparatif Acclimatation Plaine vs Altitude** : coût cardiaque (FC ÷ RPE) à effort perçu égal, puissance moyenne, temps Z4–Z5, évolution début vs fin de stage et SpO2 matinale — estimations locales, repère de discussion.
 - **Rapport de stage (PDF)** : document imprimable / enregistrable en PDF depuis « Partage & Exports » — contexte du stage, indicateurs clés, tableau journalier, comparatif plaine/altitude et rappel des limites ; généré 100 % localement.
 - **Historique des stages** : archivage du stage terminé (Réglages) avec remise à zéro du journal, liste des stages passés et comparaison automatique stage en cours vs précédent (jours, charge sRPE, SpO2 moyenne, dose hypoxique, Lake Louise max).
+- **Calendrier chronologique** : suivi mois par mois sur les vraies dates — chaque relevé matinal et chaque séance est placé à sa date réelle (les séances FIT le sont automatiquement à leur date d'enregistrement) ; pastille verte = altitude, bleue = plaine, pointillés = FIT ; détail du jour au toucher avec correction du milieu (altitude/plaine), le comparatif se met à jour.
 - **Export FIT** : génération d'un fichier `.fit` de la dernière séance (FC, puissance, calories, records 1 pt/min, CRC conformes) — validateur d'aller-retour encodeur/décodeur dans `tests/fit-roundtrip.js`.
 - **Validation des saisies** : avertissement doux sous le relevé matinal si une valeur sort de sa plage attendue (SpO₂, FC repos, LnRMSSD, poids) avec conseils adaptés.
 - **Indice d'Aptitude 0–100** : synthèse biologie + signaux récents, avec conseil d'altitude par paliers. Indicateur de suivi et d'aide à la discussion, pas une autorisation médicale.
@@ -42,7 +43,7 @@ Typographie d'affichage **Sora** sur les titres et valeurs, fond « aurore » à
 - `assets/pictos/` — pack de 9 pictogrammes sport duotone (CC BY 3.0, game-icons.net — Lorc, Delapouite, Carl Olsen, Caro Asercion ; crédits détaillés dans `SOURCES.md`) prêts pour de futures disciplines, + emblème sommet intégré au bloc Série de la Synthèse
 - `assets/icon-variants/` — 3 variantes d'icône d'app proposées (duotone, nuit, soleil, 512 px) avec aperçu ; l'icône active reste inchangée tant que vous n'avez pas choisi
 - `manifest.json` — manifeste PWA
-- `sw.js` — service worker : précache des assets, réseau d'abord puis cache (**v52**)
+- `sw.js` — service worker : précache des assets, réseau d'abord puis cache (**v53**)
 - `favicon.svg`, `icon-180/192/512.png` — icônes
 - `vendor/chart.umd-4.4.4.min.js` — Chart.js embarqué (hors-ligne)
 - `calc.js`, `tests/calc.test.js` — module de calculs historique et ses tests (258 tests Node, non chargé par l'interface de cette édition)
