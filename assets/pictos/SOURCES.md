@@ -15,8 +15,19 @@ recolorés en duotone (dégradé marque sky → émeraude) pour « Passeport Alt
 | `flamme.svg` | Carl Olsen | [game-icons.net](https://game-icons.net/1x1/carl-olsen/flame.html) |
 | `medaille.svg` | Delapouite | [game-icons.net](https://game-icons.net/1x1/delapouite/sport-medal.html) |
 
-## Licence
+## Éléments intégrés directement dans `index.html`
 
-CC BY 3.0 — crédits requis en cas de redistribution : voir la ligne « Crédits » de la carte
-À propos & Limites dans l’application et le README du dépôt.
+| Élément | Icône d'origine | Auteur | Licence |
+|---|---|---|---|
+| Héros carte profil (cyclisme) | `cycling` | Delapouite | CC BY 3.0 |
+| Héros carte profil (course) | `run` | Lorc | CC BY 3.0 |
+| Logo d'en-tête de l'app | `mountains` | Lorc | CC BY 3.0 |
+| Avatars de profil (8) | `mountains`, `cycling`, `run`, `high-tide`, `heart-beats`, `snowflake-2`, `compass`, `moon` | Lorc / Delapouite | CC BY 3.0 |
+| Icônes de navigation et titres de cartes (8) | Phosphor Icons `fill` (`user`, `mountains`, `pulse`, `heartbeat`, `sliders-horizontal`, `drop`, `user-check`, `check-circle`) | Phosphor Icons | MIT |
 
+## Licences
+
+- **game-icons.net** : CC BY 3.0 — crédits requis en cas de redistribution : voir la ligne « Crédits »
+  de la carte À propos & Limites dans l’application et le README du dépôt.
+- **Phosphor Icons** : MIT.
+- **Tabler Icons** : MIT.
