@@ -1079,7 +1079,7 @@
       --tab-0: #dc2626; --tab-1: #0284c7; --tab-2: #059669; --tab-3: #4f46e5; --tab-4: #64748b; --tab-5: #ea580c;
     }
     .tab-content { animation-duration: 0.18s; }
-    .nav-indicator { width: 20%; }
+    .nav-indicator { width: 16.6666%; }
     nav button { min-height: 48px; }
 
     /* Cibles tactiles */
