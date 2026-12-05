@@ -1243,6 +1243,124 @@
     return { startGh: start, goalGh: goal, sessionsPerWeek: spw, weeks: weeks };
   }
 
+  function crossInsights(profile, logs) {
+    const p = (profile && typeof profile === 'object') ? profile : {};
+    const L = (Array.isArray(logs) ? logs : []).filter(l => l && l.demo !== true);
+    const out = [];
+    const add = (sev, title, text) => out.push({ sev: sev, title: title, text: text });
+    const num = v => (v == null || v === '' || isNaN(+v)) ? null : +v;
+    const f1 = v => v.toFixed(1).replace('.', ',');
+    const f2 = v => v.toFixed(2).replace('.', ',');
+    if (L.length < 3) {
+      add('info', 'Analyse croisée : encore trop peu de données',
+        'Croiser les métriques demande au moins 3 relevés. Continuez le rituel du matin (SpO2, FC repos, VFC, poids, sommeil, séance) : chaque donnée supplémentaire rend les recommandations plus justes — tout est facultatif, seules les valeurs mesurées comptent.');
+      return out;
+    }
+    const last = L[L.length - 1];
+    const first = L[0];
+    const avg = arr => { const v = arr.filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+    const spo2 = num(last.spo2);
+    const rhr = num(last.rhr);
+    const hrv = num(last.hrv);
+    const wt = num(last.wt);
+    const sleepLast = num(last.sleepH);
+    const lls = num(last.lls) || 0;
+    const rhrBase = num(p.rhrBase);
+    const hrvBase = num(p.hrvBase);
+    const weight0 = num(p.weight) || num(first.wt);
+    const rhrDiff = (rhr != null && rhrBase != null) ? rhr - rhrBase : null;
+    const hrvDrop = (hrv != null && hrvBase != null) ? hrvBase - hrv : null;
+    const wtPct = (wt != null && weight0 > 0) ? ((wt - weight0) / weight0) * 100 : null;
+    const loads = L.map(l => {
+      const s = num(l.srpe);
+      if (s != null) return s;
+      const d = num(l.dur), r = num(l.rpe);
+      return (d != null && r != null) ? d * r : null;
+    }).filter(v => v != null);
+    const acwrV = acwr(loads);
+    const monoV = fosterMonotony(loads.slice(-7));
+    const sleepAvg = avg(L.slice(-3).map(l => num(l.sleepH)));
+    const spo2Trend = (() => {
+      const a = avg(L.slice(0, 3).map(l => num(l.spo2)));
+      const b = avg(L.slice(-3).map(l => num(l.spo2)));
+      return (a != null && b != null) ? b - a : null;
+    })();
+    const crpHigh = (num(p.crp) || 0) > 5;
+    const ferr = (p.bloodEnabled === false) ? null : (crpHigh ? (num(p.ferritin) || 0) * 0.7 : num(p.ferritin));
+    const minOp = p.sex === 'M' ? 50 : 40;
+    const kmh = hypoxicDoseKmh(L, num(p.sleepAlt) || 0);
+    const srpe7 = loads.slice(-7).reduce((a, b) => a + b, 0);
+    const q = p.q || {};
+    const hoop = ['h1', 'h2', 'h3', 'h4'].every(k => num(q[k]) != null) ? ['h1', 'h2', 'h3', 'h4'].reduce((a, k) => a + num(q[k]), 0) : null;
+    const pss = ['s1', 's2', 's3', 's4'].every(k => num(q[k]) != null) ? (num(q.s1) + num(q.s2) + (4 - num(q.s3)) + (4 - num(q.s4))) : null;
+
+    if (lls >= 3 && spo2 != null && spo2 < 91) {
+      add('bad', 'Mal aigu confirmé par 2 marqueurs (Lake Louise ' + lls + '/12 + SpO2 ' + spo2 + ' %)',
+        'Symptômes et oxygénation concordent : stoppez toute intensité, hydratez-vous (500–750 mL d\'abord), surveillez la SpO2 toutes les 6 h et le Lake Louise. Avis médical si aggravation ou SpO2 < 85 %.');
+    } else if (lls >= 3) {
+      add('bad', 'Mal aigu des montagnes (Lake Louise ' + lls + '/12)',
+        'Le seuil de 3 est atteint : suspendre l\'intensité aujourd\'hui, hydrater, re-évaluer dans 6 h. Si le total monte ou que la SpO2 chute, avis médical.');
+    }
+
+    if (acwrV != null && acwrV >= 1.3 && ((hrvDrop != null && hrvDrop >= 0.5) || (rhrDiff != null && rhrDiff >= 5))) {
+      const sig = (hrvDrop != null && hrvDrop >= 0.5)
+        ? 'VFC en baisse (−' + f1(hrvDrop) + ' vs base)'
+        : 'FC repos +' + rhrDiff + ' bpm vs base';
+      add('bad', 'Surcharge probable : charge aiguë/chronique ' + f2(acwrV) + ' + ' + sig,
+        'Deux familles de métriques convergent (charge et système autonome) : réduisez le volume de 30–50 %, uniquement Z1–Z2 pendant 48 h, et protégez le sommeil. Reprenez la progressivité seulement quand VFC et FC repos reviennent vers la base.');
+    }
+
+    if (wtPct != null && wtPct <= -1.5 && ((spo2Trend != null && spo2Trend <= -1) || (spo2 != null && spo2 < 91) || (rhrDiff != null && rhrDiff >= 5))) {
+      add('bad', 'Déshydratation probable : poids ' + f1(wtPct) + ' % + ' + (spo2Trend != null && spo2Trend <= -1 ? 'SpO2 en baisse (' + f1(spo2Trend) + ' pt)' : (rhrDiff != null && rhrDiff >= 5 ? 'FC repos +' + rhrDiff + ' bpm' : 'SpO2 ' + spo2 + ' %')),
+        'Une perte de poids rapide associée à une oxygénation ou une FC dégradées signe une contraction plasmatique : buvez 0,5 à 1 L de plus par jour (2–3 L/j en stage) avec du sodium, et re-pesez-vous au même moment demain. Si le poids remonte après réhydratation, c\'était de l\'eau ; sinon, pensez au déficit énergétique.');
+    } else if (wtPct != null && wtPct <= -2 && srpe7 >= 350) {
+      add('bad', 'Déficit énergétique probable (RED-S) : poids ' + f1(wtPct) + ' % malgré une charge élevée (' + Math.round(srpe7) + ' UA / 7 j)',
+        'Poids qui s\'effrite sous une charge soutenue = apports insuffisants : montez à 6–8 g de glucides/kg/j, ajoutez une collation protégée post-séance et ne coupez jamais le petit-déjeuner. Un déficit prolongé freine l\'acclimatation et expose aux blessures.');
+    }
+
+    if (monoV != null && monoV >= 2 && sleepAvg != null && sleepAvg < 7) {
+      add('warn', 'Monotonie élevée (' + f1(monoV) + ') + sommeil court (' + f1(sleepAvg) + ' h en moyenne)',
+        'Un entraînement trop uniforme sous un sommeil insuffisant accumule la fatigue sans progrès : variez les intensités (une séance facile réelle, pas un « moyen » tous les jours) et repoussez toute séance dure après une nuit ≥ 7,5 h.');
+    }
+
+    if (sleepLast != null && sleepLast < 6.5 && srpe7 >= 300) {
+      add('warn', 'Nuit courte (' + sleepLast + ' h) après une semaine chargée (' + Math.round(srpe7) + ' UA)',
+        'Le sommeil est votre principal outil de récupération en altitude : aujourd\'hui, Z1 ou repos, coucher avancé, et pas de bloc qualitatif avant une nuit complète.');
+    }
+
+    if (ferr != null && ferr < minOp && kmh >= 400) {
+      add('warn', 'Réserves en fer limites (' + Math.round(ferr) + ' ng/mL' + (crpHigh ? ' corrigés' : '') + ') alors que la dose hypoxique atteint déjà ' + Math.round(kmh) + ' km·h',
+        'La fabrication d\'hémoglobine est déjà lancée : sans apport suffisant, le gain d\'acclimatation plafonne. Bisglycinate de fer le matin à jeun + vitamine C, loin du café/thé/calcium — et bilan de contrôle avec votre médecin.');
+    }
+
+    if (pss != null && pss >= 8 && ((sleepAvg != null && sleepAvg < 7) || (hrvDrop != null && hrvDrop >= 0.5))) {
+      add('warn', 'Stress perçu élevé (PSS-4 ' + pss + '/16) qui se retrouve dans le corps (' + (sleepAvg != null && sleepAvg < 7 ? 'sommeil court' : 'VFC en baisse') + ')',
+        'Le stress perçu et vos marqueurs autonomes racontent la même chose : allégez la semaine, gardez l\'activité légère (Z1, marche), et retrouvez un rythme de sommeil régulier avant de charger à nouveau.');
+    }
+    if (hoop != null && hoop >= 18 && (sleepAvg != null && sleepAvg < 7)) {
+      add('warn', 'Fatigue déclarée élevée (Hooper ' + hoop + '/28) + sommeil court',
+        'Votre ressenti et votre sommeil convergent : journée facile, hydratation, glucides, et si la fatigue persiste 3 jours, réduisez le volume de la semaine suivante d\'un tiers.');
+    }
+
+    if (acwrV != null && acwrV < 0.8 && kmh >= 200) {
+      add('info', 'Charge d\'entraînement basse (' + f2(acwrV) + ') par rapport à votre exposition',
+        'Vous êtes bien installé en altitude mais la charge récente est modérée : c\'est le bon moment pour ajouter progressivement du volume ou une séance Z3, tant que VFC et sommeil restent stables.');
+    }
+
+    if (spo2Trend != null && spo2Trend >= 1 && (rhrDiff == null || rhrDiff <= 2) && lls <= 1) {
+      add('ok', 'Acclimatation en bonne voie : SpO2 ' + (spo2Trend > 0 ? '+' : '') + f1(spo2Trend) + ' pt depuis le début, FC repos stable',
+        'La tendance croisée est verte : oxygénation qui monte sans coût cardiaque et symptômes absents. Maintenez le rythme et la charge actuels — c\'est exactement comme ça que se construit la surcompensation.');
+    }
+
+    if (out.length === 0) {
+      add('ok', 'Aucune contre-indication croisée détectée',
+        'Les métriques disponibles ne montrent pas de signal convergent inquiétant. Continuez le suivi quotidien : les croisements (charge × sommeil, poids × SpO2, fer × dose hypoxique…) se précisent à chaque relevé.');
+    }
+    const rank = { bad: 0, warn: 1, info: 2, ok: 3 };
+    out.sort((a, b) => rank[a.sev] - rank[b.sev]);
+    return out;
+  }
+
   const api = {
     PIO2_ASSUMPTIONS,
     calcPiO2,
@@ -1283,7 +1401,8 @@
     fosterMonotony,
     acwr,
     carbsDuringEffort,
-    gutTrainingPlan
+    gutTrainingPlan,
+    crossInsights
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

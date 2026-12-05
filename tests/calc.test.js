@@ -709,6 +709,111 @@ console.log('\n--- Glucides à l\'effort & gut training (v62) ---');
   eq(Calc.gutTrainingPlan({ startGh: 60, goalGh: 60 }).weeks.length, 1, 'départ = objectif → 1 semaine');
 })();
 
+console.log('\n--- Analyse croisée des métriques (v65) ---');
+(function testCrossInsightsBasics() {
+  const low = Calc.crossInsights({}, [{ day: 1 }]);
+  eq(low.length === 1 && low[0].sev === 'info', true, 'moins de 3 relevés → 1 conseil info');
+  const none = Calc.crossInsights({}, []);
+  eq(none.length === 1 && none[0].sev === 'info', true, 'aucun relevé → conseil info');
+})();
+
+(function testCrossSurcharge() {
+  const p = { weight: 70, rhrBase: 50, hrvBase: 4.5, sex: 'M', bloodEnabled: false };
+  const logs = [];
+  for (let d = 1; d <= 3; d++) logs.push({ day: d, dur: 50, rpe: 1, srpe: 50 });
+  for (let d = 4; d <= 10; d++) logs.push({ day: d, dur: 70, rpe: 5, srpe: 350 });
+  logs[9].rhr = 56; logs[9].hrv = 3.8;
+  const out = Calc.crossInsights(p, logs);
+  eq(out.some(i => i.sev === 'bad' && /Surcharge probable/.test(i.title) && /1,35/.test(i.title)), true, 'ACWR 1,35 + VFC basse → alerte surcharge (bad)');
+  eq(out[0].sev === 'bad', true, 'alerte surcharge en tête de liste');
+  eq(out.some(i => i.sev === 'bad' && /Déshydratation/.test(i.title)), false, 'pas de poids → pas de signal déshydratation');
+})();
+
+(function testCrossDehydration() {
+  const p = { weight: 70, rhrBase: 50, hrvBase: 4.5, bloodEnabled: false };
+  const logs = [
+    { day: 1, spo2: 95, wt: 70 },
+    { day: 2, spo2: 93, wt: 69.5 },
+    { day: 3, spo2: 92, wt: 69 },
+    { day: 4, spo2: 91, wt: 68.8 }
+  ];
+  const out = Calc.crossInsights(p, logs);
+  eq(out.some(i => i.sev === 'bad' && /Déshydratation probable/.test(i.title)), true, 'poids −1,7 % + SpO2 en baisse → déshydratation plasmatique');
+})();
+
+(function testCrossReds() {
+  const p = { weight: 70, rhrBase: 50, bloodEnabled: false };
+  const logs = [
+    { day: 1, wt: 70, dur: 70, rpe: 5, srpe: 350 },
+    { day: 2, wt: 69, dur: 70, rpe: 5, srpe: 350 },
+    { day: 3, wt: 68, dur: 70, rpe: 5, srpe: 350 },
+    { day: 4, wt: 67.5, dur: 70, rpe: 5, srpe: 350 }
+  ];
+  const out = Calc.crossInsights(p, logs);
+  eq(out.some(i => i.sev === 'bad' && /RED-S/.test(i.title)), true, 'poids −3,6 % + charge élevée → déficit énergétique (RED-S)');
+})();
+
+(function testCrossAms() {
+  const p = { weight: 70, rhrBase: 50, bloodEnabled: false };
+  const logs = [
+    { day: 1, spo2: 93, lls: 1 },
+    { day: 2, spo2: 91, lls: 2 },
+    { day: 3, spo2: 89, lls: 4 }
+  ];
+  const out = Calc.crossInsights(p, logs);
+  eq(out.some(i => i.sev === 'bad' && /Mal aigu confirmé/.test(i.title) && /4\/12/.test(i.title)), true, 'LLS 4/12 + SpO2 89 % → mal aigu confirmé par 2 marqueurs');
+})();
+
+(function testCrossIron() {
+  const p = { weight: 70, sex: 'F', ferritin: 35, bloodEnabled: true, sleepAlt: 2000 };
+  const logs = [];
+  for (let d = 1; d <= 10; d++) logs.push({ day: d, alt: 2000, hypHours: 24 });
+  const out = Calc.crossInsights(p, logs);
+  eq(out.some(i => i.sev === 'warn' && /fer limites/.test(i.title) && /km·h/.test(i.title)), true, 'ferritine 35 (F) + dose 480 km·h → fer limite vs dose hypoxique');
+})();
+
+(function testCrossMonotonySleep() {
+  const p = { weight: 70, rhrBase: 50, bloodEnabled: false };
+  const loads = [340, 350, 340, 350, 345, 355, 350];
+  const logs = loads.map((s, i) => ({ day: i + 1, srpe: s, sleepH: 6 }));
+  const out = Calc.crossInsights(p, logs);
+  eq(out.some(i => i.sev === 'warn' && /Monotonie élevée/.test(i.title)), true, 'monotonie > 2 + sommeil 6 h → alerte uniformité/sommeil');
+})();
+
+(function testCrossStress() {
+  const p = { weight: 70, rhrBase: 50, hrvBase: 4.5, bloodEnabled: false, q: { s1: 2, s2: 1, s3: 2, s4: 1 } };
+  const logs = [
+    { day: 1, hrv: 4.4, sleepH: 6.5 },
+    { day: 2, hrv: 4.2, sleepH: 6.5 },
+    { day: 3, hrv: 3.9, sleepH: 6.5 }
+  ];
+  const out = Calc.crossInsights(p, logs);
+  eq(out.some(i => i.sev === 'warn' && /PSS-4 8\/16/.test(i.title)), true, 'PSS-4 8/16 + VFC en baisse → stress corroboré par le corps');
+})();
+
+(function testCrossPositive() {
+  const p = { weight: 70, rhrBase: 50, hrvBase: 4.5, bloodEnabled: false };
+  const logs = [
+    { day: 1, spo2: 91, rhr: 50, lls: 0 },
+    { day: 2, spo2: 92, rhr: 50, lls: 0 },
+    { day: 3, spo2: 93, rhr: 51, lls: 0 },
+    { day: 4, spo2: 94, rhr: 51, lls: 0 }
+  ];
+  const out = Calc.crossInsights(p, logs);
+  eq(out.some(i => i.sev === 'ok' && /bonne voie/.test(i.title) && /\+1,0 pt/.test(i.title)), true, 'SpO2 +2 pt, FCR stable, LLS 0 → acclimatation en bonne voie');
+})();
+
+(function testCrossFallback() {
+  const p = { weight: 70, bloodEnabled: false };
+  const logs = [{ day: 1 }, { day: 2 }, { day: 3 }];
+  const out = Calc.crossInsights(p, logs);
+  eq(out.length === 1 && out[0].sev === 'ok' && /Aucune contre-indication croisée/.test(out[0].title), true, 'données neutres → message vert par défaut');
+  const rank = { bad: 0, warn: 1, info: 2, ok: 3 };
+  let sorted = true;
+  for (let i = 1; i < out.length; i++) if (rank[out[i].sev] < rank[out[i - 1].sev]) sorted = false;
+  eq(sorted, true, 'insights triés par gravité');
+})();
+
 if (failures > 0) {
   console.error(`ÉCHEC : ${failures}/${count} tests en erreur`);
   process.exit(1);
