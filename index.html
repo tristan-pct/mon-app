@@ -1029,6 +1029,32 @@
       .card::before, .card::after, .kpi-box::before { display: none; }
       .card, .aptitude-banner, .zone-row, .rec-item, .kpi-box, .chart-box { box-shadow: none !important; }
     }
+    /* ===== v52 : validation saisies, rapport de stage, historique stages ===== */
+    #logWarn { display:none; margin:10px 0 2px; padding:9px 12px; border-radius:11px; background:var(--warn-soft); border:1px solid rgba(245,158,11,0.35); color:var(--warn); font-size:0.73rem; line-height:1.5; font-weight:600; }
+    #logWarn.show { display:block; }
+    .report-doc { max-width:720px; margin:0 auto; background:#ffffff; color:#0f172a; border-radius:14px; padding:18px 16px; font-size:0.8rem; line-height:1.5; }
+    .report-doc h1 { font-size:1.05rem; margin:0 0 2px; color:#0f172a; }
+    .report-doc h2 { font-size:0.8rem; margin:16px 0 8px; text-transform:uppercase; letter-spacing:0.7px; color:#0369a1; border-bottom:1px solid #cbd5e1; padding-bottom:4px; }
+    .report-kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:8px 0; }
+    .report-kpi { background:#f1f5f9; border:1px solid #cbd5e1; border-radius:10px; padding:8px 6px; text-align:center; }
+    .report-kpi b { display:block; font-size:0.92rem; color:#0f172a; font-variant-numeric:tabular-nums; }
+    .report-kpi span { font-size:0.58rem; color:#475569; text-transform:uppercase; letter-spacing:0.3px; font-weight:700; }
+    .report-table { width:100%; border-collapse:collapse; font-size:0.68rem; margin:6px 0; }
+    .report-table th, .report-table td { border:1px solid #cbd5e1; padding:4px 5px; text-align:center; color:#0f172a; font-variant-numeric:tabular-nums; }
+    .report-table th { background:#e2e8f0; font-weight:700; }
+    .report-note { font-size:0.66rem; color:#64748b; margin-top:14px; line-height:1.5; border-top:1px solid #cbd5e1; padding-top:8px; }
+    .report-verdict { border-left:3px solid #0284c7; background:#f1f5f9; padding:8px 10px; border-radius:8px; margin:6px 0; font-size:0.74rem; line-height:1.55; color:#0f172a; }
+    .arch-row { display:flex; justify-content:space-between; align-items:center; gap:8px; background:var(--input-bg); border:1px solid var(--border); border-radius:11px; padding:10px 12px; margin-bottom:8px; }
+    .arch-row b { font-size:0.8rem; color:var(--text); }
+    .arch-row .sub { font-size:0.68rem; color:var(--muted); margin-top:2px; line-height:1.5; }
+    @media print {
+      body.report-mode header, body.report-mode nav, body.report-mode .container,
+      body.report-mode .tab-content, body.report-mode .toast, body.report-mode .bottom-sheet,
+      body.report-mode .sheet-backdrop, body.report-mode #fdBanner { display:none !important; }
+      body.report-mode #reportOverlay { display:block !important; position:static; padding:0; background:#ffffff; }
+      body.report-mode .no-print { display:none !important; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
@@ -1672,6 +1698,7 @@
           </details>
 
           <div id="yesterdayHint" style="display:none; font-size:0.72rem; color:var(--muted); margin-bottom:10px; line-height:1.4;"></div>
+          <div id="logWarn" role="status"></div>
           <button class="btn" onclick="addLog()">+ Enregistrer la journée</button>
           <div id="j2Prompt" style="display:none; margin-top:10px; padding:10px 12px; border-radius:11px; background:var(--accent-soft); border:1px solid var(--border-strong); font-size:0.75rem; line-height:1.45;">
             <strong style="color:var(--accent);">Test terrain J2</strong> — renseignez SpO2 effort et dérive FC dans la Calibration J2 (onglet Hypoxie) pour individualiser votre perte aérobie.
@@ -1993,7 +2020,20 @@
             Pensez à télécharger une sauvegarde .JSON depuis « Partage & Exports » avant de changer de téléphone ou de vider le navigateur.
           </div>
         </div>
-        <div class="card">
+                <div class="card">
+          <h2>
+            <span class="h2-title">
+              <span class="h2-icon"><i data-cicon="trophy-gold" style="width:14px;height:14px;"></i></span>
+              Historique des stages
+            </span>
+          <button class="info-dot" data-sec="archives" aria-label="Explications : Historique des stages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <p style="font-size:0.74rem; color:var(--muted); margin:0 0 10px; line-height:1.5;">À la fin d'un stage, archive-le : le journal est remis à zéro et toutes les journées du stage rejoignent l'historique, avec une comparaison automatique entre le stage en cours et le précédent.</p>
+          <div id="archivesList"></div>
+          <button class="btn btn-secondary" style="margin-top:8px;" onclick="archiveStage()">Archiver le stage actuel (remet le journal à zéro)</button>
+          <div id="archiveCompare" style="display:none; margin-top:12px;"></div>
+        </div>
+
+<div class="card">
           <h2>
             <span class="h2-title">
               <span class="h2-icon"><i data-cicon="check-sky" style="width:14px;height:14px;"></i></span>
@@ -2035,6 +2075,17 @@
   </div>
 
   <!-- TIROIR COULISSANT : PARTAGE & EXPORTS -->
+  <!-- OVERLAY : RAPPORT DE STAGE (PDF) -->
+  <div id="reportOverlay" class="field-overlay" role="dialog" aria-modal="true" aria-label="Rapport de stage">
+    <div class="field-overlay-inner">
+      <div class="no-print" style="display:flex; gap:8px; margin-bottom:12px;">
+        <button class="btn" style="flex:1;" onclick="window.print()">Imprimer / Enregistrer en PDF</button>
+        <button class="btn btn-secondary" style="flex:0 0 auto;" onclick="closeStageReport()">Fermer</button>
+      </div>
+      <div id="reportContent"></div>
+    </div>
+  </div>
+
   <div id="exportSheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-label="Partage et Exports">
     <div class="sheet-handle"></div>
     <h2 style="margin:0 0 12px; font-size:0.88rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--accent);">Partage Coach & Exports</h2>
@@ -2042,6 +2093,8 @@
     <div style="display:flex; flex-direction:column; gap:9px;">
       <button class="btn" onclick="copyShareUrl(); closeSheets();">Copier le lien direct du passeport</button>
       <button class="btn btn-secondary" onclick="exportCSV(); closeSheets();">Exporter le suivi quotidien (.CSV)</button>
+      <button class="btn btn-secondary" onclick="exportLastFit(); closeSheets();">Exporter la dernière séance (.FIT)</button>
+      <button class="btn btn-secondary" onclick="openStageReport();">Rapport de stage (PDF)</button>
       <button class="btn btn-secondary" onclick="closeSheets(); setTimeout(()=>window.print(), 250);">Imprimer / Enregistrer en PDF</button>
       <button class="btn btn-secondary" onclick="exportBackup(); closeSheets();">Télécharger sauvegarde complète (.JSON)</button>
       <label class="btn btn-outline" style="display:block; text-align:center; padding:10px;">
@@ -2160,7 +2213,7 @@
 
   <script>
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v51';
+    const APP_VERSION = 'v52';
     const TAB_IDS = ['tab-profil', 'tab-zones', 'tab-suivi', 'tab-dash', 'tab-reglages'];
     const TAB_ACCENTS = ['var(--tab-0)', 'var(--tab-1)', 'var(--tab-2)', 'var(--tab-3)', 'var(--tab-4)'];
     const FIELDS = [
@@ -4105,6 +4158,7 @@
       planning: { t: 'Planning du stage', h: 'Le déroulé type de ton stage semaine par semaine : arrivée et acclimatation (Z1–Z2 uniquement), montée de charge, affûtage et retour. Un repère de structure, à adapter à ton plan d\'entraînement.' },
       charge7: { t: 'Charge 7 derniers jours', h: 'La charge d\'entraînement (durée × RPE) des 7 derniers jours. En altitude, on recommande de réduire la charge de 20 à 30 % les premiers jours : cette carte te montre si tu respectes cette progressions.' },
       checklist: { t: 'Checklist Préparation Stage', h: 'Les tâches à ne pas oublier avant et pendant le stage : bilan sanguin, supplémentation en fer (J-14), hyperhydratation, test J2, etc. Coche au fur et à mesure — l\'état est sauvegardé par profil.' },
+      archives: { t: 'Historique des stages', h: 'Quand un stage est termin\u00e9, archive-le : toutes ses journ\u00e9es sont sauvegard\u00e9es ici et le journal repart \u00e0 z\u00e9ro pour le stage suivant. L\'app compare automatiquement le stage en cours au pr\u00e9c\u00e9dent (jours relev\u00e9s, charge sRPE, SpO2 moyenne, dose hypoxique, sympt\u00f4mes) pour visualiser tes progr\u00e8s d\'un stage \u00e0 l\'autre. Les archives restent dans ce navigateur : pense \u00e0 la sauvegarde JSON.' },
       reglages: { t: 'Réglages & Données', h: 'Gestion des profils (créer, changer, supprimer), exports (CSV, sauvegarde JSON complète, lien de partage), thème clair/sombre et statut du service worker. En cas d\'affichage figé après une mise à jour, utilise « Réparer ici » : ça purge le cache et recharge l\'app. Pense à télécharger une sauvegarde JSON régulièrement : tes données ne vivent que dans ce navigateur.' },
       aPropos: { t: 'À propos & Limites', h: 'L\'app est un outil de suivi et de préparation, pas un dispositif médical : toutes les valeurs affichées (perte aérobie, gain d\'hémoglobine, score d\'aptitude…) sont des estimations issues de modèles publiés, recalculées sur ton appareil. Aucune donnée ne quitte ton téléphone. Pour toute décision de santé, parle-en à un médecin.' }
     };
@@ -4113,6 +4167,256 @@
       const s = SECTION_INFO[key];
       if (s) openInfoSheet(s.t, '<p style="margin:0 0 8px; line-height:1.6;">' + s.h + '</p>');
     }
+    // ===== v52 : validation des saisies =====
+    const LOG_RANGES = [
+      { id: 'logSpo2', label: 'SpO2', min: 75, max: 100 },
+      { id: 'logRhr', label: 'FC repos', min: 30, max: 130 },
+      { id: 'logHrv', label: 'LnRMSSD', min: 1.5, max: 6.5 },
+      { id: 'logWeight', label: 'Poids', min: 35, max: 150 }
+    ];
+
+    function updateInputWarnings() {
+      const box = document.getElementById('logWarn');
+      if (!box) return;
+      const msgs = [];
+      LOG_RANGES.forEach(r => {
+        const el = document.getElementById(r.id);
+        if (!el || el.value === '') return;
+        const v = parseFloat(el.value);
+        if (Number.isNaN(v)) return;
+        if (v < r.min || v > r.max) msgs.push(r.label + ' à ' + v + ' : valeur hors de la plage attendue (' + r.min + '–' + r.max + '). Vérifie la saisie ou l’appareil de mesure.');
+      });
+      const spo2El = document.getElementById('logSpo2');
+      const spo2 = parseFloat(spo2El && spo2El.value);
+      if (!Number.isNaN(spo2) && spo2 > 0 && spo2 < 80) msgs.push('SpO2 < 80 % : repos complet, hydratation et surveillance toutes les 6 h ; avis médical si la valeur reste basse.');
+      if (msgs.length) {
+        box.innerHTML = '⚠️ ' + msgs.join('<br>⚠️ ');
+        box.classList.add('show');
+      } else {
+        box.classList.remove('show');
+        box.innerHTML = '';
+      }
+    }
+
+    // ===== v52 : encodeur FIT (export séance) =====
+    function fitCrc(bytes, start, end) {
+      let crc = 0;
+      for (let i = start; i < end; i++) {
+        crc ^= bytes[i];
+        for (let b = 0; b < 8; b++) crc = (crc & 1) ? (crc >> 1) ^ 0x8408 : (crc >> 1);
+      }
+      return crc;
+    }
+
+    function fitBuildSession(l, p) {
+      if (!l || !(l.dur > 0)) return null;
+      const durMin = Math.min(720, Math.max(1, Math.round(l.dur)));
+      const nRec = Math.min(durMin, 720);
+      const sport = (p && p.sport === 'kmh') ? 1 : 2;
+      const avgHr = (l.fit && l.fit.avgHr) || Math.round((p && p.rhrBase ? p.rhrBase : 50) + 60 * Math.min(1, (l.rpe || 4) / 10));
+      const maxHr = (l.fit && l.fit.maxHr) || Math.min(220, avgHr + 12);
+      const avgPwr = (l.fit && l.fit.avgPwr) || 0;
+      const kcal = (l.fit && l.fit.kcal) || Math.round(durMin * (4 + (l.rpe || 3) * 1.1));
+      const startTs = Math.floor(Date.now() / 1000) - FIT_EPOCH - durMin * 60;
+      const out = [];
+      const push = (...bs) => bs.forEach(b => out.push(b & 0xFF));
+      const u16 = v => push(v & 255, (v >> 8) & 255);
+      const u32 = v => push(v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >>> 24) & 255);
+      const defMsg = (local, gm, fields) => {
+        push(local | 0x40, 0, 0); u16(gm); push(fields.length);
+        fields.forEach(f => push(f[0], f[1], f[2]));
+      };
+      defMsg(0, 0, [[0, 1, 0], [1, 2, 132], [4, 4, 134]]);
+      push(0x00); push(4); u16(255); u32(startTs + durMin * 60);
+      defMsg(1, 20, [[253, 4, 134], [3, 1, 0], [7, 2, 132]]);
+      for (let i = 0; i < nRec; i++) {
+        const frac = nRec === 1 ? 1 : i / (nRec - 1);
+        const hr = Math.min(255, Math.max(30, Math.round(avgHr + (maxHr - avgHr) * Math.pow(frac, 3))));
+        push(0x01); u32(startTs + Math.round(i * durMin * 60 / nRec)); push(hr); u16(avgPwr > 0 ? avgPwr : 65535);
+      }
+      defMsg(2, 19, [[253, 4, 134], [2, 4, 134], [7, 4, 134], [8, 4, 134], [11, 2, 132], [16, 1, 0], [17, 1, 0]]);
+      push(0x02); u32(startTs + durMin * 60); u32(startTs); u32(durMin * 60000); u32(durMin * 60000); u16(kcal); push(avgHr); push(maxHr);
+      defMsg(3, 18, [[2, 4, 134], [7, 4, 134], [8, 4, 134], [11, 2, 132], [16, 1, 0], [17, 1, 0], [20, 2, 132], [5, 1, 0], [254, 2, 132]]);
+      push(0x03); u32(startTs); u32(durMin * 60000); u32(durMin * 60000); u16(kcal); push(avgHr); push(maxHr); u16(avgPwr > 0 ? avgPwr : 65535); push(sport); u16(0);
+      const file = new Uint8Array(14 + out.length + 2);
+      file[0] = 14; file[1] = 0x10; file[2] = 0x58; file[3] = 0x08;
+      const dsz = out.length;
+      file[4] = dsz & 255; file[5] = (dsz >> 8) & 255; file[6] = (dsz >> 16) & 255; file[7] = (dsz >> 24) & 255;
+      file[8] = 0x2E; file[9] = 0x46; file[10] = 0x49; file[11] = 0x54;
+      file.set(out, 14);
+      const hc = fitCrc(file, 0, 12);
+      file[12] = hc & 255; file[13] = (hc >> 8) & 255;
+      const fc = fitCrc(file, 14, 14 + dsz);
+      file[14 + dsz] = fc & 255; file[15 + dsz] = (fc >> 8) & 255;
+      return file;
+    }
+
+    function exportLastFit() {
+      const p = getCur();
+      const logs = (p.logs || []).filter(l => (l.dur || 0) > 0);
+      if (!logs.length) { showToast('Aucune séance à exporter', 'warn'); return; }
+      const l = logs[logs.length - 1];
+      const bytes = fitBuildSession(l, p);
+      if (!bytes) { showToast('Séance vide', 'warn'); return; }
+      const blob = new Blob([bytes], { type: 'application/octet-stream' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'seance-J' + l.day + '-' + (p.athleteName || 'athlete').replace(/\s+/g, '_') + '.fit';
+      a.click();
+      showToast('Fichier FIT de J' + l.day + ' téléchargé (' + l.dur + ' min)', 'ok');
+    }
+
+    // ===== v52 : rapport de stage =====
+    function stageStats(logs) {
+      const ls = logs || [];
+      if (!ls.length) return null;
+      const n = ls.length;
+      const avg = f => ls.reduce((s, l) => s + f(l), 0) / n;
+      const first2 = ls.slice(0, 2), last2 = ls.slice(-2);
+      return {
+        days: n,
+        load: ls.reduce((s, l) => s + (l.srpe || 0), 0),
+        dur: ls.reduce((s, l) => s + (l.dur || 0), 0),
+        avgSpo2: Math.round(avg(l => l.spo2) * 10) / 10,
+        spo2First: Math.round(first2.reduce((s, l) => s + l.spo2, 0) / first2.length),
+        spo2Last: Math.round(last2.reduce((s, l) => s + l.spo2, 0) / last2.length),
+        rhrFirst: first2[0].rhr, rhrLast: last2[last2.length - 1].rhr,
+        maxLls: Math.max.apply(null, ls.map(l => l.lls || 0)),
+        kmh: Math.round(ls.reduce((s, l) => s + ((l.alt || 0) / 1000) * (l.hypHours || 24), 0))
+      };
+    }
+
+    function buildReportHtml() {
+      const p = getCur();
+      const logs = p.logs || [];
+      const st = stageStats(logs);
+      let h = '<div class="report-doc">';
+      h += '<h1>Rapport de stage — ' + (p.athleteName || 'Athlète') + '</h1>';
+      h += '<div style="font-size:0.72rem; color:#475569;">Généré le ' + new Date().toLocaleDateString('fr-FR') + ' • Passeport Altitude Pro • ' + APP_VERSION + '</div>';
+      h += '<h2>Contexte</h2>';
+      h += '<table class="report-table"><tr><th>Site sommeil</th><th>Site séance</th><th>Protocole</th><th>Phase</th><th>Discipline</th></tr>';
+      h += '<tr><td>' + (p.sleepAlt || '—') + ' m</td><td>' + (p.trainAlt || '—') + ' m</td><td>' + (((p.sleepAlt || 0) - (p.trainAlt || 0)) >= 400 ? 'LHTL' : 'LHTH') + '</td><td>Phase ' + (p.phase || 1) + '</td><td>' + (p.sport === 'kmh' ? 'Course à pied' : 'Cyclisme') + '</td></tr></table>';
+      if (!st) {
+        h += '<div class="report-verdict">Aucun relevé enregistré : le rapport sera complet une fois le journal rempli.</div>';
+      } else {
+        h += '<h2>Indicateurs clés</h2><div class="report-kpis">';
+        const kpi = (v, lbl) => '<div class="report-kpi"><b>' + v + '</b><span>' + lbl + '</span></div>';
+        h += kpi(st.days, 'Jours relevés');
+        h += kpi(st.avgSpo2 + ' %', 'SpO2 moyenne');
+        h += kpi((st.spo2Last - st.spo2First >= 0 ? '+' : '') + (st.spo2Last - st.spo2First) + ' pts', 'SpO2 début → fin');
+        h += kpi((st.rhrLast - st.rhrFirst >= 0 ? '+' : '') + (st.rhrLast - st.rhrFirst) + ' bpm', 'FC repos début → fin');
+        h += kpi(st.load + ' UA', 'Charge sRPE');
+        h += kpi(st.kmh + ' km·h', 'Dose hypoxique');
+        h += kpi(st.dur + ' min', 'Durée totale');
+        h += kpi(st.maxLls + '/12', 'Lake Louise max');
+        h += '</div>';
+        h += '<h2>Suivi journalier</h2>';
+        h += '<table class="report-table"><tr><th>Jour</th><th>SpO2 %</th><th>FC repos</th><th>LnRMSSD</th><th>Poids kg</th><th>Durée min</th><th>RPE</th><th>UA</th><th>LL</th><th>Milieu</th></tr>';
+        logs.forEach(l => {
+          h += '<tr><td>J' + l.day + '</td><td>' + l.spo2 + '</td><td>' + l.rhr + '</td><td>' + l.hrv + '</td><td>' + l.wt + '</td><td>' + (l.dur || 0) + '</td><td>' + (l.rpe || 0) + '</td><td>' + (l.srpe || 0) + '</td><td>' + (l.lls || 0) + '</td><td>' + (l.env === 'plaine' ? 'plaine' : 'altitude') + '</td></tr>';
+        });
+        h += '</table>';
+        const sess = logs.filter(l => (l.dur || 0) > 0);
+        const plaine = sess.filter(l => inferEnv(l) === 'plaine');
+        const alt = sess.filter(l => inferEnv(l) === 'alt');
+        h += '<h2>Comparatif plaine / altitude</h2>';
+        if (plaine.length && alt.length) {
+          const A = envStats(plaine), B = envStats(alt);
+          h += '<table class="report-table"><tr><th></th><th>Plaine</th><th>Altitude</th></tr>';
+          h += '<tr><td>Séances</td><td>' + A.n + '</td><td>' + B.n + '</td></tr>';
+          h += '<tr><td>Charge sRPE</td><td>' + A.load + ' UA</td><td>' + B.load + ' UA</td></tr>';
+          h += '<tr><td>FC moyenne (FIT)</td><td>' + (A.avgHr ? A.avgHr + ' bpm' : '—') + '</td><td>' + (B.avgHr ? B.avgHr + ' bpm' : '—') + '</td></tr>';
+          h += '<tr><td>Temps Z4–Z5</td><td>' + A.tz45 + ' min</td><td>' + B.tz45 + ' min</td></tr></table>';
+          if (A.hrPerRpe && B.hrPerRpe) {
+            const d = Math.round((B.hrPerRpe - A.hrPerRpe) / A.hrPerRpe * 100);
+            h += '<div class="report-verdict">Coût cardiaque (FC moy ÷ RPE) : ' + A.hrPerRpe + ' bpm/RPE en plaine vs ' + B.hrPerRpe + ' bpm/RPE en altitude, soit ' + (d >= 0 ? '+' : '') + d + ' % à effort perçu égal.</div>';
+          }
+        } else {
+          h += '<div class="report-verdict">Comparatif non activable : il faut des séances des deux milieux (plaine et altitude), saisies ou importées en FIT.</div>';
+        }
+      }
+      h += '<div class="report-note">Document généré localement à partir des relevés saisis. Toutes les valeurs (dose hypoxique, coût cardiaque, gains estimés) restent des estimations issues de modèles publiés : ce rapport ne constitue pas un avis médical. Toute décision de santé ou de supplémentation se discute avec un médecin.</div>';
+      h += '</div>';
+      return h;
+    }
+
+    function openStageReport() {
+      document.getElementById('reportContent').innerHTML = buildReportHtml();
+      document.getElementById('reportOverlay').classList.add('open');
+      document.body.classList.add('report-mode');
+      closeSheets();
+    }
+
+    function closeStageReport() {
+      document.getElementById('reportOverlay').classList.remove('open');
+      document.body.classList.remove('report-mode');
+    }
+
+    // ===== v52 : historique multi-stages =====
+    function archiveStage() {
+      const p = getCur();
+      const logs = p.logs || [];
+      if (!logs.length) { showToast('Aucun stage à archiver (journal vide)', 'warn'); return; }
+      p.archives = p.archives || [];
+      p.archives.push({
+        label: 'Stage du ' + new Date().toLocaleDateString('fr-FR'),
+        closedAt: new Date().toISOString(),
+        site: (p.sleepAlt || 0) + ' / ' + (p.trainAlt || 0) + ' m',
+        logs: logs
+      });
+      p.logs = [];
+      p.demoLogs = false;
+      document.getElementById('logDay').value = 1;
+      saveDB();
+      renderLogs();
+      renderArchives();
+      saveAndCompute();
+      showToast('Stage archivé (' + logs.length + ' jours) — journal remis à zéro', 'ok');
+    }
+
+    function deleteArchive(i) {
+      const p = getCur();
+      if (!p.archives || !p.archives[i]) return;
+      if (!confirm('Supprimer définitivement ce stage archivé ?')) return;
+      p.archives.splice(i, 1);
+      saveDB();
+      renderArchives();
+    }
+
+    function renderArchives() {
+      const list = document.getElementById('archivesList');
+      if (!list) return;
+      const p = getCur();
+      const arch = p.archives || [];
+      if (!arch.length) {
+        list.innerHTML = '<div class="empty-state"><p>Aucun stage archivé pour l’instant. À la fin d’un stage, archive-le ici : le journal repart à zéro et tu gardes toutes les données du stage.</p></div>';
+      } else {
+        list.innerHTML = arch.map((a, i) => {
+          const st = stageStats(a.logs);
+          return '<div class="arch-row"><div><b>' + a.label + '</b><div class="sub">' + st.days + ' jours • ' + st.load + ' UA • SpO2 moy ' + st.avgSpo2 + ' % • ' + st.kmh + ' km·h • ' + a.site + '</div></div><button class="log-del" onclick="deleteArchive(' + i + ')" aria-label="Supprimer ce stage archivé">×</button></div>';
+        }).join('');
+      }
+      const cmp = document.getElementById('archiveCompare');
+      if (!cmp) return;
+      if (arch.length >= 1) {
+        const cur = stageStats(p.logs || []);
+        const prev = stageStats(arch[arch.length - 1].logs);
+        const row = (lbl, a, b) => '<div class="cmp-row"><span class="cmp-lbl">' + lbl + '</span><span class="cmp-val">' + a + '</span><span class="cmp-val">' + b + '</span></div>';
+        const fmt = (v, u) => v == null ? '—' : (v + (u || ''));
+        let g = '<div style="font-size:0.82rem; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-secondary); margin-bottom:8px;">Comparaison : stage précédent vs stage en cours</div>';
+        g += row('Jours relevés', fmt(prev.days), fmt(cur ? cur.days : null));
+        g += row('Charge sRPE', fmt(prev.load, ' UA'), fmt(cur ? cur.load : null, ' UA'));
+        g += row('SpO2 moyenne', fmt(prev.avgSpo2, ' %'), fmt(cur ? cur.avgSpo2 : null, ' %'));
+        g += row('Dose hypoxique', fmt(prev.kmh, ' km·h'), fmt(cur ? cur.kmh : null, ' km·h'));
+        g += row('Lake Louise max', fmt(prev.maxLls, '/12'), fmt(cur ? cur.maxLls : null, '/12'));
+        cmp.innerHTML = g;
+        cmp.style.display = 'block';
+      } else {
+        cmp.style.display = 'none';
+        cmp.innerHTML = '';
+      }
+    }
+
     function exportCSV() {
       const p = getCur();
       const logs = p.logs || [];
@@ -4250,6 +4554,7 @@
         let iv = null;
         const stepOnce = () => {
           stepInput(sid, delta, mn, mx);
+          updateInputWarnings();
           if (navigator.vibrate) { try { navigator.vibrate(10); } catch (e) {} }
         };
         const stop = () => { if (iv) { clearInterval(iv); iv = null; } };
@@ -4400,6 +4705,11 @@
     window.addEventListener('DOMContentLoaded', () => {
       document.body.classList.add('booting');
       loadDB();
+      updateInputWarnings();
+      renderArchives();
+      document.addEventListener('input', e => {
+        if (e.target && LOG_RANGES.some(r => r.id === e.target.id)) updateInputWarnings();
+      });
       document.addEventListener('click', e => {
         const b = e.target.closest('.info-dot');
         if (b) showSectionInfo(b.dataset.sec);
