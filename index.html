@@ -51,18 +51,18 @@
 
     [data-theme="sun"] {
       color-scheme: light;
-      --bg: #f1f5f9;
-      --bg-glow: radial-gradient(ellipse 90% 45% at 50% -8%, rgba(2, 132, 199, 0.1), transparent 65%);
+      --bg: #ffffff;
+      --bg-glow: radial-gradient(ellipse 90% 45% at 50% -8%, rgba(2, 132, 199, 0.06), transparent 65%);
       --surface: #ffffff;
-      --surface-elevated: #f8fafc;
-      --glass: rgba(255, 255, 255, 0.92);
-      --input-bg: #f8fafc;
+      --surface-elevated: #f4f7fb;
+      --glass: rgba(255, 255, 255, 0.96);
+      --input-bg: #f6f8fb;
       --border: rgba(15, 23, 42, 0.1);
       --border-highlight: rgba(255, 255, 255, 0.85);
       --border-strong: rgba(2, 132, 199, 0.35);
-      --text: #0f172a;
-      --text-secondary: #26334a;
-      --muted: #3b4a63;
+      --text: #060b14;
+      --text-secondary: #1f2b40;
+      --muted: #35435c;
 
       --accent: #0284c7;
       --accent-solid: #0369a1;
@@ -124,6 +124,38 @@
       white-space: nowrap;
     }
     .toast.show { transform: translate(-50%, calc(12px + env(safe-area-inset-top))); }
+
+    /* Bandeau : mode sombre force par le navigateur */
+    .fd-banner {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1300;
+      background: #7c2d12;
+      color: #ffedd5;
+      padding: 10px 14px;
+      padding-top: calc(10px + env(safe-area-inset-top));
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.5;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+    .fd-banner.show { display: block; }
+    .fd-banner strong { color: #ffffff; }
+    .fd-banner button {
+      margin-left: 10px;
+      background: rgba(255, 237, 213, 0.15);
+      border: 1px solid rgba(255, 237, 213, 0.4);
+      color: #ffedd5;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.74rem;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
 
     /* Header & Safe Area */
     header {
@@ -1125,6 +1157,13 @@
 </head>
 <body>
   <div id="toast" class="toast"></div>
+
+  <div id="fdBanner" class="fd-banner" role="alert">
+    <strong>Votre navigateur force son mode sombre sur l'app</strong> et altère les couleurs (fond et textes).
+    Dans Chrome : menu ⋮ → <strong>Paramètres</strong> → <strong>Thème</strong> → désactivez
+    « Sombre les sites web », ou menu ⋮ → icône ☀/🌙 → choisissez <strong>Clair</strong> pour ce site.
+    <button onclick="dismissFdBanner()">OK</button>
+  </div>
   <div id="offlineBar">Mode hors-ligne — les fonctions restent disponibles</div>
 
   <header>
@@ -2017,7 +2056,7 @@
 
   <script>
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v44';
+    const APP_VERSION = 'v45';
     const TAB_IDS = ['tab-profil', 'tab-zones', 'tab-suivi', 'tab-dash', 'tab-reglages'];
     const TAB_ACCENTS = ['var(--tab-0)', 'var(--tab-1)', 'var(--tab-2)', 'var(--tab-3)', 'var(--tab-4)'];
     const FIELDS = [
@@ -2254,6 +2293,23 @@
       document.getElementById('metaThemeColor').setAttribute('content', t === 'sun' ? '#eef2f7' : '#04070f');
       const btn = document.getElementById('themeBtn');
       btn.innerHTML = `<span aria-hidden="true" style="display:inline-flex;width:17px;height:17px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:100%;height:100%;">${t === 'sun' ? ICONS.moon : ICONS.sun}</svg></span>`;
+    }
+
+    function detectForceDark() {
+      try {
+        const el = document.createElement('div');
+        el.style.cssText = 'position:absolute;visibility:hidden;background-color:canvas;color-scheme:light;';
+        document.body.appendChild(el);
+        const bg = getComputedStyle(el).backgroundColor || '';
+        el.remove();
+        return bg !== '' && bg !== 'rgba(0, 0, 0, 0)' && !/255,\s*255,\s*255/.test(bg);
+      } catch (e) { return false; }
+    }
+
+    function dismissFdBanner() {
+      const b = document.getElementById('fdBanner');
+      if (b) b.classList.remove('show');
+      try { sessionStorage.setItem('fdBannerDismissed', '1'); } catch (e) {}
     }
 
     async function repairAppCache() {
@@ -3770,6 +3826,9 @@
       loadDB();
       const vEl = document.getElementById('appVersion');
       if (vEl) vEl.textContent = 'Version ' + APP_VERSION;
+      if (detectForceDark() && !sessionStorage.getItem('fdBannerDismissed')) {
+        document.getElementById('fdBanner').classList.add('show');
+      }
       const swEl = document.getElementById('swStatus');
       if (swEl && 'serviceWorker' in navigator) {
         navigator.serviceWorker.getRegistrations().then(regs => {
