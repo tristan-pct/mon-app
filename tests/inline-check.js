@@ -31,6 +31,28 @@ while ((m = re.exec(html)) !== null) {
   checkCode(fs.readFileSync(path.join(root, f), 'utf8'), f);
 });
 
+// Structure HTML : les <div> de chaque onglet doivent être équilibrés
+// (scripts exclus ; le dernier segment inclut la fermeture du conteneur global).
+const body = html.replace(/<script[\s\S]*?<\/script>/g, '');
+const tabRe = /<div id="tab-[a-z]+" class="tab-content/g;
+const starts = [];
+let tm;
+while ((tm = tabRe.exec(body)) !== null) starts.push(tm.index);
+starts.push(body.length);
+for (let s = 0; s < starts.length - 1; s++) {
+  const seg = body.slice(starts[s], starts[s + 1]);
+  const open = (seg.match(/<div\b/g) || []).length;
+  const close = (seg.match(/<\/div>/g) || []).length;
+  const expected = s === starts.length - 2 ? open + 1 : open;
+  const label = body.slice(starts[s], starts[s] + 60).match(/id="(tab-[a-z]+)"/)[1];
+  if (close !== expected) {
+    failures++;
+    console.error(label + ' : structure div déséquilibrée (' + open + ' ouvrantes / ' + close + ' fermantes)');
+  } else {
+    console.log(label + ' : structure div OK (' + open + ')');
+  }
+}
+
 if (failures) {
   console.error(failures + ' fichier(s) en erreur');
   process.exit(1);
