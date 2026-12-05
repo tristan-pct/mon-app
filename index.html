@@ -1194,7 +1194,7 @@
         </svg>
         <div>
           <h1 class="brand-title">Passeport <span>Altitude</span></h1>
-          <div class="brand-sub">Hypoxic Telemetry Lab</div>
+          <div class="brand-sub" id="brandSub">Hypoxic Telemetry Lab · v?</div>
         </div>
       </div>
 
@@ -2056,7 +2056,7 @@
 
   <script>
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v45';
+    const APP_VERSION = 'v46';
     const TAB_IDS = ['tab-profil', 'tab-zones', 'tab-suivi', 'tab-dash', 'tab-reglages'];
     const TAB_ACCENTS = ['var(--tab-0)', 'var(--tab-1)', 'var(--tab-2)', 'var(--tab-3)', 'var(--tab-4)'];
     const FIELDS = [
@@ -3826,8 +3826,13 @@
       loadDB();
       const vEl = document.getElementById('appVersion');
       if (vEl) vEl.textContent = 'Version ' + APP_VERSION;
-      if (detectForceDark() && !sessionStorage.getItem('fdBannerDismissed')) {
-        document.getElementById('fdBanner').classList.add('show');
+      const subEl = document.getElementById('brandSub');
+      if (subEl) subEl.textContent = 'Hypoxic Telemetry Lab · ' + APP_VERSION;
+      if (detectForceDark()) {
+        document.getElementById('brandSub').textContent += ' ⚠';
+        if (!sessionStorage.getItem('fdBannerDismissed')) {
+          document.getElementById('fdBanner').classList.add('show');
+        }
       }
       const swEl = document.getElementById('swStatus');
       if (swEl && 'serviceWorker' in navigator) {
