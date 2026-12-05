@@ -1834,7 +1834,10 @@
           </div>
           <button class="btn btn-secondary" id="installBtn" style="display:none; margin-top:12px;" onclick="installApp()">Installer l'application sur cet appareil</button>
           <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); font-size:0.88rem; color:var(--text-secondary); line-height:1.55;">
-            <div style="font-weight:700; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:6px; color:var(--text); font-size:0.82rem;">Données locales</div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+              <span style="font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--text); font-size:0.82rem;">Données locales</span>
+              <span id="appVersion" style="font-size:0.78rem; font-weight:800; color:var(--accent); background:var(--accent-soft); border:1px solid var(--border-strong); border-radius:999px; padding:3px 10px;"></span>
+            </div>
             Toutes vos données restent sur cet appareil (stockage local du navigateur). Aucun compte, aucun serveur.
             Pensez à télécharger une sauvegarde .JSON depuis « Partage & Exports » avant de changer de téléphone ou de vider le navigateur.
           </div>
@@ -2006,6 +2009,7 @@
 
   <script>
     const STORE_KEY = 'alt_passport_db_v10';
+    const APP_VERSION = 'v41';
     const TAB_IDS = ['tab-profil', 'tab-zones', 'tab-suivi', 'tab-dash', 'tab-reglages'];
     const TAB_ACCENTS = ['var(--tab-0)', 'var(--tab-1)', 'var(--tab-2)', 'var(--tab-3)', 'var(--tab-4)'];
     const FIELDS = [
@@ -3741,10 +3745,22 @@
     window.addEventListener('DOMContentLoaded', () => {
       document.body.classList.add('booting');
       loadDB();
+      const vEl = document.getElementById('appVersion');
+      if (vEl) vEl.textContent = 'Version ' + APP_VERSION;
       initUx();
       requestAnimationFrame(() => setTimeout(() => document.body.classList.remove('booting'), 400));
     });
-    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
+      if (navigator.serviceWorker.controller) {
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
+      }
+    }
   </script>
 </body>
 </html>
