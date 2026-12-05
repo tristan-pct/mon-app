@@ -29,7 +29,7 @@
       --border-strong: rgba(56, 189, 248, 0.38);
       --text: #f8fafc;
       --text-secondary: #cbd5e1;
-      --muted: #8b9bb4;
+      --muted: #9db0cd;
 
       --accent: #38bdf8;
       --accent-solid: #0284c7;
@@ -1817,23 +1817,23 @@
             <div style="font-size:0.74rem; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--muted); margin-bottom:8px;">Suivi & alertes</div>
             <label class="check-item">
               <input type="checkbox" id="stageBaseline" onchange="toggleStageBaseline(this.checked)">
-              <span>Baseline adaptative — alertes fatigue calculées sur vos 3 premiers jours de stage (J1–J3) au lieu des valeurs de plaine</span>
+              <span style="color:var(--text);">Baseline adaptative — alertes fatigue calculées sur vos 3 premiers jours de stage (J1–J3) au lieu des valeurs de plaine</span>
             </label>
           </div>
           <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
             <div style="font-size:0.74rem; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--muted); margin-bottom:8px;">Rappel quotidien</div>
             <label class="check-item" style="margin-bottom:8px;">
               <input type="checkbox" id="reminderToggle" onchange="toggleReminder(this.checked)">
-              <span>Me rappeler chaque jour de noter mon relevé</span>
+              <span style="color:var(--text);">Me rappeler chaque jour de noter mon relevé</span>
             </label>
             <div style="display:flex; align-items:center; gap:8px;">
-              <label style="margin:0;">Heure</label>
+              <label style="margin:0; color:var(--text-secondary); font-size:0.76rem;">Heure</label>
               <input type="time" id="reminderTime" value="08:00" onchange="setReminderTime(this.value)" style="width:auto;">
             </div>
-            <div id="reminderStatus" style="font-size:0.7rem; color:var(--muted); margin-top:6px; line-height:1.4;"></div>
+            <div id="reminderStatus" style="font-size:0.76rem; color:var(--text-secondary); margin-top:6px; line-height:1.45;"></div>
           </div>
           <button class="btn btn-secondary" id="installBtn" style="display:none; margin-top:12px;" onclick="installApp()">Installer l'application sur cet appareil</button>
-          <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); font-size:0.74rem; color:var(--muted); line-height:1.45;">
+          <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); font-size:0.78rem; color:var(--text-secondary); line-height:1.5;">
             <div style="font-weight:700; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:6px;">Données locales</div>
             Toutes vos données restent sur cet appareil (stockage local du navigateur). Aucun compte, aucun serveur.
             Pensez à télécharger une sauvegarde .JSON depuis « Partage & Exports » avant de changer de téléphone ou de vider le navigateur.
@@ -1857,7 +1857,7 @@
             Score Lake Louise 2018 (consensus : total des 4 symptômes 0–12, sommeil suivi à part),
             indice de Hooper (fatigue, 4 items), PSS-4 (stress perçu),
             Roels et al. pour la perte de performance en hypoxie aiguë, modèle de dose hypoxique km·h (alt × heures/n).</p>
-            <p style="margin:10px 0 0; font-size:0.72rem; color:var(--muted);">Crédits graphiques : pictogrammes sport, logos cycliste/coureur, montagnes et avatars game-icons.net — Lorc, Delapouite, Carl Olsen, Caro Asercion (CC BY 3.0) ;
+            <p style="margin:10px 0 0; font-size:0.75rem; color:var(--text-secondary);">Crédits graphiques : pictogrammes sport, logos cycliste/coureur, montagnes et avatars game-icons.net — Lorc, Delapouite, Carl Olsen, Caro Asercion (CC BY 3.0) ;
             icônes d'interface inspirées de Tabler Icons (MIT) et Phosphor Icons (MIT) ; textures ambientCG (CC0) et NASA (domaine public) ; héros cycliste/coureur par Freepik et Magnific via Flaticon (licence gratuite, attribution requise).</p>
           </div>
         </div>
@@ -2740,7 +2740,7 @@
       const isSun = document.documentElement.getAttribute('data-theme') === 'sun';
       const accentColor = isSun ? '#0284c7' : '#38bdf8';
       const textColor = isSun ? '#0f172a' : '#f8fafc';
-      const mutedColor = isSun ? '#475569' : '#8b9bb4';
+      const mutedColor = isSun ? '#475569' : '#9db0cd';
       const gridColor = isSun ? 'rgba(15, 23, 42, 0.08)' : 'rgba(148, 163, 184, 0.12)';
 
       const ctx = canvas.getContext ? canvas.getContext('2d') : null;
