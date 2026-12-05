@@ -34,7 +34,7 @@ Typographie d'affichage **Sora** sur les titres et valeurs, fond « aurore » à
 - `index.html` — structure, styles et logique applicative (HTML + CSS + JS inline, sans build)
 - `assets/` — textures locales hors-ligne : `grain.png` (grain des cartes), `rock.webp` (fond Vue Séance, thème nuit), `stars.webp` (fond de l'onboarding) — **66 Ko au total**
 - `manifest.json` — manifeste PWA
-- `sw.js` — service worker : précache des assets, réseau d'abord puis cache (**v30**)
+- `sw.js` — service worker : précache des assets, réseau d'abord puis cache (**v31**)
 - `favicon.svg`, `icon-180/192/512.png` — icônes
 - `vendor/chart.umd-4.4.4.min.js` — Chart.js embarqué (hors-ligne)
 - `calc.js`, `tests/calc.test.js` — module de calculs historique et ses tests (258 tests Node, non chargé par l'interface de cette édition)

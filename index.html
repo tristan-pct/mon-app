@@ -680,6 +680,12 @@
         linear-gradient(rgba(4, 7, 15, 0.84), rgba(4, 7, 15, 0.93)),
         url("assets/rock.webp") center / cover no-repeat;
     }
+    @media (min-width: 700px) and (orientation: landscape) {
+      .field-overlay-inner { max-width: 940px; }
+      #fieldZonesContainer { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .field-zone-big { padding: 18px 20px; }
+      .field-zone-big .num div:first-child { font-size: 1.55rem; }
+    }
     .field-zone-big {
       padding: 15px 16px;
       border-radius: 14px;
@@ -1552,7 +1558,12 @@
             </div>
           </details>
 
+          <div id="yesterdayHint" style="display:none; font-size:0.72rem; color:var(--muted); margin-bottom:10px; line-height:1.4;"></div>
           <button class="btn" onclick="addLog()">+ Enregistrer la journée</button>
+          <div id="j2Prompt" style="display:none; margin-top:10px; padding:10px 12px; border-radius:11px; background:var(--accent-soft); border:1px solid var(--border-strong); font-size:0.75rem; line-height:1.45;">
+            <strong style="color:var(--accent);">Test terrain J2</strong> — renseignez SpO2 effort et dérive FC dans la Calibration J2 (onglet Hypoxie) pour individualiser votre perte aérobie.
+            <button type="button" class="btn-outline" style="margin-top:6px; display:block;" onclick="switchTabByIndex(1)">Ouvrir la calibration J2</button>
+          </div>
         </div>
 
         <div class="card">
@@ -1602,6 +1613,7 @@
               </div>
               <div class="chart-tooltip" id="chartTooltip">Touchez ou glissez sur la courbe pour inspecter chaque journée.</div>
               <div id="chartSummary" style="font-size:0.72rem; color:var(--muted); text-align:center; margin-top:6px; line-height:1.4;"></div>
+              <div id="trendSummary" style="font-size:0.72rem; color:var(--text-secondary); text-align:center; margin-top:4px; line-height:1.4;"></div>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
               <span style="display:flex; align-items:center; gap:8px;">
@@ -1795,6 +1807,24 @@
             <button class="btn btn-secondary" onclick="toggleTheme()">Thème Soleil / Nuit</button>
             <button class="btn btn-secondary" onclick="startOnboarding()">Revoir l'écran d'accueil (3 étapes)</button>
           </div>
+          <label class="check-item" style="margin-top:12px;">
+            <input type="checkbox" id="stageBaseline" onchange="toggleStageBaseline(this.checked)">
+            <span>Baseline adaptative — alertes fatigue calculées sur vos 3 premiers jours de stage (J1–J3) au lieu des valeurs de plaine</span>
+          </label>
+        </div>
+        <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+          <div style="font-size:0.74rem; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--muted); margin-bottom:8px;">Rappel quotidien</div>
+          <label class="check-item" style="margin-bottom:8px;">
+            <input type="checkbox" id="reminderToggle" onchange="toggleReminder(this.checked)">
+            <span>Me rappeler chaque jour de noter mon relevé</span>
+          </label>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <label style="margin:0;">Heure</label>
+            <input type="time" id="reminderTime" value="08:00" onchange="setReminderTime(this.value)" style="width:auto;">
+          </div>
+          <div id="reminderStatus" style="font-size:0.7rem; color:var(--muted); margin-top:6px; line-height:1.4;"></div>
+        </div>
+        <button class="btn btn-secondary" id="installBtn" style="display:none; margin-top:12px;" onclick="installApp()">Installer l'application sur cet appareil</button>
           <div style="font-size:0.74rem; color:var(--muted); margin-top:12px; line-height:1.45;">
             Toutes vos données restent sur cet appareil (stockage local du navigateur). Aucun compte, aucun serveur.
             Pensez à télécharger une sauvegarde .JSON depuis « Partage & Exports » avant de changer de téléphone ou de vider le navigateur.
@@ -2384,6 +2414,7 @@
     function stepInput(id, delta, min, max) {
       const el = document.getElementById(id);
       el.value = Math.min(max, Math.max(min, (parseFloat(el.value) || 0) + delta));
+      el.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
     function populateFields() {
@@ -2394,6 +2425,8 @@
         }
       });
       document.getElementById('calActive').checked = !!p.calActive;
+      const sbEl = document.getElementById('stageBaseline');
+      if (sbEl) sbEl.checked = !!p.stageBaseline;
       document.getElementById('logWeight').value = p.weight || 72;
       document.getElementById('logAlt').value = p.sleepAlt || 1850;
       document.getElementById('logDay').value = (p.logs && p.logs.length > 0) ? (p.logs[p.logs.length - 1].day + 1) : 1;
@@ -2583,6 +2616,8 @@
         filledEl.style.display = 'none';
         if (acclimChartInstance) { acclimChartInstance.destroy(); acclimChartInstance = null; }
         updateStreakBadge(logs);
+        updateMorningHints();
+        updateTrendSummary(logs);
         return;
       }
 
@@ -2614,6 +2649,8 @@
       `).join('');
       });
       document.getElementById('logsList').innerHTML = html;
+      updateMorningHints();
+      updateTrendSummary(logs);
       renderChart(logs);
     }
 
@@ -2929,6 +2966,9 @@
 
       const logs = p.logs || [];
       let totalKmh = 0, lastSpo2 = null, rhrDiff = 0, lastHrv = null, weightDiffPct = 0, lastLls = 0;
+      const useStageBaseline = !!p.stageBaseline && logs.length >= 3;
+      const baseRhrEff = useStageBaseline ? Math.round(logs.slice(0, 3).reduce((s, l) => s + l.rhr, 0) / 3) : (p.rhrBase || 50);
+      const baseHrvEff = useStageBaseline ? +(logs.slice(0, 3).reduce((s, l) => s + l.hrv, 0) / 3).toFixed(2) : (p.hrvBase || 4.4);
 
       if (logs.length > 0) {
         totalKmh = Calc.hypoxicDoseKmh(logs, sleepAlt);
@@ -2936,7 +2976,7 @@
         const totalSrpe = logs.reduce((s, l) => s + l.srpe, 0);
         const last = logs[logs.length - 1];
         lastSpo2 = last.spo2;
-        rhrDiff = last.rhr - (p.rhrBase || 50);
+        rhrDiff = last.rhr - baseRhrEff;
         lastHrv = last.hrv;
         lastLls = last.lls || 0;
         weightDiffPct = (((last.wt - weight) / weight) * 100);
@@ -2973,7 +3013,7 @@
       });
       const hasLogs = logs.length > 0;
       const dayScore = hasLogs ? Calc.dayAptitudeScore({
-        spo2: lastSpo2, rhrDiff, hrv: lastHrv, hrvBase: p.hrvBase || 4.4,
+        spo2: lastSpo2, rhrDiff, hrv: lastHrv, hrvBase: baseHrvEff,
         lls: lastLls, weightDiffPct
       }) : null;
 
@@ -3259,6 +3299,126 @@
       document.getElementById('fieldModeOverlay').classList.toggle('invert');
     }
 
+    function updateMorningHints() {
+      const p = getCur();
+      const logs = p.logs || [];
+      const day = parseInt(document.getElementById('logDay').value, 10) || 1;
+      const hint = document.getElementById('yesterdayHint');
+      if (hint) {
+        const prev = [...logs].reverse().find(l => l.day < day);
+        if (prev) {
+          hint.style.display = 'block';
+          hint.innerHTML = `Veille J${prev.day} : SpO2 <strong style="color:var(--text-secondary);">${prev.spo2} %</strong> • FCR <strong style="color:var(--text-secondary);">${prev.rhr} bpm</strong> • VFC <strong style="color:var(--text-secondary);">${prev.hrv}</strong> • Poids <strong style="color:var(--text-secondary);">${prev.wt} kg</strong>`;
+        } else {
+          hint.style.display = 'none';
+        }
+      }
+      const j2 = document.getElementById('j2Prompt');
+      if (j2) {
+        const lastDay = logs.length ? logs[logs.length - 1].day : 0;
+        j2.style.display = (day >= 2 && day <= 3 && lastDay < 2 && !p.calActive) ? 'block' : 'none';
+      }
+    }
+
+    function updateTrendSummary(logs) {
+      const el = document.getElementById('trendSummary');
+      if (!el) return;
+      if (!logs || logs.length < 2) { el.textContent = ''; return; }
+      const n = Math.min(3, Math.floor(logs.length / 2));
+      const recent = logs.slice(logs.length - n);
+      const prev = logs.slice(Math.max(0, logs.length - 2 * n), logs.length - n);
+      const avg = (a, k) => a.reduce((s, l) => s + l[k], 0) / a.length;
+      const arrow = (rv, pv, lowerBetter) => {
+        const d = rv - pv;
+        if (Math.abs(d) < 0.6) return '<span style="color:var(--muted);">→ stable</span>';
+        const up = d > 0;
+        const good = lowerBetter ? !up : up;
+        return `<span style="color:${good ? 'var(--ok)' : 'var(--warn)'}; font-weight:700;">${up ? '↗' : '↘'}</span>`;
+      };
+      el.innerHTML = `Tendance (${recent.length} vs ${prev.length} dernier${prev.length > 1 ? 's' : ''} jour${prev.length > 1 ? 's' : ''}) : SpO2 ${arrow(avg(recent, 'spo2'), avg(prev, 'spo2'), false)} • FCR ${arrow(avg(recent, 'rhr'), avg(prev, 'rhr'), true)} • VFC ${arrow(avg(recent, 'hrv'), avg(prev, 'hrv'), false)}`;
+    }
+
+    function toggleStageBaseline(v) {
+      getCur().stageBaseline = !!v;
+      saveDB();
+      saveAndCompute();
+    }
+
+    let installPromptEvent = null;
+    function toggleReminder(on) {
+      db.reminder = db.reminder || { time: '08:00' };
+      db.reminder.on = !!on;
+      saveDB();
+      if (on && 'Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().then(syncReminderStatus).catch(syncReminderStatus);
+      } else {
+        syncReminderStatus();
+      }
+    }
+    function setReminderTime(t) {
+      db.reminder = db.reminder || { on: false };
+      db.reminder.time = t || '08:00';
+      saveDB();
+      syncReminderStatus();
+    }
+    function syncReminderStatus() {
+      const tog = document.getElementById('reminderToggle');
+      const tm = document.getElementById('reminderTime');
+      const st = document.getElementById('reminderStatus');
+      if (!tog || !tm) return;
+      const r = db.reminder || {};
+      tog.checked = !!r.on;
+      tm.value = r.time || '08:00';
+      let txt = '';
+      if (r.on) {
+        if (!('Notification' in window)) {
+          txt = 'Notifications non prises en charge par ce navigateur : le rappel ne pourra pas s\'afficher.';
+        } else if (Notification.permission === 'granted') {
+          txt = `Rappel actif à ${r.time || '08:00'} — l'application installée ou ouverte en arrière-plan vous alertera.`;
+        } else if (Notification.permission === 'denied') {
+          txt = 'Autorisation de notification refusée : réactivez-la dans les réglages du navigateur.';
+        }
+      }
+      if (st) st.textContent = txt;
+    }
+    function checkReminder() {
+      const r = db.reminder;
+      if (!r || !r.on || !('Notification' in window) || Notification.permission !== 'granted') return;
+      const now = new Date();
+      const parts = (r.time || '08:00').split(':');
+      const due = new Date(now);
+      due.setHours(parseInt(parts[0], 10) || 8, parseInt(parts[1], 10) || 0, 0, 0);
+      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      if (now < due || r.lastNotified === today) return;
+      r.lastNotified = today;
+      saveDB();
+      try {
+        const n = new Notification('Passeport Altitude', { body: 'Moment de noter votre relevé du matin — votre série vous attend !', tag: 'daily-reminder' });
+        n.onclick = () => { window.focus(); n.close(); };
+      } catch (e) {}
+    }
+    function installApp() {
+      if (!installPromptEvent) return;
+      installPromptEvent.prompt();
+      installPromptEvent.userChoice.then(() => {
+        installPromptEvent = null;
+        const b = document.getElementById('installBtn');
+        if (b) b.style.display = 'none';
+      }).catch(() => {});
+    }
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      installPromptEvent = e;
+      const b = document.getElementById('installBtn');
+      if (b) b.style.display = 'block';
+    });
+    window.addEventListener('appinstalled', () => {
+      installPromptEvent = null;
+      const b = document.getElementById('installBtn');
+      if (b) b.style.display = 'none';
+      showToast('Application installée !', 'ok');
+    });
+
     function copyShareUrl() {
       const p = getCur();
       const payload = {
@@ -3269,7 +3429,9 @@
       };
       const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
       const url = `${window.location.origin}${window.location.pathname}?p=${encoded}`;
-      if (navigator.clipboard) {
+      if (navigator.share) {
+        navigator.share({ title: 'Passeport Altitude — ' + (p.athleteName || 'Athlète'), url }).catch(() => {});
+      } else if (navigator.clipboard) {
         navigator.clipboard.writeText(url).then(() => showToast('Lien du passeport copié !'));
       }
     }
@@ -3278,9 +3440,9 @@
       const p = getCur();
       const logs = p.logs || [];
       if (logs.length === 0) { showToast('Aucune journée à exporter'); return; }
-      const header = 'Athlete;Jour;Altitude_Sommeil_m;SpO2_pct;FC_Repos_bpm;LnRMSSD;Poids_kg;Heures_Hypoxie;Duree_min;RPE;sRPE_UA;Score_Lake_Louise;Sommeil_Lake_Louise_0_3\n';
+      const header = 'Athlete;Jour;Altitude_Sommeil_m;SpO2_pct;FC_Repos_bpm;LnRMSSD;Poids_kg;Heures_Hypoxie;Duree_min;RPE;sRPE_UA;Score_Lake_Louise;Sommeil_Lake_Louise_0_3;Dose_hypoxique_kmh\n';
       const rows = logs.map(l =>
-        `"${p.athleteName}";${l.day};${p.sleepAlt};${l.spo2};${l.rhr};${l.hrv};${l.wt};${l.hypHours};${l.dur};${l.rpe};${l.srpe};${l.lls};${l.llsSleep != null ? l.llsSleep : ''}`
+        `"${p.athleteName}";${l.day};${l.alt || p.sleepAlt};${l.spo2};${l.rhr};${l.hrv};${l.wt};${l.hypHours};${l.dur};${l.rpe};${l.srpe};${l.lls};${l.llsSleep != null ? l.llsSleep : ''};${(((l.alt || p.sleepAlt) / 1000) * (l.hypHours || 24)).toFixed(1)}`
       ).join('\n');
       const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
@@ -3540,6 +3702,18 @@
           if (!headerMenu.contains(e.target)) headerMenu.classList.remove('open');
         });
       }
+
+      document.getElementById('logDay').addEventListener('input', updateMorningHints);
+      const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+      const ib = document.getElementById('installBtn');
+      if (ib && !standalone && /iphone|ipad|ipod/i.test(navigator.userAgent)) {
+        ib.style.display = 'block';
+        ib.textContent = 'Sur iPhone : menu Partager → « Sur l\'écran d\'accueil » pour installer';
+        ib.onclick = () => showToast('Partager → Sur l\'écran d\'accueil', 'info');
+      }
+      syncReminderStatus();
+      setInterval(checkReminder, 30000);
+      setTimeout(checkReminder, 5000);
 
       initPreStage();
 
