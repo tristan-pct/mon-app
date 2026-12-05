@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v62';
+    const APP_VERSION = 'v63';
     const TAB_IDS = ['tab-profil', 'tab-zones', 'tab-suivi', 'tab-dash', 'tab-nutrition', 'tab-reglages'];
     const TAB_ACCENTS = ['var(--tab-0)', 'var(--tab-1)', 'var(--tab-2)', 'var(--tab-3)', 'var(--tab-5)', 'var(--tab-4)'];
     const FIELDS = [
@@ -1931,9 +1931,9 @@
         items.push(['muted', 'Bilan non renseigné', 'Statut calculé sur des valeurs indicatives — saisissez votre prise de sang dans l\'onglet Pré-stage pour un conseil réellement adapté.']);
       }
       box.innerHTML = items.map(i => '<div class="rec-item" style="border-left-color:' + col[i[0]] + ';"><h3>' + i[1] + '</h3><p>' + i[2] + '</p></div>').join('');
-    }
       renderCarbCalc();
       renderGutPlan();
+    }
 
     let carbIntensity = 'mod';
 
@@ -1946,7 +1946,7 @@
     function renderCarbCalc() {
       const box = document.getElementById('carbResult');
       if (!box) return;
-      const p = getCur();
+      const p = getCur() || {};
       const durEl = document.getElementById('carbDur');
       const wEl = document.getElementById('carbWeight');
       const hotEl = document.getElementById('carbHot');
@@ -2019,7 +2019,7 @@
     function renderGutPlan() {
       const box = document.getElementById('gutPlanBox');
       if (!box) return;
-      const gp = getCur().gutPlan;
+      const gp = (getCur() || {}).gutPlan;
       if (!gp) { box.innerHTML = ''; return; }
       const plan = Calc.gutTrainingPlan({ startGh: gp.startGh, goalGh: gp.goalGh, sessionsPerWeek: gp.sessionsPerWeek });
       if (!plan) { box.innerHTML = ''; return; }
