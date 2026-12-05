@@ -973,6 +973,12 @@
         conic-gradient(var(--score-color, var(--ok)) calc(var(--score-pct, 0) * 1%), var(--border) 0) border-box;
     }
     #currentProfileName { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: middle; }
+    .avatar-btn {
+      width: 38px; height: 38px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--input-bg); color: var(--accent); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; padding: 8px; flex-shrink: 0;
+    }
+    .avatar-btn.active { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent-soft); }
 
     /* Menu debordement en-tete (<380px) */
     .more-wrap { position: relative; display: none; }
@@ -1110,45 +1116,41 @@
   <header>
     <div class="header-inner">
       <div class="brand-box">
-        <svg class="brand-logo" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <svg class="brand-logo" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Passeport Altitude">
           <defs>
-            <radialGradient id="logoBgGrad" cx="30%" cy="15%" r="85%">
-              <stop offset="0%" stop-color="#1e3a8a"/>
-              <stop offset="55%" stop-color="#0f172a"/>
-              <stop offset="100%" stop-color="#060913"/>
+            <radialGradient id="lgBg" cx="30%" cy="12%" r="110%">
+              <stop offset="0%" stop-color="#103154"/>
+              <stop offset="55%" stop-color="#0b1530"/>
+              <stop offset="100%" stop-color="#060a13"/>
             </radialGradient>
-            <linearGradient id="logoAurora" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#10b981" stop-opacity="0.1"/>
-              <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.85"/>
-              <stop offset="100%" stop-color="#10b981" stop-opacity="0.1"/>
-            </linearGradient>
-            <linearGradient id="peakSnowLeft" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id="lgSnow" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#ffffff"/>
-              <stop offset="45%" stop-color="#7dd3fc"/>
-              <stop offset="100%" stop-color="#0284c7"/>
+              <stop offset="50%" stop-color="#bae6fd"/>
+              <stop offset="100%" stop-color="#38bdf8"/>
             </linearGradient>
-            <linearGradient id="peakShadowRight" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#1d4ed8"/>
-              <stop offset="100%" stop-color="#090d16"/>
+            <linearGradient id="lgShade" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0369a1"/>
+              <stop offset="100%" stop-color="#0a1226"/>
             </linearGradient>
-            <linearGradient id="peakSecondSnow" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#e0f2fe"/>
-              <stop offset="100%" stop-color="#0369a1"/>
+            <linearGradient id="lgRim" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="52%" stop-color="#10b981"/>
+              <stop offset="100%" stop-color="#38bdf8"/>
             </linearGradient>
           </defs>
-          <rect width="64" height="64" rx="16" fill="url(#logoBgGrad)"/>
-          <rect x="1" y="1" width="62" height="62" rx="15" fill="none" stroke="url(#logoAurora)" stroke-width="1.5"/>
-          <circle cx="44" cy="18" r="9" fill="#38bdf8" opacity="0.14"/>
-          <circle cx="44" cy="18" r="4.5" fill="#bae6fd" opacity="0.55"/>
-          <path d="M11,30 A22,22 0 0,1 53,30" fill="none" stroke="url(#logoAurora)" stroke-width="1.6" stroke-dasharray="3,2"/>
-          <polygon points="31,47 43,23 53,47" fill="url(#peakShadowRight)"/>
-          <polygon points="31,47 43,23 45,47" fill="url(#peakSecondSnow)"/>
-          <polygon points="11,47 27,17 42,47" fill="url(#peakShadowRight)"/>
-          <polygon points="11,47 27,17 31,47" fill="url(#peakSnowLeft)"/>
-          <polygon points="27,17 22,26 26,25 28.5,28 31,24" fill="#ffffff" opacity="0.9"/>
-          <path d="M8,43 H20 L23.5,35 L27.5,51 L31.5,32 L35,43 H56" fill="none" stroke="#060a13" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
-          <path d="M8,43 H20 L23.5,35 L27.5,51 L31.5,32 L35,43 H56" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="31.5" cy="32" r="2.3" fill="#10b981" stroke="#ffffff" stroke-width="1"/>
+          <rect width="64" height="64" rx="16" fill="url(#lgBg)"/>
+          <rect x="1" y="1" width="62" height="62" rx="15" fill="none" stroke="url(#lgRim)" stroke-width="1.6" opacity="0.9"/>
+          <circle cx="46" cy="16" r="10" fill="#7dd3fc" opacity="0.16"/>
+          <circle cx="46" cy="16" r="4.6" fill="#e0f2fe" opacity="0.8"/>
+          <path d="M6,46 Q32,38 58,46" stroke="#38bdf8" opacity="0.22" fill="none" stroke-width="1.4"/>
+          <path d="M6,51 Q32,44 58,51" stroke="#38bdf8" opacity="0.13" fill="none" stroke-width="1.2"/>
+          <polygon points="34,50 45,26 57,50" fill="url(#lgShade)"/>
+          <polygon points="34,50 45,26 48,50" fill="#0c4a6e"/>
+          <polygon points="8,50 26,15 44,50" fill="url(#lgShade)"/>
+          <polygon points="8,50 26,15 30,50" fill="url(#lgSnow)"/>
+          <polygon points="26,15 20.5,24.5 24.5,23 27.5,26.5 30.5,22" fill="#ffffff"/>
+          <path d="M26,15 V6.5" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round"/>
+          <polygon points="26,6.5 33,9 26,11.5" fill="#10b981"/>
         </svg>
         <div>
           <h1 class="brand-title">Passeport <span>Altitude</span></h1>
@@ -1159,7 +1161,7 @@
       <div class="header-controls">
         <button class="profile-pill" onclick="openSheet('profileSheet')">
           <span style="display:flex; align-items:center; gap:7px;">
-            <i data-lucide="user" style="width:15px;height:15px;color:var(--accent);"></i>
+            <span id="profileAvatar" style="display:inline-flex; width:19px; height:19px; color:var(--accent); flex-shrink:0;" aria-hidden="true"></span>
             <span id="currentProfileName">Tristan P.</span>
           </span>
           <span style="color:var(--muted); font-size:0.73rem;">▾</span>
@@ -1804,31 +1806,34 @@
             </span>
           </h2>
           <div style="display:flex; flex-direction:column; gap:9px;">
-            <button class="btn btn-secondary" onclick="openSheet('profileSheet')">Dossiers Athlètes — profils, création, suppression</button>
-            <button class="btn btn-secondary" onclick="openSheet('exportSheet')">Partage & Exports — lien coach, CSV, PDF, JSON</button>
-            <button class="btn btn-secondary" onclick="openFieldMode()">Vue Séance plein écran (zones affichables au bord du bassin)</button>
+            <button class="btn btn-secondary" onclick="openSheet('profileSheet')">Dossiers Athlètes &amp; avatars</button>
+            <button class="btn btn-secondary" onclick="openSheet('exportSheet')">Partage &amp; Exports (lien, CSV, PDF, JSON)</button>
+            <button class="btn btn-secondary" onclick="openFieldMode()">Vue Séance plein écran</button>
             <button class="btn btn-secondary" onclick="toggleTheme()">Thème Soleil / Nuit</button>
             <button class="btn btn-secondary" onclick="startOnboarding()">Revoir l'écran d'accueil (3 étapes)</button>
           </div>
-          <label class="check-item" style="margin-top:12px;">
-            <input type="checkbox" id="stageBaseline" onchange="toggleStageBaseline(this.checked)">
-            <span>Baseline adaptative — alertes fatigue calculées sur vos 3 premiers jours de stage (J1–J3) au lieu des valeurs de plaine</span>
-          </label>
-        </div>
-        <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
-          <div style="font-size:0.74rem; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--muted); margin-bottom:8px;">Rappel quotidien</div>
-          <label class="check-item" style="margin-bottom:8px;">
-            <input type="checkbox" id="reminderToggle" onchange="toggleReminder(this.checked)">
-            <span>Me rappeler chaque jour de noter mon relevé</span>
-          </label>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <label style="margin:0;">Heure</label>
-            <input type="time" id="reminderTime" value="08:00" onchange="setReminderTime(this.value)" style="width:auto;">
+          <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+            <div style="font-size:0.74rem; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--muted); margin-bottom:8px;">Suivi & alertes</div>
+            <label class="check-item">
+              <input type="checkbox" id="stageBaseline" onchange="toggleStageBaseline(this.checked)">
+              <span>Baseline adaptative — alertes fatigue calculées sur vos 3 premiers jours de stage (J1–J3) au lieu des valeurs de plaine</span>
+            </label>
           </div>
-          <div id="reminderStatus" style="font-size:0.7rem; color:var(--muted); margin-top:6px; line-height:1.4;"></div>
-        </div>
-        <button class="btn btn-secondary" id="installBtn" style="display:none; margin-top:12px;" onclick="installApp()">Installer l'application sur cet appareil</button>
-          <div style="font-size:0.74rem; color:var(--muted); margin-top:12px; line-height:1.45;">
+          <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+            <div style="font-size:0.74rem; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--muted); margin-bottom:8px;">Rappel quotidien</div>
+            <label class="check-item" style="margin-bottom:8px;">
+              <input type="checkbox" id="reminderToggle" onchange="toggleReminder(this.checked)">
+              <span>Me rappeler chaque jour de noter mon relevé</span>
+            </label>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <label style="margin:0;">Heure</label>
+              <input type="time" id="reminderTime" value="08:00" onchange="setReminderTime(this.value)" style="width:auto;">
+            </div>
+            <div id="reminderStatus" style="font-size:0.7rem; color:var(--muted); margin-top:6px; line-height:1.4;"></div>
+          </div>
+          <button class="btn btn-secondary" id="installBtn" style="display:none; margin-top:12px;" onclick="installApp()">Installer l'application sur cet appareil</button>
+          <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); font-size:0.74rem; color:var(--muted); line-height:1.45;">
+            <div style="font-weight:700; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:6px;">Données locales</div>
             Toutes vos données restent sur cet appareil (stockage local du navigateur). Aucun compte, aucun serveur.
             Pensez à télécharger une sauvegarde .JSON depuis « Partage & Exports » avant de changer de téléphone ou de vider le navigateur.
           </div>
@@ -1865,6 +1870,8 @@
     <div class="sheet-handle"></div>
     <h2 style="margin:0 0 12px; font-size:0.88rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--accent);">Dossiers Athlètes</h2>
     <div id="profileListContainer" style="margin-bottom:14px;"></div>
+    <div style="font-size:0.74rem; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--muted); margin-bottom:8px;">Avatar du profil actif</div>
+    <div id="avatarPicker" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;"></div>
     <div style="display:flex; gap:8px; margin-bottom:10px;">
       <input type="text" id="newProfileNameInput" placeholder="Nom du nouvel athlète...">
       <button class="btn" style="width:auto; padding:0 16px;" onclick="createNewProfileFromSheet()">Créer</button>
@@ -2020,117 +2027,143 @@
     const SPORT_SVGS = {
       W: `<svg viewBox="0 0 120 84" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
               <defs>
-                <linearGradient id="cycSky" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#0f172a"/><stop offset="55%" stop-color="#0c4a6e"/><stop offset="100%" stop-color="#0284c7"/>
+                <linearGradient id="cy2Sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0b1530"/><stop offset="62%" stop-color="#0c4a6e"/><stop offset="100%" stop-color="#0369a1"/>
                 </linearGradient>
-                <linearGradient id="cycJersey" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#10b981"/><stop offset="55%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#e0f2fe"/>
+                <linearGradient id="cy2Kit" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#7dd3fc"/>
                 </linearGradient>
-                <linearGradient id="cycFrame" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0369a1"/>
-                </linearGradient>
-                <linearGradient id="cycHelmet" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#94a3b8"/><stop offset="60%" stop-color="#ffffff"/><stop offset="100%" stop-color="#38bdf8"/>
+                <linearGradient id="cy2Frame" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#bae6fd"/><stop offset="100%" stop-color="#0284c7"/>
                 </linearGradient>
               </defs>
-              <rect width="120" height="84" fill="url(#cycSky)"/>
-              <circle cx="96" cy="16" r="14" fill="#38bdf8" opacity="0.14"/>
-              <circle cx="96" cy="16" r="6.5" fill="#bae6fd" opacity="0.5"/>
-              <polygon points="0,74 30,34 54,58 78,28 118,74" fill="#091526" opacity="0.55"/>
-              <polygon points="78,28 70,39 76,37 80,41 85,37" fill="#bae6fd" opacity="0.6"/>
-              <path d="M8,22 H30 M4,32 H24 M10,42 H27" stroke="#7dd3fc" stroke-opacity="0.4" stroke-width="1.8" stroke-linecap="round"/>
-              <rect x="0" y="72" width="120" height="12" fill="#060a13"/>
-              <line x1="0" y1="72" x2="120" y2="72" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2"/>
+              <rect width="120" height="84" fill="url(#cy2Sky)"/>
+              <circle cx="97" cy="15" r="13" fill="#7dd3fc" opacity="0.18"/>
+              <circle cx="97" cy="15" r="6" fill="#e0f2fe" opacity="0.65"/>
+              <polygon points="0,70 26,36 48,56 76,30 120,70" fill="#081226" opacity="0.6"/>
+              <polygon points="76,30 69,40 74,38 78,42 83,38" fill="#dbeafe" opacity="0.5"/>
+              <rect x="0" y="70" width="120" height="14" fill="#050b16"/>
+              <line x1="0" y1="70" x2="120" y2="70" stroke="#38bdf8" stroke-opacity="0.5" stroke-width="1.3"/>
+              <path d="M6,20 h12 M2,28 h14 M8,36 h10" stroke="#7dd3fc" stroke-opacity="0.35" stroke-width="1.8" stroke-linecap="round"/>
 
-              <circle cx="30" cy="58" r="14" fill="#060a13"/>
-              <g stroke="#64748b" stroke-width="0.9" stroke-opacity="0.85">
-                <line x1="30" y1="58" x2="41" y2="58"/><line x1="30" y1="58" x2="35.5" y2="67.5"/><line x1="30" y1="58" x2="24.5" y2="67.5"/>
-                <line x1="30" y1="58" x2="19" y2="58"/><line x1="30" y1="58" x2="24.5" y2="48.5"/><line x1="30" y1="58" x2="35.5" y2="48.5"/>
+              <circle cx="31" cy="57" r="13.5" fill="#050b16" stroke="#1e293b" stroke-width="3"/>
+              <circle cx="31" cy="57" r="10" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-opacity="0.8"/>
+              <circle cx="31" cy="57" r="2.2" fill="#94a3b8"/>
+              <circle cx="92" cy="57" r="13.5" fill="#050b16" stroke="#1e293b" stroke-width="3"/>
+              <circle cx="92" cy="57" r="10" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-opacity="0.8"/>
+              <circle cx="92" cy="57" r="2.2" fill="#94a3b8"/>
+
+              <g fill="none" stroke="url(#cy2Frame)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M31,57 H58"/>
+                <path d="M44,36 58,57"/>
+                <path d="M44,36 H70"/>
+                <path d="M58,57 70,36"/>
+                <path d="M70,36 Q80,45 92,57"/>
               </g>
-              <circle cx="30" cy="58" r="13" fill="none" stroke="#1e293b" stroke-width="2.8"/>
-              <circle cx="30" cy="58" r="10.8" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.85"/>
+              <path d="M40,34.5 H50" stroke="#0b1220" stroke-width="3.4" stroke-linecap="round"/>
+              <path d="M44,34.5 V36" stroke="#64748b" stroke-width="2.4"/>
+              <path d="M70,36 L72,32.5" stroke="#e2e8f0" stroke-width="2.8" stroke-linecap="round"/>
+              <path d="M72,32.5 C77,30.5 80,33 78.5,36.5" fill="none" stroke="#e2e8f0" stroke-width="2.6" stroke-linecap="round"/>
 
-              <circle cx="90" cy="58" r="14" fill="#060a13"/>
-              <g stroke="#64748b" stroke-width="0.9" stroke-opacity="0.85">
-                <line x1="90" y1="58" x2="101" y2="58"/><line x1="90" y1="58" x2="95.5" y2="67.5"/><line x1="90" y1="58" x2="84.5" y2="67.5"/>
-                <line x1="90" y1="58" x2="79" y2="58"/><line x1="90" y1="58" x2="84.5" y2="48.5"/><line x1="90" y1="58" x2="95.5" y2="48.5"/>
-              </g>
-              <circle cx="90" cy="58" r="13" fill="none" stroke="#1e293b" stroke-width="2.8"/>
-              <circle cx="90" cy="58" r="10.8" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.85"/>
+              <path d="M62,46 L52,50" stroke="#0f172a" stroke-width="6" stroke-linecap="round"/>
+              <path d="M52,50 L50,56" stroke="#64748b" stroke-width="4.4" stroke-linecap="round"/>
+              <path d="M60,42 C60,34 68,29 76,29" fill="none" stroke="url(#cy2Kit)" stroke-width="10" stroke-linecap="round"/>
+              <path d="M74,32 L71,39" stroke="#e2e8f0" stroke-width="4.4" stroke-linecap="round"/>
+              <path d="M62,46 L70,52 L66,60" fill="none" stroke="#f1f5f9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
 
-              <g fill="none" stroke="url(#cycFrame)" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round">
-                <path d="M30,58 L57,58"/><path d="M45,37 L57,58"/><path d="M45,37 L76,36"/>
-                <path d="M57,58 L76,36"/><path d="M45,37 L30,58"/><path d="M76,36 Q83,44 90,58"/>
-              </g>
-              <path d="M55,48 L60,53" stroke="#10b981" stroke-width="3.4" stroke-linecap="round" opacity="0.9"/>
-              <path d="M45,37 L45,34.5" stroke="#64748b" stroke-width="2.2"/>
-              <path d="M40,34.5 L50,34.5" stroke="#0b1220" stroke-width="3.2" stroke-linecap="round"/>
-              <path d="M76,36 L78,33" stroke="#e2e8f0" stroke-width="2.6" stroke-linecap="round"/>
-              <path d="M78,33 C82,33 83,38 78,39.5" fill="none" stroke="#e2e8f0" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="80" cy="24.5" r="4.8" fill="#f8fafc"/>
+              <path d="M74.5,23 C76,17.5 85,16.5 88,21.5 C84,23.5 78.5,24.5 74.5,23 Z" fill="#e2e8f0"/>
+              <path d="M78,18.6 Q82.5,17.4 85.8,20" fill="none" stroke="#0284c7" stroke-width="1.5" stroke-linecap="round"/>
 
-              <path d="M45,35 L52,49" stroke="#1e293b" stroke-width="6" stroke-linecap="round" opacity="0.85"/>
-              <path d="M52,49 L51,54" stroke="#94a3b8" stroke-width="4.2" stroke-linecap="round" opacity="0.85"/>
-              <ellipse cx="51" cy="54.5" rx="3" ry="1.8" fill="#94a3b8" transform="rotate(-18 51 54.5)"/>
-
-              <path d="M45,35 C52,29 61,27 68,27" fill="none" stroke="url(#cycJersey)" stroke-width="9" stroke-linecap="round"/>
-              <path d="M45,36 L57,47" stroke="#0f172a" stroke-width="6.4" stroke-linecap="round"/>
-              <path d="M57,47 L63,63" stroke="#cbd5e1" stroke-width="4.6" stroke-linecap="round"/>
-              <ellipse cx="63.5" cy="63.5" rx="3.4" ry="2" fill="#ffffff" transform="rotate(-35 63.5 63.5)"/>
-
-              <path d="M68,28 L74,33 L79,38" fill="none" stroke="#e2e8f0" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="79" cy="38" r="2" fill="#cbd5e1"/>
-              <circle cx="73" cy="21.5" r="4.6" fill="#f8fafc"/>
-              <path d="M66.5,21.5 C67.5,15 78,13.5 83,19 C79.5,21 71,22.5 66.5,21.5 Z" fill="url(#cycHelmet)"/>
-              <path d="M70,16.8 Q75,15 79.5,18.5" fill="none" stroke="#0284c7" stroke-width="1.5" stroke-linecap="round"/>
-
-              <circle cx="57" cy="58" r="3.2" fill="#1e293b" stroke="#94a3b8" stroke-width="1.2"/>
-              <path d="M57,58 L63,63" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round"/>
-              <path d="M57,58 L51,53" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
+              <circle cx="58" cy="57" r="3" fill="#1e293b" stroke="#94a3b8" stroke-width="1.2"/>
             </svg>`,
 
       kmh: `<svg viewBox="0 0 120 84" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
               <defs>
-                <linearGradient id="runSky" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#0f172a"/><stop offset="55%" stop-color="#064e3b"/><stop offset="100%" stop-color="#0284c7"/>
+                <linearGradient id="ru2Sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0b1530"/><stop offset="62%" stop-color="#064e3b"/><stop offset="100%" stop-color="#0284c7"/>
                 </linearGradient>
-                <linearGradient id="runSinglet" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#10b981"/>
+                <linearGradient id="ru2Kit" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#10b981"/>
                 </linearGradient>
-                <linearGradient id="runTrail" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#10b981" stop-opacity="0"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0.75"/>
+                <linearGradient id="ru2Trail" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#10b981" stop-opacity="0"/><stop offset="100%" stop-color="#34d399" stop-opacity="0.7"/>
                 </linearGradient>
               </defs>
-              <rect width="120" height="84" fill="url(#runSky)"/>
-              <circle cx="26" cy="17" r="13" fill="#10b981" opacity="0.18"/>
-              <circle cx="26" cy="17" r="6" fill="#d1fae5" opacity="0.55"/>
-              <polygon points="0,74 34,30 62,56 92,24 122,74" fill="#07131e" opacity="0.52"/>
-              <polygon points="92,24 84,35 90,33 94,37 99,33" fill="#d1fae5" opacity="0.6"/>
-              <path d="M8,52 Q28,48 44,52" fill="none" stroke="url(#runTrail)" stroke-width="2.2" stroke-linecap="round"/>
-              <path d="M4,60 Q26,56 42,60" fill="none" stroke="url(#runTrail)" stroke-width="1.8" stroke-linecap="round"/>
-              <rect x="0" y="72" width="120" height="12" fill="#060a13"/>
-              <line x1="0" y1="72" x2="120" y2="72" stroke="#10b981" stroke-opacity="0.5" stroke-width="1.3"/>
+              <rect width="120" height="84" fill="url(#ru2Sky)"/>
+              <circle cx="24" cy="16" r="12" fill="#34d399" opacity="0.18"/>
+              <circle cx="24" cy="16" r="5.5" fill="#d1fae5" opacity="0.6"/>
+              <polygon points="0,70 32,28 58,54 88,24 120,70" fill="#07131e" opacity="0.55"/>
+              <polygon points="88,24 80,35 86,33 90,37 95,33" fill="#dbeafe" opacity="0.5"/>
+              <rect x="0" y="70" width="120" height="14" fill="#050b16"/>
+              <line x1="0" y1="70" x2="120" y2="70" stroke="#34d399" stroke-opacity="0.5" stroke-width="1.3"/>
+              <path d="M4,30 h11 M8,40 h13 M4,50 h10" stroke="#7dd3fc" stroke-opacity="0.3" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M4,62 Q26,58 44,62" fill="none" stroke="url(#ru2Trail)" stroke-width="2" stroke-linecap="round"/>
+              <ellipse cx="56" cy="71.5" rx="17" ry="2.2" fill="#000000" opacity="0.35"/>
 
-              <path d="M14,28 h9 M10,36 h12 M14,44 h8" stroke="#7dd3fc" stroke-opacity="0.35" stroke-width="1.8" stroke-linecap="round"/>
-              <ellipse cx="55" cy="72.3" rx="19" ry="2.2" fill="#000000" opacity="0.35"/>
+              <path d="M56,40 L43,48 L31,55" fill="none" stroke="#0f172a" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M27,55.5 L35,52.5 L36.8,56.8 L29,60 Z" fill="#38bdf8"/>
 
-              <path d="M57,24.5 L49,32.5 L40,27.5" fill="none" stroke="#cbd5e1" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="40" cy="27.5" r="1.9" fill="#cbd5e1"/>
-              <path d="M53,44 L42,49 L31,56" fill="none" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
-              <path d="M26.5,56.5 L34,53.5 L35.5,57.5 L28,60.5 Z" fill="#38bdf8"/>
+              <path d="M57,22 L63,25 L59.5,44 L51,41 Z" fill="url(#ru2Kit)"/>
+              <path d="M51,41 L59.5,44 L61,50 L52.5,47 Z" fill="#0f172a"/>
 
-              <path d="M55,21.5 L67,24.5 L63.5,44 L51.5,41 Z" fill="url(#runSinglet)"/>
-              <path d="M51.5,41 L63.5,44 L65.5,50 L49.5,47 Z" fill="#0f172a"/>
+              <circle cx="66" cy="15.5" r="5.4" fill="#f8fafc"/>
+              <path d="M60.5,13 Q66,11 71.5,13" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
 
-              <circle cx="64" cy="15.5" r="5.2" fill="#f8fafc"/>
-              <path d="M58.5,13.5 Q64,11.5 69.5,13.5" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M62,24 L70,31 L66,39" fill="none" stroke="#f1f5f9" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="66" cy="39" r="2" fill="#f1f5f9"/>
+              <path d="M53,24 L45,29 L47,36" fill="none" stroke="#cbd5e1" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="47" cy="36" r="1.9" fill="#cbd5e1"/>
 
-              <path d="M65,25 L72,33 L67,41" fill="none" stroke="#f8fafc" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="67" cy="41" r="2.1" fill="#f8fafc"/>
-              <path d="M60,46 L73,51 L70,64" fill="none" stroke="#f8fafc" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M66.5,65.5 L74.5,62.5 L76,66.5 L68,69.5 Z" fill="#ffffff"/>
-              <path d="M67,68.8 L75.5,65.9" stroke="#10b981" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M61,50 L74,54 L71,66" fill="none" stroke="#f8fafc" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M67,67.5 L76,64.5 L77.8,68.8 L69,71.8 Z" fill="#ffffff"/>
+              <path d="M68,70.5 L77,67.3" stroke="#10b981" stroke-width="1.6" stroke-linecap="round"/>
             </svg>`
     };
+
+    const AVATARS = {
+      sommet:   { label: 'Sommet',   svg: '<path d="m8 3 4 8 5-5 5 15H2L8 3z"/><path d="M8 3l2 4-1.5 1L8 6.5 6.5 8 8 3z" fill="currentColor" stroke="none"/>' },
+      cycliste: { label: 'Cycliste', svg: '<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5 9.5 9.5h5l4 7"/><path d="M9.5 9.5 12 16.5H5.5"/><path d="M14.5 6.5H17"/>' },
+      coureur:  { label: 'Coureur',  svg: '<circle cx="15" cy="4.5" r="2"/><path d="M6 21l4-6-2-3 4-3.5 3.5 4.5H20"/><path d="M12 8.5 8.5 10"/><path d="M10 15l-1 6"/>' },
+      nageur:   { label: 'Nageur',   svg: '<circle cx="17" cy="6.5" r="2"/><path d="M3 13.5c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0"/><path d="M3 18.5c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0"/>' },
+      coeur:    { label: 'Coeur',    svg: '<path d="M19 13.5c1.6-1.6 2-3.2 2-4.5A4.5 4.5 0 0 0 12 5.5a4.5 4.5 0 0 0-9 3.5c0 1.3.4 2.9 2 4.5l7 7z"/><path d="M6.5 12h3l1.5-3 2 5.5L14.5 12h3"/>' },
+      flocon:   { label: 'Flocon',   svg: '<line x1="12" y1="3" x2="12" y2="21"/><line x1="4.2" y1="7.5" x2="19.8" y2="16.5"/><line x1="19.8" y1="7.5" x2="4.2" y2="16.5"/>' },
+      boussole: { label: 'Boussole', svg: '<circle cx="12" cy="12" r="9"/><polygon points="15.5,8.5 13.5,13.5 8.5,15.5 10.5,10.5"/>' },
+      nuit:     { label: 'Nuit',     svg: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>' }
+    };
+
+    function avatarKey(p) { return (p && p.avatar && AVATARS[p.avatar]) ? p.avatar : 'sommet'; }
+    function avatarSvg(name) {
+      return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:100%;height:100%;">${AVATARS[name].svg}</svg>`;
+    }
+    function renderProfileAvatar() {
+      const el = document.getElementById('profileAvatar');
+      if (!el) return;
+      const p = getCur();
+      const key = avatarKey(p);
+      el.innerHTML = avatarSvg(key);
+      const title = `Avatar : ${AVATARS[key].label} (personnalisable dans Dossiers Athlètes)`;
+      el.title = title;
+      el.parentElement.title = title;
+    }
+    function renderAvatarPicker() {
+      const picker = document.getElementById('avatarPicker');
+      if (!picker) return;
+      const cur = avatarKey(getCur());
+      picker.innerHTML = Object.entries(AVATARS).map(([name, a]) => `
+        <button type="button" class="avatar-btn ${name === cur ? 'active' : ''}" onclick="selectAvatar('${name}')"
+          title="${a.label}" aria-label="Avatar ${a.label}" aria-pressed="${name === cur}">${avatarSvg(name)}</button>
+      `).join('');
+    }
+    function selectAvatar(name) {
+      if (!AVATARS[name]) return;
+      getCur().avatar = name;
+      saveDB();
+      renderAvatarPicker();
+      renderProfileAvatar();
+      renderProfileSheetList();
+      showToast(`Avatar : ${AVATARS[name].label}`);
+    }
 
     let db = { theme: 'dark', currentId: null, profiles: {} };
     let currentTabIndex = 0;
@@ -2204,7 +2237,7 @@
         athleteName: name, sex: 'M', sport: 'W', refPerf: 380, weight: 72,
         rhrBase: 48, hrvBase: 4.4, ferritin: 65, hb: 14.8, cst: 28, crp: 1.2, retic: 1.1, stfr: 1.4,
         sleepAlt: 1850, trainAlt: 1850, phase: 1, calActive: false, calSpo2: 90, calHrDrift: 8,
-        checklist: {}, logs: [], pz: {}, q: {}, bloodDone: false, planStart: '', planEnd: ''
+        checklist: {}, logs: [], pz: {}, q: {}, bloodDone: false, planStart: '', planEnd: '', avatar: 'sommet'
       };
     }
 
@@ -2335,14 +2368,19 @@
       const container = document.getElementById('profileListContainer');
       container.innerHTML = Object.entries(db.profiles).map(([id, p]) => {
         const isCur = id === db.currentId;
+        const key = avatarKey(p);
         return `<div class="profile-row ${isCur ? 'selected' : ''}" onclick="selectProfileFromSheet('${id}')">
-          <div>
-            <div style="font-weight:700; font-size:0.87rem;">${p.athleteName || 'Sans nom'}</div>
-            <div style="font-size:0.72rem; color:var(--muted);">${p.sport === 'W' ? p.refPerf + ' W' : p.refPerf + ' km/h'} • Stage ${p.sleepAlt} m</div>
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            <span style="display:inline-flex; width:30px; height:30px; border-radius:9px; background:var(--accent-soft); color:var(--accent); padding:5px; flex-shrink:0;" aria-hidden="true">${avatarSvg(key)}</span>
+            <div style="min-width:0;">
+              <div style="font-weight:700; font-size:0.87rem;">${p.athleteName || 'Sans nom'}</div>
+              <div style="font-size:0.72rem; color:var(--muted);">${p.sport === 'W' ? p.refPerf + ' W' : p.refPerf + ' km/h'} • Stage ${p.sleepAlt} m</div>
+            </div>
           </div>
           <span style="font-weight:700; font-size:0.78rem; color:var(--accent);">${isCur ? 'Actif' : 'Ouvrir'}</span>
         </div>`;
       }).join('');
+      renderAvatarPicker();
     }
 
     function selectProfileFromSheet(id) {
@@ -2893,6 +2931,7 @@
       const displayName = p.athleteName || 'Sans nom';
       document.getElementById('currentProfileName').textContent = displayName;
       document.getElementById('currentProfileName').title = displayName;
+      renderProfileAvatar();
       document.getElementById('heroAthleteTitle').textContent = displayName;
 
       const sport = p.sport;
