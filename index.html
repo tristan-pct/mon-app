@@ -836,7 +836,14 @@
       pointer-events: none;
     }
     .card h2 { margin-bottom: 15px; letter-spacing: 1px; }
-    .h2-icon { border-radius: 8px; background: var(--grad-icon); box-shadow: inset 0 0 0 1px var(--border); }
+    .h2-icon { border-radius: 8px; background: var(--input-bg); box-shadow: inset 0 0 0 1px var(--border); }
+    .ring-pair { gap: 10px; }
+    @media (max-width: 440px) {
+      .aptitude-banner .circle-score { width: 52px; height: 52px; }
+      .aptitude-banner .circle-score::after { width: 42px; height: 42px; }
+      .aptitude-banner .circle-score span { font-size: 0.86rem; }
+      .ring-pair { gap: 8px; }
+    }
     @media (hover: hover) and (min-width: 840px) {
       .card { transition: transform 0.18s ease, box-shadow 0.18s ease; }
       .card:hover { transform: translateY(-2px); box-shadow: 0 22px 52px rgba(2, 6, 18, 0.55), inset 0 1px 0 var(--border-highlight); }
@@ -1156,7 +1163,7 @@
         </button>
 
         <button class="quick-field-btn" onclick="openFieldMode()">
-          <i data-lucide="zap" style="width:14px;height:14px;"></i>
+          <i data-cicon="zap-amber" style="width:14px;height:14px;"></i>
           <span>Vue Séance</span>
         </button>
 
@@ -1194,7 +1201,7 @@
         <div class="card">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-lucide="user-check" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-cicon="person-check" style="width:14px;height:14px;"></i></span>
               Identité & Profil Aérobie
             </span>
           </h2>
@@ -1253,7 +1260,7 @@
         <div class="card">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-lucide="sliders-horizontal" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-cicon="sliders-c" style="width:14px;height:14px;"></i></span>
               Mes zones en plaine
             </span>
           </h2>
@@ -1278,7 +1285,7 @@
         <div class="card">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-lucide="mountain" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-cicon="mountain-c" style="width:14px;height:14px;"></i></span>
               Sites Références & Profil PiO2
             </span>
           </h2>
@@ -1316,7 +1323,7 @@
         <div class="card" id="bloodCard">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-lucide="droplet" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-cicon="drop-blood" style="width:14px;height:14px;"></i></span>
               Bilan Sanguin & Réserves en Fer
             </span>
             <span id="ferritinBadge" class="badge badge-ok">Optimal</span>
@@ -1395,7 +1402,7 @@
         <div class="card">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-lucide="sliders-horizontal" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-cicon="sliders-c" style="width:14px;height:14px;"></i></span>
               Zones Recalibrées par Phase
             </span>
           </h2>
@@ -1412,7 +1419,7 @@
         <div class="card">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-lucide="gauge" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-cicon="gauge-c" style="width:14px;height:14px;"></i></span>
               Test Calibration Terrain (J2)
             </span>
             <label style="display:flex; align-items:center; gap:5px; margin:0; cursor:pointer; color:var(--text-secondary); text-transform:none; letter-spacing:0;">
@@ -1436,7 +1443,7 @@
         <div class="card span-full">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-lucide="pen-line" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-cicon="pen-c" style="width:14px;height:14px;"></i></span>
               Questionnaires pré-stage
             </span>
           </h2>
@@ -1446,7 +1453,7 @@
         <div class="card span-full">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-lucide="check-circle-2" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-cicon="check-emerald" style="width:14px;height:14px;"></i></span>
               Bilan avant départ
             </span>
           </h2>
@@ -1461,7 +1468,7 @@
         <div class="card">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-lucide="pen-line" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-cicon="pen-c" style="width:14px;height:14px;"></i></span>
               Relevé Matinal & Charge
             </span>
           </h2>
@@ -1559,7 +1566,7 @@
         <div class="card">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-lucide="bar-chart-3" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-cicon="bars-c" style="width:14px;height:14px;"></i></span>
               Courbe Tactile d'Acclimatation
             </span>
           </h2>
@@ -1619,7 +1626,7 @@
         <div class="card span-full">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-lucide="heart-pulse" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-cicon="heart-red" style="width:14px;height:14px;"></i></span>
               Indicateurs Stage & Alertes Terrain
             </span>
           </h2>
@@ -1684,6 +1691,12 @@
                 </div>
                 <div class="ring-lbl">Jour</div>
               </div>
+              <div class="ring-cell">
+                <div class="circle-score" id="questCircle" style="--score-pct: 0; --score-color: var(--muted);">
+                  <span id="questScore">--</span>
+                </div>
+                <div class="ring-lbl">Forme</div>
+              </div>
             </div>
             <div style="flex:1;">
               <div style="font-size:0.65rem; text-transform:uppercase; font-weight:700; color:var(--accent); letter-spacing:0.8px;">Indices d'Aptitude</div>
@@ -1695,7 +1708,7 @@
           <div class="card">
             <h2>
               <span class="h2-title">
-                <span class="h2-icon"><i data-lucide="zap" style="width:14px;height:14px;"></i></span>
+                <span class="h2-icon"><i data-cicon="zap-amber" style="width:14px;height:14px;"></i></span>
                 Dose Hypoxique (Garvican-Lewis)
               </span>
               <span class="badge badge-accent num" id="kmhBadge">0 km·h</span>
@@ -1712,7 +1725,7 @@
           <div class="card" id="cardSurcomp">
             <h2>
               <span class="h2-title">
-                <span class="h2-icon"><i data-lucide="trophy" style="width:14px;height:14px;"></i></span>
+                <span class="h2-icon"><i data-cicon="trophy-gold" style="width:14px;height:14px;"></i></span>
                 Surcompensation Retour Plaine
               </span>
             </h2>
@@ -1752,12 +1765,12 @@
 
         <div class="col-stack">
           <div class="card">
-            <h2><span class="h2-title"><span class="h2-icon"><i data-lucide="check-circle-2" style="width:14px;height:14px;"></i></span>Bilan pré-stage</span></h2>
+            <h2><span class="h2-title"><span class="h2-icon"><i data-cicon="check-emerald" style="width:14px;height:14px;"></i></span>Bilan pré-stage</span></h2>
             <div id="dashBilan"></div>
           </div>
 
           <div class="card">
-            <h2><span class="h2-title"><span class="h2-icon"><i data-lucide="trophy" style="width:14px;height:14px;"></i></span>Planning du stage</span></h2>
+            <h2><span class="h2-title"><span class="h2-icon"><i data-cicon="trophy-gold" style="width:14px;height:14px;"></i></span>Planning du stage</span></h2>
             <div class="grid-2">
               <div class="field"><label>Début</label><input type="date" id="planStart"></div>
               <div class="field"><label>Fin</label><input type="date" id="planEnd"></div>
@@ -1766,14 +1779,14 @@
           </div>
 
           <div class="card">
-            <h2><span class="h2-title"><span class="h2-icon"><i data-lucide="activity" style="width:14px;height:14px;"></i></span>Charge 7 derniers jours</span></h2>
+            <h2><span class="h2-title"><span class="h2-icon"><i data-cicon="pulse-indigo" style="width:14px;height:14px;"></i></span>Charge 7 derniers jours</span></h2>
             <div id="loadInfo" style="font-size:.78rem;color:var(--text-secondary);line-height:1.5;"></div>
           </div>
 
           <div class="card">
             <h2>
               <span class="h2-title">
-                <span class="h2-icon"><i data-lucide="check-circle-2" style="width:14px;height:14px;"></i></span>
+                <span class="h2-icon"><i data-cicon="check-emerald" style="width:14px;height:14px;"></i></span>
                 Checklist Préparation Stage
               </span>
             </h2>
@@ -1789,7 +1802,7 @@
         <div class="card">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-lucide="sliders-horizontal" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-cicon="sliders-c" style="width:14px;height:14px;"></i></span>
               Réglages & Données
             </span>
           </h2>
@@ -1829,7 +1842,7 @@
         <div class="card">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-lucide="check-circle-2" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-cicon="check-sky" style="width:14px;height:14px;"></i></span>
               À propos & Limites
             </span>
           </h2>
@@ -2092,6 +2105,22 @@
       'activity': { vb: '0 0 256 256', fill: true, body: '<path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm-8,96H188.64L159,188a8,8,0,0,1-6.95,4h-.46a8,8,0,0,1-6.89-4.84L103,89.92,79,132a8,8,0,0,1-7,4H48a8,8,0,0,1,0-16H67.36L97.05,68a8,8,0,0,1,14.3.82L153,166.08l24-42.05a8,8,0,0,1,6.95-4h24a8,8,0,0,1,0,16Z"/>' },
     };
 
+    const CICONS = {
+      'person-check': '<defs><linearGradient id="ciSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs><circle cx="10" cy="6.8" r="4.3" fill="url(#ciSky)"/><path d="M2.6 21c.6-4 3.7-6.6 7.4-6.6 1.7 0 3.2.5 4.5 1.4l-3.9 5.2H2.6Z" fill="url(#ciSky)"/><circle cx="18.3" cy="16.8" r="4.8" fill="#10b981"/><path d="m16.2 16.9 1.5 1.5 2.9-3.1" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+      'sliders-c': '<defs><linearGradient id="ciSld" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></linearGradient></defs><line x1="3" y1="7.5" x2="21" y2="7.5" stroke="url(#ciSld)" stroke-width="2.4" stroke-linecap="round"/><line x1="3" y1="16.5" x2="21" y2="16.5" stroke="url(#ciSld)" stroke-width="2.4" stroke-linecap="round"/><circle cx="15.5" cy="7.5" r="3.1" fill="#f59e0b" stroke="#ffffff" stroke-width="1"/><circle cx="8" cy="16.5" r="3.1" fill="#10b981" stroke="#ffffff" stroke-width="1"/>',
+      'mountain-c': '<defs><linearGradient id="ciMtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0c4a6e"/></linearGradient></defs><circle cx="19" cy="6" r="3" fill="#f59e0b"/><path d="M2 20 9 7l4.2 7.6L15.5 11 22 20Z" fill="url(#ciMtn)"/><path d="m9 7 2.4 4.3-1.5 1.2-1.4-1.5-1.2 1.3-1.3-1.2Z" fill="#ffffff"/><ellipse cx="5.4" cy="5.2" rx="1.5" ry="1.1" fill="#ffffff" opacity=".8"/><ellipse cx="3.2" cy="7.6" rx="1.1" ry=".8" fill="#ffffff" opacity=".6"/>',
+      'drop-blood': '<defs><radialGradient id="ciDrop" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fda4af"/><stop offset="45%" stop-color="#e11d48"/><stop offset="100%" stop-color="#881337"/></radialGradient><radialGradient id="ciO2" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></radialGradient></defs><path d="M11 2.6c3.6 4.6 6.5 8.6 6.5 12a6.5 6.5 0 1 1-13 0c0-3.4 2.9-7.4 6.5-12Z" fill="url(#ciDrop)"/><ellipse cx="9" cy="9.6" rx="2.6" ry="1.6" fill="#ffffff" opacity=".35"/><circle cx="19.4" cy="18.6" r="2.6" fill="url(#ciO2)"/><circle cx="21.4" cy="14.4" r="1.4" fill="url(#ciO2)"/>',
+      'gauge-c': '<defs><linearGradient id="ciGg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient></defs><path d="M3.5 17a8.5 8.5 0 1 1 17 0" fill="none" stroke="url(#ciGg)" stroke-width="2.6" stroke-linecap="round"/><line x1="12" y1="17" x2="17" y2="10.5" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17" r="2" fill="#f59e0b" stroke="#ffffff" stroke-width="1"/><circle cx="6.2" cy="13.2" r="1" fill="#10b981"/><circle cx="17.8" cy="13.2" r="1" fill="#ef4444"/>',
+      'pen-c': '<defs><linearGradient id="ciPen" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#818cf8"/><stop offset="100%" stop-color="#4338ca"/></linearGradient></defs><path d="M14.5 4.5l5 5L8.5 20.5l-5.6 1.6 1.6-5.6Z" fill="url(#ciPen)"/><path d="m12.6 6.4 5 5" stroke="#c7d2fe" stroke-width="1.4"/><path d="M3.5 22h17" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>',
+      'check-emerald': '<defs><radialGradient id="ciCk" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#6ee7b7"/><stop offset="55%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/></radialGradient></defs><circle cx="12" cy="12" r="9.2" fill="url(#ciCk)"/><path d="m7.8 12.4 2.9 2.9 5.6-6" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+      'check-sky': '<defs><radialGradient id="ciCkS" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="55%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#0369a1"/></radialGradient></defs><circle cx="12" cy="12" r="9.2" fill="url(#ciCkS)"/><path d="m7.8 12.4 2.9 2.9 5.6-6" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+      'bars-c': '<rect x="4" y="12" width="4" height="8" rx="1.4" fill="#10b981"/><rect x="10" y="8" width="4" height="12" rx="1.4" fill="#38bdf8"/><rect x="16" y="4" width="4" height="16" rx="1.4" fill="#f59e0b"/><line x1="2.5" y1="21.2" x2="21.5" y2="21.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>',
+      'heart-red': '<defs><radialGradient id="ciHt" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#fda4af"/><stop offset="55%" stop-color="#e11d48"/><stop offset="100%" stop-color="#9f1239"/></radialGradient></defs><path d="M12 20.6C7.2 17.6 2.6 13.9 2.6 9.3c0-2.9 2.3-5.1 5.1-5.1 1.7 0 3.3.8 4.3 2.2 1-1.4 2.6-2.2 4.3-2.2 2.8 0 5.1 2.2 5.1 5.1 0 4.6-4.6 8.3-9.4 11.3Z" fill="url(#ciHt)"/><path d="M5.6 12h3l1.4-2.6 2 4.6 1.5-2h4.9" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+      'zap-amber': '<defs><linearGradient id="ciZp" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fcd34d"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><polygon points="13,2 3,14 12,14 11,22 21,10 12,10" fill="url(#ciZp)" stroke="#ffffff" stroke-opacity=".3" stroke-width=".8"/>',
+      'trophy-gold': '<defs><linearGradient id="ciTr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde68a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><path d="M7 3h10v6a5 5 0 0 1-10 0Z" fill="url(#ciTr)"/><path d="M7 4.5H4.2a.9.9 0 0 0-.9.9C3.3 8 5 9.6 7 9.9M17 4.5h2.8a.9.9 0 0 1 .9.9c0 2.6-1.7 4.2-3.7 4.5" fill="none" stroke="url(#ciTr)" stroke-width="1.8" stroke-linecap="round"/><path d="M10.4 13.6h3.2l.5 3.4h-4.2Z" fill="#d97706"/><rect x="6.5" y="17" width="11" height="3.4" rx="1.2" fill="url(#ciTr)"/><circle cx="12" cy="7.6" r="2.4" fill="#ffffff" opacity=".28"/>',
+      'pulse-indigo': '<defs><linearGradient id="ciAc" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#818cf8"/><stop offset="100%" stop-color="#3730a3"/></linearGradient></defs><rect x="2.6" y="2.6" width="18.8" height="18.8" rx="5" fill="url(#ciAc)"/><path d="M5.8 12h3.1l1.7-3.4 2.6 6.8 1.7-3.4h3.3" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+    };
+
     function renderIcons() {
       document.querySelectorAll('i[data-lucide]').forEach(el => {
         const name = el.getAttribute('data-lucide');
@@ -2110,6 +2139,17 @@
         span.setAttribute('aria-hidden', 'true');
         span.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:' + size + ';height:' + sizeH + ';' + extra;
         span.innerHTML = '<svg viewBox="' + vb + '" ' + attrs + ' style="width:100%;height:100%;display:block;">' + body + '</svg>';
+        el.replaceWith(span);
+      });
+      document.querySelectorAll('i[data-cicon]').forEach(el => {
+        const body = CICONS[el.getAttribute('data-cicon')];
+        if (!body) return;
+        const size = el.style.width || '19px';
+        const sizeH = el.style.height || size;
+        const span = document.createElement('span');
+        span.setAttribute('aria-hidden', 'true');
+        span.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:' + size + ';height:' + sizeH + ';';
+        span.innerHTML = '<svg viewBox="0 0 24 24" style="width:100%;height:100%;display:block;">' + body + '</svg>';
         el.replaceWith(span);
       });
     }
@@ -2983,38 +3023,59 @@
       dayCircle.style.setProperty('--score-pct', hasLogs ? dayScore : 0);
       dayCircle.style.setProperty('--score-color', hasLogs ? scoreColor(dayScore) : 'var(--muted)');
 
-      document.getElementById('headerScoreVal').textContent = `${bioScore}%`;
-      document.getElementById('headerScoreVal').style.color = scoreColor(bioScore);
+      const qAns = p.q || {}, qv = id => (qAns[id] === undefined || qAns[id] === '') ? null : +qAns[id];
+      const hoopParts = ['h1', 'h2', 'h3', 'h4'].map(qv), pssParts = ['s1', 's2', 's3', 's4'].map(qv);
+      const hoopQ = hoopParts.every(x => x !== null) ? hoopParts.reduce((a, b) => a + b, 0) : null;
+      const pssQ = pssParts.every(x => x !== null) ? pssParts.reduce((a, x, i) => a + (i > 1 ? 4 - x : x), 0) : null;
+      const questScore = Calc.questAptitudeScore({
+        hoop: hoopQ, pss: pssQ,
+        mamHistory: qv('a1') === 1, infection: qv('a2') === 1, sleepDebt: qv('a3') === 1
+      });
+      const questAnswered = hoopParts.some(x => x !== null) || pssParts.some(x => x !== null)
+        || qv('a1') !== null || qv('a2') !== null || qv('a3') !== null;
+      const questPenalty = 100 - questScore;
+      const questCircle = document.getElementById('questCircle');
+      document.getElementById('questScore').textContent = questAnswered ? `${questScore}%` : '--';
+      questCircle.style.setProperty('--score-pct', questAnswered ? questScore : 0);
+      questCircle.style.setProperty('--score-color', questAnswered ? scoreColor(questScore) : 'var(--muted)');
+
+      const aptScore = Math.max(0, Math.min(100, bioScore - questPenalty));
+
+      document.getElementById('headerScoreVal').textContent = `${aptScore}%`;
+      document.getElementById('headerScoreVal').style.color = scoreColor(aptScore);
       const scoreChip = document.getElementById('headerScoreChip');
       if (scoreChip) {
-        scoreChip.style.setProperty('--score-pct', bioScore);
-        scoreChip.style.setProperty('--score-color', scoreColor(bioScore));
+        scoreChip.style.setProperty('--score-pct', aptScore);
+        scoreChip.style.setProperty('--score-color', scoreColor(aptScore));
       }
 
-      if (bioScore >= 75) {
+      const questNote = questPenalty > 0
+        ? ` Questionnaires pré-stage : −${questPenalty} pt(s).`
+        : (questAnswered ? '' : ' Complétez les questionnaires pré-stage pour affiner l\'indice.');
+      if (aptScore >= 75) {
         document.getElementById('aptitudeLabel').textContent = 'Aptitude Excellente';
-        document.getElementById('aptitudeSub').textContent = 'Profil hématologique optimal pour partir en altitude.';
-      } else if (bioScore >= 50) {
+        document.getElementById('aptitudeSub').textContent = 'Profil hématologique optimal pour partir en altitude.' + questNote;
+      } else if (aptScore >= 50) {
         document.getElementById('aptitudeLabel').textContent = 'Aptitude Modérée';
-        document.getElementById('aptitudeSub').textContent = 'Vigilance requise sur les réserves martiales avant le départ.';
+        document.getElementById('aptitudeSub').textContent = 'Vigilance requise sur les réserves martiales avant le départ.' + questNote;
       } else {
         document.getElementById('aptitudeLabel').textContent = 'Risque Élevé / Carence';
-        document.getElementById('aptitudeSub').textContent = 'Correction biologique requise avant toute exposition.';
+        document.getElementById('aptitudeSub').textContent = 'Correction biologique requise avant toute exposition.' + questNote;
       }
 
       const advBox = document.getElementById('altAdviceBox');
-      if (bioScore < 45) {
+      if (aptScore < 45) {
         advBox.style.borderLeftColor = 'var(--danger)';
-        advBox.innerHTML = `<strong>Altitude Déconseillée (< 1200 m) :</strong> Indice de départ insuffisant (${bioScore}%). Traiter la carence martiale ou l'inflammation avant toute exposition.`;
-      } else if (bioScore < 65) {
+        advBox.innerHTML = `<strong>Altitude Déconseillée (< 1200 m) :</strong> Indice de départ insuffisant (${aptScore}%). Traiter la carence martiale, l'inflammation ou la forme avant toute exposition.`;
+      } else if (aptScore < 65) {
         advBox.style.borderLeftColor = 'var(--warn)';
         advBox.innerHTML = `<strong>Hypoxie Modérée Ciblée (1300 m – 1600 m) :</strong> Privilégier la moyenne altitude ou un protocole LHTL doux avec supplémentation en fer dès J-14.`;
-      } else if (bioScore < 82) {
+      } else if (aptScore < 82) {
         advBox.style.borderLeftColor = 'var(--accent)';
         advBox.innerHTML = `<strong>Altitude Classique Optimale (1600 m – 1950 m) :</strong> Profil adapté pour des sites comme <strong>Font-Romeu (1850 m)</strong> avec 4–5 jours en Z1–Z2 à l'arrivée.`;
       } else {
         advBox.style.borderLeftColor = 'var(--ok)';
-        advBox.innerHTML = `<strong>Haute Altitude ou LHTL Poussé (1850 m – 2400 m) :</strong> Réserves optimales (${bioScore}%) permettant d'atteindre 600–1000 km·h (Font-Romeu, Tignes, Sierra Nevada).`;
+        advBox.innerHTML = `<strong>Haute Altitude ou LHTL Poussé (1850 m – 2400 m) :</strong> Profil optimal (${aptScore}%) permettant d'atteindre 600–1000 km·h (Font-Romeu, Tignes, Sierra Nevada).`;
       }
 
       const badge = document.getElementById('ferritinBadge');
@@ -3056,6 +3117,9 @@
 
       if (dayScore !== null && dayScore < 60) {
         recs.unshift({ title: `Aptitude du Jour limitée (${dayScore}%)`, text: 'Cumul de marqueurs de fatigue : privilégier Z1 ou repos complet aujourd\'hui, et reporter les blocs qualitatifs.' });
+      }
+      if (questPenalty >= 15) {
+        recs.unshift({ title: `Forme dégradée (questionnaires : −${questPenalty} pt(s))`, text: 'Hooper, PSS-4 ou antécédents défavorables : ils réduisent l\'indice d\'aptitude. Récupération, sommeil et avis médical avant le départ.' });
       }
       recs.push({ title: `Intensités Cibles (${trainAlt} m)`, text: `Appliquer une réduction calibrée de -${dropPct.toFixed(1)} % sur vos zones en phase ${phase}.` });
       document.getElementById('recommendationsList').innerHTML = recs.map(r => `<div class="rec-item"><h3>${r.title}</h3><p>${r.text}</p></div>`).join('');
