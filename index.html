@@ -338,6 +338,7 @@
       overflow: hidden;
       border: 1px solid var(--border-strong);
       box-shadow: 0 6px 18px rgba(2, 132, 199, 0.22);
+      background: linear-gradient(135deg, #ffffff, #dbeafe);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1844,7 +1845,7 @@
             indice de Hooper (fatigue, 4 items), PSS-4 (stress perçu),
             Roels et al. pour la perte de performance en hypoxie aiguë, modèle de dose hypoxique km·h (alt × heures/n).</p>
             <p style="margin:10px 0 0; font-size:0.72rem; color:var(--muted);">Crédits graphiques : pictogrammes sport, logos cycliste/coureur, montagnes et avatars game-icons.net — Lorc, Delapouite, Carl Olsen, Caro Asercion (CC BY 3.0) ;
-            icônes d'interface inspirées de Tabler Icons (MIT) et Phosphor Icons (MIT) ; textures ambientCG (CC0) et NASA (domaine public).</p>
+            icônes d'interface inspirées de Tabler Icons (MIT) et Phosphor Icons (MIT) ; textures ambientCG (CC0) et NASA (domaine public) ; icônes sport colorées par Icons8 (icons8.com).</p>
           </div>
         </div>
       </div>
@@ -2011,50 +2012,9 @@
       '5 — Soutenu', '6 — Difficile', '7 — Très difficile', '8 — Intense', '9 — Quasi-max', '10 — Maximal'
     ];
 
-    const SPORT_SVGS = {
-      W: `<svg viewBox="0 0 120 84" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="cy3Sky" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#0b1530"/><stop offset="58%" stop-color="#0c4a6e"/><stop offset="100%" stop-color="#0369a1"/>
-                </linearGradient>
-                <linearGradient id="cy3Glyph" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#f8fafc"/><stop offset="55%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0284c7"/>
-                </linearGradient>
-                <radialGradient id="cy3Halo" cx="50%" cy="42%" r="60%">
-                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
-                </radialGradient>
-              </defs>
-              <rect width="120" height="84" fill="url(#cy3Sky)"/>
-              <circle cx="99" cy="14" r="12" fill="#7dd3fc" opacity="0.2"/>
-              <circle cx="99" cy="14" r="5.5" fill="#e0f2fe" opacity="0.7"/>
-              <polygon points="0,68 28,36 50,56 78,28 120,68" fill="#071224" opacity="0.55"/>
-              <rect x="0" y="68" width="120" height="16" fill="#050b16"/>
-              <line x1="0" y1="68" x2="120" y2="68" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2"/>
-              <ellipse cx="60" cy="52" rx="40" ry="30" fill="url(#cy3Halo)"/>
-              <g transform="translate(28,12) scale(0.125)" fill="url(#cy3Glyph)"><path d="M326.7 60.61c-3.4 0-6.9.76-10.7 2.4-7.4 3.25-15 9.88-20.3 19.2-5.2 9.33-6.9 19.29-5.8 27.39 1.1 8 4.7 13.8 10.3 17 5.5 3.1 12.4 3.2 19.8-.1 7.5-3.2 15.1-9.9 20.3-19.2 5.3-9.31 7-19.28 5.9-27.33-1.1-8.08-4.8-13.81-10.3-16.95-2.8-1.56-5.9-2.38-9.2-2.4zM271.6 102c-31 17.2-67.1 32.6-117.2 43.6-13.8 3-22.3 35-11.9 46.4h-14.9v18H157c4.3 5.6 8.6 11.2 12.6 17l-26.1 52.2c-9.8-3.7-20.4-5.8-31.5-5.8-49.05 0-89 40-89 89s39.95 89 89 89c46 0 84-35.2 88.5-80h15.8c-1.7-6.1-1.5-12.3 0-18h-15.8c-2.8-27.7-18.4-51.8-40.8-66.1l21.6-43.2c6.1 9.5 11.8 19.2 16.9 29-4.2 4.4-8.9 8.8-14.3 13.3 5.8 8.6 11.6 17 20.8 22.5 2.2-2 4.4-4.2 6.7-6.5 4.9 12.8 8.7 25.7 11.2 39 6.1-7.3 15.2-12 25.4-12 9.3 0 17.8 4 23.8 10.3l80-91.5c1.8 12.2 4.4 23.8 7.5 35.1-28.6 14.8-48.3 44.8-48.3 79.1 0 49 40 89 89 89s89-40 89-89-40-89-89-89c-8.2 0-16.2 1.1-23.8 3.3-4-14.9-6.9-30.2-8.3-46.8 4.7-5.7 8.4-12.9 10.6-20.4l.1-.2c8.3 1.2 19 6.4 21.1 13.6l17.4-4.4c-10.4-26-38.7-31-62.1-26.1-32.4-6.6-56.2-14.4-59.1-48-1.5-.6-3.1-1.3-4.6-2.2-11-6.2-17.5-17.7-19.2-30.2-.5-3.3-.6-6.6-.5-10zm-1.3 61.8c25.3 46.3 54.8 48.2 84.7 51.8-2.4 3.2-5.3 6.4-8.3 9.8h-75.9c2.6-4.5 4.3-8 4.8-10 1.1-5.2-10.6-13.4-24.2-21.6-11.7 5.4-26.4 9.9-42.4 11.7 8.9 5.7 17.1 12.3 24.6 19.9h-14.9c-3.1-6.5-6.4-13.1-9.7-19.9-2.5-5.1-5-10.3-7.5-15.7 19.8-2.7 47-8.2 68.8-26zm-11 79.6h72.9l-76.1 86.9c-3.1-22-9-41.2-16.7-60 7.3-9.2 14.1-18.6 19.9-26.9zm-147.3 48c8.2 0 16.1 1.4 23.4 4l-37.96 76H182.4c-4.4 35-34.2 62-70.4 62-39.32 0-71-31.7-71-71s31.68-71 71-71zm288 0c39.3 0 71 31.7 71 71s-31.7 71-71 71-71-31.7-71-71c0-26.4 14.3-49.4 35.6-61.6 7.3 21.6 16.6 42.7 27.2 65.4l16.4-7.6c-10.7-23-19.9-43.7-26.8-64.7 5.9-1.6 12.1-2.5 18.6-2.5zm-248.4 12c16.6 11.2 28.2 29.2 30.8 50h-55.8zm96.4 44c-8.4 0-15 6.6-15 15s6.6 15 15 15 15-6.6 15-15-6.6-15-15-15z"/></g>
-            </svg>`,
-
-      kmh: `<svg viewBox="0 0 120 84" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="ru3Sky" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#0b1530"/><stop offset="58%" stop-color="#064e3b"/><stop offset="100%" stop-color="#0284c7"/>
-                </linearGradient>
-                <linearGradient id="ru3Glyph" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#f8fafc"/><stop offset="55%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#059669"/>
-                </linearGradient>
-                <radialGradient id="ru3Halo" cx="50%" cy="42%" r="60%">
-                  <stop offset="0%" stop-color="#34d399" stop-opacity="0.26"/><stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
-                </radialGradient>
-              </defs>
-              <rect width="120" height="84" fill="url(#ru3Sky)"/>
-              <circle cx="21" cy="14" r="11" fill="#34d399" opacity="0.2"/>
-              <circle cx="21" cy="14" r="5" fill="#d1fae5" opacity="0.7"/>
-              <polygon points="0,68 32,28 58,54 88,24 120,68" fill="#07131e" opacity="0.55"/>
-              <rect x="0" y="68" width="120" height="16" fill="#050b16"/>
-              <line x1="0" y1="68" x2="120" y2="68" stroke="#34d399" stroke-opacity="0.45" stroke-width="1.2"/>
-              <ellipse cx="60" cy="52" rx="40" ry="30" fill="url(#ru3Halo)"/>
-              <g transform="translate(30,13) scale(0.117)" fill="url(#ru3Glyph)"><path d="M372.97 24.938c-8.67.168-17.816 3.644-26.69 10.28-12.618 9.44-24.074 25.203-30.5 44.844-6.424 19.642-6.48 39.12-1.874 54.157 4.608 15.036 13.375 25.225 24.97 29 11.593 3.772 24.724.72 37.343-8.72 12.618-9.44 24.074-25.234 30.5-44.875 6.424-19.642 6.512-39.12 1.905-54.156-4.607-15.038-13.404-25.196-25-28.97-2.9-.944-5.88-1.465-8.938-1.563-.573-.018-1.14-.01-1.718 0zm-155.69 69.78c-21.696.024-43.394 2.203-65.093 7.094-24.91 29.824-43.848 60.255-52.875 98.47l37.376 17.812c8.273-30.735 21.485-53.817 43.375-77 22.706-7.844 45.418-6.237 68.125 1.5-74.24 65.137-51.17 120.676-80.344 226.47-42.653 17.867-85.098 20.53-123.25-.002L23 415.625c59.418 27.09 125.736 29.818 190.844 0 20.368-43.443 27.214-88.603 25-132.906C295.31 354.663 323.11 398.2 338.78 498.56h57.94c-3.12-14.706-6.21-28.394-9.345-41.218-22.522-92.133-47.263-139.63-100.22-198.406 9.695-36.13 22.143-59.665 52.44-74.282 11.167 19.767 29.982 36.682 51.092 48.906l97.375 1.563.47-41.03L402 191.968c-8.05-5.556-14.925-11.73-20.75-18.314-14.886 9.08-32.024 12.563-48.156 7.313-18.422-5.997-31.143-21.962-37.063-41.282-3.482-11.37-4.742-24.05-3.686-37.25-25.017-4.884-50.047-7.746-75.063-7.72z"/></g>
-            </svg>`
+    const SPORT_HEROES = {
+      W: 'assets/heroes/cycling.png',
+      kmh: 'assets/heroes/running.png'
     };
 
     const AVATARS = {
@@ -2883,7 +2843,7 @@
       const trainAlt = p.trainAlt || 1850;
       const phase = p.phase || 1;
 
-      document.getElementById('sportHeroArt').innerHTML = SPORT_SVGS[sport] || SPORT_SVGS.W;
+      document.getElementById('sportHeroArt').innerHTML = '<img src="' + (SPORT_HEROES[sport] || SPORT_HEROES.W) + '" alt="" style="width:100%;height:100%;object-fit:contain;padding:5px;box-sizing:border-box;">';
       document.getElementById('heroBaseConsts').textContent = `Poids ${weight} kg • FC Repos ${p.rhrBase} bpm • LnRMSSD ${p.hrvBase} (log)`;
 
       document.getElementById('refLabel').textContent = sport === 'W' ? 'PMA Plaine (W)' : 'VMA Plaine (km/h)';
