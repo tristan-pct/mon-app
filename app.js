@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v70';
+    const APP_VERSION = 'v71';
 
     /* Buffer d'erreurs global : facilite le diagnostic utilisateur (Réglages → À propos). */
     const errorLog = [];
@@ -1238,7 +1238,8 @@
       const trainAlt = p.trainAlt || 1850;
       const phase = p.phase || 1;
 
-      document.getElementById('sportHeroArt').innerHTML = '<img src="' + (SPORT_HEROES[sport] || SPORT_HEROES.W) + '" alt="" style="width:100%;height:100%;object-fit:contain;padding:5px;box-sizing:border-box;">';
+      const heroSvg = sport === 'kmh' ? (AVATARS.coureur.svg) : (AVATARS.cycliste.svg);
+      document.getElementById('sportHeroArt').innerHTML = '<svg viewBox="0 0 512 512" style="width:100%;height:100%;display:block;">' + heroSvg + '</svg>';
       document.getElementById('heroBaseConsts').textContent = `Poids ${weight} kg • FC Repos ${p.rhrBase} bpm • VFC ${hrvMs(p.hrvBase) || '—'} ms`;
 
       document.getElementById('refLabel').textContent = sport === 'W' ? 'PMA Plaine (W)' : 'VMA Plaine (km/h)';
