@@ -458,6 +458,9 @@
       transition: transform 0.12s, filter 0.2s, box-shadow 0.2s;
     }
     [data-theme="dark"] .btn { color: #06121f; }
+    [data-theme="dark"] .btn-secondary { color: var(--text); }
+    [data-theme="dark"] .btn-danger { color: var(--danger); }
+    [data-theme="dark"] .btn-outline { color: var(--muted); }
     .btn:active { transform: scale(0.98); filter: brightness(1.06); }
     .btn-secondary { background: var(--surface-elevated); color: var(--text); border: 1px solid var(--border); box-shadow: none; }
     .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.35); box-shadow: none; }
@@ -2013,7 +2016,7 @@
 
   <script>
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v42';
+    const APP_VERSION = 'v43';
     const TAB_IDS = ['tab-profil', 'tab-zones', 'tab-suivi', 'tab-dash', 'tab-reglages'];
     const TAB_ACCENTS = ['var(--tab-0)', 'var(--tab-1)', 'var(--tab-2)', 'var(--tab-3)', 'var(--tab-4)'];
     const FIELDS = [
