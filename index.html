@@ -354,6 +354,25 @@
       flex-shrink: 0;
     }
 
+    /* Bouton information de section */
+    .info-dot {
+      width: 30px;
+      height: 30px;
+      margin: -5px -2px -5px 0;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.12s ease, background 0.2s ease;
+    }
+    .info-dot:active { transform: scale(0.92); background: var(--accent); color: #ffffff; }
+
     /* Carte d'identité sportive illustrée */
     .sport-hero {
       display: flex;
@@ -1251,7 +1270,7 @@
               <span class="h2-icon"><i data-cicon="person-check" style="width:14px;height:14px;"></i></span>
               Identité & Profil Aérobie
             </span>
-          </h2>
+          <button class="info-dot" data-sec="identite" aria-label="Explications : Identité & Profil Aérobie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
 
           <div class="sport-hero">
             <div id="sportHeroArt" class="sport-hero-art"></div>
@@ -1310,7 +1329,7 @@
               <span class="h2-icon"><i data-cicon="sliders-c" style="width:14px;height:14px;"></i></span>
               Mes zones en plaine
             </span>
-          </h2>
+          <button class="info-dot" data-sec="zonesPlaine" aria-label="Explications : Mes zones en plaine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <p style="font-size:.74rem;color:var(--muted);margin:0 0 10px;line-height:1.45;">Saisissez vos zones comme sur votre montre ou votre capteur, en puissance, fréquence cardiaque ou vitesse. Une zone vide est calculée en % de PMA/VMA.</p>
           <div class="phase-pills" id="pzModes">
             <button type="button" class="phase-btn active" data-m="W">Puissance</button>
@@ -1335,7 +1354,7 @@
               <span class="h2-icon"><i data-cicon="mountain-c" style="width:14px;height:14px;"></i></span>
               Sites Références & Profil PiO2
             </span>
-          </h2>
+          <button class="info-dot" data-sec="sites" aria-label="Explications : Sites Références & Profil PiO2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div class="preset-row">
             <button class="preset-btn" data-sleep="1150" data-train="1150" onclick="applyPreset(1150, 1150)">Prémanon<span>1150 m</span></button>
             <button class="preset-btn" data-sleep="1850" data-train="1850" onclick="applyPreset(1850, 1850)">Font-Romeu<span>1850 m</span></button>
@@ -1374,7 +1393,7 @@
               Bilan Sanguin & Réserves en Fer
             </span>
             <span id="ferritinBadge" class="badge badge-ok">Optimal</span>
-          </h2>
+          <button class="info-dot" data-sec="sang" aria-label="Explications : Bilan Sanguin & Réserves en Fer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div id="bloodMissing" class="demo-banner" style="display:none;"></div>
 
           <div class="grid-2">
@@ -1452,7 +1471,7 @@
               <span class="h2-icon"><i data-cicon="sliders-c" style="width:14px;height:14px;"></i></span>
               Zones Recalibrées par Phase
             </span>
-          </h2>
+          <button class="info-dot" data-sec="zonesPhase" aria-label="Explications : Zones Recalibrées par Phase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div class="phase-pills">
             <button class="phase-btn active" id="phase-1" onclick="setPhase(1)">J1–J5 (Aigu)</button>
             <button class="phase-btn" id="phase-2" onclick="setPhase(2)">J6–J12 (Trans.)</button>
@@ -1472,7 +1491,7 @@
             <label style="display:flex; align-items:center; gap:5px; margin:0; cursor:pointer; color:var(--text-secondary); text-transform:none; letter-spacing:0;">
               <input type="checkbox" id="calActive" style="width:16px; height:16px; accent-color:var(--accent);" onchange="saveAndCompute()"> Activer
             </label>
-          </h2>
+          <button class="info-dot" data-sec="calibration" aria-label="Explications : Test Calibration Terrain (J2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <p style="font-size:0.74rem; color:var(--muted); margin:0 0 10px;">10 min à puissance/allure Z2 plaine : mesurez la réponse individuelle réelle à J2.</p>
           <div class="grid-2">
             <div class="field" style="margin-bottom:0;">
@@ -1493,7 +1512,7 @@
               <span class="h2-icon"><i data-cicon="pen-c" style="width:14px;height:14px;"></i></span>
               Questionnaires pré-stage
             </span>
-          </h2>
+          <button class="info-dot" data-sec="questionnaires" aria-label="Explications : Questionnaires pré-stage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div id="questContainer"></div>
         </div>
 
@@ -1503,7 +1522,7 @@
               <span class="h2-icon"><i data-cicon="check-emerald" style="width:14px;height:14px;"></i></span>
               Bilan avant départ
             </span>
-          </h2>
+          <button class="info-dot" data-sec="bilanDepart" aria-label="Explications : Bilan avant départ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div id="bilanBox"></div>
         </div>
       </div>
@@ -1518,7 +1537,7 @@
               <span class="h2-icon"><i data-cicon="pen-c" style="width:14px;height:14px;"></i></span>
               Relevé Matinal & Charge
             </span>
-          </h2>
+          <button class="info-dot" data-sec="releve" aria-label="Explications : Relevé Matinal & Charge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div class="grid-3">
             <div class="field">
               <label>Jour Stage</label>
@@ -1616,7 +1635,7 @@
               <span class="h2-icon"><i data-cicon="bars-c" style="width:14px;height:14px;"></i></span>
               Courbe Tactile d'Acclimatation
             </span>
-          </h2>
+          <button class="info-dot" data-sec="courbe" aria-label="Explications : Courbe Tactile d'Acclimatation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
 
           <div id="emptyLogsState" class="empty-state">
             <svg width="160" height="72" viewBox="0 0 160 72" xmlns="http://www.w3.org/2000/svg">
@@ -1676,7 +1695,7 @@
               <span class="h2-icon"><i data-cicon="heart-red" style="width:14px;height:14px;"></i></span>
               Indicateurs Stage & Alertes Terrain
             </span>
-          </h2>
+          <button class="info-dot" data-sec="indicateurs" aria-label="Explications : Indicateurs Stage & Alertes Terrain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div class="grid-3" style="margin-bottom:8px;">
             <div class="kpi-box">
               <div class="kpi-val accent" id="kpiSpo2">-- %</div>
@@ -1759,7 +1778,7 @@
                 Dose Hypoxique (Garvican-Lewis)
               </span>
               <span class="badge badge-accent num" id="kmhBadge">0 km·h</span>
-            </h2>
+            <button class="info-dot" data-sec="dose" aria-label="Explications : Dose Hypoxique (Garvican-Lewis)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
             <div class="gauge-bar">
               <div id="kmhGauge" class="gauge-fill" style="width:0%; background:var(--accent);"></div><span class="gauge-tick" style="left:60%;" title="Cible 600 km·h"></span><span class="gauge-tick" style="left:100%;" title="Cible 1000 km·h"></span>
             </div>
@@ -1775,7 +1794,7 @@
                 <span class="h2-icon"><i data-cicon="trophy-gold" style="width:14px;height:14px;"></i></span>
                 Surcompensation Retour Plaine
               </span>
-            </h2>
+            <button class="info-dot" data-sec="surcomp" aria-label="Explications : Surcompensation Retour Plaine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
             <div class="chart-box" style="padding:8px; margin-bottom:10px;">
               <svg viewBox="0 0 320 84" style="width:100%; height:84px; display:block; font-family:inherit;">
                 <defs>
@@ -1812,12 +1831,12 @@
 
         <div class="col-stack">
           <div class="card">
-            <h2><span class="h2-title"><span class="h2-icon"><i data-cicon="check-emerald" style="width:14px;height:14px;"></i></span>Bilan pré-stage</span></h2>
+            <h2><span class="h2-title"><span class="h2-icon"><i data-cicon="check-emerald" style="width:14px;height:14px;"></i></span>Bilan pré-stage</span><button class="info-dot" data-sec="bilanPre" aria-label="Explications : Bilan pré-stage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
             <div id="dashBilan"></div>
           </div>
 
           <div class="card">
-            <h2><span class="h2-title"><span class="h2-icon"><i data-cicon="trophy-gold" style="width:14px;height:14px;"></i></span>Planning du stage</span></h2>
+            <h2><span class="h2-title"><span class="h2-icon"><i data-cicon="trophy-gold" style="width:14px;height:14px;"></i></span>Planning du stage</span><button class="info-dot" data-sec="planning" aria-label="Explications : Planning du stage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
             <div class="grid-2">
               <div class="field"><label>Début</label><input type="date" id="planStart"></div>
               <div class="field"><label>Fin</label><input type="date" id="planEnd"></div>
@@ -1826,7 +1845,7 @@
           </div>
 
           <div class="card">
-            <h2><span class="h2-title"><span class="h2-icon"><i data-cicon="pulse-indigo" style="width:14px;height:14px;"></i></span>Charge 7 derniers jours</span></h2>
+            <h2><span class="h2-title"><span class="h2-icon"><i data-cicon="pulse-indigo" style="width:14px;height:14px;"></i></span>Charge 7 derniers jours</span><button class="info-dot" data-sec="charge7" aria-label="Explications : Charge 7 derniers jours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
             <div id="loadInfo" style="font-size:.78rem;color:var(--text-secondary);line-height:1.5;"></div>
           </div>
 
@@ -1836,7 +1855,7 @@
                 <span class="h2-icon"><i data-cicon="check-emerald" style="width:14px;height:14px;"></i></span>
                 Checklist Préparation Stage
               </span>
-            </h2>
+            <button class="info-dot" data-sec="checklist" aria-label="Explications : Checklist Préparation Stage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
             <div id="checklistContainer"></div>
           </div>
         </div>
@@ -1852,7 +1871,7 @@
               <span class="h2-icon"><i data-cicon="sliders-c" style="width:14px;height:14px;"></i></span>
               Réglages & Données
             </span>
-          </h2>
+          <button class="info-dot" data-sec="reglages" aria-label="Explications : Réglages & Données"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div style="display:flex; flex-direction:column; gap:9px; font-size:0.94rem;">
             <button class="btn btn-secondary" onclick="openSheet('profileSheet')">Dossiers Athlètes &amp; avatars</button>
             <button class="btn btn-secondary" onclick="openSheet('exportSheet')">Partage &amp; Exports (lien, CSV, PDF, JSON)</button>
@@ -1897,7 +1916,7 @@
               <span class="h2-icon"><i data-cicon="check-sky" style="width:14px;height:14px;"></i></span>
               À propos & Limites
             </span>
-          </h2>
+          <button class="info-dot" data-sec="aPropos" aria-label="Explications : À propos & Limites"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div style="font-size:0.88rem; color:var(--text-secondary); line-height:1.55;">
             <p style="margin:0 0 10px;"><strong style="color:var(--text);">Ce que calcule l'app.</strong>
             Les zones en altitude, la perte aérobie par phase, la dose hypoxique (km·h), l'indice d'aptitude biologique,
@@ -2058,7 +2077,7 @@
 
   <script>
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v47';
+    const APP_VERSION = 'v48';
     const TAB_IDS = ['tab-profil', 'tab-zones', 'tab-suivi', 'tab-dash', 'tab-reglages'];
     const TAB_ACCENTS = ['var(--tab-0)', 'var(--tab-1)', 'var(--tab-2)', 'var(--tab-3)', 'var(--tab-4)'];
     const FIELDS = [
@@ -3611,6 +3630,33 @@
       reader.readAsText(file);
     }
 
+    const SECTION_INFO = {
+      identite: { t: 'Identité & Profil Aérobie', h: 'Vos informations de base : nom, sexe, discipline, poids, FC de repos et VFC. L\'app s\'en sert pour calculer vos zones et vos repères personnels. Tout reste sur votre appareil, rien n\'est envoyé sur Internet.' },
+      zonesPlaine: { t: 'Mes zones en plaine', h: 'Vos allures ou puissances d\'entraînement au niveau de la mer, comme sur votre montre. Laissez vide ce que vous ne connaissez pas : l\'app le calcule automatiquement en pourcentage de votre PMA/VMA.' },
+      sites: { t: 'Sites Références & Profil PiO2', h: 'Choisissez où vous dormez et où vous vous entraînez. L\'app estime la quantité d\'oxygène disponible à cette altitude (PiO₂) et affiche la fenêtre d\'altitude idéale (1 500–2 200 m). Estimation théorique : la météo et votre organisme font varier la réalité.' },
+      sang: { t: 'Bilan Sanguin & Réserves en Fer', h: 'Ferritine, hémoglobine et autres marqueurs : vos réserves en fer permettent de fabriquer des globules rouges, indispensables pour profiter de l\'altitude. Sans réserves suffisantes, les gains sont fortement réduits. Résultats à interpréter avec un médecin.' },
+      zonesPhase: { t: 'Zones Recalibrées par Phase', h: 'En altitude, la puissance et la vitesse disponibles baissent un peu. L\'app ajuste vos zones selon l\'altitude et la phase du stage, pour que vos séances restent aux bonnes intensités. Estimation indicative.' },
+      calibration: { t: 'Test Calibration Terrain (J2)', h: 'Un petit test à J2 : 10 minutes en Z2 à allure de plaine, puis notez votre SpO2 et la montée de votre rythme cardiaque. L\'app personnalise alors votre perte aérobie réelle au lieu d\'utiliser un modèle moyen.' },
+      questionnaires: { t: 'Questionnaires pré-stage', h: 'Quatre questions de fatigue (indice de Hooper), quatre de stress (PSS-4) et vos antécédents. C\'est une simple auto-évaluation qui affine l\'indice d\'aptitude au départ — pas un diagnostic médical.' },
+      bilanDepart: { t: 'Bilan avant départ', h: 'Le résumé de ce qui doit être réglé avant de monter : bilan sanguin, fatigue, stress. Un point bloquant = à traiter en priorité, avec un avis médical si nécessaire.' },
+      releve: { t: 'Relevé Matinal & Charge', h: 'Chaque matin au réveil, notez SpO2, FC de repos, VFC, poids et vos symptômes (Lake Louise). Deux minutes suffisent. Chaque jour noté fait grandir votre série de suivi et alimente les alertes.' },
+      courbe: { t: "Courbe Tactile d'Acclimatation", h: "La courbe montre votre acclimatation jour après jour : la SpO2 remonte, la FC de repos redescend, la charge d'entraînement s'ajuste. Touchez la courbe pour voir le détail d'une journée." },
+      indicateurs: { t: 'Indicateurs Stage & Alertes Terrain', h: 'Les cinq chiffres à surveiller : SpO2 moyenne, dérive de la FC de repos, VFC, variation de poids et score Lake Louise. Si un seuil est dépassé, une alerte vous conseille d\'alléger ou de vous reposer.' },
+      dose: { t: 'Dose Hypoxique (Garvican-Lewis)', h: "La dose d'hypoxie cumulée : altitude × heures passées. La cible usuelle pour un effet mesurable sur l'hémoglobine est de 600 à 1 000 km·h. Estimation issue de modèles publiés, pas une garantie." },
+      surcomp: { t: 'Surcompensation Retour Plaine', h: "Après la descente, le corps continue de s'adapter. Le pic de forme arrive généralement entre J+12 et J+21 : c'est la fenêtre idéale pour une course ou un test. Avant J+10, évitez les compétitions majeures." },
+      bilanPre: { t: 'Bilan pré-stage', h: 'Le bilan avant départ, mis à jour avec vos questionnaires et votre suivi. Il vous dit où vous en êtes juste avant de monter.' },
+      planning: { t: 'Planning du stage', h: "Renseignez les dates de votre stage : l'app calcule le compte à rebours et situe votre retour dans la fenêtre de surcompensation." },
+      charge7: { t: 'Charge 7 derniers jours', h: "Votre charge d'entraînement de la semaine (durée × ressenti). Une hausse trop brutale d'une journée à l'autre est un signal d'alerte à prendre en compte." },
+      checklist: { t: 'Checklist Préparation Stage', h: "Les étapes clés avant et pendant le stage : bilan sanguin à J-21, fer dès J-14, hydratation avant la montée, test terrain à J+2. Cochez au fur et à mesure." },
+      reglages: { t: 'Réglages & Données', h: "Gestion des profils athlètes, exports (lien, CSV, PDF, JSON), thème clair/sombre, rappel quotidien et réparation du cache en cas d'affichage d'une ancienne version. Vos données restent sur l'appareil." },
+      aPropos: { t: 'À propos & Limites', h: "Ce que l'app calcule, ce qu'elle n'est pas (un dispositif médical ou une prescription) et les références scientifiques utilisées." }
+    };
+
+    function showSectionInfo(key) {
+      const s = SECTION_INFO[key];
+      if (s) openInfoSheet(s.t, '<p style="margin:0 0 8px; line-height:1.6;">' + s.h + '</p>');
+    }
+
     function openInfoSheet(title, html) {
       document.getElementById('infoSheetTitle').textContent = title;
       document.getElementById('infoSheetBody').innerHTML = html;
@@ -3830,6 +3876,10 @@
       if (vEl) vEl.textContent = 'Version ' + APP_VERSION;
       const subEl = document.getElementById('brandSub');
       if (subEl) subEl.textContent = 'Hypoxic Telemetry Lab · ' + APP_VERSION;
+      document.addEventListener('click', e => {
+        const b = e.target.closest('.info-dot');
+        if (b) showSectionInfo(b.dataset.sec);
+      });
       if (detectForceDark()) {
         document.getElementById('brandSub').textContent += ' ⚠';
         if (!sessionStorage.getItem('fdBannerDismissed')) {
