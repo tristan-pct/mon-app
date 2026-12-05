@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v72';
+    const APP_VERSION = 'v73';
 
     /* Buffer d'erreurs global : facilite le diagnostic utilisateur (Réglages → À propos). */
     const errorLog = [];
@@ -40,20 +40,20 @@
     };
 
     const AVATARS = {
-      /* Monogrammes géométriques ultra-minimalistes : conteneur dégradé + 1-2 formes pures. */
-      sommet:    { label: 'Sommet',    svg: '<defs><linearGradient id="avA" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#4f46e5"/></linearGradient></defs><rect width="512" height="512" rx="110" fill="url(#avA)"/><path d="M256 130 386 382H126Z" fill="#fff" fill-opacity=".95"/><path d="M256 250 316 382h-120Z" fill="#4f46e5" fill-opacity=".5"/>' },
-      cycliste:  { label: 'Cycliste',  svg: '<defs><linearGradient id="avB" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#0369a1"/></linearGradient></defs><rect width="512" height="512" rx="110" fill="url(#avB)"/><circle cx="186" cy="330" r="72" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="22"/><circle cx="352" cy="330" r="72" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="22"/><path d="M186 330 262 226l90 104M262 226l-24 104h114" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>' },
-      coureur:   { label: 'Coureur',   svg: '<defs><linearGradient id="avC" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/></linearGradient></defs><rect width="512" height="512" rx="110" fill="url(#avC)"/><circle cx="286" cy="140" r="42" fill="#fff"/><path d="M256 210c40 0 64 26 64 62l-20 130h-88l-20-130c0-36 24-62 64-62Z" fill="#fff" fill-opacity=".92"/><path d="M204 300l-52 60M308 300l64 44" stroke="#fff" stroke-width="22" stroke-linecap="round"/><path d="M236 402l-30 76M292 402l34 76" stroke="#fff" stroke-width="22" stroke-linecap="round"/>' },
-      nageur:    { label: 'Nageur',    svg: '<defs><linearGradient id="avD" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs><rect width="512" height="512" rx="110" fill="url(#avD)"/><circle cx="256" cy="150" r="44" fill="#fff"/><path d="M120 300c40-36 312-36 272 0" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"/><path d="M150 380c34-30 178-30 212 0" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="20" stroke-linecap="round"/>' },
-      coeur:     { label: 'Coeur',     svg: '<defs><linearGradient id="avE" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#be123c"/></linearGradient></defs><rect width="512" height="512" rx="110" fill="url(#avE)"/><path d="M256 400C160 330 116 274 116 216a76 76 0 0 1 140-40 76 76 0 0 1 140 40c0 58-44 114-140 184Z" fill="#fff"/>' },
-      flocon:    { label: 'Flocon',    svg: '<defs><linearGradient id="avF" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs><rect width="512" height="512" rx="110" fill="url(#avF)"/><path d="M256 110v292M132 183l248 146M380 183 132 329" stroke="#fff" stroke-width="24" stroke-linecap="round"/>' },
-      boussole:  { label: 'Boussole',  svg: '<defs><linearGradient id="avG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#a78bfa"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient></defs><rect width="512" height="512" rx="110" fill="url(#avG)"/><circle cx="256" cy="256" r="130" fill="none" stroke="#fff" stroke-width="22"/><path d="M256 176l48 80-48 80-48-80Z" fill="#fff"/>' },
-      nuit:      { label: 'Nuit',      svg: '<defs><linearGradient id="avH" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#334155"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs><rect width="512" height="512" rx="110" fill="url(#avH)"/><path d="M300 130a110 110 0 1 0 82 186 88 88 0 0 1-82-186Z" fill="#fff"/>' }
+      sommet:    { label: 'Sommet',    ini: 'S',  g: 'linear-gradient(135deg,#6366f1,#4f46e5)' },
+      cycliste:  { label: 'Cycliste',  ini: 'C',  g: 'linear-gradient(135deg,#0ea5e9,#0369a1)' },
+      coureur:   { label: 'Coureur',   ini: 'R',  g: 'linear-gradient(135deg,#10b981,#047857)' },
+      nageur:    { label: 'Nageur',    ini: 'N',  g: 'linear-gradient(135deg,#38bdf8,#0284c7)' },
+      coeur:     { label: 'Coeur',     ini: '♥',  g: 'linear-gradient(135deg,#f43f5e,#be123c)' },
+      flocon:    { label: 'Flocon',    ini: '❄',  g: 'linear-gradient(135deg,#7dd3fc,#0284c7)' },
+      boussole:  { label: 'Boussole',  ini: '◈',  g: 'linear-gradient(135deg,#a78bfa,#7c3aed)' },
+      nuit:      { label: 'Nuit',      ini: '☾',  g: 'linear-gradient(135deg,#475569,#0f172a)' }
     };
 
     function avatarKey(p) { return (p && p.avatar && AVATARS[p.avatar]) ? p.avatar : 'sommet'; }
     function avatarSvg(name) {
-      return `<svg viewBox="0 0 512 512" fill="currentColor" style="width:100%;height:100%;">${AVATARS[name].svg}</svg>`;
+      const a = AVATARS[name] || AVATARS.sommet;
+      return '<span style="display:flex;width:100%;height:100%;border-radius:22%;background:' + a.g + ';color:#fff;align-items:center;justify-content:center;font-weight:800;font-size:0.42em;">' + a.ini + '</span>';
     }
     function renderProfileAvatar() {
       const el = document.getElementById('profileAvatar');
@@ -116,89 +116,8 @@
       'activity': { vb: '0 0 256 256', fill: true, body: '<path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm-8,96H188.64L159,188a8,8,0,0,1-6.95,4h-.46a8,8,0,0,1-6.89-4.84L103,89.92,79,132a8,8,0,0,1-7,4H48a8,8,0,0,1,0-16H67.36L97.05,68a8,8,0,0,1,14.3.82L153,166.08l24-42.05a8,8,0,0,1,6.95-4h24a8,8,0,0,1,0,16Z"/>' },
     };
 
-    /* Icônes de titres de cartes : multicolores vives, sans fond, pour bien ressortir. */
-    const CICON_DEFS = {
-      'person-check':  { g: '<circle cx="9.6" cy="7.4" r="3.8" fill="#38bdf8"/><path d="M2.8 20.4c.7-4 3.5-6.2 6.8-6.2 1.6 0 3 .5 4.2 1.3l-3.6 4.9H2.8Z" fill="#0284c7"/><circle cx="17.8" cy="16.6" r="5" fill="#10b981"/><path d="m15.7 16.7 1.5 1.5 2.9-3.1" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' },
-      'sliders-c':     { g: '<line x1="3.5" y1="8" x2="20.5" y2="8" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/><line x1="3.5" y1="16" x2="20.5" y2="16" stroke="#818cf8" stroke-width="2.6" stroke-linecap="round"/><circle cx="14.6" cy="8" r="3.2" fill="#f59e0b" stroke="#fff" stroke-width="1.3"/><circle cx="9" cy="16" r="3.2" fill="#10b981" stroke="#fff" stroke-width="1.3"/>' },
-      'mountain-c':    { g: '<circle cx="18.8" cy="5.4" r="2.6" fill="#fbbf24"/><path d="M2.5 20 9.4 7l4.2 7.6 2.2-3.4L21.5 20Z" fill="#0ea5e9"/><path d="m9.4 7 2.2 4-1.4 1.2-1.3-1.6-1.2 1.3-1-1.2Z" fill="#e0f2fe"/><ellipse cx="5" cy="4.6" rx="1.8" ry="1.3" fill="#bae6fd"/><ellipse cx="2.8" cy="7.2" rx="1.3" ry=".9" fill="#bae6fd" opacity=".7"/>' },
-      'drop-blood':    { g: '<path d="M10.6 2.8c3.4 4.4 6.2 8.2 6.2 11.4a6.2 6.2 0 1 1-12.4 0c0-3.2 2.8-7 6.2-11.4Z" fill="#e11d48"/><path d="M10.6 5.4c2.4 3.1 4.4 5.8 4.4 8.1a4.4 4.4 0 0 1-2 3.9Z" fill="#fda4af"/><ellipse cx="8.6" cy="9.4" rx="1.6" ry="1" fill="#fff" opacity=".55"/><circle cx="18.6" cy="18" r="3.4" fill="#38bdf8" stroke="#fff" stroke-width="1.2"/><circle cx="20.8" cy="13.4" r="1.7" fill="#7dd3fc" stroke="#fff" stroke-width="1"/>' },
-      'gauge-c':       { g: '<path d="M3.8 17.2a8.4 8.4 0 1 1 16.4 0" fill="none" stroke="#38bdf8" stroke-width="2.8" stroke-linecap="round"/><line x1="12" y1="17.2" x2="16.8" y2="10.8" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.2" r="2.2" fill="#f59e0b" stroke="#fff" stroke-width="1.2"/><circle cx="6" cy="13" r="1.2" fill="#10b981"/><circle cx="18" cy="13" r="1.2" fill="#ef4444"/>' },
-      'pen-c':         { g: '<path d="M14.2 4.8l5 5L8.8 20.2l-5.6 1.6 1.6-5.6Z" fill="#818cf8"/><path d="m12.4 6.6 5 5" stroke="#c7d2fe" stroke-width="1.5"/><path d="M3.5 22h17" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" opacity=".85"/>' },
-      'check-emerald': { g: '<circle cx="12" cy="12" r="9.4" fill="#10b981"/><path d="m7.6 12.4 3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' },
-      'check-sky':     { g: '<circle cx="12" cy="12" r="9.4" fill="#0ea5e9"/><path d="m7.6 12.4 3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' },
-      'bars-c':        { g: '<rect x="4" y="12" width="4.2" height="8" rx="1.5" fill="#10b981"/><rect x="9.9" y="8" width="4.2" height="12" rx="1.5" fill="#38bdf8"/><rect x="15.8" y="4" width="4.2" height="16" rx="1.5" fill="#f59e0b"/><line x1="2.5" y1="21.4" x2="21.5" y2="21.4" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/>' },
-      'heart-red':     { g: '<path d="M12 20.8C7.2 17.8 2.4 14 2.4 9.2c0-3 2.4-5.3 5.3-5.3 1.8 0 3.5.9 4.3 2.3.8-1.4 2.5-2.3 4.3-2.3 2.9 0 5.3 2.3 5.3 5.3 0 4.8-4.8 8.6-9.6 11.6Z" fill="#e11d48"/><path d="M5.4 11.6h3l1.4-2.6 2 4.8 1.5-2.2h5.3" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' },
-      'zap-amber':     { g: '<polygon points="13.2,2.4 3.4,14 11.6,14 10.8,21.6 20.6,10 12.4,10" fill="#f59e0b"/><polygon points="13.2,2.4 12.4,10 20.6,10" fill="#fde68a"/>' },
-      'trophy-gold':   { g: '<path d="M7 3h10v6.2a5 5 0 0 1-10 0Z" fill="#f59e0b"/><path d="M7 4.6H4a.9.9 0 0 0-.9.9C3.1 8.2 5 10 7.2 10.3M17 4.6h3a.9.9 0 0 1 .9.9c0 2.7-1.9 4.5-4.1 4.8" fill="none" stroke="#d97706" stroke-width="1.9" stroke-linecap="round"/><path d="M10.4 13.8h3.2l.5 3.2h-4.2Z" fill="#fbbf24"/><rect x="6.4" y="17" width="11.2" height="3.6" rx="1.3" fill="#f59e0b"/><circle cx="10" cy="6.6" r="2.2" fill="#fde68a"/>' },
-      'pulse-indigo':  { g: '<rect x="2.6" y="2.6" width="18.8" height="18.8" rx="5.4" fill="#6366f1"/><path d="M5.8 12h3.1l1.7-3.4 2.6 6.8 1.7-3.4h3.3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' },
-      'watch-c':       { g: '<rect x="7.2" y="2.2" width="9.6" height="3.6" rx="1.7" fill="#64748b"/><rect x="7.2" y="18.2" width="9.6" height="3.6" rx="1.7" fill="#64748b"/><rect x="4.4" y="4.6" width="15.2" height="14.8" rx="4.4" fill="#0ea5e9" stroke="#fff" stroke-opacity=".4" stroke-width=".9"/><path d="M7.4 12.4h2.2l1.2-2.4 1.8 4.8 1.3-2.4h2.7" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16.6" cy="8" r="1.4" fill="#ef4444"/>' },
-      'compare-c':     { g: '<rect x="2.5" y="11" width="5.4" height="9.5" rx="1.7" fill="#94a3b8"/><rect x="9.4" y="5" width="5.4" height="15.5" rx="1.7" fill="#0284c7"/><path d="M19.8 20.5V7.4m0 0-2.8 2.8M19.8 7.4l2.8 2.8" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' },
-      'cal-c':         { g: '<rect x="3" y="4.4" width="18" height="16.2" rx="3.2" fill="#0ea5e9"/><path d="M3 9.6h18v3H3Z" fill="#0369a1"/><rect x="6.8" y="2.2" width="2.6" height="4.4" rx="1.3" fill="#7dd3fc"/><rect x="14.6" y="2.2" width="2.6" height="4.4" rx="1.3" fill="#7dd3fc"/><rect x="6.2" y="14" width="3" height="3" rx=".9" fill="#fff" opacity=".9"/><rect x="10.5" y="14" width="3" height="3" rx=".9" fill="#fbbf24"/><rect x="14.8" y="14" width="3" height="3" rx=".9" fill="#34d399"/>' },
-      'trend-up':      { g: '<path d="M3.4 17.6 9 12l3.4 3.4 7.2-7.6" fill="none" stroke="#10b981" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.8 7.8h5v5" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' },
-      'users':         { g: '<circle cx="9" cy="8" r="3.6" fill="#6366f1"/><path d="M2.8 20c.7-3.6 3.2-5.6 6.2-5.6s5.5 2 6.2 5.6Z" fill="#818cf8"/><circle cx="17.2" cy="9.2" r="2.8" fill="#f59e0b"/><path d="M15.6 14.2c2.6.3 4.6 2 5.2 4.8h-4.2" fill="#fbbf24"/>' }
-    };
-    const CICONS = {};
-    Object.entries(CICON_DEFS).forEach(([k, v]) => {
-      CICONS[k] = v.g;
-    });
-
-    /* Icônes de navigation premium : tuile en dégradé aux couleurs de l'onglet + glyph blanc. */
-    const NAVICONS = {
-      'profil':    { c1: '#7dd3fc', c2: '#0369a1', glyph: '<circle cx="12" cy="8" r="3.6" fill="#fff"/><path d="M5 20c.8-3.8 3.7-6 7-6s6.2 2.2 7 6Z" fill="#fff"/>' },
-      'prestage':  { c1: '#a5b4fc', c2: '#4338ca', glyph: '<path d="M3 19 9.5 7l4 7 2.2-3.4L21 19Z" fill="#fff"/><circle cx="18.6" cy="5.4" r="2" fill="#fde68a"/>' },
-      'journal':   { c1: '#6ee7b7', c2: '#047857', glyph: '<rect x="5" y="3.6" width="14" height="16.8" rx="2.6" fill="none" stroke="#fff" stroke-width="1.9"/><path d="M8.6 8.4h6.8M8.6 12h6.8M8.6 15.6h4" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>' },
-      'dashboard': { c1: '#fda4af', c2: '#9f1239', glyph: '<path d="M12 20.4C7.4 17.6 3.4 14.2 3.4 10a4.6 4.6 0 0 1 8.6-2.3A4.6 4.6 0 0 1 20.6 10c0 4.2-4 7.6-8.6 10.4Z" fill="#fff"/><path d="M7 12h2.4l1.2-2.2 1.8 4.4 1.3-2.2H17" fill="none" stroke="#e11d48" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>' },
-      'nutrition': { c1: '#fcd34d', c2: '#b45309', glyph: '<path d="M6.2 3.5v6a2.4 2.4 0 0 0 4.8 0v-6M8.6 3.5V20" stroke="#fff" stroke-width="1.9" stroke-linecap="round" fill="none"/><path d="M17.4 20.5v-8.2c-1.9.3-3.2 1.7-3.2 3.9v4.3a4 4 0 0 0 8 0V3.5h-4.8Z" fill="#fff"/>' },
-      'reglages':  { c1: '#c4b5fd', c2: '#6d28d9', glyph: '<circle cx="12" cy="12" r="3.1" fill="none" stroke="#fff" stroke-width="1.9"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>' }
-    };
-
     function renderIcons() {
-      document.querySelectorAll('i[data-lucide]').forEach(el => {
-        const name = el.getAttribute('data-lucide');
-        const ic = ICONS[name];
-        if (!ic) return;
-        const isObj = typeof ic === 'object' && ic !== null;
-        const body = isObj ? ic.body : ic;
-        const vb = (isObj && ic.vb) ? ic.vb : '0 0 24 24';
-        const attrs = (isObj && ic.fill)
-          ? 'fill="currentColor"'
-          : 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
-        const size = el.style.width || '19px';
-        const sizeH = el.style.height || size;
-        const extra = el.style.color ? 'color:' + el.style.color + ';' : '';
-        const span = document.createElement('span');
-        span.setAttribute('aria-hidden', 'true');
-        span.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:' + size + ';height:' + sizeH + ';' + extra;
-        span.innerHTML = '<svg viewBox="' + vb + '" ' + attrs + ' style="width:100%;height:100%;display:block;">' + body + '</svg>';
-        el.replaceWith(span);
-      });
-      document.querySelectorAll('i[data-navicon]').forEach(el => {
-        const ic = NAVICONS[el.getAttribute('data-navicon')];
-        if (!ic) return;
-        const gid = 'nvg-' + Math.random().toString(36).slice(2, 8);
-        const span = document.createElement('span');
-        span.setAttribute('aria-hidden', 'true');
-        span.className = 'nav-ic';
-        span.style.cssText = 'width:30px;height:30px;display:inline-flex;flex-shrink:0;';
-        span.innerHTML = '<svg viewBox="0 0 24 24" style="width:100%;height:100%;display:block;">'
-          + '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1">'
-          + '<stop offset="0%" stop-color="' + ic.c1 + '"/><stop offset="100%" stop-color="' + ic.c2 + '"/></linearGradient></defs>'
-          + '<rect x="1.6" y="1.6" width="20.8" height="20.8" rx="6.4" fill="url(#' + gid + ')"/>'
-          + '<rect x="1.6" y="1.6" width="20.8" height="10.4" rx="6.4" fill="#ffffff" opacity="0.14"/>'
-          + ic.glyph + '</svg>';
-        el.replaceWith(span);
-      });
-      document.querySelectorAll('i[data-cicon]').forEach(el => {
-        const body = CICONS[el.getAttribute('data-cicon')];
-        if (!body) return;
-        const size = el.style.width || '19px';
-        const sizeH = el.style.height || size;
-        const span = document.createElement('span');
-        span.setAttribute('aria-hidden', 'true');
-        span.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:' + size + ';height:' + sizeH + ';';
-        span.innerHTML = '<svg viewBox="0 0 24 24" style="width:100%;height:100%;display:block;">' + body + '</svg>';
-        el.replaceWith(span);
-      });
+      if (window.lucide) window.lucide.createIcons();
     }
 
     function refreshIcons() { renderIcons(); }

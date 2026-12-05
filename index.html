@@ -17,23 +17,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
   <script src="calc.js"></script>
   <script src="vendor/chart.umd-4.4.4.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <!-- Splash screen de démarrage -->
   <div id="splashScreen">
-    <div class="splash-logo">
-      <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true">
-        <defs>
-          <linearGradient id="splashBg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/>
-          </linearGradient>
-        </defs>
-        <rect width="64" height="64" rx="16" fill="url(#splashBg)"/>
-        <path d="M32 12 L48 44 H16 Z" fill="rgba(255,255,255,0.92)"/>
-        <path d="M32 22 L40 40 H24 Z" fill="#0284c7" opacity="0.55"/>
-      </svg>
-    </div>
+    <div class="splash-logo"><span class="brand-logo !w-14 !h-14 rounded-2xl"><i data-lucide="mountain" style="width:28px;height:28px;"></i></span></div>
     <div class="splash-title">Passeport <span>Altitude</span></div>
     <div class="splash-skeleton">
       <div class="sk-row"><div class="sk sk-circle"></div><div class="sk sk-line" style="width:55%;"></div></div>
@@ -56,18 +46,7 @@
   <header>
     <div class="header-inner">
       <div class="brand-box">
-        <svg class="brand-logo" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Passeport Altitude">
-          <defs>
-            <linearGradient id="lgBg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#6366f1"/>
-              <stop offset="100%" stop-color="#4f46e5"/>
-            </linearGradient>
-          </defs>
-          <rect width="64" height="64" rx="16" fill="url(#lgBg)"/>
-          <rect width="64" height="32" rx="16" fill="#ffffff" opacity="0.12"/>
-          <path d="M32 14 50 48H14Z" fill="#ffffff" fill-opacity="0.95"/>
-          <path d="M32 32 41 48H23Z" fill="#4f46e5" fill-opacity="0.55"/>
-        </svg>
+        <span class="brand-logo"><i data-lucide="mountain"></i></span>
         <div>
           <h1 class="brand-title">Passeport <span>Altitude</span></h1>
           <div class="brand-sub" id="brandSub">Hypoxic Telemetry Lab · v?</div>
@@ -84,7 +63,7 @@
         </button>
 
         <button class="quick-field-btn" onclick="openFieldMode()">
-          <i data-cicon="zap-amber" style="width:14px;height:14px;"></i>
+          <i data-lucide="zap" style="width:14px;height:14px;"></i>
           <span>Vue Séance</span>
         </button>
 
@@ -122,7 +101,7 @@
         <div class="card">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-cicon="person-check" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-lucide="user-check" style="width:14px;height:14px;"></i></span>
               Identité & Profil Aérobie
             </span>
           <button class="info-dot" data-sec="identite" aria-label="Explications : Identité & Profil Aérobie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
@@ -181,7 +160,7 @@
         <div class="card">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-cicon="sliders-c" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-lucide="sliders-horizontal" style="width:14px;height:14px;"></i></span>
               Mes zones en plaine
             </span>
           <button class="info-dot" data-sec="zonesPlaine" aria-label="Explications : Mes zones en plaine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
@@ -208,7 +187,7 @@
         <div class="card">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-cicon="mountain-c" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-lucide="mountain" style="width:14px;height:14px;"></i></span>
               Sites Références & Profil PiO2
             </span>
           <button class="info-dot" data-sec="sites" aria-label="Explications : Sites Références & Profil PiO2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
@@ -248,7 +227,7 @@
         <div class="card" id="bloodCard">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-cicon="drop-blood" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-lucide="droplet" style="width:14px;height:14px;"></i></span>
               Bilan Sanguin & Réserves en Fer
             </span>
             <label style="display:flex; align-items:center; gap:6px; font-size:0.72rem; font-weight:700; color:var(--text-secondary); cursor:pointer; white-space:nowrap;">
@@ -333,7 +312,7 @@
         <div class="card span-full">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-cicon="pen-c" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-lucide="pen-line" style="width:14px;height:14px;"></i></span>
               Questionnaires pré-stage
             </span>
           <button class="info-dot" data-sec="questionnaires" aria-label="Explications : Questionnaires pré-stage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
@@ -343,7 +322,7 @@
         <div class="card span-full">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-cicon="check-emerald" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-lucide="badge-check" style="width:14px;height:14px;"></i></span>
               Bilan avant départ
             </span>
           <button class="info-dot" data-sec="bilanDepart" aria-label="Explications : Bilan avant départ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
@@ -353,7 +332,7 @@
           <div class="card">
             <h2>
               <span class="h2-title">
-                <span class="h2-icon"><i data-cicon="check-emerald" style="width:14px;height:14px;"></i></span>
+                <span class="h2-icon"><i data-lucide="badge-check" style="width:14px;height:14px;"></i></span>
                 Checklist Préparation Stage
               </span>
             <button class="info-dot" data-sec="checklist" aria-label="Explications : Checklist Préparation Stage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
@@ -368,7 +347,7 @@
         <div class="card span-full quicklog" id="quickLogCard">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-cicon="check-sky" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-lucide="circle-check" style="width:14px;height:14px;"></i></span>
               Quick-Log matin — <span id="qkDayLbl">J1</span>
             </span>
             <span id="qkDone" class="badge badge-ok" style="display:none;">Relevé fait ✓</span>
@@ -386,7 +365,7 @@
         <div class="card">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-cicon="pen-c" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-lucide="pen-line" style="width:14px;height:14px;"></i></span>
               Relevé Matinal & Charge
             </span>
           <button class="info-dot" data-sec="releve" aria-label="Explications : Relevé Matinal & Charge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
@@ -504,7 +483,7 @@
         <div class="card">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-cicon="watch-c" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-lucide="watch" style="width:14px;height:14px;"></i></span>
               Import Séances FIT (montre / compteur)
             </span>
           <button class="info-dot" data-sec="fit" aria-label="Explications : Import Séances FIT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
@@ -514,14 +493,14 @@
         </div>
 
         <div class="card">
-          <h2><span class="h2-title"><span class="h2-icon"><i data-cicon="pulse-indigo" style="width:14px;height:14px;"></i></span>Charge &amp; Risque (7–28 j)</span><button class="info-dot" data-sec="charge7" aria-label="Explications : Charge &amp; Risque (7–28 j)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <h2><span class="h2-title"><span class="h2-icon"><i data-lucide="activity" style="width:14px;height:14px;"></i></span>Charge &amp; Risque (7–28 j)</span><button class="info-dot" data-sec="charge7" aria-label="Explications : Charge &amp; Risque (7–28 j)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div id="loadInfo" style="font-size:.78rem;color:var(--text-secondary);line-height:1.5;"></div>
         </div>
 
         <div class="card span-full">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-cicon="heart-red" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-lucide="heart-pulse" style="width:14px;height:14px;"></i></span>
               Indicateurs Stage & Alertes Terrain
             </span>
           <button class="info-dot" data-sec="indicateurs" aria-label="Explications : Indicateurs Stage & Alertes Terrain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
@@ -569,7 +548,7 @@
         <div class="card span-full">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-cicon="sliders-c" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-lucide="sliders-horizontal" style="width:14px;height:14px;"></i></span>
               Zones & Calibration terrain
             </span>
           <button class="info-dot" data-sec="zonesPhase" aria-label="Explications : Zones & Calibration terrain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
@@ -585,7 +564,7 @@
           <hr style="border:none; border-top:1px solid var(--border); margin:16px 0 12px;">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
             <div style="display:flex; align-items:center; gap:8px;">
-              <span class="h2-icon"><i data-cicon="gauge-c" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-lucide="gauge" style="width:14px;height:14px;"></i></span>
               <span style="font-size:0.74rem; font-weight:700; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.85px;">Calibration terrain (J2)</span>
             </div>
             <div style="display:flex; align-items:center; gap:12px;">
@@ -612,33 +591,12 @@
 <div class="card">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-cicon="bars-c" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-lucide="bar-chart-3" style="width:14px;height:14px;"></i></span>
               Courbe Tactile d'Acclimatation
             </span>
           <button class="info-dot" data-sec="courbe" aria-label="Explications : Courbe Tactile d'Acclimatation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
 
-          <div id="emptyLogsState" class="empty-state">
-            <svg width="160" height="72" viewBox="0 0 160 72" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="emptySkyGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
-                  <stop offset="100%" stop-color="#10b981" stop-opacity="0.02"/>
-                </linearGradient>
-                <linearGradient id="emptyMtnGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#0284c7" stop-opacity="0.5"/>
-                  <stop offset="100%" stop-color="#0f172a" stop-opacity="0.85"/>
-                </linearGradient>
-              </defs>
-              <rect x="10" y="6" width="140" height="58" rx="12" fill="url(#emptySkyGrad)" stroke="var(--border)"/>
-              <circle cx="122" cy="21" r="7" fill="#38bdf8" opacity="0.25"/>
-              <polygon points="18,64 52,24 78,48 104,20 142,64" fill="url(#emptyMtnGrad)"/>
-              <polygon points="52,24 45,33 51,31 55,34 59,31" fill="#e0f2fe" opacity="0.85"/>
-              <polygon points="104,20 97,30 103,28 107,31 111,28" fill="#e0f2fe" opacity="0.85"/>
-              <path d="M22,52 C48,48 72,36 98,30 T138,23" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
-              <circle cx="72" cy="36" r="3.5" fill="#10b981" stroke="#ffffff" stroke-width="1.2"/>
-              <circle cx="106" cy="28" r="3.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.2"/>
-              <circle cx="138" cy="23" r="4" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
-            </svg>
+          <div class="empty-visual"><span class="ev-halo ev-halo-1"></span><span class="ev-halo ev-halo-2"></span><span class="ev-grid"></span><span class="ev-card"></span></div>
             <p>Aucune journée enregistrée pour ce profil. Saisissez votre relevé matinal ou visualisez un stage type sur 7 jours.</p>
             <button class="btn btn-secondary" style="width:auto; padding:8px 15px;" onclick="loadSampleStage()">Charger un exemple de stage (7 jours)</button>
           </div>
@@ -672,7 +630,7 @@
         <div class="card span-full">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-cicon="compare-c" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-lucide="arrow-left-right" style="width:14px;height:14px;"></i></span>
               Comparatif Acclimatation — Plaine vs Altitude
             </span>
           <button class="info-dot" data-sec="comparatif" aria-label="Explications : Comparatif Acclimatation — Plaine vs Altitude"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
@@ -691,7 +649,7 @@
                 <div class="card">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-cicon="cal-c" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-lucide="calendar" style="width:14px;height:14px;"></i></span>
               Calendrier chronologique
             </span>
           <button class="info-dot" data-sec="calendrier" aria-label="Explications : Calendrier chronologique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
@@ -752,7 +710,7 @@
           <div class="card" id="cardAcclimProgress">
             <h2>
               <span class="h2-title">
-                <span class="h2-icon"><i data-cicon="trend-up" style="width:14px;height:14px;"></i></span>
+                <span class="h2-icon"><i data-lucide="trending-up" style="width:14px;height:14px;"></i></span>
                 Progression du Score d'Acclimatation
               </span>
               <span class="badge badge-accent num" id="acclimTrendBadge">--</span>
@@ -768,7 +726,7 @@
           <div class="card">
             <h2>
               <span class="h2-title">
-                <span class="h2-icon"><i data-cicon="zap-amber" style="width:14px;height:14px;"></i></span>
+                <span class="h2-icon"><i data-lucide="zap" style="width:14px;height:14px;"></i></span>
                 Dose Hypoxique (Garvican-Lewis)
               </span>
               <span class="badge badge-accent num" id="kmhBadge">0 km·h</span>
@@ -785,7 +743,7 @@
           <div class="card" id="cardSurcomp">
             <h2>
               <span class="h2-title">
-                <span class="h2-icon"><i data-cicon="trophy-gold" style="width:14px;height:14px;"></i></span>
+                <span class="h2-icon"><i data-lucide="trophy" style="width:14px;height:14px;"></i></span>
                 Surcompensation Retour Plaine
               </span>
             <button class="info-dot" data-sec="surcomp" aria-label="Explications : Surcompensation Retour Plaine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
@@ -825,12 +783,12 @@
 
         <div class="col-stack">
           <div class="card">
-            <h2><span class="h2-title"><span class="h2-icon"><i data-cicon="check-emerald" style="width:14px;height:14px;"></i></span>Bilan avant départ</span><button class="info-dot" data-sec="bilanPre" aria-label="Explications : Bilan avant départ (résumé)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+            <h2><span class="h2-title"><span class="h2-icon"><i data-lucide="badge-check" style="width:14px;height:14px;"></i></span>Bilan avant départ</span><button class="info-dot" data-sec="bilanPre" aria-label="Explications : Bilan avant départ (résumé)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
             <div id="dashBilan"></div>
           </div>
 
           <div class="card">
-            <h2><span class="h2-title"><span class="h2-icon"><i data-cicon="trophy-gold" style="width:14px;height:14px;"></i></span>Planning du stage</span><button class="info-dot" data-sec="planning" aria-label="Explications : Planning du stage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+            <h2><span class="h2-title"><span class="h2-icon"><i data-lucide="trophy" style="width:14px;height:14px;"></i></span>Planning du stage</span><button class="info-dot" data-sec="planning" aria-label="Explications : Planning du stage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
             <div class="grid-2">
               <div class="field"><label>Début</label><input type="date" id="planStart"></div>
               <div class="field"><label>Fin</label><input type="date" id="planEnd"></div>
@@ -871,7 +829,7 @@
         <div class="card">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-cicon="zap-amber" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-lucide="zap" style="width:14px;height:14px;"></i></span>
               Glucides & énergie
             </span>
           <button class="info-dot" data-sec="nutriGlucides" aria-label="Explications : Glucides & énergie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
@@ -888,7 +846,7 @@
         <div class="card span-full">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-cicon="bars-c" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-lucide="bar-chart-3" style="width:14px;height:14px;"></i></span>
               Calculateur — glucides à l'effort
             </span>
           <button class="info-dot" data-sec="nutriCarbsCalc" aria-label="Explications : Calculateur glucides à l'effort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
@@ -917,7 +875,7 @@
         <div class="card span-full">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-cicon="cal-c" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-lucide="calendar" style="width:14px;height:14px;"></i></span>
               Gut training — entraînement intestinal
             </span>
           <button class="info-dot" data-sec="nutriGut" aria-label="Explications : Gut training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
@@ -954,7 +912,7 @@
         <div class="card span-full">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-cicon="drop-blood" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-lucide="droplet" style="width:14px;height:14px;"></i></span>
               Fer — adapté à votre bilan sanguin
             </span>
           <button class="info-dot" data-sec="nutriFer" aria-label="Explications : Fer & bilan sanguin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
@@ -968,7 +926,7 @@
         <div class="card span-full">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-cicon="check-emerald" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-lucide="badge-check" style="width:14px;height:14px;"></i></span>
               Repères & précautions
             </span>
           <button class="info-dot" data-sec="nutriReperes" aria-label="Explications : Repères & précautions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
@@ -991,7 +949,7 @@
         <div class="card">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-cicon="sliders-c" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-lucide="sliders-horizontal" style="width:14px;height:14px;"></i></span>
               Réglages & Données
             </span>
           <button class="info-dot" data-sec="reglages" aria-label="Explications : Réglages & Données"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
@@ -1036,7 +994,7 @@
                 <div class="card">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-cicon="trophy-gold" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-lucide="trophy" style="width:14px;height:14px;"></i></span>
               Historique des stages
             </span>
           <button class="info-dot" data-sec="archives" aria-label="Explications : Historique des stages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
@@ -1049,7 +1007,7 @@
         <div class="card">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-cicon="users" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-lucide="users" style="width:14px;height:14px;"></i></span>
               Comparaison Inter-Profils
             </span>
           <button class="info-dot" data-sec="compareProfiles" aria-label="Explications : Comparaison inter-profils"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
@@ -1065,7 +1023,7 @@
 <div class="card">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-cicon="check-sky" style="width:14px;height:14px;"></i></span>
+              <span class="h2-icon"><i data-lucide="circle-check" style="width:14px;height:14px;"></i></span>
               À propos & Limites
             </span>
           <button class="info-dot" data-sec="aPropos" aria-label="Explications : À propos & Limites"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>          <div style="font-size:0.88rem; color:var(--text-secondary); line-height:1.55;">

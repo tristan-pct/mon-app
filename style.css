@@ -193,13 +193,22 @@
       gap: 10px;
     }
     .brand-box { display: flex; align-items: center; gap: 11px; }
+    /* Logo verre dépoli : dégradé indigo→violet, bordure sup brillante, icône Lucide nette */
     .brand-logo {
       width: 42px;
       height: 42px;
-      border-radius: 12px;
+      border-radius: 13px;
       flex-shrink: 0;
-      box-shadow: 0 6px 20px var(--accent-glow);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, #6366f1 0%, #8b5cf6 100%);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-top-color: rgba(255,255,255,0.35);
+      box-shadow: 0 8px 24px rgba(99,102,241,0.35), inset 0 1px 0 rgba(255,255,255,0.25);
+      color: #fff;
     }
+    .brand-logo svg { width: 22px; height: 22px; }
     .brand-title {
       margin: 0;
       font-size: 1.03rem;
@@ -347,6 +356,20 @@
     }
     .h2-title { display: flex; align-items: center; gap: 9px; }
     .h2-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.15);
+      box-shadow: 0 8px 20px rgba(99,102,241,0.18), inset 0 1px 0 rgba(255,255,255,0.12);
+      color: #a5b4fc;
+      flex-shrink: 0;
+    }
+    .h2-icon svg { width: 15px; height: 15px; }
+    .h2-icon-OLD {
       width: 28px;
       height: 28px;
       border-radius: 9px;
@@ -1365,3 +1388,39 @@
 .qk-field label { font-size: 0.62rem; margin-bottom: 3px; }
 .qk-field input { padding: 8px 9px; font-size: 0.92rem; font-weight: 700; text-align: center; }
 @media (max-width: 560px) { .qk-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    /* Composition visuelle CSS pure pour les empty states (aucun SVG dessiné) */
+    .empty-visual {
+      position: relative;
+      width: 180px; height: 90px;
+      margin: 0 auto 6px;
+      overflow: hidden;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .ev-halo { position: absolute; border-radius: 50%; filter: blur(18px); }
+    .ev-halo-1 { width: 90px; height: 90px; background: rgba(99,102,241,0.35); top: -30px; left: -20px; }
+    .ev-halo-2 { width: 80px; height: 80px; background: rgba(56,189,248,0.28); bottom: -30px; right: -15px; }
+    .ev-grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+      background-size: 18px 18px;
+      mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+    }
+    .ev-card {
+      position: absolute; left: 50%; top: 50%;
+      width: 74px; height: 44px;
+      transform: translate(-50%, -50%) rotate(-4deg);
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03));
+      border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: 0 10px 26px rgba(0,0,0,0.4), 0 0 24px rgba(99,102,241,0.25);
+    }
+    .ev-card::after {
+      content: '';
+      position: absolute; left: 10px; right: 26px; top: 12px; height: 5px;
+      border-radius: 3px;
+      background: rgba(255,255,255,0.28);
+      box-shadow: 0 12px 0 rgba(255,255,255,0.14);
+    }
