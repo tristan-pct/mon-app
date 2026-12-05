@@ -11,7 +11,7 @@
   <title>Passeport Altitude Pro</title>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-180.png">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
@@ -23,7 +23,7 @@
 <body>
   <!-- Splash screen de démarrage -->
   <div id="splashScreen">
-    <div class="splash-logo"><span class="brand-logo !w-14 !h-14 rounded-2xl"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="width:28px;height:28px;"><polygon points="32,17 12,47 32,47" fill="#f8fafc"/><polygon points="32,17 52,47 32,47" fill="#e0f2fe" opacity="0.6"/><polygon points="32,17 36.6,25.8 34.6,23.6 32.8,26 30.8,23.7 28.9,26.2 27.4,25.5 25.9,24.6 27.4,21" fill="#ffffff"/><circle cx="32" cy="34" r="21" fill="none" stroke="#f8fafc" stroke-opacity="0.5" stroke-width="1.6" stroke-dasharray="4.5 3.2"/></svg></span></div>
+    <div class="splash-logo"><span class="brand-logo !w-14 !h-14 rounded-2xl"><img src="icon-192.png" alt="Logo Passeport Altitude" style="width:28px;height:28px;border-radius:7px;display:block;"></span></div>
     <div class="splash-title">Passeport <span>Altitude</span></div>
     <div class="splash-skeleton">
       <div class="sk-row"><div class="sk sk-circle"></div><div class="sk sk-line" style="width:55%;"></div></div>
@@ -46,7 +46,7 @@
   <header>
     <div class="header-inner">
       <div class="brand-box">
-        <span class="brand-logo"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polygon points="32,17 12,47 32,47" fill="#f8fafc"/><polygon points="32,17 52,47 32,47" fill="#e0f2fe" opacity="0.6"/><polygon points="32,17 36.6,25.8 34.6,23.6 32.8,26 30.8,23.7 28.9,26.2 27.4,25.5 25.9,24.6 27.4,21" fill="#ffffff"/><circle cx="32" cy="34" r="21" fill="none" stroke="#f8fafc" stroke-opacity="0.5" stroke-width="1.6" stroke-dasharray="4.5 3.2"/></svg></span>
+        <span class="brand-logo"><img src="icon-192.png" alt="Logo Passeport Altitude" style="width:28px;height:28px;border-radius:7px;display:block;"></span>
         <div>
           <h1 class="brand-title">Passeport <span>Altitude</span></h1>
           <div class="brand-sub" id="brandSub">Hypoxic Telemetry Lab · v?</div>
@@ -864,6 +864,7 @@
           <div class="phase-pills" id="carbIntPills" style="margin-bottom:10px;">
             <button type="button" class="phase-btn" data-int="low" onclick="setCarbIntensity('low')">Faible</button>
             <button type="button" class="phase-btn active" data-int="mod" onclick="setCarbIntensity('mod')">Modérée</button>
+
             <button type="button" class="phase-btn" data-int="high" onclick="setCarbIntensity('high')">Élevée</button>
           </div>
           <div class="check-item" style="cursor:default;">
@@ -1207,4 +1208,5 @@
   <script src="app.js"></script>
 </body>
 </html>
+
 
