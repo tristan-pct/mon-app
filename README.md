@@ -27,14 +27,14 @@ PWA (application web installable, hors-ligne) destinée aux athlètes d'enduranc
 
 ## Identité graphique
 
-Typographie d'affichage **Sora** sur les titres et valeurs, fond « aurore » à dégradés multiples (indigo / sky / émeraude), cartes à liseré dégradé avec survol, boutons et indicateurs actifs en dégradé, zones d'entraînement teintées par intervalle, navigation à indicateur lumineux. Thème clair adapté.
+Typographie d'affichage **Sora** sur les titres et valeurs, fond « aurore » à dégradés multiples (indigo / sky / émeraude), cartes à liseré dégradé avec survol et grain de surface, boutons et indicateurs actifs en dégradé, zones d'entraînement teintées par intervalle, navigation à indicateur lumineux, roche en fond de Vue Séance (thème nuit) et ciel étoilé à l'onboarding. Thème clair adapté.
 
 ## Fichiers
 
-- `index.html` — structure et styles (HTML + CSS)
-- `app.js` — logique applicative (JS, sans build)
+- `index.html` — structure, styles et logique applicative (HTML + CSS + JS inline, sans build)
+- `assets/` — textures locales hors-ligne : `grain.png` (grain des cartes), `rock.webp` (fond Vue Séance, thème nuit), `stars.webp` (fond de l'onboarding) — **66 Ko au total**
 - `manifest.json` — manifeste PWA
-- `sw.js` — service worker : précache des assets, réseau d'abord puis cache (**v29**)
+- `sw.js` — service worker : précache des assets, réseau d'abord puis cache (**v30**)
 - `favicon.svg`, `icon-180/192/512.png` — icônes
 - `vendor/chart.umd-4.4.4.min.js` — Chart.js embarqué (hors-ligne)
 - `calc.js`, `tests/calc.test.js` — module de calculs historique et ses tests (258 tests Node, non chargé par l'interface de cette édition)
@@ -46,6 +46,7 @@ Typographie d'affichage **Sora** sur les titres et valeurs, fond « aurore » à
 
 ## Limites
 
+- Textures de `assets/` : `rock.webp` dérivée de Rock030 (ambientCG, licence CC0), `stars.webp` dérivée de la photo NASA KSC-20191031-PH-GEB01_0002 (domaine public NASA), `grain.png` généré. Libre réutilisation.
 - Les icônes lucide sont chargées depuis un CDN (`unpkg.com`) : hors-ligne, elles sont servies par le cache du service worker après la première visite.
 - Lake Louise : le sommeil est additionné au total des symptômes dans cette édition (le consensus 2018 le tient apart) ; l'indicateur reste un outil de suivi, pas un diagnostic.
 - Les pondérations de l'indice d'aptitude, du modèle de zones et du gain d'Hbmass sont des choix produit empiriques, non validés individuellement.

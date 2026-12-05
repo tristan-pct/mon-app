@@ -675,6 +675,11 @@
     }
     .field-overlay.open { display: block; }
     .field-overlay-inner { max-width: 680px; margin: 0 auto; }
+    [data-theme="dark"] .field-overlay {
+      background:
+        linear-gradient(rgba(4, 7, 15, 0.84), rgba(4, 7, 15, 0.93)),
+        url("assets/rock.webp") center / cover no-repeat;
+    }
     .field-zone-big {
       padding: 15px 16px;
       border-radius: 14px;
@@ -830,6 +835,16 @@
       .card:hover { transform: translateY(-2px); box-shadow: 0 22px 52px rgba(2, 6, 18, 0.55), inset 0 1px 0 var(--border-highlight); }
     }
 
+    /* Textures (CC0) : grain papier discret sur les cartes */
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url("assets/grain.png") repeat;
+      background-size: 96px 96px;
+      pointer-events: none;
+    }
+
     /* Formulaires */
     input, select { border-radius: 11px; }
     input:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1px var(--border-strong); }
@@ -904,7 +919,7 @@
     nav button.active svg { filter: drop-shadow(0 0 7px var(--accent-glow)); }
 
     @media print {
-      .card::before, .kpi-box::before { display: none; }
+      .card::before, .card::after, .kpi-box::before { display: none; }
       .card, .aptitude-banner, .zone-row, .rec-item, .kpi-box, .chart-box { box-shadow: none !important; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -1047,7 +1062,17 @@
     .field-zone-big .num { font-family: var(--font-display); }
 
     /* Onboarding premier lancement */
-    .onboard-backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 6, 18, 0.72); backdrop-filter: blur(6px); z-index: 1100; }
+    .onboard-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(rgba(2, 6, 18, 0.45), rgba(2, 6, 18, 0.72)),
+        url("assets/stars.webp") center / cover no-repeat,
+        rgba(2, 6, 18, 0.9);
+      backdrop-filter: blur(6px);
+      z-index: 1100;
+    }
     .onboard-backdrop.open { display: block; }
     .onboard-card { display: none; }
     .onboard-card.open {
