@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v65';
+    const APP_VERSION = 'v66';
     const TAB_IDS = ['tab-profil', 'tab-zones', 'tab-suivi', 'tab-dash', 'tab-nutrition', 'tab-reglages'];
     const TAB_ACCENTS = ['var(--tab-0)', 'var(--tab-1)', 'var(--tab-2)', 'var(--tab-3)', 'var(--tab-5)', 'var(--tab-4)'];
     const FIELDS = [
@@ -982,6 +982,7 @@
     }
 
     let lastComputedZones = [];
+    let scoreBreakdowns = null;
 
     function saveAndCompute() {
       const p = getCur();
@@ -1144,9 +1145,14 @@
         sex: p.sex, ferritin: effectiveFerritin, cst: p.cst, hb: p.hb, crpHigh
       }) : null;
       const hasMorning = logs.some(l => l.spo2 != null || l.rhr != null || l.hrv != null || l.wt != null);
+      const dayLoads = logs.map(l => l.srpe != null ? l.srpe : (l.dur != null && l.rpe != null ? l.dur * l.rpe : null));
+      const acwrNow = Calc.acwr(dayLoads);
+      const monoNow = Calc.fosterMonotony(dayLoads.slice(-7));
+      const lastEntry = logs.length ? logs[logs.length - 1] : null;
+      const lastSleepH = lastEntry && lastEntry.sleepH != null ? lastEntry.sleepH : null;
       const dayScore = hasMorning ? Calc.dayAptitudeScore({
         spo2: lastSpo2, rhrDiff, hrv: lastHrv, hrvBase: baseHrvEff,
-        lls: lastLls, weightDiffPct
+        lls: lastLls, weightDiffPct, sleepH: lastSleepH, acwr: acwrNow, monotony: monoNow
       }) : null;
 
       function scoreColor(s) { return s >= 75 ? 'var(--ok)' : (s >= 50 ? 'var(--warn)' : 'var(--danger)'); }
@@ -1180,6 +1186,13 @@
       const aptScore = !bloodEnabled
         ? (questAnswered ? Math.max(0, Math.min(100, questScore)) : null)
         : Math.max(0, Math.min(100, bioScore - questPenalty));
+
+      scoreBreakdowns = {
+        bio: bloodEnabled ? Calc.bloodScoreBreakdown({ sex: p.sex, ferritin: effectiveFerritin, cst: p.cst, hb: p.hb, crpHigh: crpHigh }) : null,
+        day: dayScore !== null ? Calc.dayScoreBreakdown({ spo2: lastSpo2, rhrDiff, hrv: lastHrv, hrvBase: baseHrvEff, lls: lastLls, weightDiffPct, sleepH: lastSleepH, acwr: acwrNow, monotony: monoNow }) : null,
+        quest: Calc.questScoreBreakdown({ hoop: hoopQ, pss: pssQ, mamHistory: qv('a1') === 1, infection: qv('a2') === 1, sleepDebt: qv('a3') === 1 }),
+        global: { aptitude: aptScore, bioScore: bioScore, questScore: questScore, questPenalty: questPenalty, bloodEnabled: bloodEnabled }
+      };
 
       document.getElementById('headerScoreVal').textContent = aptScore !== null ? `${aptScore}%` : '--';
       document.getElementById('headerScoreVal').style.color = aptScore !== null ? scoreColor(aptScore) : 'var(--muted)';
@@ -2078,6 +2091,44 @@
       const s = SECTION_INFO[key];
       if (s) openInfoSheet(s.t, '<p style="margin:0 0 8px; line-height:1.6;">' + s.h + '</p>');
     }
+
+    function openScoreSheet(key) {
+      const b = scoreBreakdowns;
+      if (!b) return;
+      const colOf = pts => pts.indexOf('−') === 0 ? 'var(--danger)' : (pts === '100' || pts.indexOf('+') === 0 ? 'var(--ok)' : 'var(--accent)');
+      const row = f => '<div class="rec-item" style="border-left-color:' + colOf(String(f.pts)) + ';"><h3>' + f.label + ' <span style="float:right; color:' + colOf(String(f.pts)) + ';">' + f.pts + '</span></h3><p>' + f.detail + '</p></div>';
+      const intro = t => '<p style="margin:0 0 10px; line-height:1.6;">' + t + '</p>';
+      const fin = (label, val) => '<div class="rec-item" style="border-left-color:var(--accent);"><h3>' + label + '</h3><p><strong>' + val + '</strong> — indicateur de suivi et d\'aide à la discussion, pas un avis médical.</p></div>';
+      if (key === 'bio') {
+        if (!b.bio) { openInfoSheet('Notation — Indice Départ (biologie)', intro('Active le bilan sanguin (onglet Pré-stage) et renseigne une prise de sang pour débloquer cette notation : ferritine, CST, hémoglobine et CRP alimentent un indice sur 100.')); return; }
+        openInfoSheet('Notation — Indice Départ (biologie)',
+          intro('Chaque ligne ajoute ou retire des points : socle +15, ferritine jusqu\'à +45, CST jusqu\'à +15, hémoglobine jusqu\'à +15, CRP élevée −10. Seuils usuels en médecine du sport (ferritine ≥ 50 H / 40 F, CST 25–50 %).') +
+          b.bio.factors.map(row).join('') +
+          fin('Score final', b.bio.score + ' %'));
+      } else if (key === 'day') {
+        const bareme = '<div class="rec-item" style="border-left-color:var(--muted);"><h3>Barème complet</h3><p>Socle 100 · SpO2 &lt; 90 % : −25 · FC repos ≥ +8 bpm : −25 · VFC ≥ −0,50 vs base : −20 · Lake Louise ≥ 4 : −30 · Lake Louise = 3 : −15 · Poids ≤ −1,5 % : −20 · Sommeil &lt; 5 h : −15 · &lt; 6,5 h : −10 · ACWR ≥ 1,50 : −20 · ACWR ≥ 1,30 : −12 · Monotonie ≥ 2 : −8.</p></div>';
+        if (!b.day) { openInfoSheet('Notation — Aptitude du jour (acclimatation)', intro('Pas encore de relevé matinal : remplis au moins un champ du journal (SpO2, FC repos, VFC ou poids) pour activer ce score. Le sommeil, la charge récente (ACWR, monotonie) et les symptômes croisent ensuite ces données.') + bareme); return; }
+        openInfoSheet('Notation — Aptitude du jour (acclimatation)',
+          intro('Ce score croise toutes tes métriques du moment : oxygénation, système autonome, symptômes, poids, sommeil et charge d\'entraînement (ACWR, monotonie). Chaque signal négatif retire des points, et les pénalités s\'additionnent.') +
+          b.day.factors.map(row).join('') +
+          fin('Score du jour', b.day.score + ' %') +
+          bareme);
+      } else if (key === 'quest') {
+        openInfoSheet('Notation — Forme (questionnaires pré-stage)',
+          intro('Hooper (sommeil, stress, fatigue, douleurs sur 7) et PSS-4 (stress perçu) évaluent ta forme déclarée ; les antécédents (mal aigu, maladie récente, dette de sommeil) pèsent aussi. Rien n\'est pénalisé tant que ce n\'est pas renseigné.') +
+          b.quest.factors.map(row).join('') +
+          fin('Score final', b.quest.score + ' %'));
+      } else if (key === 'global') {
+        let html = intro('L\'indice global combine ton <strong>Indice Départ</strong> (biologie) et ta <strong>Forme</strong> (questionnaires) : indice global = Indice Départ − pénalité de forme. En parallèle, l\'aptitude du jour suit ton acclimatation en croisant SpO2, FC repos, VFC, poids, sommeil, symptômes et charge.');
+        if (b.bio) html += row({ label: 'Indice Départ (biologie)', pts: b.bio.score + ' %', detail: 'détail via la pastille « Départ »' });
+        else html += '<div class="rec-item" style="border-left-color:var(--muted);"><h3>Indice Départ : non calculé</h3><p>Bilan sanguin désactivé ou non renseigné — l\'app se base alors sur les questionnaires seuls.</p></div>';
+        html += row({ label: 'Forme (questionnaires)', pts: b.quest.score + ' %', detail: 'Hooper + PSS-4 + antécédents — détail via la pastille « Forme »' });
+        if (b.global.questPenalty > 0) html += row({ label: 'Pénalité de forme appliquée', pts: '−' + b.global.questPenalty, detail: 'soustraite de l\'Indice Départ pour donner l\'indice global' });
+        if (b.day) html += row({ label: 'Aptitude du jour (acclimatation)', pts: b.day.score + ' %', detail: 'croisement quotidien des métriques — détail via la pastille « Jour »' });
+        html += fin('Indice global actuel', (b.global.aptitude !== null && b.global.aptitude !== undefined ? b.global.aptitude + ' %' : '--'));
+        openInfoSheet('Notation — Indice global d\'Aptitude', html);
+      }
+    }
     // ===== v52 : validation des saisies =====
     const LOG_RANGES = [
       { id: 'logSpo2', label: 'SpO2', min: 75, max: 100 },
@@ -2710,7 +2761,7 @@
       });
       document.addEventListener('click', e => {
         const b = e.target.closest('.info-dot');
-        if (b) showSectionInfo(b.dataset.sec);
+        if (b) { if (b.dataset.scoresec) openScoreSheet(b.dataset.scoresec); else showSectionInfo(b.dataset.sec); }
       });
       const vEl = document.getElementById('appVersion');
       if (vEl) vEl.textContent = 'Version ' + APP_VERSION;

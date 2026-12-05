@@ -814,6 +814,72 @@ console.log('\n--- Analyse croisée des métriques (v65) ---');
   eq(sorted, true, 'insights triés par gravité');
 })();
 
+
+// ===== Détails de notation des scores (v66) =====
+
+(function testDayScoreBreakdownCumul() {
+  const d = Calc.dayScoreBreakdown({ spo2: 88, rhrDiff: 9, hrv: 3.8, hrvBase: 4.5, lls: 4, weightDiffPct: -2, sleepH: 4.5, acwr: 1.6, monotony: 2.5 });
+  eq(d.score, 0, 'tous les signaux négatifs → score 0 (pénalités plafonnées)');
+  eq(d.factors.length, 9, '9 facteurs : socle + 8 pénalités (SpO2, FCR, VFC, LLS, poids, sommeil, ACWR, monotonie)');
+  const labels = d.factors.map(f => f.label).join(' | ');
+  eq(/Sommeil/.test(labels) && /ACWR|Charge/.test(labels) && /Monotonie/.test(labels), true, 'les nouvelles métriques (sommeil, ACWR, monotonie) apparaissent dans le détail');
+  eq(d.factors[0].label, 'Socle', 'premier facteur = socle');
+})();
+
+(function testDayScoreBreakdownEmpty() {
+  const d = Calc.dayScoreBreakdown({});
+  eq(d.score, 100, 'aucun signal négatif → socle 100');
+  eq(d.factors.length, 1, 'un seul facteur (socle) à vide');
+})();
+
+(function testDayScoreSleep() {
+  eq(Calc.dayScoreBreakdown({ sleepH: 6 }).score, 90, 'sommeil 6 h (< 6,5 h) → −10 → 90');
+  eq(Calc.dayScoreBreakdown({ sleepH: 4 }).score, 85, 'sommeil 4 h (< 5 h) → −15 → 85');
+  eq(Calc.dayScoreBreakdown({ sleepH: 7 }).score, 100, 'sommeil 7 h → aucune pénalité');
+  eq(Calc.dayScoreBreakdown({ sleepH: null }).score, 100, 'sommeil non renseigné → aucune pénalité');
+})();
+
+(function testDayScoreAcwr() {
+  eq(Calc.dayScoreBreakdown({ acwr: 1.35 }).score, 88, 'ACWR 1,35 (≥ 1,30) → −12 → 88');
+  eq(Calc.dayScoreBreakdown({ acwr: 1.6 }).score, 80, 'ACWR 1,60 (≥ 1,50) → −20 → 80');
+  eq(Calc.dayScoreBreakdown({ acwr: 1.2 }).score, 100, 'ACWR 1,20 → aucune pénalité');
+  eq(Calc.dayScoreBreakdown({ acwr: null }).score, 100, 'ACWR non calculable → aucune pénalité');
+})();
+
+(function testDayScoreMonotonyLlsWeight() {
+  eq(Calc.dayScoreBreakdown({ monotony: 2.2 }).score, 92, 'monotonie 2,2 (≥ 2) → −8 → 92');
+  eq(Calc.dayScoreBreakdown({ monotony: 1.8 }).score, 100, 'monotonie 1,8 → aucune pénalité');
+  eq(Calc.dayScoreBreakdown({ lls: 3 }).score, 85, 'Lake Louise 3 (seuil MAM) → −15 → 85');
+  eq(Calc.dayScoreBreakdown({ weightDiffPct: -1.8 }).score, 80, 'poids −1,8 % (≤ −1,5 %) → −20 → 80');
+})();
+
+(function testDayScoreHistoricalUnchanged() {
+  eq(Calc.dayScoreBreakdown({ spo2: 89, rhrDiff: 2, hrv: 4.6, hrvBase: 4.5, lls: 1, weightDiffPct: 0 }).score, 75, 'comportement historique conservé : SpO2 89 → −25 → 75');
+})();
+
+(function testDayScoreDelegation() {
+  const v = { spo2: 88, rhrDiff: 3, hrv: 4.2, hrvBase: 4.5, lls: 3, weightDiffPct: -0.5, sleepH: 4.5, acwr: 1.6, monotony: 2.5 };
+  eq(Calc.dayAptitudeScore(v), Calc.dayScoreBreakdown(v).score, 'dayAptitudeScore délègue à dayScoreBreakdown');
+})();
+
+(function testBloodScoreBreakdown() {
+  const b = Calc.bloodScoreBreakdown({ sex: 'M', ferritin: 80, cst: 35, hb: 15, crpHigh: false });
+  eq(b.score, 90, 'bilan optimal (H) : 15 + 45 + 15 + 15 = 90');
+  eq(b.factors.length, 4, '4 facteurs : socle, ferritine, CST, Hb');
+  const bF = Calc.bloodScoreBreakdown({ sex: 'F', ferritin: 20, cst: 15, hb: 10, crpHigh: true });
+  eq(bF.score, 34, 'bilan dégradé (F) : 15 + 17 + 4 + 8 − 10 = 34');
+  eq(Calc.bloodAptitudeScore({ sex: 'M', ferritin: 80, cst: 35, hb: 15, crpHigh: false }), 90, 'bloodAptitudeScore délègue à bloodScoreBreakdown');
+})();
+
+(function testQuestScoreBreakdown() {
+  const q = Calc.questScoreBreakdown({ hoop: 20, pss: 12 });
+  eq(q.score, 45, 'Hooper ≥ 18 (−30) + PSS-4 ≥ 10 (−25) → 45');
+  eq(q.factors.length, 3, '3 facteurs : socle, Hooper, PSS-4');
+  const q2 = Calc.questScoreBreakdown({ hoop: 20, pss: 12, infection: true, sleepDebt: true, mamHistory: true });
+  eq(q2.score, 5, 'antécédents additionnels (−20 −12 −8) → 5');
+  eq(Calc.questAptitudeScore({ hoop: 20, pss: 12 }), 45, 'questAptitudeScore délègue à questScoreBreakdown');
+})();
+
 if (failures > 0) {
   console.error(`ÉCHEC : ${failures}/${count} tests en erreur`);
   process.exit(1);

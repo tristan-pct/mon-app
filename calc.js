@@ -1132,48 +1132,71 @@
   }
 
   /** Indice d'aptitude au DEPART (biologique uniquement : fer, transport O2, inflammation). 0-100. */
-  function bloodAptitudeScore(v) {
+  /** Détail de notation de l'indice biologique (Départ). */
+  function bloodScoreBreakdown(v) {
     const minOp = v.sex === 'F' ? 40 : 50;
-    let score = 15;
-
-    if (v.ferritin >= minOp) score += 45;
-    else if (v.ferritin >= 30) score += 25 + ((v.ferritin - 30) / (minOp - 30)) * 20;
-    else score += (v.ferritin / 30) * 25;
-
-    if (v.cst >= 25 && v.cst <= 50) score += 15;
-    else if (v.cst >= 20) score += 8;
-    else score += (v.cst / 20) * 5;
-
     const targetHb = v.sex === 'F' ? 12 : 14;
-    if (v.hb >= targetHb) score += 15;
-    else if (v.hb >= targetHb - 2) score += 8;
-    else score += 3;
+    const factors = [{ label: 'Socle', pts: '+15', detail: 'socle de départ de l\'indice biologique' }];
+    let score = 15;
+    const add = (label, pts, detail) => { score += pts; factors.push({ label: label, pts: '+' + pts, detail: detail }); };
+    const sub = (label, pts, detail) => { score += pts; factors.push({ label: label, pts: String(pts).replace('-', '−'), detail: detail }); };
 
-    if (v.crpHigh) score -= 10;
-    return Math.max(0, Math.min(100, Math.round(score)));
+    if (v.ferritin >= minOp) add('Ferritine ' + v.ferritin + ' ng/mL (≥ ' + minOp + ')', 45, 'réserves optimales (seuil usuel, sexe ' + (v.sex === 'F' ? 'F' : 'M') + ')');
+    else if (v.ferritin >= 30) add('Ferritine ' + v.ferritin + ' ng/mL (30–' + minOp + ')', Math.round(25 + ((v.ferritin - 30) / (minOp - 30)) * 20), 'réserves à consolider avant le départ');
+    else add('Ferritine ' + v.ferritin + ' ng/mL (< 30)', Math.round((v.ferritin / 30) * 25), 'carence probable : protocole fer + avis médical');
+
+    if (v.cst >= 25 && v.cst <= 50) add('CST ' + v.cst + ' % (25–50)', 15, 'transport du fer efficace');
+    else if (v.cst >= 20) add('CST ' + v.cst + ' % (20–25)', 8, 'transport du fer limite');
+    else add('CST ' + v.cst + ' % (< 20)', Math.round((v.cst / 20) * 5), 'transport du fer insuffisant');
+
+    if (v.hb >= targetHb) add('Hb ' + v.hb + ' g/dL (≥ ' + targetHb + ')', 15, 'capacité de transport de l\'O2 (cible sexe ' + (v.sex === 'F' ? 'F' : 'M') + ')');
+    else if (v.hb >= targetHb - 2) add('Hb ' + v.hb + ' g/dL (' + (targetHb - 2) + '–' + targetHb + ')', 8, 'hémoglobine un peu basse');
+    else add('Hb ' + v.hb + ' g/dL (< ' + (targetHb - 2) + ')', 3, 'hémoglobine basse : avis médical');
+
+    if (v.crpHigh) sub('CRP > 5 mg/L (inflammation)', -10, 'ferritine potentiellement surestimée — bilan à refaire');
+    return { score: Math.max(0, Math.min(100, Math.round(score))), factors: factors };
   }
 
-  /** Indice d'aptitude du JOUR (fatigue/aigue : SpO2, derive FCR, VFC, MAM, poids). 0-100. */
-  function dayAptitudeScore(v) {
+  function bloodAptitudeScore(v) { return bloodScoreBreakdown(v).score; }
+
+  /** Détail de notation de l'aptitude du JOUR (acclimatation) : socle 100 + pénalités croisées. */
+  function dayScoreBreakdown(v) {
+    const factors = [{ label: 'Socle', pts: '100', detail: 'point de départ : journée sans signal négatif' }];
     let penalty = 0;
-    if (v.spo2 != null && v.spo2 < 90) penalty += 25;
-    if (v.rhrDiff >= 8) penalty += 25;
-    if (v.hrv != null && (v.hrvBase - v.hrv) >= 0.5) penalty += 20;
-    if (v.lls >= 4) penalty += 30;
-    if (v.weightDiffPct <= -1.5) penalty += 20;
-    return Math.max(0, 100 - penalty);
+    const fr = n => String(n).replace('.', ',');
+    const add = (label, pts, detail) => { penalty += pts; factors.push({ label: label, pts: '−' + pts, detail: detail }); };
+    if (v.spo2 != null && v.spo2 < 90) add('SpO2 ' + v.spo2 + ' % (< 90)', 25, 'oxygénation dégradée : alléger la journée, hydrater, surveiller');
+    if (v.rhrDiff != null && v.rhrDiff >= 8) add('FC repos +' + v.rhrDiff + ' bpm vs base (≥ 8)', 25, 'dérive cardiaque : récupération insuffisante');
+    if (v.hrv != null && (v.hrvBase - v.hrv) >= 0.5) add('VFC en baisse (−' + fr(+(v.hrvBase - v.hrv).toFixed(2)) + ' vs base, ≥ 0,50)', 20, 'système autonome sollicité');
+    if (v.lls >= 4) add('Lake Louise ' + v.lls + '/12 (≥ 4)', 30, 'symptômes marqués d\'intolérance hypoxique : pas d\'intensité');
+    else if (v.lls === 3) add('Lake Louise 3/12 (seuil MAM)', 15, 'symptômes au seuil : vigilance, Z1 uniquement');
+    if (v.weightDiffPct != null && v.weightDiffPct <= -1.5) add('Poids ' + fr(+v.weightDiffPct.toFixed(1)) + ' % vs base (≤ −1,5 %)', 20, 'déshydratation ou déficit énergétique possible');
+    if (v.sleepH != null && v.sleepH < 5) add('Sommeil ' + fr(v.sleepH) + ' h (< 5 h)', 15, 'nuit très courte : privilégier Z1 ou repos');
+    else if (v.sleepH != null && v.sleepH < 6.5) add('Sommeil ' + fr(v.sleepH) + ' h (< 6,5 h)', 10, 'récupération nocturne limite');
+    if (v.acwr != null && v.acwr >= 1.5) add('Charge aiguë/chronique ' + fr(v.acwr) + ' (≥ 1,50)', 20, 'pics de charge : risque de surcharge, réduire 30–50 %');
+    else if (v.acwr != null && v.acwr >= 1.3) add('Charge aiguë/chronique ' + fr(v.acwr) + ' (≥ 1,30)', 12, 'charge aiguë élevée par rapport à la chronique');
+    if (v.monotony != null && v.monotony >= 2) add('Monotonie de Foster ' + fr(v.monotony) + ' (≥ 2)', 8, 'entraînement trop uniforme : varier les intensités');
+    return { score: Math.max(0, 100 - penalty), factors: factors };
   }
 
-  /** Indice "forme" pre-stage issu des questionnaires (Hooper, PSS-4, antecedents). 0-100. */
-  function questAptitudeScore(v) {
+  /** Indice d'aptitude du JOUR (délégué au détail de notation). 0-100. */
+  function dayAptitudeScore(v) { return dayScoreBreakdown(v).score; }
+
+  /** Détail de notation de la forme (questionnaires pré-stage). */
+  function questScoreBreakdown(v) {
+    const factors = [{ label: 'Socle', pts: '100', detail: 'point de départ : questionnaires pré-stage' }];
     let penalty = 0;
-    if (v.hoop != null) { if (v.hoop >= 18) penalty += 30; else if (v.hoop >= 13) penalty += 15; }
-    if (v.pss != null) { if (v.pss >= 10) penalty += 25; else if (v.pss >= 7) penalty += 12; }
-    if (v.infection) penalty += 20;
-    if (v.sleepDebt) penalty += 12;
-    if (v.mamHistory) penalty += 8;
-    return Math.max(0, 100 - penalty);
+    const add = (label, pts, detail) => { penalty += pts; factors.push({ label: label, pts: '−' + pts, detail: detail }); };
+    if (v.hoop != null) { if (v.hoop >= 18) add('Hooper ' + v.hoop + '/28 (≥ 18)', 30, 'fatigue élevée déclarée'); else if (v.hoop >= 13) add('Hooper ' + v.hoop + '/28 (≥ 13)', 15, 'fatigue modérée déclarée'); }
+    if (v.pss != null) { if (v.pss >= 10) add('PSS-4 ' + v.pss + '/16 (≥ 10)', 25, 'stress élevé : il pèse sur la récupération en altitude'); else if (v.pss >= 7) add('PSS-4 ' + v.pss + '/16 (≥ 7)', 12, 'stress modéré : à surveiller'); }
+    if (v.infection) add('Maladie récente', 20, 'risque accru : avis médical avant le départ');
+    if (v.sleepDebt) add('Dette de sommeil', 12, 'rétablir 7–9 h par nuit avant le départ');
+    if (v.mamHistory) add('Antécédent de mal aigu des montagnes', 8, 'acclimatation à mener plus progressivement');
+    return { score: Math.max(0, 100 - penalty), factors: factors };
   }
+
+  /** Indice "forme" pre-stage (délégué au détail de notation). 0-100. */
+  function questAptitudeScore(v) { return questScoreBreakdown(v).score; }
 
   function fosterMonotony(dailyLoads) {
     const L = (dailyLoads || []).filter(v => v != null && v >= 0);
@@ -1402,7 +1425,10 @@
     acwr,
     carbsDuringEffort,
     gutTrainingPlan,
-    crossInsights
+    crossInsights,
+    dayScoreBreakdown,
+    bloodScoreBreakdown,
+    questScoreBreakdown
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

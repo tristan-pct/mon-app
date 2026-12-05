@@ -31,7 +31,7 @@ PWA (application web installable, hors-ligne) destinée aux athlètes d'enduranc
 - **Calendrier chronologique** : suivi mois par mois sur les vraies dates — chaque relevé matinal et chaque séance est placé à sa date réelle (les séances FIT le sont automatiquement à leur date d'enregistrement) ; pastille verte = altitude, bleue = plaine, pointillés = FIT ; détail du jour au toucher avec correction du milieu (altitude/plaine), le comparatif se met à jour.
 - **Export FIT** : génération d'un fichier `.fit` de la dernière séance (FC, puissance, calories, records 1 pt/min, CRC conformes) — validateur d'aller-retour encodeur/décodeur dans `tests/fit-roundtrip.js`.
 - **Validation des saisies** : avertissement doux sous le relevé matinal si une valeur sort de sa plage attendue (SpO₂, FC repos, LnRMSSD, poids) avec conseils adaptés.
-- **Indice d'Aptitude 0–100** : synthèse biologie + signaux récents, avec conseil d'altitude par paliers. Indicateur de suivi et d'aide à la discussion, pas une autorisation médicale.
+- **Indice d'Aptitude 0–100** : synthèse biologie + forme (questionnaires) + signaux récents croisés (SpO2, FC repos, VFC, poids, **sommeil, charge ACWR/monotonie, Lake Louise**), avec conseil d'altitude par paliers. **Pastilles de notation ℹ** sur chaque indice (Départ, Jour, Forme, global) : feuille détaillant socle, pénalités ligne par ligne et barème complet. Indicateur de suivi et d'aide à la discussion, pas une autorisation médicale.
 - **Dose hypoxique** : cumul km·h (altitude sommeil × heures), jauge vers la cible usuelle 600–1000 km·h, gain estimé d'Hbmass (estimation empirique de groupe).
 - **Surcompensation retour plaine** : fenêtres J+1→J+3, creux J+4→J+10, fenêtre optimale J+12→J+21.
 - **Multi-profils**, partage par lien (partage natif sur mobile), exports CSV (dose hypoxique incluse)/JSON, installation en 1 tap depuis Réglages, sauvegarde/restauration, mode Nuit / Plein Soleil, vue Séance plein écran (inversion de couleurs, Wake Lock), navigation par balayage et au clavier (← →).
@@ -55,10 +55,10 @@ Typographie d'affichage **Sora** sur les titres et valeurs, fond « aurore » à
 - `assets/pictos/` — pack de 9 pictogrammes sport duotone (CC BY 3.0, game-icons.net — Lorc, Delapouite, Carl Olsen, Caro Asercion ; crédits détaillés dans `SOURCES.md`) prêts pour de futures disciplines, + emblème sommet intégré au bloc Série de la Synthèse
 - `assets/icon-variants/` — 3 variantes d'icône d'app intégrées au manifest (sommet-duo maskable, nuit, soleil, 512 px) avec aperçu
 - `manifest.json` — manifeste PWA
-- `sw.js` — service worker : précache des assets, réseau d'abord puis cache (**v65**)
+- `sw.js` — service worker : précache des assets, réseau d'abord puis cache (**v66**)
 - `favicon.svg`, `icon-180/192/512.png` — icônes
 - `vendor/chart.umd-4.4.4.min.js` — Chart.js embarqué (hors-ligne)
-- `calc.js`, `tests/calc.test.js` — module de calculs physiologiques (monotonie de Foster, ACWR…) chargé par l'interface et ses tests (324 tests Node)
+- `calc.js`, `tests/calc.test.js` — module de calculs physiologiques (monotonie de Foster, ACWR…) chargé par l'interface et ses tests (352 tests Node)
 
 ## Lancer
 
