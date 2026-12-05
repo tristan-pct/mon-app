@@ -1117,29 +1117,57 @@
         type: 'line',
         data: {
           labels: points.map(p => `J${p.day}`),
-          datasets: [{
-            label: 'Score d\u2019acclimatation (%)',
-            data: points.map(p => p.score),
-            borderColor: accentColor,
-            backgroundColor: gradient,
-            borderWidth: 2.5,
-            tension: 0.36,
-            fill: true,
-            pointRadius: 4,
-            pointHoverRadius: 6,
-            pointBackgroundColor: points.map(p => p.score >= 75 ? okColor : (p.score >= 50 ? '#f59e0b' : '#ef4444')),
-            pointBorderColor: isSun ? '#ffffff' : '#080d18',
-            pointBorderWidth: 1.5,
-            yAxisID: 'y'
-          }]
+          datasets: [
+            {
+              /* Zone de confiance : bande ±8 pts autour du score */
+              label: 'Zone de confiance',
+              data: points.map(p => Math.min(100, p.score + 8)),
+              borderColor: 'transparent',
+              backgroundColor: isSun ? 'rgba(2,132,199,0.06)' : 'rgba(56,189,248,0.07)',
+              borderWidth: 0,
+              tension: 0.36,
+              fill: '-1',
+              pointRadius: 0,
+              pointHoverRadius: 0,
+              yAxisID: 'y'
+            },
+            {
+              label: 'Borne basse',
+              data: points.map(p => Math.max(0, p.score - 8)),
+              borderColor: 'transparent',
+              backgroundColor: 'transparent',
+              borderWidth: 0,
+              tension: 0.36,
+              fill: false,
+              pointRadius: 0,
+              pointHoverRadius: 0,
+              yAxisID: 'y'
+            },
+            {
+              label: 'Score d\u2019acclimatation (%)',
+              data: points.map(p => p.score),
+              borderColor: accentColor,
+              backgroundColor: gradient,
+              borderWidth: 2.5,
+              tension: 0.36,
+              fill: 'origin',
+              pointRadius: 5,
+              pointHoverRadius: 8,
+              pointBackgroundColor: points.map(p => p.score >= 75 ? okColor : (p.score >= 50 ? '#f59e0b' : '#ef4444')),
+              pointBorderColor: isSun ? '#ffffff' : '#080d18',
+              pointBorderWidth: 1.5,
+              pointStyle: 'circle',
+              yAxisID: 'y'
+            }
+          ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
           scales: {
-            y: { min: 0, max: 100, grid: { color: gridColor }, ticks: { color: textColor, font: { size: 10 }, callback: v => v + '%' } },
-            x: { grid: { display: false }, ticks: { color: textColor, font: { size: 10 } } }
+            y: { min: 0, max: 100, grid: { color: gridColor, drawTicks: false }, border: { display: false }, ticks: { color: textColor, font: { size: 10 }, callback: v => v + '%' } },
+            x: { grid: { display: false }, border: { display: false }, ticks: { color: textColor, font: { size: 10 } } }
           },
           plugins: {
             legend: { display: false },
@@ -1147,6 +1175,7 @@
               backgroundColor: isSun ? 'rgba(255,255,255,0.96)' : 'rgba(13,20,36,0.96)',
               titleColor: textColor,
               bodyColor: textColor,
+              filter: c => c.dataset.label === 'Score d\u2019acclimatation (%)',
               callbacks: { label: c => 'Score d\u2019acclimatation : ' + c.parsed.y + ' %' }
             }
           }
@@ -1283,12 +1312,17 @@
         lastLls = last.lls || 0;
         weightDiffPct = lastWtLog ? (((lastWtLog.wt - weight) / weight) * 100) : null;
 
-        document.getElementById('kpiSpo2').textContent = avgSpo2 !== null ? `${avgSpo2} %` : '--';
-        document.getElementById('kpiRhr').textContent = rhrDiff !== null ? ((rhrDiff >= 0 ? `+${rhrDiff}` : rhrDiff) + ' bpm') : '--';
-        document.getElementById('kpiHrv').textContent = lastHrv != null ? `${hrvMs(lastHrv)}` : '--';
-        document.getElementById('kpiWeight').textContent = weightDiffPct !== null ? ((weightDiffPct >= 0 ? `+${weightDiffPct.toFixed(1)}` : weightDiffPct.toFixed(1)) + '%') : '--';
-        document.getElementById('kpiLls').textContent = `${lastLls}/12`;
-        document.getElementById('kpiTrimp').textContent = totalSrpe;
+        const kpiSet = (id, val, suffix) => {
+          const el = document.getElementById(id);
+          if (val == null) { el.textContent = '--'; delete el.dataset.cuVal; return; }
+          animateCountUp(el, Math.round(val), suffix || '');
+        };
+        kpiSet('kpiSpo2', avgSpo2 !== null ? avgSpo2 : null, ' %');
+        kpiSet('kpiRhr', rhrDiff !== null ? rhrDiff : null, ' bpm');
+        kpiSet('kpiHrv', lastHrv != null ? hrvMs(lastHrv) : null, '');
+        kpiSet('kpiWeight', weightDiffPct !== null ? weightDiffPct : null, '%');
+        kpiSet('kpiLls', lastLls, '/12');
+        kpiSet('kpiTrimp', totalSrpe, '');
         document.getElementById('dashEmptyAction').style.display = 'none';
         updateStreakStrip(logs);
 
@@ -1330,14 +1364,56 @@
 
       function scoreColor(s) { return s >= 75 ? 'var(--ok)' : (s >= 50 ? 'var(--warn)' : 'var(--danger)'); }
 
+      /* Animation count-up sur un élément texte. */
+      const _countUpTimers = new WeakMap();
+      function animateCountUp(el, target, suffix) {
+        if (!el) return;
+        suffix = suffix || '';
+        const from = parseInt(el.dataset.cuVal || '0', 10) || 0;
+        if (_countUpTimers.has(el)) clearTimeout(_countUpTimers.get(el));
+        if (from === target) { el.textContent = target + suffix; el.dataset.cuVal = String(target); return; }
+        const dur = 700;
+        const t0 = performance.now();
+        const step = now => {
+          const k = Math.min(1, (now - t0) / dur);
+          const eased = 1 - Math.pow(1 - k, 3);
+          const v = Math.round(from + (target - from) * eased);
+          el.textContent = v + suffix;
+          if (k < 1) _countUpTimers.set(el, setTimeout(() => step(performance.now()), 16));
+          else el.dataset.cuVal = String(target);
+        };
+        step(performance.now());
+      }
+
+      /* Anime le remplissage d'un cercle de score + count-up du label. */
+      function animateScoreCircle(circleEl, labelEl, score) {
+        if (!circleEl) return;
+        if (score == null) {
+          circleEl.style.setProperty('--score-pct', 0);
+          if (labelEl) { labelEl.textContent = '--'; delete labelEl.dataset.cuVal; }
+          return;
+        }
+        const from = parseInt(circleEl.dataset.cuPct || '0', 10) || 0;
+        const dur = 800;
+        const t0 = performance.now();
+        const step = now => {
+          const k = Math.min(1, (now - t0) / dur);
+          const eased = 1 - Math.pow(1 - k, 3);
+          const v = Math.round(from + (score - from) * eased);
+          circleEl.style.setProperty('--score-pct', v);
+          if (k < 1) requestAnimationFrame(step);
+          else circleEl.dataset.cuPct = String(score);
+        };
+        requestAnimationFrame(step);
+        if (labelEl) animateCountUp(labelEl, score, '%');
+      }
+
       const bioCircle = document.getElementById('bioCircle');
-      document.getElementById('bioScore').textContent = bioScore !== null ? `${bioScore}%` : '--';
-      bioCircle.style.setProperty('--score-pct', bioScore !== null ? bioScore : 0);
-      bioCircle.style.setProperty('--score-color', bioScore !== null ? scoreColor(bioScore) : 'var(--muted)');
+      animateScoreCircle(bioCircle, document.getElementById('bioScore'), bioScore);
+      if (bioScore !== null) bioCircle.style.setProperty('--score-color', scoreColor(bioScore)); else bioCircle.style.setProperty('--score-color', 'var(--muted)');
 
       const dayCircle = document.getElementById('dayCircle');
-      document.getElementById('dayScore').textContent = hasMorning ? `${dayScore}%` : '--';
-      dayCircle.style.setProperty('--score-pct', hasMorning ? dayScore : 0);
+      animateScoreCircle(dayCircle, document.getElementById('dayScore'), hasMorning ? dayScore : null);
       dayCircle.style.setProperty('--score-color', hasMorning ? scoreColor(dayScore) : 'var(--muted)');
 
       const qAns = p.q || {}, qv = id => (qAns[id] === undefined || qAns[id] === '') ? null : +qAns[id];
@@ -1359,15 +1435,13 @@
       const globalScore = globalResult && globalResult.score != null ? globalResult.score : null;
 
       const questCircle = document.getElementById('questCircle');
-      document.getElementById('questScore').textContent = questAnswered ? `${questScore}%` : '--';
-      questCircle.style.setProperty('--score-pct', questAnswered ? questScore : 0);
+      animateScoreCircle(questCircle, document.getElementById('questScore'), questAnswered ? questScore : null);
       questCircle.style.setProperty('--score-color', questAnswered ? scoreColor(questScore) : 'var(--muted)');
 
       /* Cercle Acclimatation (tendances) */
       const acclimCircle = document.getElementById('acclimCircle');
       if (acclimCircle) {
-        document.getElementById('acclimScore').textContent = acclimScore !== null ? `${acclimScore}%` : '--';
-        acclimCircle.style.setProperty('--score-pct', acclimScore !== null ? acclimScore : 0);
+        animateScoreCircle(acclimCircle, document.getElementById('acclimScore'), acclimScore);
         acclimCircle.style.setProperty('--score-color', acclimScore !== null ? scoreColor(acclimScore) : 'var(--muted)');
       }
 
@@ -1384,11 +1458,25 @@
         global: globalResult && globalResult.score != null ? globalResult : { aptitude: aptScore, bioScore: bioScore, questScore: questScore, questPenalty: questPenalty, bloodEnabled: bloodEnabled }
       };
 
-      document.getElementById('headerScoreVal').textContent = aptScore !== null ? `${aptScore}%` : '--';
-      document.getElementById('headerScoreVal').style.color = aptScore !== null ? scoreColor(aptScore) : 'var(--muted)';
+      const headerScoreEl = document.getElementById('headerScoreVal');
+      if (aptScore !== null) animateCountUp(headerScoreEl, aptScore, '%');
+      else { headerScoreEl.textContent = '--'; delete headerScoreEl.dataset.cuVal; }
+      headerScoreEl.style.color = aptScore !== null ? scoreColor(aptScore) : 'var(--muted)';
       const scoreChip = document.getElementById('headerScoreChip');
       if (scoreChip) {
-        scoreChip.style.setProperty('--score-pct', aptScore !== null ? aptScore : 0);
+        if (aptScore !== null) {
+          const from = parseInt(scoreChip.dataset.cuPct || '0', 10) || 0;
+          const dur = 800, t0 = performance.now();
+          const step = now => {
+            const k = Math.min(1, (now - t0) / dur);
+            const e = 1 - Math.pow(1 - k, 3);
+            scoreChip.style.setProperty('--score-pct', Math.round(from + (aptScore - from) * e));
+            if (k < 1) requestAnimationFrame(step); else scoreChip.dataset.cuPct = String(aptScore);
+          };
+          requestAnimationFrame(step);
+        } else {
+          scoreChip.style.setProperty('--score-pct', 0);
+        }
         scoreChip.style.setProperty('--score-color', aptScore !== null ? scoreColor(aptScore) : 'var(--muted)');
       }
 
@@ -3024,7 +3112,25 @@
         }).catch(() => { swEl.textContent = 'Service worker : inconnu'; });
       }
       initUx();
-      requestAnimationFrame(() => setTimeout(() => document.body.classList.remove('booting'), 400));
+      requestAnimationFrame(() => setTimeout(() => {
+        document.body.classList.remove('booting');
+        const splash = document.getElementById('splashScreen');
+        if (splash) splash.classList.add('hidden');
+      }, 500));
+      /* Ripple au clic sur les boutons .btn */
+      document.addEventListener('click', e => {
+        const btn = e.target.closest && e.target.closest('.btn');
+        if (!btn) return;
+        const r = btn.getBoundingClientRect();
+        const d = Math.max(r.width, r.height);
+        const s = document.createElement('span');
+        s.className = 'ripple';
+        s.style.width = s.style.height = d + 'px';
+        s.style.left = (e.clientX - r.left - d / 2) + 'px';
+        s.style.top = (e.clientY - r.top - d / 2) + 'px';
+        btn.appendChild(s);
+        setTimeout(() => s.remove(), 600);
+      });
     });
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });

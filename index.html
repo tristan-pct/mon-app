@@ -20,6 +20,29 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Splash screen de démarrage -->
+  <div id="splashScreen">
+    <div class="splash-logo">
+      <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true">
+        <defs>
+          <linearGradient id="splashBg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/>
+          </linearGradient>
+        </defs>
+        <rect width="64" height="64" rx="16" fill="url(#splashBg)"/>
+        <path d="M32 12 L48 44 H16 Z" fill="rgba(255,255,255,0.92)"/>
+        <path d="M32 22 L40 40 H24 Z" fill="#0284c7" opacity="0.55"/>
+      </svg>
+    </div>
+    <div class="splash-title">Passeport <span>Altitude</span></div>
+    <div class="splash-skeleton">
+      <div class="sk-row"><div class="sk sk-circle"></div><div class="sk sk-line" style="width:55%;"></div></div>
+      <div class="sk sk-block"></div>
+      <div class="sk sk-block" style="height:90px;"></div>
+      <div class="sk sk-block" style="height:60px;"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <div id="fdBanner" class="fd-banner" role="alert">
