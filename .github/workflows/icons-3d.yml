@@ -21,10 +21,11 @@ jobs:
       - name: Décoder les images base64
         run: |
           set -e
-          cat assets/branding/icons-src/icon3d-dark.b64.*  | tr -d '\n' | base64 -d > /tmp/dark.jpg
-          cat assets/branding/icons-src/icon3d-light.b64.* | tr -d '\n' | base64 -d > /tmp/light.jpg
-          cat assets/branding/icons-src/logo3d.b64.*       | tr -d '\n' | base64 -d > /tmp/logo.jpg
-          file /tmp/dark.jpg /tmp/light.jpg /tmp/logo.jpg
+          cat assets/branding/icons-src/v2-icon.b64.*   | tr -d '\n' | base64 -d > /tmp/icon.jpg
+          cat assets/branding/icons-src/v2-mascot.b64.* | tr -d '\n' | base64 -d > /tmp/mascot.jpg
+          cat assets/branding/icons-src/v2-hero.b64.*   | tr -d '\n' | base64 -d > /tmp/hero.jpg
+          cat assets/branding/icons-src/v2-badge.b64.*  | tr -d '\n' | base64 -d > /tmp/badge.jpg
+          file /tmp/icon.jpg /tmp/mascot.jpg /tmp/hero.jpg /tmp/badge.jpg
       - name: Installer Pillow
         run: pip install pillow
       - name: Générer les PNG
@@ -42,19 +43,25 @@ jobs:
               im.save(dst, "PNG")
               print("ok", dst, size)
 
+          def fit(src, dst, max_dim):
+              im = Image.open(src).convert("RGB")
+              im.thumbnail((max_dim, max_dim), Image.LANCZOS)
+              im.save(dst, "PNG")
+              print("ok", dst, im.size)
+
           os.makedirs("assets/icon-variants", exist_ok=True)
           os.makedirs("assets/branding", exist_ok=True)
 
-          square("/tmp/dark.jpg", 512, "icon-512.png")
-          square("/tmp/dark.jpg", 192, "icon-192.png")
-          square("/tmp/dark.jpg", 180, "icon-180.png")
-          square("/tmp/dark.jpg", 512, "assets/icon-variants/nuit-512.png")
-          square("/tmp/dark.jpg", 512, "assets/icon-variants/sommet-duo-512.png")
-          square("/tmp/light.jpg", 512, "assets/icon-variants/soleil-512.png")
+          square("/tmp/icon.jpg", 512, "icon-512.png")
+          square("/tmp/icon.jpg", 192, "icon-192.png")
+          square("/tmp/icon.jpg", 180, "icon-180.png")
+          square("/tmp/icon.jpg", 512, "assets/icon-variants/nuit-512.png")
+          square("/tmp/icon.jpg", 512, "assets/icon-variants/sommet-duo-512.png")
+          square("/tmp/icon.jpg", 512, "assets/icon-variants/soleil-512.png")
 
-          logo = Image.open("/tmp/logo.jpg").convert("RGB")
-          logo.save("assets/branding/logo-3d.png", "PNG")
-          print("ok assets/branding/logo-3d.png", logo.size)
+          fit("/tmp/mascot.jpg", "assets/mascot-3d.png", 900)
+          fit("/tmp/hero.jpg", "assets/hero-3d.png", 1600)
+          square("/tmp/badge.jpg", 512, "assets/badge-flame-3d.png")
           PY
       - name: Commit des PNG
         run: |
@@ -62,8 +69,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add icon-180.png icon-192.png icon-512.png \
             assets/icon-variants/nuit-512.png assets/icon-variants/sommet-duo-512.png \
-            assets/icon-variants/soleil-512.png assets/branding/logo-3d.png
+            assets/icon-variants/soleil-512.png assets/mascot-3d.png assets/hero-3d.png assets/badge-flame-3d.png
           git diff --cached --quiet && echo "rien à committer" && exit 0
-          git commit -m "icônes et logo 3D en PNG (générés depuis les images IA)"
+          git commit -m "restyling v2: icônes, mascot, fond aurore et badge 3D en PNG"
           git push
 

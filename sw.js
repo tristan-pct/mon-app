@@ -1,5 +1,5 @@
-const CACHE_NAME = 'passeport-altitude-v76';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './calc.js', './style.css', './app.js', './fit.js', './vendor/chart.umd-4.4.4.min.js', './assets/grain.png', './assets/rock.webp', './assets/stars.webp', './assets/heroes/cycling.png', './assets/heroes/running.png', ];
+const CACHE_NAME = 'passeport-altitude-v77';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './calc.js', './style.css', './app.js', './fit.js', './vendor/chart.umd-4.4.4.min.js', './assets/mascot-3d.png', './assets/hero-3d.png', './assets/badge-flame-3d.png', './assets/grain.png', './assets/rock.webp', './assets/stars.webp', './assets/heroes/cycling.png', './assets/heroes/running.png', ];
 
 self.addEventListener('install', event => {
   self.skipWaiting();

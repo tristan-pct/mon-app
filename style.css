@@ -1424,3 +1424,133 @@
       background: rgba(255,255,255,0.28);
       box-shadow: 0 12px 0 rgba(255,255,255,0.14);
     }
+
+
+    /* ==========================================================
+       RESTYLING v3 « WHOOP x 3D » — palette néon, glass, mascot
+       ========================================================== */
+    [data-theme="dark"] {
+      --bg: #060213;
+      --bg-glow: radial-gradient(ellipse 95% 50% at 50% -10%, rgba(139, 92, 246, 0.28), transparent 62%);
+      --surface: #0c0822;
+      --surface-elevated: #141031;
+      --glass: rgba(8, 4, 24, 0.82);
+      --input-bg: #0a0619;
+      --border: rgba(167, 139, 250, 0.15);
+      --border-highlight: rgba(255, 255, 255, 0.07);
+      --border-strong: rgba(34, 211, 238, 0.45);
+      --accent: #22d3ee;
+      --accent-solid: #7c3aed;
+      --accent-soft: rgba(139, 92, 246, 0.16);
+      --accent-glow: rgba(139, 92, 246, 0.35);
+      --accent-grad: linear-gradient(135deg, #8b5cf6 0%, #22d3ee 100%);
+      --grad-brand: linear-gradient(120deg, #c4b5fd, #22d3ee 55%, #f0abfc);
+      --grad-btn: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 45%, #22d3ee 100%);
+      --grad-icon: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(34, 211, 238, 0.25));
+      --shadow: 0 20px 50px rgba(3, 0, 16, 0.65);
+      --tab-0: #f472b6; --tab-1: #22d3ee; --tab-2: #34d399; --tab-3: #a78bfa; --tab-4: #94a3b8; --tab-5: #fbbf24;
+    }
+    [data-theme="sun"] {
+      --bg: #f7f5ff;
+      --surface: #ffffff;
+      --surface-elevated: #f1edff;
+      --glass: rgba(255, 255, 255, 0.95);
+      --input-bg: #f3f0ff;
+      --border: rgba(76, 29, 149, 0.12);
+      --border-strong: rgba(124, 58, 237, 0.4);
+      --accent: #7c3aed;
+      --accent-solid: #6d28d9;
+      --accent-soft: rgba(124, 58, 237, 0.1);
+      --accent-glow: rgba(124, 58, 237, 0.22);
+      --accent-grad: linear-gradient(135deg, #7c3aed, #22d3ee);
+      --grad-brand: linear-gradient(120deg, #6d28d9, #0284c7 55%, #059669);
+      --grad-btn: linear-gradient(135deg, #6d28d9 0%, #7c3aed 45%, #0284c7 100%);
+      --shadow: 0 12px 32px rgba(76, 29, 149, 0.12);
+    }
+
+    /* Fond aurore 3D rendu par IA, voile sombre pour la lisibilité */
+    [data-theme="dark"] body::before {
+      background:
+        linear-gradient(rgba(6, 2, 19, 0.80), rgba(6, 2, 19, 0.92)),
+        url("assets/hero-3d.png") center 30% / cover no-repeat fixed;
+      animation: none;
+    }
+    [data-theme="dark"] body {
+      background-color: #060213;
+    }
+
+    /* En-tête : verre profond, logo tuile néon */
+    header { background: var(--glass); }
+    .brand-logo {
+      background: linear-gradient(145deg, rgba(139, 92, 246, 0.35), rgba(34, 211, 238, 0.25));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-top-color: rgba(255, 255, 255, 0.4);
+      box-shadow: 0 8px 26px rgba(139, 92, 246, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      overflow: hidden;
+    }
+    .brand-logo img { width: 30px; height: 30px; border-radius: 9px; display: block; object-fit: cover; }
+
+    /* Cartes : verre néon, liseré violet→cyan, halo au survol */
+    .card, .aptitude-banner {
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(139, 92, 246, 0.07), transparent 42%), linear-gradient(180deg, var(--surface-elevated), var(--surface) 55%);
+    }
+    .card::before {
+      height: 3px;
+      background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.85) 30%, rgba(34, 211, 238, 0.85) 70%, transparent);
+    }
+    .h2-icon { color: #c4b5fd; box-shadow: inset 0 0 0 1px rgba(167, 139, 250, 0.25), 0 8px 20px rgba(139, 92, 246, 0.25); }
+
+    /* Boutons bonbons 3D : gloss haut, assise basse, glow */
+    .btn {
+      border-radius: 15px;
+      box-shadow: 0 8px 24px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -4px 8px rgba(0, 0, 0, 0.3);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+    .btn:active { transform: scale(0.96) translateY(1px); }
+    .quick-field-btn { box-shadow: 0 6px 18px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+    .stepper button:active, .cal-nav button:active { background: var(--grad-btn); border-color: transparent; }
+
+    /* Anneaux et score : halo néon renforcé */
+    .circle-score { box-shadow: 0 0 0 1px var(--border), 0 0 34px var(--accent-glow), 0 14px 30px rgba(0, 0, 0, 0.45); }
+    .gauge-bar { background: var(--surface-elevated); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35); }
+
+    /* Nav : pilule active néon */
+    nav { background: var(--glass); }
+    .nav-indicator { background: var(--grad-btn); box-shadow: 0 0 16px var(--accent-glow); }
+    nav button.active { background: linear-gradient(180deg, rgba(139, 92, 246, 0.22), rgba(34, 211, 238, 0.14)); box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.35), 0 6px 20px var(--accent-glow); }
+    nav button.active svg { filter: drop-shadow(0 0 9px rgba(34, 211, 238, 0.8)); }
+
+    /* Splash : mascot 3D flottant */
+    #splashScreen { background: linear-gradient(rgba(6, 2, 19, 0.72), rgba(6, 2, 19, 0.92)), url("assets/hero-3d.png") center 25% / cover no-repeat, #060213; }
+    .splash-logo { animation: mascotFloat 3.2s ease-in-out infinite; filter: drop-shadow(0 18px 34px rgba(139, 92, 246, 0.5)); }
+    .splash-title span { background: var(--grad-brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    @keyframes mascotFloat {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-9px); }
+    }
+
+    /* Onboarding : mascot + carte néon */
+    .onboard-card.open { border-radius: 26px; box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.35), 0 24px 60px rgba(3, 0, 16, 0.7); }
+    .onboard-mascot { display: block; width: 118px; height: auto; margin: 0 auto 10px; border-radius: 18px; filter: drop-shadow(0 12px 26px rgba(139, 92, 246, 0.45)); animation: mascotFloat 3.2s ease-in-out infinite; }
+
+    /* Empty states : le mascot prend le relais */
+    .empty-visual { background: rgba(139, 92, 246, 0.05); display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+    .empty-visual .ev-halo, .empty-visual .ev-grid, .empty-visual .ev-card { display: none; }
+    .empty-visual::after { content: ""; width: 84px; height: 84px; background: url("assets/badge-flame-3d.png") center / contain no-repeat; }
+
+    /* KPI, zones, chips : touche violette */
+    .kpi-box::before { background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.8), transparent); }
+    .zone-row.z3, .cal-chip.c-plaine { border-left-color: #8b5cf6; }
+    .badge-accent { border-color: rgba(34, 211, 238, 0.45); }
+    .preset-btn.active, .profile-row.selected { border-color: #8b5cf6; background: var(--accent-soft); }
+    .toast { box-shadow: 0 14px 40px rgba(3, 0, 16, 0.7), 0 0 24px rgba(139, 92, 246, 0.25); }
+    ::selection { background: #8b5cf6; }
+    [data-theme="dark"] .field-overlay { background: linear-gradient(rgba(6, 2, 19, 0.82), rgba(6, 2, 19, 0.93)), url("assets/hero-3d.png") center / cover no-repeat, #060213; }
+
+    /* Thème clair : le fond image reste sombre, on garde le clair sobre */
+    [data-theme="sun"] body::before {
+      background:
+        radial-gradient(ellipse 95% 50% at 50% -10%, rgba(124, 58, 237, 0.10), transparent 62%);
+    }
+
