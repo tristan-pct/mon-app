@@ -660,6 +660,55 @@ console.log('\n--- Monotonie de Foster & ACWR (v59) ---');
   eq(Calc.acwr(Array(10).fill(0)), null, 'chronique nulle \u2192 null');
 })();
 
+console.log('\n--- Glucides à l\'effort & gut training (v62) ---');
+(function testCarbsDuringEffort() {
+  eq(Calc.carbsDuringEffort({}), null, 'objet vide → null');
+  eq(Calc.carbsDuringEffort({ durationMin: -10 }), null, 'durée négative → null');
+  eq(Calc.carbsDuringEffort({ durationMin: 'abc' }), null, 'durée non numérique → null');
+  const short = Calc.carbsDuringEffort({ durationMin: 30 });
+  eq(short.gPerHour[0] === 0 && short.gPerHour[1] === 0 && short.mix === 'none', true, '< 45 min → 0 g/h, mix none');
+  const m50 = Calc.carbsDuringEffort({ durationMin: 50 });
+  eq(m50.gPerHour[0] === 0 && m50.gPerHour[1] === 30, true, '45–59 min → 0–30 g/h');
+  const mod = Calc.carbsDuringEffort({ durationMin: 90, intensity: 'mod', weightKg: 70 });
+  eq(mod.gPerHour[0] === 30 && mod.gPerHour[1] === 60, true, '90 min modérée 70 kg → 30–60 g/h');
+  eq(mod.totalG[0] === 45 && mod.totalG[1] === 90, true, 'total séance 90 min → 45–90 g');
+  eq(mod.weightFactor, 1, 'facteur poids 70 kg = 1');
+  eq(mod.mix, 'single', '≤ 60 g/h → glucose seul');
+  const low = Calc.carbsDuringEffort({ durationMin: 90, intensity: 'low', weightKg: 70 });
+  eq(low.gPerHour[0] === 30 && low.gPerHour[1] === 45, true, '90 min faible → 30–45 g/h');
+  const high = Calc.carbsDuringEffort({ durationMin: 90, intensity: 'high', weightKg: 70 });
+  eq(high.gPerHour[0] === 45 && high.gPerHour[1] === 60, true, '90 min élevée → 45–60 g/h');
+  const long = Calc.carbsDuringEffort({ durationMin: 180, intensity: 'mod', weightKg: 70 });
+  eq(long.gPerHour[0] === 60 && long.gPerHour[1] === 90 && long.mix === 'multi', true, '180 min → 60–90 g/h, mix multi');
+  eq(long.totalG[0] === 180 && long.totalG[1] === 270, true, 'total séance 180 min → 180–270 g');
+  eq(Calc.carbsDuringEffort({ durationMin: 300 }).ultra, true, '> 240 min → flag ultra');
+  eq(Calc.carbsDuringEffort({ durationMin: 240 }).ultra, false, '240 min pile → pas ultra');
+  const light = Calc.carbsDuringEffort({ durationMin: 90, intensity: 'mod', weightKg: 49 });
+  eq(light.gPerHour[0] === 25 && light.gPerHour[1] === 50, true, '49 kg (facteur borné à 0,8) → 25–50 g/h');
+  eq(Calc.carbsDuringEffort({ durationMin: 90, weightKg: 250 }).gPerHour[1], 60, 'poids hors bornes → facteur 1');
+  eq(Calc.carbsDuringEffort({ durationMin: 90, hot: true }).fluidsMlH[1], 900, 'chaleur → boisson majorée');
+  eq(Calc.carbsDuringEffort({ durationMin: 90, hot: true }).sodiumMgH[0], 400, 'chaleur → sodium majoré');
+  eq(Calc.carbsDuringEffort({ durationMin: 90 }).sodiumMgH[1], 600, 'sans chaleur → sodium usuel');
+})();
+
+(function testGutTrainingPlan() {
+  eq(Calc.gutTrainingPlan({}), null, 'objet vide → null');
+  eq(Calc.gutTrainingPlan({ startGh: 5, goalGh: 60 }), null, 'départ < 10 g/h → null');
+  eq(Calc.gutTrainingPlan({ startGh: 30, goalGh: 20 }), null, 'objectif < départ → null');
+  eq(Calc.gutTrainingPlan({ startGh: 30, goalGh: 150 }), null, 'objectif > 120 g/h → null');
+  const plan = Calc.gutTrainingPlan({ startGh: 30, goalGh: 90, sessionsPerWeek: 2 });
+  eq(plan.weeks.length, 7, '30 → 90 g/h = 7 semaines');
+  eq(plan.weeks[0].targetGh === 30 && plan.weeks[6].targetGh === 90, true, 'paliers 30 → 90 g/h');
+  let mono = true;
+  for (let i = 1; i < plan.weeks.length; i++) if (plan.weeks[i].targetGh <= plan.weeks[i - 1].targetGh) mono = false;
+  eq(mono, true, 'cibles hebdo croissantes');
+  eq(plan.weeks[0].focus, 'adaptation', 'semaine 1 = adaptation');
+  eq(plan.weeks[6].focus, 'simulation', 'dernière semaine = simulation');
+  eq(plan.sessionsPerWeek, 2, '2 séances/semaine');
+  eq(Calc.gutTrainingPlan({ startGh: 30, goalGh: 90, sessionsPerWeek: 12 }).sessionsPerWeek, 4, 'séances/sem bornées à 4');
+  eq(Calc.gutTrainingPlan({ startGh: 60, goalGh: 60 }).weeks.length, 1, 'départ = objectif → 1 semaine');
+})();
+
 if (failures > 0) {
   console.error(`ÉCHEC : ${failures}/${count} tests en erreur`);
   process.exit(1);

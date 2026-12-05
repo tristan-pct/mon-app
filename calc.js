@@ -1194,6 +1194,55 @@
     return +(acute / chronic).toFixed(2);
   }
 
+  function carbsDuringEffort(opts) {
+    const o = opts || {};
+    const dur = Number(o.durationMin);
+    if (!isFinite(dur) || dur <= 0) return null;
+    let lo = 0, hi = 0;
+    if (dur < 45) { lo = 0; hi = 0; }
+    else if (dur < 60) { lo = 0; hi = 30; }
+    else if (dur <= 150) { lo = 30; hi = 60; }
+    else { lo = 60; hi = 90; }
+    if (hi > 0) {
+      if (o.intensity === 'low') hi = (lo + hi) / 2;
+      else if (o.intensity === 'high') lo = (lo + hi) / 2;
+    }
+    let wf = 1;
+    const w = Number(o.weightKg);
+    if (isFinite(w) && w >= 30 && w <= 200) wf = Math.min(1.15, Math.max(0.8, w / 70));
+    const r5 = v => Math.round(v / 5) * 5;
+    const hot = o.hot === true;
+    const mix = hi === 0 ? 'none' : (hi > 60 ? 'multi' : 'single');
+    return {
+      durationMin: dur,
+      gPerHour: [r5(lo * wf), r5(hi * wf)],
+      totalG: [r5(lo * wf * (dur / 60)), r5(hi * wf * (dur / 60))],
+      mix,
+      fluidsMlH: hot ? [500, 900] : [400, 800],
+      sodiumMgH: hot ? [400, 900] : [300, 600],
+      weightFactor: +wf.toFixed(2),
+      ultra: dur > 240
+    };
+  }
+
+  function gutTrainingPlan(opts) {
+    const o = opts || {};
+    const start = Number(o.startGh);
+    const goal = Number(o.goalGh);
+    if (!isFinite(start) || !isFinite(goal)) return null;
+    if (start < 10 || goal < 10 || start > goal || goal > 120) return null;
+    const spw = Math.min(4, Math.max(1, Math.round(Number(o.sessionsPerWeek) || 2)));
+    const weeks = [];
+    let target = start;
+    for (let week = 1; week <= 24; week++) {
+      weeks.push({ week: week, targetGh: target, focus: week <= 2 ? 'adaptation' : 'progression' });
+      if (target >= goal) break;
+      target = Math.min(goal, target + 10);
+    }
+    weeks[weeks.length - 1].focus = 'simulation';
+    return { startGh: start, goalGh: goal, sessionsPerWeek: spw, weeks: weeks };
+  }
+
   const api = {
     PIO2_ASSUMPTIONS,
     calcPiO2,
@@ -1232,7 +1281,9 @@
     dayAptitudeScore,
     questAptitudeScore,
     fosterMonotony,
-    acwr
+    acwr,
+    carbsDuringEffort,
+    gutTrainingPlan
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

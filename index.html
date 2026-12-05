@@ -854,6 +854,72 @@
         <div class="card span-full">
           <h2>
             <span class="h2-title">
+              <span class="h2-icon"><i data-cicon="bars-c" style="width:14px;height:14px;"></i></span>
+              Calculateur — glucides à l'effort
+            </span>
+          <button class="info-dot" data-sec="nutriCarbsCalc" aria-label="Explications : Calculateur glucides à l'effort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <div class="grid-2">
+            <div class="field">
+              <label for="carbDur">Durée de l'effort (min)</label>
+              <input type="number" id="carbDur" min="5" step="5" inputmode="numeric" placeholder="—" oninput="renderCarbCalc()">
+            </div>
+            <div class="field">
+              <label for="carbWeight">Poids (kg) — vide : poids du profil</label>
+              <input type="number" id="carbWeight" min="30" max="200" step="1" inputmode="decimal" placeholder="—" oninput="renderCarbCalc()">
+            </div>
+          </div>
+          <div class="phase-pills" id="carbIntPills" style="margin-bottom:10px;">
+            <button type="button" class="phase-btn" data-int="low" onclick="setCarbIntensity('low')">Faible</button>
+            <button type="button" class="phase-btn active" data-int="mod" onclick="setCarbIntensity('mod')">Modérée</button>
+            <button type="button" class="phase-btn" data-int="high" onclick="setCarbIntensity('high')">Élevée</button>
+          </div>
+          <div class="check-item" style="cursor:default;">
+            <input type="checkbox" id="carbHot" onchange="renderCarbCalc()">
+            <span>Chaleur / forte sudation (majorer boisson et sodium)</span>
+          </div>
+          <div id="carbResult" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="card span-full">
+          <h2>
+            <span class="h2-title">
+              <span class="h2-icon"><i data-cicon="cal-c" style="width:14px;height:14px;"></i></span>
+              Gut training — entraînement intestinal
+            </span>
+          <button class="info-dot" data-sec="nutriGut" aria-label="Explications : Gut training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <div class="rec-item" style="border-left-color:var(--accent);">
+            <h3>C'est quoi ?</h3>
+            <p>L'intestin est un organe entraînable : en s'exposant régulièrement à des apports élevés de glucides pendant l'effort, on améliore la vidange gastrique et l'absorption intestinale (transporteurs SGLT1 pour le glucose, GLUT5 pour le fructose). Résultat : on passe d'une tolérance de 30–45 g/h à 60–90 g/h sans troubles digestifs.</p>
+          </div>
+          <div class="rec-item" style="border-left-color:var(--accent);">
+            <h3>Pourquoi s'y mettre ?</h3>
+            <p>Les symptômes digestifs touchent 30–70 % des coureurs d'endurance (ballonnements, crampes, envies urgentes) et sont une des premières causes d'abandon en course. À vélo la tolérance est meilleure ; en course à pied, la vibration limite la vidange gastrique : le gut training fait la différence (Jeukendrup 2014 ; Costa et al. 2019).</p>
+          </div>
+          <div class="rec-item" style="border-left-color:var(--ok);">
+            <h3>Comment procéder</h3>
+            <p>2 séances par semaine (déjà des sorties faciles à moyennes), avec les produits exacts que vous utiliserez le jour J : démarrez à votre g/h actuel et montez de +10 g/h par semaine. Des symptômes légers pendant la séance sont normaux — c'est le signal d'adaptation ; réduisez d'un cran s'ils deviennent invalidants. Revenez au niveau atteint après chaque pause de plus de 2 semaines.</p>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="gutStart">Départ (g/h)</label>
+              <input type="number" id="gutStart" min="10" max="120" step="5" inputmode="numeric" placeholder="30">
+            </div>
+            <div class="field">
+              <label for="gutGoal">Objectif (g/h)</label>
+              <input type="number" id="gutGoal" min="10" max="120" step="5" inputmode="numeric" placeholder="90">
+            </div>
+            <div class="field">
+              <label for="gutSpw">Séances/sem.</label>
+              <input type="number" id="gutSpw" min="1" max="4" step="1" inputmode="numeric" placeholder="2">
+            </div>
+          </div>
+          <button class="btn" type="button" onclick="startGutPlan()">Démarrer le protocole</button>
+          <div id="gutPlanBox" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="card span-full">
+          <h2>
+            <span class="h2-title">
               <span class="h2-icon"><i data-cicon="drop-blood" style="width:14px;height:14px;"></i></span>
               Fer — adapté à votre bilan sanguin
             </span>

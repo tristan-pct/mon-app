@@ -37,6 +37,7 @@ PWA (application web installable, hors-ligne) destinée aux athlètes d'enduranc
 - **Multi-profils**, partage par lien (partage natif sur mobile), exports CSV (dose hypoxique incluse)/JSON, installation en 1 tap depuis Réglages, sauvegarde/restauration, mode Nuit / Plein Soleil, vue Séance plein écran (inversion de couleurs, Wake Lock), navigation par balayage et au clavier (← →).
 - **5 pages** : Profil, Pré-stage, Journal, Dashboard, Réglages (dossiers athlètes, exports, thème, à propos & limites), chacune avec sa teinte d'accent dans la navigation.
 - **Aide contextuelle** : zones et KPI explicables au tap (unité, mode de calcul, limite), perte aérobie affichée par phase, écran d'accueil en 4 étapes au premier lancement avec saisie du nom en première étape (revisitable depuis Réglages), bandeau hors-ligne, retour-haut, menu « ⋯ » sous 380 px.
+- **Onglet Nutrition** : hydratation, glucides au quotidien et fer adapté au bilan sanguin ; **calculateur de glucides à l'effort** (durée × intensité × poids → g/h et total de séance, mix glucose seul ou glucose + fructose 2:1 au-delà de 60 g/h, boisson et sodium selon la chaleur) et **protocole de gut training** expliqué pas à pas avec plan hebdomadaire démarrable (+10 g/h/semaine) et suivi de la semaine en cours.
 - **Icônes** : SVG inline (aucune dépendance CDN, l'app est 100 % hors-ligne dès la première visite).
 
 ## Identité graphique
@@ -53,10 +54,10 @@ Typographie d'affichage **Sora** sur les titres et valeurs, fond « aurore » à
 - `assets/pictos/` — pack de 9 pictogrammes sport duotone (CC BY 3.0, game-icons.net — Lorc, Delapouite, Carl Olsen, Caro Asercion ; crédits détaillés dans `SOURCES.md`) prêts pour de futures disciplines, + emblème sommet intégré au bloc Série de la Synthèse
 - `assets/icon-variants/` — 3 variantes d'icône d'app intégrées au manifest (sommet-duo maskable, nuit, soleil, 512 px) avec aperçu
 - `manifest.json` — manifeste PWA
-- `sw.js` — service worker : précache des assets, réseau d'abord puis cache (**v60**)
+- `sw.js` — service worker : précache des assets, réseau d'abord puis cache (**v62**)
 - `favicon.svg`, `icon-180/192/512.png` — icônes
 - `vendor/chart.umd-4.4.4.min.js` — Chart.js embarqué (hors-ligne)
-- `calc.js`, `tests/calc.test.js` — module de calculs physiologiques (monotonie de Foster, ACWR…) chargé par l'interface et ses tests (278 tests Node)
+- `calc.js`, `tests/calc.test.js` — module de calculs physiologiques (monotonie de Foster, ACWR…) chargé par l'interface et ses tests (310 tests Node)
 
 ## Lancer
 
