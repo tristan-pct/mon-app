@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Tests module de calculs
+        run: node tests/calc.test.js
+      - name: Syntaxe des scripts inline
+        run: node tests/inline-check.js
+      - name: Aller-retour encodeur/décodeur FIT
+        run: node tests/fit-roundtrip.js
