@@ -638,6 +638,15 @@ console.log('\n--- Indice « forme » questionnaires (Hooper, PSS-4, antécéden
   eq(Calc.questAptitudeScore({ hoop: 28, pss: 16, infection: true, sleepDebt: true, mamHistory: true }), 5, 'pire cas → 5');
 })();
 
+console.log('\n--- Dose hypoxique : hypHours optionnel (séances FIT sans relevé) ---');
+(function testHypoxicDoseOptionalHours() {
+  eq(Calc.hypoxicDoseKmh([{ alt: 2000, hypHours: 0 }], 1850), 0, 'hypHours 0 explicite → 0 km·h');
+  eq(Calc.hypoxicDoseKmh([{ alt: 2000 }], 1850), 48, 'hypHours absent → fallback 24 h');
+  eq(Calc.hypoxicDoseKmh([{ alt: 2000, hypHours: 2 }], 1850), 4, 'hypHours 2 → 4 km·h');
+  eq(Calc.hypoxicDoseKmh([{ alt: 2000, hypHours: 0 }, { alt: 2000, hypHours: 12 }], 1850), 24, 'mixte 0 h + 12 h → 24 km·h');
+  eq(Calc.hypoxicDoseKmh([{ hypHours: 0 }], 1850), 0, 'séance seule sans altitude → 0 km·h');
+})();
+
 if (failures > 0) {
   console.error(`ÉCHEC : ${failures}/${count} tests en erreur`);
   process.exit(1);
