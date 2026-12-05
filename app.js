@@ -1,5 +1,20 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v66';
+    const APP_VERSION = 'v67';
+
+    /* Buffer d'erreurs global : facilite le diagnostic utilisateur (Réglages → À propos). */
+    const errorLog = [];
+    window.addEventListener('error', e => {
+      try {
+        errorLog.push({ t: new Date().toISOString(), msg: String(e.message || e.error || 'erreur inconnue'), src: e.filename ? String(e.filename).split('/').pop() + ':' + e.lineno : '' });
+        if (errorLog.length > 50) errorLog.shift();
+      } catch (_) {}
+    });
+    window.addEventListener('unhandledrejection', e => {
+      try {
+        errorLog.push({ t: new Date().toISOString(), msg: 'promise: ' + String(e.reason && e.reason.message || e.reason || 'rejet inconnu'), src: '' });
+        if (errorLog.length > 50) errorLog.shift();
+      } catch (_) {}
+    });
     const TAB_IDS = ['tab-profil', 'tab-zones', 'tab-suivi', 'tab-dash', 'tab-nutrition', 'tab-reglages'];
     const TAB_ACCENTS = ['var(--tab-0)', 'var(--tab-1)', 'var(--tab-2)', 'var(--tab-3)', 'var(--tab-5)', 'var(--tab-4)'];
     const FIELDS = [
@@ -366,6 +381,71 @@
       populateFields();
       closeSheets();
       showToast(`Profil chargé : ${getCur().athleteName || 'Athlète'}`);
+    }
+
+    /* Comparaison inter-profils : sélectionne deux athlètes et affiche leurs scores unifiés côte à côte. */
+    function fillCompareSelects() {
+      const selA = document.getElementById('compareSelA');
+      const selB = document.getElementById('compareSelB');
+      if (!selA || !selB) return;
+      const entries = Object.entries(db.profiles || {});
+      const opts = entries.map(([id, p]) => `<option value="${id}">${p.athleteName || 'Sans nom'}</option>`).join('');
+      selA.innerHTML = opts;
+      selB.innerHTML = opts;
+      if (entries.length > 1) selB.selectedIndex = 1;
+      if (db.currentId) selA.value = db.currentId;
+    }
+
+    function renderProfileCompare() {
+      const selA = document.getElementById('compareSelA');
+      const selB = document.getElementById('compareSelB');
+      const out = document.getElementById('profileCompareResult');
+      if (!selA || !selB || !out) return;
+      const pa = db.profiles[selA.value], pb = db.profiles[selB.value];
+      if (!pa || !pb) { out.innerHTML = '<p style="color:var(--muted); font-size:0.8rem;">Sélectionne deux profils valides.</p>'; return; }
+      const ga = Calc.computeGlobalAptitude(pa, (pa.logs || []).filter(l => l && l.demo !== true));
+      const gb = Calc.computeGlobalAptitude(pb, (pb.logs || []).filter(l => l && l.demo !== true));
+      const aa = Calc.computeAcclimatationScore(pa, (pa.logs || []).filter(l => l && l.demo !== true));
+      const ab = Calc.computeAcclimatationScore(pb, (pb.logs || []).filter(l => l && l.demo !== true));
+      const nameA = pa.athleteName || 'Athlète A', nameB = pb.athleteName || 'Athlète B';
+      const bar = (label, va, vb) => {
+        const a = va != null ? va : null, b = vb != null ? vb : null;
+        const max = 100;
+        const wa = a != null ? (a / max * 100) : 0;
+        const wb = b != null ? (b / max * 100) : 0;
+        const col = v => v == null ? 'var(--muted)' : (v >= 75 ? 'var(--ok)' : (v >= 50 ? 'var(--warn)' : 'var(--danger)'));
+        return `<div style="margin-bottom:10px;">
+          <div style="font-size:0.72rem; font-weight:700; color:var(--muted); margin-bottom:4px; text-transform:uppercase; letter-spacing:0.4px;">${label}</div>
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:3px;">
+            <span style="font-size:0.74rem; width:70px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${nameA}</span>
+            <div style="flex:1; height:10px; background:var(--input-bg); border-radius:5px; overflow:hidden;"><div style="width:${wa}%; height:100%; background:${col(a)};"></div></div>
+            <span style="font-size:0.74rem; font-weight:700; width:42px; text-align:right; color:${col(a)};">${a != null ? a + '%' : '—'}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:0.74rem; width:70px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${nameB}</span>
+            <div style="flex:1; height:10px; background:var(--input-bg); border-radius:5px; overflow:hidden;"><div style="width:${wb}%; height:100%; background:${col(b)};"></div></div>
+            <span style="font-size:0.74rem; font-weight:700; width:42px; text-align:right; color:${col(b)};">${b != null ? b + '%' : '—'}</span>
+          </div>
+        </div>`;
+      };
+      const compRow = (label, ca, cb) => {
+        const va = ca && ca.value != null ? ca.value : null;
+        const vb = cb && cb.value != null ? cb.value : null;
+        return bar(label, va, vb);
+      };
+      const compA = ga && ga.components ? ga.components : [];
+      const compB = gb && gb.components ? gb.components : [];
+      out.innerHTML = `
+        <div style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:10px; line-height:1.5;">
+          Comparaison des scores unifiés — l'indice global relie biologie, forme, signaux du jour et acclimatation.
+        </div>
+        ${bar('Indice global d\u2019aptitude', ga && ga.score, gb && gb.score)}
+        ${bar('Score d\u2019acclimatation', aa && aa.score, ab && ab.score)}
+        ${compRow('Biologie (départ)', compA.find(c => c.id === 'bio'), compB.find(c => c.id === 'bio'))}
+        ${compRow('Forme (questionnaires)', compA.find(c => c.id === 'quest'), compB.find(c => c.id === 'quest'))}
+        ${compRow('Signaux du jour', compA.find(c => c.id === 'day'), compB.find(c => c.id === 'day'))}
+        ${compRow('Acclimatation (tendance)', compA.find(c => c.id === 'acclim'), compB.find(c => c.id === 'acclim'))}
+      `;
     }
 
     function createNewProfileFromSheet() {
@@ -981,6 +1061,99 @@
       });
     }
 
+    let acclimScoreChartInstance = null;
+
+    /* Courbe de progression du score d'acclimatation jour par jour :
+       recalcule computeAcclimatationScore pour chaque préfixe de logs. */
+    function renderAcclimScoreChart(profile, logs) {
+      const canvas = document.getElementById('acclimScoreCanvas');
+      const badge = document.getElementById('acclimTrendBadge');
+      const summary = document.getElementById('acclimScoreSummary');
+      if (!canvas) return;
+      const real = (Array.isArray(logs) ? logs : []).filter(l => l && l.demo !== true);
+      if (real.length < 2 || typeof Chart === 'undefined') {
+        if (badge) badge.textContent = '--';
+        if (summary) summary.textContent = real.length < 2
+          ? 'Il faut au moins 2 relevés pour tracer la progression du score d\u2019acclimatation.'
+          : '';
+        if (acclimScoreChartInstance) { acclimScoreChartInstance.destroy(); acclimScoreChartInstance = null; }
+        return;
+      }
+
+      /* Score d'acclimatation calculé cumulativement jour par jour */
+      const points = [];
+      for (let i = 2; i <= real.length; i++) {
+        const sub = real.slice(0, i);
+        const r = Calc.computeAcclimatationScore(profile, sub);
+        if (r && r.score != null) points.push({ day: real[i - 1].day || i, score: r.score });
+      }
+
+      const isSun = document.documentElement.getAttribute('data-theme') === 'sun';
+      const accentColor = isSun ? '#0284c7' : '#38bdf8';
+      const okColor = isSun ? '#059669' : '#10b981';
+      const textColor = isSun ? '#0f172a' : '#f8fafc';
+      const gridColor = isSun ? 'rgba(15, 23, 42, 0.08)' : 'rgba(148, 163, 184, 0.12)';
+
+      const first = points[0], last = points[points.length - 1];
+      const delta = last.score - first.score;
+      if (badge) {
+        badge.textContent = (delta >= 0 ? '+' : '') + delta + ' pts';
+        badge.style.background = delta >= 0 ? 'var(--ok-soft)' : 'var(--danger-soft)';
+        badge.style.color = delta >= 0 ? 'var(--ok)' : 'var(--danger)';
+      }
+      if (summary) {
+        summary.textContent = `Score d'acclimatation : ${first.score}% (J${first.day}) → ${last.score}% (J${last.day}) — évolution sur ${points.length} relevés.`;
+      }
+
+      const ctx = canvas.getContext ? canvas.getContext('2d') : null;
+      if (!ctx) return;
+      const gradient = ctx.createLinearGradient(0, 0, 0, 150);
+      gradient.addColorStop(0, isSun ? 'rgba(2, 132, 199, 0.22)' : 'rgba(56, 189, 248, 0.26)');
+      gradient.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
+
+      if (acclimScoreChartInstance) acclimScoreChartInstance.destroy();
+
+      acclimScoreChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: points.map(p => `J${p.day}`),
+          datasets: [{
+            label: 'Score d\u2019acclimatation (%)',
+            data: points.map(p => p.score),
+            borderColor: accentColor,
+            backgroundColor: gradient,
+            borderWidth: 2.5,
+            tension: 0.36,
+            fill: true,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            pointBackgroundColor: points.map(p => p.score >= 75 ? okColor : (p.score >= 50 ? '#f59e0b' : '#ef4444')),
+            pointBorderColor: isSun ? '#ffffff' : '#080d18',
+            pointBorderWidth: 1.5,
+            yAxisID: 'y'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: {
+            y: { min: 0, max: 100, grid: { color: gridColor }, ticks: { color: textColor, font: { size: 10 }, callback: v => v + '%' } },
+            x: { grid: { display: false }, ticks: { color: textColor, font: { size: 10 } } }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: isSun ? 'rgba(255,255,255,0.96)' : 'rgba(13,20,36,0.96)',
+              titleColor: textColor,
+              bodyColor: textColor,
+              callbacks: { label: c => 'Score d\u2019acclimatation : ' + c.parsed.y + ' %' }
+            }
+          }
+        }
+      });
+    }
+
     let lastComputedZones = [];
     let scoreBreakdowns = null;
 
@@ -1316,6 +1489,7 @@
 
       renderPreStage(p);
       renderNutrition(p);
+      renderAcclimScoreChart(p, logs);
     }
 
     /* ==========================================================
@@ -2096,6 +2270,8 @@
       releve: { t: 'Relevé Matinal & Charge', h: 'Le geste quotidien : chaque matin, note ta SpO2, ta FC de repos, ta VFC, ton poids, les heures d\'hypoxie et tes symptômes (Lake Louise). Le soir, ajoute la séance : durée, RPE (ressenti de l\'effort de 0 à 10) et le milieu (plaine ou altitude). La charge sRPE = durée × RPE. Ta série de suivi grandit d\'un jour à chaque relevé et retombe à zéro si tu sautes un jour.' },
       fit: { t: 'Import Séances FIT', h: 'Si ta montre ou ton compteur (Garmin, Wahoo, Polar, Coros…) exporte des fichiers .fit, importe-les ici : l\'app lit la durée, la FC moyenne et max, la puissance, la distance et l\'altitude, et calcule ton temps dans chaque zone. La séance se place sur le jour de ton choix avec son milieu (plaine ou altitude). Tout est lu localement sur ton téléphone, rien n\'est envoyé sur Internet. Astuce : dans Garmin Connect, activité → roue dentée → « Exporter au format FIT ».' },
       courbe: { t: 'Courbe Tactile d\'Acclimatation', h: 'Le graphique de ton acclimatation : SpO2 (qui monte), FC de repos (qui descend) et charge d\'entraînement jour par jour. Touche la courbe pour inspecter une journée, tape une légende pour masquer/afficher une série. Une SpO2 qui remonte et une FC qui se stabilise = ton corps s\'adapte.' },
+      acclimProgress: { t: 'Progression du Score d\'Acclimatation', h: 'Cette courbe retrace le score d\'acclimatation (0–100) recalculé jour par jour à partir de toutes tes métriques croisées (SpO2, FC repos, VFC, Lake Louise, poids, dose hypoxique, régularité). Une courbe qui monte = ton corps s\'adapte progressivement à l\'altitude. La pastille indique la variation entre le premier et le dernier point.' },
+      compareProfiles: { t: 'Comparaison Inter-Profils', h: 'Sélectionne deux athlètes pour comparer leurs scores unifiés côte à côte : indice global d\'aptitude (qui relie biologie, forme, signaux du jour et acclimatation), score d\'acclimatation, et chaque composante détaillée. Idéal pour un coach qui suit plusieurs sportifs.' },
       comparatif: { t: 'Comparatif Acclimatation — Plaine vs Altitude', h: 'Cette carte compare tes séances réalisées en plaine et en altitude. Le chiffre clé : le coût cardiaque (FC moyenne ÷ RPE). En début de stage, ta FC est plus élevée qu\'en plaine à effort égal : c\'est le surcoût hypoxique. Au fil des jours, s\'il redescend, c\'est le signe que tu acclimates. Il faut des séances des deux milieux (saisies ou importées en FIT) pour l\'activer.' },
       indicateurs: { t: 'Indicateurs Stage & Alertes Terrain', h: 'Tes KPI du stage : SpO2 moyenne, évolution de la FC de repos, VFC, poids et symptômes Lake Louise, avec des alertes automatiques (fatigue autonome, mal aigu, perte de poids, inflammation). Une alerte n\'est pas un diagnostic : c\'est un signal pour lever le pied ou en parler à un encadrant.' },
       dose: { t: 'Dose Hypoxique (Garvican-Lewis)', h: 'La dose hypoxique cumule tes heures passées en altitude (km·h). La littérature (Garvican-Lewis) montre que le gain d\'hémoglobine devient notable à partir d\'environ 400 km·h, avec une cible optimale de 600 à 1000 km·h sur un stage. Cette valeur reste une estimation.' },
@@ -2269,6 +2445,27 @@
         h += kpi(st.dur + ' min', 'Durée totale');
         h += kpi(st.maxLls + '/12', 'Lake Louise max');
         h += '</div>';
+
+        /* Scores unifiés : acclimatation (tendances) + indice global */
+        const acclimR = Calc.computeAcclimatationScore(p, logs.filter(l => l && l.demo !== true));
+        const globalR = Calc.computeGlobalAptitude(p, logs.filter(l => l && l.demo !== true));
+        if (acclimR && acclimR.score != null) {
+          h += '<h2>Score d\'Acclimatation (tendances)</h2><div class="report-kpis">';
+          h += kpi(acclimR.score + ' %', 'Score global');
+          h += kpi(acclimR.verdict ? acclimR.verdict.label : '—', 'Verdict');
+          h += kpi(acclimR.coverage + ' %', 'Couverture données');
+          acclimR.subscores.forEach(s => { h += kpi(s.value + '/100', s.label); });
+          h += '</div>';
+        }
+        if (globalR && globalR.score != null) {
+          h += '<h2>Indice Global d\'Aptitude (unifié)</h2><div class="report-kpis">';
+          h += kpi(globalR.score + ' %', 'Indice global');
+          h += kpi(globalR.verdict ? globalR.verdict.label : '—', 'Verdict');
+          globalR.components.forEach(c => {
+            h += kpi(c.value != null ? c.value + ' %' : '—', c.label + (c.value != null ? ' (' + (c.weightApplied || 0) + ' %)' : ' (non dispo)'));
+          });
+          h += '</div>';
+        }
         h += '<h2>Suivi journalier</h2>';
         h += '<table class="report-table"><tr><th>Jour</th><th>SpO2 %</th><th>FC repos</th><th>VFC ms</th><th>Poids kg</th><th>Durée min</th><th>RPE</th><th>UA</th><th>LL</th><th>Milieu</th></tr>';
         logs.forEach(l => {
@@ -2799,6 +2996,7 @@
       updateInputWarnings();
       renderArchives();
       renderCalendar();
+      fillCompareSelects();
       const ld = document.getElementById('logDate');
       if (ld && !ld.value) ld.value = new Date().toISOString().slice(0, 10);
       document.addEventListener('input', e => {

@@ -23,3 +23,5 @@ jobs:
         run: node tests/calendar-check.js
       - name: Séance FIT sans valeurs fictives
         run: node tests/session-optional-check.js
+      - name: Scores unifiés (acclimatation + indice global)
+        run: node tests/unified-scores.test.js
