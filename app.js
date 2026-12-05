@@ -53,7 +53,7 @@
     function avatarKey(p) { return (p && p.avatar && AVATARS[p.avatar]) ? p.avatar : 'sommet'; }
     function avatarSvg(name) {
       const a = AVATARS[name] || AVATARS.sommet;
-      return '<span style="display:flex;width:100%;height:100%;border-radius:22%;background:' + a.g + ';color:#fff;align-items:center;justify-content:center;font-weight:800;font-size:0.42em;">' + a.ini + '</span>';
+      return '<span style="display:flex;width:100%;height:100%;border-radius:22%;background:' + a.g + ';overflow:hidden;align-items:center;justify-content:center;"><img src="assets/avatars3d/' + name + '.png" alt="' + a.label + '" style="width:100%;height:100%;object-fit:cover;display:block;"></span>';
     }
     function renderProfileAvatar() {
       const el = document.getElementById('profileAvatar');

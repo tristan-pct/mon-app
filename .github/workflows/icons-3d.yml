@@ -25,7 +25,12 @@ jobs:
           cat assets/branding/icons-src/v2-mascot.b64.* | tr -d '\n' | base64 -d > /tmp/mascot.jpg
           cat assets/branding/icons-src/v2-hero.b64.*   | tr -d '\n' | base64 -d > /tmp/hero.jpg
           cat assets/branding/icons-src/v2-badge.b64.*  | tr -d '\n' | base64 -d > /tmp/badge.jpg
-          file /tmp/icon.jpg /tmp/mascot.jpg /tmp/hero.jpg /tmp/badge.jpg
+          for n in sommet cycliste coureur nageur coeur flocon boussole nuit; do
+            cat assets/branding/icons-src/v3-avatars-$n.b64.* | tr -d '\n' | base64 -d > /tmp/av-$n.jpg
+          done
+          for n in user-check sliders-horizontal mountain droplet pen-line badge-check circle-check watch activity heart-pulse; do
+            cat assets/branding/icons-src/v3-icons-$n.b64.* | tr -d '\n' | base64 -d > /tmp/ic-$n.jpg
+          done
       - name: Installer Pillow
         run: pip install pillow
       - name: Générer les PNG
@@ -51,6 +56,8 @@ jobs:
 
           os.makedirs("assets/icon-variants", exist_ok=True)
           os.makedirs("assets/branding", exist_ok=True)
+          os.makedirs("assets/icons3d", exist_ok=True)
+          os.makedirs("assets/avatars3d", exist_ok=True)
 
           square("/tmp/icon.jpg", 512, "icon-512.png")
           square("/tmp/icon.jpg", 192, "icon-192.png")
@@ -62,15 +69,22 @@ jobs:
           fit("/tmp/mascot.jpg", "assets/mascot-3d.png", 900)
           fit("/tmp/hero.jpg", "assets/hero-3d.png", 1600)
           square("/tmp/badge.jpg", 512, "assets/badge-flame-3d.png")
+
+          for n in ["sommet", "cycliste", "coureur", "nageur", "coeur", "flocon", "boussole", "nuit"]:
+              square(f"/tmp/av-{n}.jpg", 256, f"assets/avatars3d/{n}.png")
+
+          for n in ["user-check", "sliders-horizontal", "mountain", "droplet", "pen-line",
+                    "badge-check", "circle-check", "watch", "activity", "heart-pulse"]:
+              square(f"/tmp/ic-{n}.jpg", 256, f"assets/icons3d/{n}.png")
           PY
       - name: Commit des PNG
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add icon-180.png icon-192.png icon-512.png \
-            assets/icon-variants/nuit-512.png assets/icon-variants/sommet-duo-512.png \
-            assets/icon-variants/soleil-512.png assets/mascot-3d.png assets/hero-3d.png assets/badge-flame-3d.png
+            assets/icon-variants assets/mascot-3d.png assets/hero-3d.png assets/badge-flame-3d.png \
+            assets/icons3d assets/avatars3d
           git diff --cached --quiet && echo "rien à committer" && exit 0
-          git commit -m "restyling v2: icônes, mascot, fond aurore et badge 3D en PNG"
+          git commit -m "restyling sobre: icônes 3D sections, nav et avatars en PNG"
           git push
 
