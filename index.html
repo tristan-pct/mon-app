@@ -18,6 +18,7 @@
   <script src="vendor/chart.umd-4.4.4.min.js"></script>
   <style>
     :root, [data-theme="dark"] {
+      color-scheme: dark;
       --bg: #060a13;
       --bg-glow: radial-gradient(ellipse 90% 45% at 50% -8%, rgba(56, 189, 248, 0.17), transparent 65%);
       --surface: #0d1424;
@@ -48,6 +49,7 @@
     }
 
     [data-theme="sun"] {
+      color-scheme: light;
       --bg: #f1f5f9;
       --bg-glow: radial-gradient(ellipse 90% 45% at 50% -8%, rgba(2, 132, 199, 0.1), transparent 65%);
       --surface: #ffffff;
@@ -1812,6 +1814,7 @@
             <button class="btn btn-secondary" onclick="openFieldMode()">Vue Séance plein écran</button>
             <button class="btn btn-secondary" onclick="toggleTheme()">Thème Soleil / Nuit</button>
             <button class="btn btn-secondary" onclick="startOnboarding()">Revoir l'écran d'accueil (3 étapes)</button>
+            <button class="btn btn-secondary" onclick="repairAppCache()" style="border-color: var(--warn); color: var(--warn);">L'app affiche une ancienne version ? Réparer ici</button>
           </div>
           <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
             <div style="font-size:0.82rem; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-secondary); margin-bottom:8px;">Suivi & alertes</div>
@@ -1838,6 +1841,7 @@
               <span style="font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--text); font-size:0.82rem;">Données locales</span>
               <span id="appVersion" style="font-size:0.78rem; font-weight:800; color:var(--accent); background:var(--accent-soft); border:1px solid var(--border-strong); border-radius:999px; padding:3px 10px;"></span>
             </div>
+            <div id="swStatus" style="font-size:0.72rem; color:var(--muted); margin-top:2px;"></div>
             Toutes vos données restent sur cet appareil (stockage local du navigateur). Aucun compte, aucun serveur.
             Pensez à télécharger une sauvegarde .JSON depuis « Partage & Exports » avant de changer de téléphone ou de vider le navigateur.
           </div>
@@ -2009,7 +2013,7 @@
 
   <script>
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v41';
+    const APP_VERSION = 'v42';
     const TAB_IDS = ['tab-profil', 'tab-zones', 'tab-suivi', 'tab-dash', 'tab-reglages'];
     const TAB_ACCENTS = ['var(--tab-0)', 'var(--tab-1)', 'var(--tab-2)', 'var(--tab-3)', 'var(--tab-4)'];
     const FIELDS = [
@@ -2246,6 +2250,21 @@
       document.getElementById('metaThemeColor').setAttribute('content', t === 'sun' ? '#eef2f7' : '#04070f');
       const btn = document.getElementById('themeBtn');
       btn.innerHTML = `<span aria-hidden="true" style="display:inline-flex;width:17px;height:17px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:100%;height:100%;">${t === 'sun' ? ICONS.moon : ICONS.sun}</svg></span>`;
+    }
+
+    async function repairAppCache() {
+      showToast('Réparation : nettoyage du cache…');
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.unregister()));
+        }
+      } catch (e) { /* rechargement quand même */ }
+      setTimeout(() => window.location.reload(), 500);
     }
 
     function switchTabByIndex(idx) {
@@ -3747,6 +3766,13 @@
       loadDB();
       const vEl = document.getElementById('appVersion');
       if (vEl) vEl.textContent = 'Version ' + APP_VERSION;
+      const swEl = document.getElementById('swStatus');
+      if (swEl && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(regs => {
+          const c = regs.length && regs[0].active ? 'actif' : 'aucun';
+          swEl.textContent = 'Service worker : ' + c;
+        }).catch(() => { swEl.textContent = 'Service worker : inconnu'; });
+      }
       initUx();
       requestAnimationFrame(() => setTimeout(() => document.body.classList.remove('booting'), 400));
     });
