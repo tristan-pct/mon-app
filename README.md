@@ -29,7 +29,7 @@ PWA (application web installable, hors-ligne) destinée aux athlètes d'enduranc
 - **Dose hypoxique** : cumul km·h (altitude sommeil × heures), jauge vers la cible usuelle 600–1000 km·h, gain estimé d'Hbmass (estimation empirique de groupe).
 - **Surcompensation retour plaine** : fenêtres J+1→J+3, creux J+4→J+10, fenêtre optimale J+12→J+21.
 - **Multi-profils**, partage par lien (partage natif sur mobile), exports CSV (dose hypoxique incluse)/JSON, installation en 1 tap depuis Réglages, sauvegarde/restauration, mode Nuit / Plein Soleil, vue Séance plein écran (inversion de couleurs, Wake Lock), navigation par balayage et au clavier (← →).
-- **5 pages** : Profil & Sang, Hypoxie, Journal, Synthèse, Réglages (dossiers athlètes, exports, thème, à propos & limites), chacune avec sa teinte d'accent dans la navigation.
+- **5 pages** : Profil, Pré-stage, Journal, Dashboard, Réglages (dossiers athlètes, exports, thème, à propos & limites), chacune avec sa teinte d'accent dans la navigation.
 - **Aide contextuelle** : zones et KPI explicables au tap (unité, mode de calcul, limite), perte aérobie affichée par phase, écran d'accueil en 4 étapes au premier lancement avec saisie du nom en première étape (revisitable depuis Réglages), bandeau hors-ligne, retour-haut, menu « ⋯ » sous 380 px.
 - **Icônes** : SVG inline (aucune dépendance CDN, l'app est 100 % hors-ligne dès la première visite).
 
@@ -44,7 +44,7 @@ Typographie d'affichage **Sora** sur les titres et valeurs, fond « aurore » à
 - `assets/pictos/` — pack de 9 pictogrammes sport duotone (CC BY 3.0, game-icons.net — Lorc, Delapouite, Carl Olsen, Caro Asercion ; crédits détaillés dans `SOURCES.md`) prêts pour de futures disciplines, + emblème sommet intégré au bloc Série de la Synthèse
 - `assets/icon-variants/` — 3 variantes d'icône d'app proposées (duotone, nuit, soleil, 512 px) avec aperçu ; l'icône active reste inchangée tant que vous n'avez pas choisi
 - `manifest.json` — manifeste PWA
-- `sw.js` — service worker : précache des assets, réseau d'abord puis cache (**v57**)
+- `sw.js` — service worker : précache des assets, réseau d'abord puis cache (**v58**)
 - `favicon.svg`, `icon-180/192/512.png` — icônes
 - `vendor/chart.umd-4.4.4.min.js` — Chart.js embarqué (hors-ligne)
 - `calc.js`, `tests/calc.test.js` — module de calculs historique et ses tests (269 tests Node, non chargé par l'interface de cette édition)
