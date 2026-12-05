@@ -1,7 +1,7 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v60';
-    const TAB_IDS = ['tab-profil', 'tab-zones', 'tab-suivi', 'tab-dash', 'tab-reglages'];
-    const TAB_ACCENTS = ['var(--tab-0)', 'var(--tab-1)', 'var(--tab-2)', 'var(--tab-3)', 'var(--tab-4)'];
+    const APP_VERSION = 'v61';
+    const TAB_IDS = ['tab-profil', 'tab-zones', 'tab-suivi', 'tab-dash', 'tab-nutrition', 'tab-reglages'];
+    const TAB_ACCENTS = ['var(--tab-0)', 'var(--tab-1)', 'var(--tab-2)', 'var(--tab-3)', 'var(--tab-5)', 'var(--tab-4)'];
     const FIELDS = [
       'athleteName', 'sex', 'sport', 'refPerf', 'weight', 'rhrBase',
       'ferritin', 'hb', 'cst', 'crp', 'retic', 'stfr',
@@ -77,6 +77,7 @@
     let chartVis = [true, true, true];
 
     const ICONS = {
+      'utensils': '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
       'user': { vb: '0 0 256 256', fill: true, body: '<path d="M230.93,220a8,8,0,0,1-6.93,4H32a8,8,0,0,1-6.92-12c15.23-26.33,38.7-45.21,66.09-54.16a72,72,0,1,1,73.66,0c27.39,8.95,50.86,27.83,66.09,54.16A8,8,0,0,1,230.93,220Z"/>' },
       'user-check': { vb: '0 0 256 256', fill: true, body: '<path d="M253.66,133.66l-32,32a8,8,0,0,1-11.32,0l-16-16a8,8,0,0,1,11.32-11.32L216,148.69l26.34-26.35a8,8,0,0,1,11.32,11.32ZM144,157.68a68,68,0,1,0-71.9,0c-20.65,6.76-39.23,19.39-54.17,37.17A8,8,0,0,0,24,208H192a8,8,0,0,0,6.13-13.15C183.18,177.07,164.6,164.44,144,157.68Z"/>' },
       'zap': '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
@@ -1274,6 +1275,7 @@
       document.getElementById('recommendationsList').innerHTML = recs.map(r => `<div class="rec-item"><h3>${r.title}</h3><p>${r.text}</p></div>`).join('');
 
       renderPreStage(p);
+      renderNutrition(p);
     }
 
     /* ==========================================================
@@ -1904,7 +1906,38 @@
       vEl.innerHTML = verdict;
     }
 
+    function renderNutrition(p) {
+      const box = document.getElementById('nutriFerBox');
+      if (!box) return;
+      const bloodEnabled = p.bloodEnabled !== false;
+      const crpHigh = (p.crp || 0) > 5;
+      const effectiveFerritin = crpHigh ? (p.ferritin || 0) * 0.7 : (p.ferritin || 0);
+      const minOp = p.sex === 'M' ? 50 : 40;
+      const cst = p.cst || 0;
+      const col = { ok: 'var(--ok)', warn: 'var(--warn)', bad: 'var(--danger)', muted: 'var(--muted)' };
+      const items = [];
+      if (!bloodEnabled) {
+        items.push(['muted', 'Bilan sanguin désactivé', 'Statut martial indisponible. Socle générique raisonnable : 40–60 mg de bisglycinate de fer le matin à jeun avec vitamine C dès J-14, à valider avec votre médecin.']);
+      } else if (crpHigh) {
+        items.push(['warn', 'Inflammation détectée (CRP ' + p.crp + ' mg/L) : bilan à refaire', 'La CRP fausse la ferritine — votre valeur corrigée (' + Math.round(effectiveFerritin) + ' ng/mL) est peu fiable. Refaites la prise de sang 2–3 semaines après la fin de l\'épisode avant d\'ajuster la supplémentation.']);
+      } else if (effectiveFerritin < 30 || cst < 20) {
+        items.push(['bad', 'Carence martiale (ferritine corrigée ' + Math.round(effectiveFerritin) + ' ng/mL)', 'Protocole : 50–100 mg de fer élémentaire + vitamine C à jeun, un jour sur deux (l\'hépcidine limite l\'absorption des prises consécutives — Stoffel, Blood 2017), pendant 8–12 semaines. Jamais avec café, thé ou produits laitiers (délai 2 h). Contrôle à 4–6 semaines : indispensable, avec avis médical.']);
+      } else if (effectiveFerritin < minOp) {
+        items.push(['warn', 'Réserves limites (ferritine ' + Math.round(effectiveFerritin) + ' < ' + minOp + ' ng/mL)', '40–60 mg de bisglycinate de fer le matin à jeun avec vitamine C : à démarrer dès J-14 avant le départ et à tenir tout le stage. Éviter café, thé et calcium dans les 2 h autour de la prise.']);
+      } else {
+        items.push(['ok', 'Réserves optimales (ferritine ' + p.ferritin + ' ng/mL)', 'Maintenir : fer héminique (viande rouge maigre, boudin, foie, poisson) + vitamine C aux repas. Si le stage dépasse 14 jours au-dessus de 2000 m, un soutien léger de 30–40 mg/j se discute avec votre médecin.']);
+      }
+      if (bloodEnabled && !p.bloodDone && !crpHigh && effectiveFerritin >= 30 && cst >= 20) {
+        items.push(['muted', 'Bilan non renseigné', 'Statut calculé sur des valeurs indicatives — saisissez votre prise de sang dans l\'onglet Pré-stage pour un conseil réellement adapté.']);
+      }
+      box.innerHTML = items.map(i => '<div class="rec-item" style="border-left-color:' + col[i[0]] + ';"><h3>' + i[1] + '</h3><p>' + i[2] + '</p></div>').join('');
+    }
+
     const SECTION_INFO = {
+      nutriHydratation: { t: 'Hydratation en altitude', h: 'En altitude, l\'air est sec et vous respirez beaucoup plus : les pertes d\'eau par la respiration peuvent approcher 2 L/j, sans compter la diurèse des premiers jours. Objectif : 2 à 3 L/j, urines claires. La déshydratation concentre le plasma : FC plus élevée, performance réduite, maux de tête pris à tort pour du mal aigu, et KPI du dashboard faussés.' },
+      nutriGlucides: { t: 'Glucides & énergie', h: 'En hypoxie, le corps puise davantage dans les glucides et dépense plus au repos, alors que l\'appétit baisse (dérégulation leptine/ghréline). Visez 6–8 g/kg/j (jusqu\'à 8–10 en grosse charge), une collation glucides + protéines dans l\'heure post-séance, et 30–60 g/h sur les sorties longues. Le déficit énergétique est le principal frein nutritionnel à l\'acclimatation (RED-S).' },
+      nutriFer: { t: 'Fer & bilan sanguin', h: 'La carte « Fer » s\'adapte automatiquement à votre dernière prise de sang saisie dans l\'onglet Pré-stage : carence (ferritine < 30 ou CST < 20 %), réserves limites (< 50 H / 40 F), ou réserves optimales. Le fer conditionne la synthèse d\'hémoglobine : c\'est LE facteur limitant des gains d\'altitude. Vitamine C booste son absorption, café/thé/calcium la bloquent pendant ~2 h. Toute supplémentation forte se fait avec avis médical.' },
+      nutriReperes: { t: 'Repères & précautions', h: 'Rappel des seuils utilisés par l\'app (ferritine, CST, CRP) et des précautions : jamais de supplémentation à forte dose sans bilan ni avis médical. Ces conseils sont éducatifs, basés sur la littérature (consensus Iron and the athlete, BJSM 2019 ; Stoffel et al., Blood 2017 ; ACSM), pas un avis médical personnalisé.' },
       identite: { t: 'Identité & Profil Aérobie', h: 'C\'est ta fiche d\'identité sportive : nom, discipline (vélo ou course), performances de référence en plaine (PMA en watts ou VMA en km/h), poids, FC de repos et VFC de référence. Ces valeurs servent de base à tous les calculs de l\'app : elles sont en plaine, au repos, en forme. Renseigne-les soigneusement, elles conditionnent les zones et le score d\'aptitude.' },
       zonesPlaine: { t: 'Mes zones en plaine', h: 'Ici tu peux saisir tes zones personnalisées en plaine : puissance (watts), vitesse (km/h) ou fréquence cardiaque (bpm) pour chaque zone Z1 à Z5. Si tu ne remplis rien, l\'app les estime automatiquement à partir de ta PMA ou VMA. Ces zones servent de référence pour les calculs en altitude et pour classer tes séances importées (FIT).' },
       sites: { t: 'Sites Références & Profil PiO2', h: 'Choisis ton site d\'altitude parmi les presets (Prémanon, Font-Romeu, Tignes, Sierra Nevada LHTL…) : l\'app calcule la pression d\'oxygène inspiré (PiO2) correspondante et détecte automatiquement ton protocole (LHTH : tout en altitude, ou LHTL : dormir haut, s\'entraîner bas). Le profil de montagne montre où se situent ton sommeil et tes séances.' },
