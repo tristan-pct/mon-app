@@ -1372,6 +1372,9 @@
               Bilan Sanguin & Réserves en Fer
             </span>
             <span id="ferritinBadge" class="badge badge-ok">Optimal</span>
+            <label style="display:flex; align-items:center; gap:5px; margin:0 0 0 8px; cursor:pointer; color:var(--text-secondary); text-transform:none; letter-spacing:0; font-size:.68rem; white-space:nowrap;">
+              <input type="checkbox" id="bloodEnabled" style="width:15px; height:15px; accent-color:var(--accent);" onchange="setBloodEnabled(this.checked)"> Bilan sanguin
+            </label>
           </h2>
           <div id="bloodMissing" class="demo-banner" style="display:none;"></div>
 
@@ -2230,7 +2233,7 @@
         athleteName: name, sex: 'M', sport: 'W', refPerf: 380, weight: 72,
         rhrBase: 48, hrvBase: 4.4, ferritin: 65, hb: 14.8, cst: 28, crp: 1.2, retic: 1.1, stfr: 1.4,
         sleepAlt: 1850, trainAlt: 1850, phase: 1, calActive: false, calSpo2: 90, calHrDrift: 8,
-        checklist: {}, logs: [], pz: {}, q: {}, bloodDone: false, planStart: '', planEnd: '', avatar: 'sommet'
+        checklist: {}, logs: [], pz: {}, q: {}, bloodDone: false, bloodEnabled: true, planStart: '', planEnd: '', avatar: 'sommet'
       };
     }
 
@@ -2497,6 +2500,8 @@
         }
       });
       document.getElementById('calActive').checked = !!p.calActive;
+      const beEl = document.getElementById('bloodEnabled');
+      if (beEl) beEl.checked = p.bloodEnabled !== false;
       const sbEl = document.getElementById('stageBaseline');
       if (sbEl) sbEl.checked = !!p.stageBaseline;
       document.getElementById('logWeight').value = p.weight || 72;
@@ -2951,6 +2956,8 @@
         if (el) p[f] = (el.type === 'number' || el.type === 'range') ? (parseFloat(el.value) || 0) : el.value;
       });
       p.calActive = document.getElementById('calActive').checked;
+      const beEl2 = document.getElementById('bloodEnabled');
+      if (beEl2) p.bloodEnabled = beEl2.checked;
       saveDB();
 
       const displayName = p.athleteName || 'Sans nom';
@@ -3085,9 +3092,10 @@
       const effectiveFerritin = crpHigh ? (p.ferritin * 0.7) : p.ferritin;
       const minOp = p.sex === 'M' ? 50 : 40;
 
-      const bioScore = Calc.bloodAptitudeScore({
+      const bloodOn2 = p.bloodEnabled !== false;
+      const bioScore = bloodOn2 ? Calc.bloodAptitudeScore({
         sex: p.sex, ferritin: effectiveFerritin, cst: p.cst, hb: p.hb, crpHigh
-      });
+      }) : null;
       const hasLogs = logs.length > 0;
       const dayScore = hasLogs ? Calc.dayAptitudeScore({
         spo2: lastSpo2, rhrDiff, hrv: lastHrv, hrvBase: baseHrvEff,
@@ -3097,9 +3105,9 @@
       function scoreColor(s) { return s >= 75 ? 'var(--ok)' : (s >= 50 ? 'var(--warn)' : 'var(--danger)'); }
 
       const bioCircle = document.getElementById('bioCircle');
-      document.getElementById('bioScore').textContent = `${bioScore}%`;
-      bioCircle.style.setProperty('--score-pct', bioScore);
-      bioCircle.style.setProperty('--score-color', scoreColor(bioScore));
+      document.getElementById('bioScore').textContent = bloodOn2 ? `${bioScore}%` : '--';
+      bioCircle.style.setProperty('--score-pct', bloodOn2 ? bioScore : 0);
+      bioCircle.style.setProperty('--score-color', bloodOn2 ? scoreColor(bioScore) : 'var(--muted)');
 
       const dayCircle = document.getElementById('dayCircle');
       document.getElementById('dayScore').textContent = hasLogs ? `${dayScore}%` : '--';
@@ -3122,20 +3130,25 @@
       questCircle.style.setProperty('--score-pct', questAnswered ? questScore : 0);
       questCircle.style.setProperty('--score-color', questAnswered ? scoreColor(questScore) : 'var(--muted)');
 
-      const aptScore = Math.max(0, Math.min(100, bioScore - questPenalty));
+      const aptScore = bloodOn2
+        ? Math.max(0, Math.min(100, bioScore - questPenalty))
+        : (questAnswered ? Math.max(0, Math.min(100, questScore)) : null);
 
-      document.getElementById('headerScoreVal').textContent = `${aptScore}%`;
-      document.getElementById('headerScoreVal').style.color = scoreColor(aptScore);
+      document.getElementById('headerScoreVal').textContent = aptScore === null ? '--' : `${aptScore}%`;
+      document.getElementById('headerScoreVal').style.color = aptScore === null ? 'var(--muted)' : scoreColor(aptScore);
       const scoreChip = document.getElementById('headerScoreChip');
       if (scoreChip) {
-        scoreChip.style.setProperty('--score-pct', aptScore);
-        scoreChip.style.setProperty('--score-color', scoreColor(aptScore));
+        scoreChip.style.setProperty('--score-pct', aptScore === null ? 0 : aptScore);
+        scoreChip.style.setProperty('--score-color', aptScore === null ? 'var(--muted)' : scoreColor(aptScore));
       }
 
       const questNote = questPenalty > 0
         ? ` Questionnaires pré-stage : −${questPenalty} pt(s).`
         : (questAnswered ? '' : ' Complétez les questionnaires pré-stage pour affiner l\'indice.');
-      if (aptScore >= 75) {
+      if (aptScore === null) {
+        document.getElementById('aptitudeLabel').textContent = 'Indice indisponible';
+        document.getElementById('aptitudeSub').textContent = 'Réactivez le bilan sanguin ou complétez les questionnaires pour calculer l\'indice.';
+      } else if (aptScore >= 75) {
         document.getElementById('aptitudeLabel').textContent = 'Aptitude Excellente';
         document.getElementById('aptitudeSub').textContent = 'Profil hématologique optimal pour partir en altitude.' + questNote;
       } else if (aptScore >= 50) {
@@ -3147,7 +3160,10 @@
       }
 
       const advBox = document.getElementById('altAdviceBox');
-      if (aptScore < 45) {
+      if (aptScore === null) {
+        advBox.style.borderLeftColor = 'var(--muted)';
+        advBox.innerHTML = '<strong>Indice indisponible :</strong> bilan sanguin désactivé. Réactivez-le dans la carte « Bilan Sanguin & Réserves en Fer » ou complétez les questionnaires.';
+      } else if (aptScore < 45) {
         advBox.style.borderLeftColor = 'var(--danger)';
         advBox.innerHTML = `<strong>Altitude Déconseillée (< 1200 m) :</strong> Indice de départ insuffisant (${aptScore}%). Traiter la carence martiale, l'inflammation ou la forme avant toute exposition.`;
       } else if (aptScore < 65) {
@@ -3272,6 +3288,11 @@
       document.getElementById('planEnd').value = p.planEnd || '';
     }
 
+    function setBloodEnabled(v) {
+      getCur().bloodEnabled = !!v;
+      saveAndCompute();
+    }
+
     function initPreStage() {
       document.getElementById('bloodCard').addEventListener('input', () => { getCur().bloodDone = true; }, true);
       document.getElementById('pzModes').addEventListener('click', e => {
@@ -3296,7 +3317,8 @@
     }
 
     function renderPreStage(p) {
-      const M = p.sex === 'M', done = !!p.bloodDone;
+      const M = p.sex === 'M', bloodOn = p.bloodEnabled !== false, done = bloodOn && !!p.bloodDone;
+      document.getElementById('bloodCard').style.display = bloodOn ? '' : 'none';
       const crpHigh = p.crp > 5, fer = crpHigh ? p.ferritin * 0.7 : p.ferritin;
       const minF = M ? 50 : 40, minHb = M ? 13 : 12;
       const fails = [];
@@ -3307,7 +3329,7 @@
       if (crpHigh) fails.push('CRP > 5 mg/L (inflammation : ferritine faussée)');
 
       const note = document.getElementById('bloodNote'), miss = document.getElementById('bloodMissing');
-      miss.style.display = done ? 'none' : 'flex';
+      miss.style.display = (bloodOn && !done) ? 'flex' : 'none';
       miss.textContent = '⚠ Bilan sanguin non renseigné : c\'est essentiel. Sans réserves de fer suffisantes, les gains en altitude sont fortement réduits.';
       if (!done) { note.textContent = ''; }
       else if (fails.length) { note.style.color = 'var(--warn)'; note.textContent = '⚠ Seuils non respectés : ' + fails.join(' · ') + '. À corriger (avis médical) pour maximiser les gains.'; }
@@ -3319,7 +3341,8 @@
       const pss = S.every(x => x !== null) ? S.reduce((a, x, i) => a + (i > 1 ? 4 - x : x), 0) : null;
 
       const items = [];
-      if (!done) items.push(['bad', 'Bilan sanguin non renseigné', 'Étape prioritaire : ferritine, Hb, CST et CRP conditionnent vos gains.']);
+      if (!bloodOn) items.push(['ok', 'Bilan sanguin désactivé', 'Suivi sanguin non suivi pour ce profil : bilan et réserves de fer ignorés dans l\'indice.']);
+      else if (!done) items.push(['bad', 'Bilan sanguin non renseigné', 'Étape prioritaire : ferritine, Hb, CST et CRP conditionnent vos gains.']);
       else if (fails.length) items.push(['bad', 'Réserves de fer / sang', fails.join(' · ')]);
       else items.push(['ok', 'Réserves de fer / sang', 'Aucune carence détectée.']);
       if (hoop === null) items.push(['warn', 'Fatigue (Hooper) non renseignée', 'Complétez les 4 items.']);
