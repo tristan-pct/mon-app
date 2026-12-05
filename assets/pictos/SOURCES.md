@@ -19,8 +19,8 @@ recolorés en duotone (dégradé marque sky → émeraude) pour « Passeport Alt
 
 | Élément | Icône d'origine | Auteur | Licence |
 |---|---|---|---|
-| Héros carte profil (cyclisme) | Icons8 `cycling-road` style Dusk, recoloré violet → marine | Icons8 | Attribution requise (icons8.com) |
-| Héros carte profil (course) | Icons8 `running` style Color | Icons8 | Attribution requise (icons8.com) |
+| Héros carte profil (cyclisme) | SVG flat dessiné sur mesure (vélo orange, maillot bleu, casque orange) | — | — |
+| Héros carte profil (course) | SVG flat dessiné sur mesure (débardeur turquoise, short marine, chaussures orange) | — | — |
 | Logo d'en-tête de l'app | `mountains` | Lorc | CC BY 3.0 |
 | Avatars de profil (8) | `mountains`, `cycling`, `run`, `high-tide`, `heart-beats`, `snowflake-2`, `compass`, `moon` | Lorc / Delapouite | CC BY 3.0 |
 | Icônes de navigation et titres de cartes (8) | Phosphor Icons `fill` (`user`, `mountains`, `pulse`, `heartbeat`, `sliders-horizontal`, `drop`, `user-check`, `check-circle`) | Phosphor Icons | MIT |
@@ -31,4 +31,3 @@ recolorés en duotone (dégradé marque sky → émeraude) pour « Passeport Alt
   de la carte À propos & Limites dans l’application et le README du dépôt.
 - **Phosphor Icons** : MIT.
 - **Tabler Icons** : MIT.
-- **Icons8** : attribution requise en cas d’utilisation — icônes sport colorées du héros de profil.
