@@ -628,6 +628,16 @@ console.log('\n--- Gain Hbmass estimé (version d\u2019origine) ---');
   eq(Calc.hbmassGainPct('abc'), 0, 'entrée invalide → 0');
 })();
 
+console.log('\n--- Indice « forme » questionnaires (Hooper, PSS-4, antécédents) ---');
+(function testQuestAptitude() {
+  eq(Calc.questAptitudeScore({ hoop: null, pss: null }), 100, 'rien de renseigné → 100');
+  eq(Calc.questAptitudeScore({ hoop: 4, pss: 0 }), 100, 'Hooper 4/28 et PSS-4 0/16 → 100');
+  eq(Calc.questAptitudeScore({ hoop: 14, pss: 8 }), 100 - 15 - 12, 'Hooper 14 + PSS-4 8 → −27');
+  eq(Calc.questAptitudeScore({ hoop: 20, pss: 12 }), 100 - 30 - 25, 'Hooper 20 + PSS-4 12 → −55');
+  eq(Calc.questAptitudeScore({ hoop: null, pss: null, infection: true, sleepDebt: true, mamHistory: true }), 60, 'antécédents tous Oui → −40');
+  eq(Calc.questAptitudeScore({ hoop: 28, pss: 16, infection: true, sleepDebt: true, mamHistory: true }), 5, 'pire cas → 5');
+})();
+
 if (failures > 0) {
   console.error(`ÉCHEC : ${failures}/${count} tests en erreur`);
   process.exit(1);

@@ -1164,6 +1164,17 @@
     return Math.max(0, 100 - penalty);
   }
 
+  /** Indice "forme" pre-stage issu des questionnaires (Hooper, PSS-4, antecedents). 0-100. */
+  function questAptitudeScore(v) {
+    let penalty = 0;
+    if (v.hoop != null) { if (v.hoop >= 18) penalty += 30; else if (v.hoop >= 13) penalty += 15; }
+    if (v.pss != null) { if (v.pss >= 10) penalty += 25; else if (v.pss >= 7) penalty += 12; }
+    if (v.infection) penalty += 20;
+    if (v.sleepDebt) penalty += 12;
+    if (v.mamHistory) penalty += 8;
+    return Math.max(0, 100 - penalty);
+  }
+
   const api = {
     PIO2_ASSUMPTIONS,
     calcPiO2,
@@ -1199,7 +1210,8 @@
     clampCalDelta,
     hypoxicDoseKmh,
     bloodAptitudeScore,
-    dayAptitudeScore
+    dayAptitudeScore,
+    questAptitudeScore
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
