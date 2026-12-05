@@ -1376,6 +1376,8 @@
             </label>
             <span id="ferritinBadge" class="badge badge-ok">Optimal</span>
           </h2>
+          <div id="bloodDisabledNote" style="display:none; font-size:0.77rem; color:var(--muted); line-height:1.45;">Bilan sanguin désactivé : cochez la case « Bilan sanguin » ci-dessus pour saisir vos valeurs (ferritine, Hb, CST, CRP) et rétablir l'indice d'aptitude biologique.</div>
+          <div id="bloodCardBody">
           <div id="bloodMissing" class="demo-banner" style="display:none;"></div>
 
           <div class="grid-2">
@@ -1444,6 +1446,7 @@
             </div>
             <p id="ferritinSummary" style="font-size:0.76rem; color:var(--text-secondary); margin:4px 0 0; line-height:1.45;"></p>
             <p id="bloodNote" style="font-size:.76rem;font-weight:700;margin:8px 0 0;line-height:1.45;"></p>
+          </div>
           </div>
         </div>
 
@@ -3087,7 +3090,8 @@
         : `Enregistrez vos journées dans l'onglet Suivi stage ou simulez un stage pour suivre la dose hypoxique cumulée.`;
 
       const bloodEnabled = p.bloodEnabled !== false;
-      document.getElementById('bloodCard').style.display = bloodEnabled ? '' : 'none';
+      document.getElementById('bloodCardBody').style.display = bloodEnabled ? '' : 'none';
+      document.getElementById('bloodDisabledNote').style.display = bloodEnabled ? 'none' : 'block';
 
       const crpHigh = (p.crp || 0) > 5;
       const effectiveFerritin = crpHigh ? (p.ferritin * 0.7) : p.ferritin;
@@ -3178,6 +3182,8 @@
       }
 
       let recs = [];
+      const badge = document.getElementById('ferritinBadge');
+      if (!bloodEnabled) { badge.className = 'badge badge-ok'; badge.textContent = '--'; }
       if (bloodEnabled) {
       const badge = document.getElementById('ferritinBadge');
       const gauge = document.getElementById('ferritinGauge');
