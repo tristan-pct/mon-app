@@ -34,6 +34,10 @@ PWA (application web installable, hors-ligne) destinée aux athlètes d'enduranc
 - **Indice d'Aptitude 0–100** : synthèse biologie + forme (questionnaires) + signaux récents croisés (SpO2, FC repos, VFC, poids, **sommeil, charge ACWR/monotonie, Lake Louise**), avec conseil d'altitude par paliers. **Pastilles de notation ℹ** sur chaque indice (Départ, Jour, Forme, global) : feuille détaillant socle, pénalités ligne par ligne et barème complet. Indicateur de suivi et d'aide à la discussion, pas une autorisation médicale.
 - **Score d'Acclimatation 0–100 (tendances)** : mesure la progression de l'adaptation à l'altitude en croisant les *tendances* des métriques sur la durée du stage — SpO₂ qui monte, FC repos qui descend, VFC qui remonte, Lake Louise qui baisse, poids stable, dose hypoxique qui progresse vers la cible 600–1000 km·h, régularité du suivi. Pastille ℹ dédiée avec détail ligne par ligne.
 - **Indice global unifié** : relie **toutes** les métriques en 4 composantes pondérées — Biologie (départ, 25 %), Forme (questionnaires, 15 %), Signaux du jour (30 %), Acclimatation (tendances, 30 %). Les composantes manquantes sont exclues et les poids redistribués. Affiché dans le header et le Dashboard avec verdict et détail des poids appliqués.
+- **Courbe de progression du score d'acclimatation** : graphique jour par jour du score d'acclimatation recalculé cumulativement, avec pastille de variation (Jdébut → Jfin) dans le Dashboard.
+- **Comparaison inter-profils** : dans Réglages, compare deux athlètes côte à côte sur leurs scores unifiés (indice global, acclimatation, et chaque composante) — utile pour un coach.
+- **Rapport PDF enrichi** : le rapport de stage inclut désormais le score d'acclimatation (tendances, avec verdict et couverture) et l'indice global unifié (avec détail des 4 composantes et poids appliqués).
+- **Gestionnaire d'erreurs global** : les erreurs JS non capturées sont bufferisées (50 dernières) pour faciliter le diagnostic.
 - **Dose hypoxique** : cumul km·h (altitude sommeil × heures), jauge vers la cible usuelle 600–1000 km·h, gain estimé d'Hbmass (estimation empirique de groupe).
 - **Surcompensation retour plaine** : fenêtres J+1→J+3, creux J+4→J+10, fenêtre optimale J+12→J+21.
 - **Multi-profils**, partage par lien (partage natif sur mobile), exports CSV (dose hypoxique incluse)/JSON, installation en 1 tap depuis Réglages, sauvegarde/restauration, mode Nuit / Plein Soleil, vue Séance plein écran (inversion de couleurs, Wake Lock), navigation par balayage et au clavier (← →).
@@ -57,7 +61,7 @@ Typographie d'affichage **Sora** sur les titres et valeurs, fond « aurore » à
 - `assets/pictos/` — pack de 9 pictogrammes sport duotone (CC BY 3.0, game-icons.net — Lorc, Delapouite, Carl Olsen, Caro Asercion ; crédits détaillés dans `SOURCES.md`) prêts pour de futures disciplines, + emblème sommet intégré au bloc Série de la Synthèse
 - `assets/icon-variants/` — 3 variantes d'icône d'app intégrées au manifest (sommet-duo maskable, nuit, soleil, 512 px) avec aperçu
 - `manifest.json` — manifeste PWA
-- `sw.js` — service worker : précache des assets, réseau d'abord puis cache (**v66**)
+- `sw.js` — service worker : précache des assets, réseau d'abord puis cache (**v67**)
 - `favicon.svg`, `icon-180/192/512.png` — icônes
 - `vendor/chart.umd-4.4.4.min.js` — Chart.js embarqué (hors-ligne)
 - `calc.js`, `tests/calc.test.js` — module de calculs physiologiques (monotonie de Foster, ACWR…) chargé par l'interface et ses tests (352 tests Node)
