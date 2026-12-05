@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v67';
+    const APP_VERSION = 'v69';
 
     /* Buffer d'erreurs global : facilite le diagnostic utilisateur (Réglages → À propos). */
     const errorLog = [];
@@ -183,6 +183,7 @@
         const span = document.createElement('span');
         span.setAttribute('aria-hidden', 'true');
         span.className = 'nav-ic';
+        span.style.cssText = 'width:30px;height:30px;display:inline-flex;flex-shrink:0;';
         span.innerHTML = '<svg viewBox="0 0 24 24" style="width:100%;height:100%;display:block;">'
           + '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1">'
           + '<stop offset="0%" stop-color="' + ic.c1 + '"/><stop offset="100%" stop-color="' + ic.c2 + '"/></linearGradient></defs>'
