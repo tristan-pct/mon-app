@@ -3019,18 +3019,17 @@
 
       // Zones recalibrées : mode principal (selon discipline) + FC + autre unité si renseignée
       const mainMode = sport === 'W' ? 'W' : 'kmh';
-      const hrF = 1 - 0.01 * Math.max(0, trainAlt - 1000) / 1000 * phaseRecovery; // estimation
       lastComputedZones = [];
       document.getElementById('zonesList').innerHTML = ZN.map((name, i) => {
         const lines = [];
-        [mainMode, 'fc'].forEach(m => {
+        [mainMode, 'fc', sport === 'W' ? 'kmh' : 'W'].forEach(m => {
           const r = plainRange(p, m, i); if (!r) return;
-          const f = m === 'fc' ? hrF : factor, d = m === 'kmh' ? 1 : 0;
+          const d = m === 'kmh' ? 1 : 0;
           lines.push({
             label: m === 'fc' ? 'FC' : (m === 'kmh' ? 'Vitesse' : 'Puissance'),
-            alt: `${(r[0]*f).toFixed(d)} – ${(r[1]*f).toFixed(d)} ${ZU[m]}`,
+            alt: `${(r[0]*factor).toFixed(d)} – ${(r[1]*factor).toFixed(d)} ${ZU[m]}`,
             plain: `${r[0].toFixed(d)} – ${r[1].toFixed(d)} ${ZU[m]}`,
-            pace: m === 'kmh' ? `${formatPace(r[0]*f)} – ${formatPace(r[1]*f)}` : ''
+            pace: m === 'kmh' ? `${formatPace(r[0]*factor)} – ${formatPace(r[1]*factor)}` : ''
           });
         });
         const extra = lines.slice(1).map(l => `${l.label} : ${l.alt}`);
