@@ -799,8 +799,10 @@
     /* ==========================================================
        REFONTE GRAPHIQUE — identite « altitude » (surcouche)
        ========================================================== */
-    :root, [data-theme="dark"] {
+    :root {
       --font-display: 'Sora', 'Plus Jakarta Sans', sans-serif;
+    }
+    [data-theme="dark"] {
       --bg: #04070f;
       --bg-glow:
         radial-gradient(ellipse 95% 50% at 50% -10%, rgba(99, 102, 241, 0.22), transparent 62%),
@@ -2056,7 +2058,7 @@
 
   <script>
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v46';
+    const APP_VERSION = 'v47';
     const TAB_IDS = ['tab-profil', 'tab-zones', 'tab-suivi', 'tab-dash', 'tab-reglages'];
     const TAB_ACCENTS = ['var(--tab-0)', 'var(--tab-1)', 'var(--tab-2)', 'var(--tab-3)', 'var(--tab-4)'];
     const FIELDS = [
