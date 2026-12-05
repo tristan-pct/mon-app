@@ -1397,7 +1397,7 @@
               <input type="number" id="rhrBase" value="48" oninput="saveAndCompute()">
             </div>
             <div class="field" style="margin-bottom:0;">
-              <label>VFC Plaine (RMSSD, ms)</label>
+              <label>VFC Plaine (ms)</label>
               <input type="number" step="1" id="hrvBase" value="81" min="15" max="250" oninput="saveAndCompute()">
             </div>
           </div>
@@ -1663,7 +1663,7 @@
 
           <div class="grid-3">
             <div class="field">
-              <label>VFC Matin (RMSSD, ms)</label>
+              <label>VFC Matin (ms)</label>
               <input type="number" step="1" id="logHrv" value="75" min="15" max="250">
             </div>
             <div class="field">
@@ -2201,7 +2201,7 @@
     <div class="onboard-step">
       <div style="font-size:1.02rem; font-weight:800; color:var(--text); margin-bottom:8px;">3. Relevé matinal</div>
       <p style="margin:0 0 14px; font-size:0.8rem; color:var(--text-secondary); line-height:1.5;">
-        Chaque matin, notez SpO2, FC repos, VFC (RMSSD en ms), poids et score Lake Louise dans <strong>Suivi stage</strong>.
+        Chaque matin, notez SpO2, FC repos, VFC (en ms), poids et score Lake Louise dans <strong>Suivi stage</strong>.
         Le Dashboard suit votre acclimatation jour après jour, et chaque journée consécutive alimente votre
         <strong>série de suivi</strong> — elle s'arrête dès qu'un jour passe sans relevé.
       </p>
@@ -3454,7 +3454,7 @@
         recs.unshift({ title: `Alerte Perte de Poids (${weightDiffPct.toFixed(1)}%)`, text: 'Contraction plasmatique (déshydratation) ou déficit énergétique (RED-S) : l\'hypoxie augmente le métabolisme de repos de 10–15%. Augmenter l\'hydratation et les glucides.' });
       }
       if ((lastSpo2 !== null && lastSpo2 < 90) || rhrDiff >= 8 || (lastHrv && (p.hrvBase - lastHrv) >= 0.5)) {
-        recs.unshift({ title: 'Fatigue Autonome / Acclimatation', text: 'Dérive cardiaque, baisse de VFC (RMSSD) ou SpO2 < 90% : basculer en Z1/repos complet pendant 24 à 48h.' });
+        recs.unshift({ title: 'Fatigue Autonome / Acclimatation', text: 'Dérive cardiaque, baisse de VFC ou SpO2 < 90% : basculer en Z1/repos complet pendant 24 à 48h.' });
       }
 
       if (dayScore !== null && dayScore < 60) {
@@ -4258,7 +4258,7 @@
     const LOG_RANGES = [
       { id: 'logSpo2', label: 'SpO2', min: 75, max: 100 },
       { id: 'logRhr', label: 'FC repos', min: 30, max: 130 },
-      { id: 'logHrv', label: 'VFC (RMSSD ms)', min: 15, max: 250 },
+      { id: 'logHrv', label: 'VFC (ms)', min: 15, max: 250 },
       { id: 'logWeight', label: 'Poids', min: 35, max: 150 }
     ];
 
@@ -4754,7 +4754,7 @@
     const KPI_INFO = {
       kpiSpo2: ['SpO2 moyenne', "Saturation pulsée en oxygène mesurée au doigt (oxymètre), moyennée sur les jours enregistrés. Repère : ≥ 92 % en altitude est confortable ; < 90 % = vigilance et allègement. Mesure d'estimation, non un diagnostic."],
       kpiRhr: ['FC Repos — dérive', 'Différence entre la FC de repos du dernier jour et votre FC de repos de plaine. Une dérive ≥ +8 bpm signale une fatigue autonome : passer en Z1 ou repos 24–48 h.'],
-      kpiHrv: ['VFC (RMSSD, ms)', 'Valeur brute du RMSSD en millisecondes (variabilité de la fréquence cardiaque), mesurée au réveil. Une baisse marquée vs votre baseline de plaine (≈ 5 % ou plus) indique un stress autonomique : alléger la charge.'],
+      kpiHrv: ['VFC (ms)', 'Valeur brute du RMSSD en millisecondes (variabilité de la fréquence cardiaque), mesurée au réveil. Une baisse marquée vs votre baseline de plaine (≈ 5 % ou plus) indique un stress autonomique : alléger la charge.'],
       kpiWeight: ['Poids — variation', 'Variation en % par rapport à votre poids de base. Une perte > 1,5 % évoque une déshydratation (contraction plasmatique) ou un déficit énergétique : boire plus et augmenter les glucides.'],
       kpiLls: ['Lake Louise (2018)', "Somme des 4 symptômes (céphalée, digestif, fatigue, vertige), de 0 à 12 — le sommeil est suivi à part (consensus 2018). ≥ 3 = mal aigu des montagnes : stopper l'intensité, hydrater, surveiller la SpO2. Avis médical si aggravation."],
       kpiTrimp: ['Charge cumulée (sRPE)', "Somme des charges de séance : durée (min) × RPE, en unités arbitraires (UA). Méthode subjective validée de suivi de charge, à interpréter avec votre entraîneur."],
