@@ -1127,7 +1127,7 @@
   function hypoxicDoseKmh(logs, fallbackAlt) {
     return (logs || []).reduce((sum, l) => {
       const alt = (l.alt != null) ? l.alt : fallbackAlt;
-      return sum + ((alt / 1000) * (l.hypHours || 24));
+      return sum + ((alt / 1000) * (l.hypHours != null ? l.hypHours : 24));
     }, 0);
   }
 

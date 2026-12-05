@@ -2259,7 +2259,7 @@
 
   <script>
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v53';
+    const APP_VERSION = 'v54';
     const TAB_IDS = ['tab-profil', 'tab-zones', 'tab-suivi', 'tab-dash', 'tab-reglages'];
     const TAB_ACCENTS = ['var(--tab-0)', 'var(--tab-1)', 'var(--tab-2)', 'var(--tab-3)', 'var(--tab-4)'];
     const FIELDS = [
@@ -2934,7 +2934,7 @@
         html += `<div class="week-head"><span>Semaine ${wi + 1} • J${wk[0].day}–J${wk[wk.length - 1].day}</span><span>${tot} UA</span></div>`;
         html += wk.map(l => `
         <div class="log-item num">
-          <div><strong>J${l.day}</strong> • SpO2 <span style="color:var(--accent); font-weight:700;">${l.spo2}%</span> • FCR ${l.rhr} • LnRMSSD ${l.hrv} • Alt ${l.alt != null ? l.alt : '—'} m • ${l.env === 'plaine' ? 'séance plaine' : 'séance altitude'} • LL ${l.lls}/12</div>
+          <div><strong>J${l.day}</strong>${l.spo2 != null ? ` • SpO2 <span style="color:var(--accent); font-weight:700;">${l.spo2}%</span>` : ''}${l.rhr != null ? ` • FCR ${l.rhr}` : ''}${l.hrv != null ? ` • LnRMSSD ${l.hrv}` : ''} • Alt ${l.alt != null ? l.alt : '—'} m • ${l.env === 'plaine' ? 'séance plaine' : 'séance altitude'}${l.dur ? ` • ${l.dur} min` : ''}${l.lls ? ` • LL ${l.lls}/12` : ''}</div>
           <div style="display:flex; align-items:center; gap:10px;">
             <div style="color:var(--text); font-weight:700;">${l.srpe} UA</div>
             <button class="log-del" data-day="${l.day}" onclick="deleteLog(${l.day})" aria-label="Supprimer la journée J${l.day} (toucher deux fois pour confirmer)">✕</button>
@@ -3061,7 +3061,7 @@
           datasets: [
             {
               label: 'SpO2 (%)',
-              data: logs.map(l => l.spo2),
+              data: logs.map(l => (l.spo2 == null ? null : l.spo2)),
               borderColor: accentColor,
               backgroundColor: gradient,
               borderWidth: 2.5,
@@ -3077,7 +3077,7 @@
             },
             {
               label: 'FC Repos (bpm)',
-              data: logs.map(l => l.rhr),
+              data: logs.map(l => (l.rhr == null ? null : l.rhr)),
               borderColor: textColor,
               borderWidth: 1.8,
               borderDash: [4, 3],
@@ -3122,9 +3122,17 @@
                   const idx = items[0].dataIndex;
                   const l = logs[idx];
                   if (!l) return '';
+                  const segs = [
+                    l.spo2 != null ? `SpO2 <strong>${l.spo2}%</strong>` : '',
+                    l.rhr != null ? `FCR <strong>${l.rhr} bpm</strong>` : '',
+                    l.hrv != null ? `LnRMSSD <strong>${l.hrv}</strong>` : '',
+                    l.wt != null ? `Poids <strong>${l.wt} kg</strong>` : '',
+                    `MAM <strong>${l.lls || 0}/12</strong>`,
+                    l.srpe ? `Charge <strong>${l.srpe} UA</strong>` : ''
+                  ].filter(Boolean).join(' • ');
                   document.getElementById('chartTooltip').innerHTML =
-                    `<strong>Jour ${l.day} :</strong> SpO2 <strong>${l.spo2}%</strong> • FCR <strong>${l.rhr} bpm</strong> • LnRMSSD <strong>${l.hrv}</strong> • Poids <strong>${l.wt} kg</strong> • MAM <strong>${l.lls}/12</strong> • Charge <strong>${l.srpe} UA</strong>`;
-                  return `LnRMSSD : ${l.hrv} ms | Poids : ${l.wt} kg | MAM : ${l.lls}/12`;
+                    `<strong>Jour ${l.day} :</strong> ${segs}`;
+                  return `LnRMSSD : ${l.hrv != null ? l.hrv : '—'} | Poids : ${l.wt != null ? l.wt + ' kg' : '—'} | MAM : ${l.lls || 0}/12`;
                 }
               }
             }
@@ -3263,26 +3271,32 @@
       }).join('');
 
       const logs = p.logs || [];
-      let totalKmh = 0, lastSpo2 = null, rhrDiff = 0, lastHrv = null, weightDiffPct = 0, lastLls = 0;
+      let totalKmh = 0, lastSpo2 = null, rhrDiff = null, lastHrv = null, weightDiffPct = null, lastLls = 0;
       const useStageBaseline = !!p.stageBaseline && logs.length >= 3;
-      const baseRhrEff = useStageBaseline ? Math.round(logs.slice(0, 3).reduce((s, l) => s + l.rhr, 0) / 3) : (p.rhrBase || 50);
-      const baseHrvEff = useStageBaseline ? +(logs.slice(0, 3).reduce((s, l) => s + l.hrv, 0) / 3).toFixed(2) : (p.hrvBase || 4.4);
+      const rhrLogs = logs.filter(l => l.rhr != null);
+      const hrvLogs = logs.filter(l => l.hrv != null);
+      const baseRhrEff = useStageBaseline && rhrLogs.length ? Math.round(rhrLogs.slice(0, 3).reduce((s, l) => s + l.rhr, 0) / Math.min(3, rhrLogs.length)) : (p.rhrBase || 50);
+      const baseHrvEff = useStageBaseline && hrvLogs.length ? +(hrvLogs.slice(0, 3).reduce((s, l) => s + l.hrv, 0) / Math.min(3, hrvLogs.length)).toFixed(2) : (p.hrvBase || 4.4);
 
       if (logs.length > 0) {
         totalKmh = Calc.hypoxicDoseKmh(logs, sleepAlt);
-        const avgSpo2 = (logs.reduce((s, l) => s + l.spo2, 0) / logs.length).toFixed(1);
+        const mSpo2 = logs.filter(l => l.spo2 != null);
+        const avgSpo2 = mSpo2.length ? (mSpo2.reduce((s, l) => s + l.spo2, 0) / mSpo2.length).toFixed(1) : null;
         const totalSrpe = logs.reduce((s, l) => s + l.srpe, 0);
         const last = logs[logs.length - 1];
-        lastSpo2 = last.spo2;
-        rhrDiff = last.rhr - baseRhrEff;
-        lastHrv = last.hrv;
+        const lastRhrLog = rhrLogs[rhrLogs.length - 1];
+        const lastHrvLog = hrvLogs[hrvLogs.length - 1];
+        const lastWtLog = logs.filter(l => l.wt != null).slice(-1)[0];
+        lastSpo2 = last.spo2 != null ? last.spo2 : null;
+        rhrDiff = lastRhrLog ? lastRhrLog.rhr - baseRhrEff : null;
+        lastHrv = lastHrvLog ? lastHrvLog.hrv : null;
         lastLls = last.lls || 0;
-        weightDiffPct = (((last.wt - weight) / weight) * 100);
+        weightDiffPct = lastWtLog ? (((lastWtLog.wt - weight) / weight) * 100) : null;
 
-        document.getElementById('kpiSpo2').textContent = `${avgSpo2} %`;
-        document.getElementById('kpiRhr').textContent = (rhrDiff >= 0 ? `+${rhrDiff}` : rhrDiff) + ' bpm';
-        document.getElementById('kpiHrv').textContent = lastHrv ? `${lastHrv}` : '--';
-        document.getElementById('kpiWeight').textContent = (weightDiffPct >= 0 ? `+${weightDiffPct.toFixed(1)}` : weightDiffPct.toFixed(1)) + '%';
+        document.getElementById('kpiSpo2').textContent = avgSpo2 !== null ? `${avgSpo2} %` : '--';
+        document.getElementById('kpiRhr').textContent = rhrDiff !== null ? ((rhrDiff >= 0 ? `+${rhrDiff}` : rhrDiff) + ' bpm') : '--';
+        document.getElementById('kpiHrv').textContent = lastHrv != null ? `${lastHrv}` : '--';
+        document.getElementById('kpiWeight').textContent = weightDiffPct !== null ? ((weightDiffPct >= 0 ? `+${weightDiffPct.toFixed(1)}` : weightDiffPct.toFixed(1)) + '%') : '--';
         document.getElementById('kpiLls').textContent = `${lastLls}/12`;
         document.getElementById('kpiTrimp').textContent = totalSrpe;
         document.getElementById('dashEmptyAction').style.display = 'none';
@@ -3313,8 +3327,8 @@
       const bioScore = bloodEnabled ? Calc.bloodAptitudeScore({
         sex: p.sex, ferritin: effectiveFerritin, cst: p.cst, hb: p.hb, crpHigh
       }) : null;
-      const hasLogs = logs.length > 0;
-      const dayScore = hasLogs ? Calc.dayAptitudeScore({
+      const hasMorning = logs.some(l => l.spo2 != null || l.rhr != null || l.hrv != null || l.wt != null);
+      const dayScore = hasMorning ? Calc.dayAptitudeScore({
         spo2: lastSpo2, rhrDiff, hrv: lastHrv, hrvBase: baseHrvEff,
         lls: lastLls, weightDiffPct
       }) : null;
@@ -3327,9 +3341,9 @@
       bioCircle.style.setProperty('--score-color', bioScore !== null ? scoreColor(bioScore) : 'var(--muted)');
 
       const dayCircle = document.getElementById('dayCircle');
-      document.getElementById('dayScore').textContent = hasLogs ? `${dayScore}%` : '--';
-      dayCircle.style.setProperty('--score-pct', hasLogs ? dayScore : 0);
-      dayCircle.style.setProperty('--score-color', hasLogs ? scoreColor(dayScore) : 'var(--muted)');
+      document.getElementById('dayScore').textContent = hasMorning ? `${dayScore}%` : '--';
+      dayCircle.style.setProperty('--score-pct', hasMorning ? dayScore : 0);
+      dayCircle.style.setProperty('--score-color', hasMorning ? scoreColor(dayScore) : 'var(--muted)');
 
       const qAns = p.q || {}, qv = id => (qAns[id] === undefined || qAns[id] === '') ? null : +qAns[id];
       const hoopParts = ['h1', 'h2', 'h3', 'h4'].map(qv), pssParts = ['s1', 's2', 's3', 's4'].map(qv);
@@ -3657,8 +3671,18 @@
       if (hint) {
         const prev = [...logs].reverse().find(l => l.day < day);
         if (prev) {
-          hint.style.display = 'block';
-          hint.innerHTML = `Veille J${prev.day} : SpO2 <strong style="color:var(--text-secondary);">${prev.spo2} %</strong> • FCR <strong style="color:var(--text-secondary);">${prev.rhr} bpm</strong> • VFC <strong style="color:var(--text-secondary);">${prev.hrv}</strong> • Poids <strong style="color:var(--text-secondary);">${prev.wt} kg</strong>`;
+          const segs = [
+            prev.spo2 != null ? `SpO2 <strong style="color:var(--text-secondary);">${prev.spo2} %</strong>` : '',
+            prev.rhr != null ? `FCR <strong style="color:var(--text-secondary);">${prev.rhr} bpm</strong>` : '',
+            prev.hrv != null ? `VFC <strong style="color:var(--text-secondary);">${prev.hrv}</strong>` : '',
+            prev.wt != null ? `Poids <strong style="color:var(--text-secondary);">${prev.wt} kg</strong>` : ''
+          ].filter(Boolean);
+          if (segs.length) {
+            hint.style.display = 'block';
+            hint.innerHTML = `Veille J${prev.day} : ` + segs.join(' • ');
+          } else {
+            hint.style.display = 'none';
+          }
         } else {
           hint.style.display = 'none';
         }
@@ -3677,8 +3701,9 @@
       const n = Math.min(3, Math.floor(logs.length / 2));
       const recent = logs.slice(logs.length - n);
       const prev = logs.slice(Math.max(0, logs.length - 2 * n), logs.length - n);
-      const avg = (a, k) => a.reduce((s, l) => s + l[k], 0) / a.length;
+      const avg = (a, k) => { const f = a.filter(l => l[k] != null); return f.length ? f.reduce((s, l) => s + l[k], 0) / f.length : null; };
       const arrow = (rv, pv, lowerBetter) => {
+        if (rv == null || pv == null) return '<span style="color:var(--muted);">— n/d</span>';
         const d = rv - pv;
         if (Math.abs(d) < 0.6) return '<span style="color:var(--muted);">→ stable</span>';
         const up = d > 0;
@@ -4071,10 +4096,7 @@
       const env = document.getElementById('fitEnv' + i).value;
       p.logs = p.logs || [];
       const prev = p.logs.find(l => l.day === day);
-      const entry = prev ? Object.assign({}, prev) : {
-        day, spo2: 95, rhr: p.rhrBase || 50, hrv: p.hrvBase || 4.4, wt: p.weight || 72,
-        hypHours: 24, alt: p.sleepAlt || 1850, lls: 0, llsSleep: 0
-      };
+      const entry = prev ? Object.assign({}, prev) : { day, hypHours: 0 };
       entry.dur = s.durMin;
       entry.rpe = rpe;
       entry.srpe = s.durMin * rpe;
@@ -4328,18 +4350,20 @@
       const ls = logs || [];
       if (!ls.length) return null;
       const n = ls.length;
-      const avg = f => ls.reduce((s, l) => s + f(l), 0) / n;
-      const first2 = ls.slice(0, 2), last2 = ls.slice(-2);
+      const sSpo2 = ls.filter(l => l.spo2 != null);
+      const rhrVals = ls.map(l => l.rhr).filter(v => v != null);
+      const two = a => Math.round(a.reduce((s, v) => s + v, 0) / Math.min(2, a.length));
       return {
         days: n,
         load: ls.reduce((s, l) => s + (l.srpe || 0), 0),
         dur: ls.reduce((s, l) => s + (l.dur || 0), 0),
-        avgSpo2: Math.round(avg(l => l.spo2) * 10) / 10,
-        spo2First: Math.round(first2.reduce((s, l) => s + l.spo2, 0) / first2.length),
-        spo2Last: Math.round(last2.reduce((s, l) => s + l.spo2, 0) / last2.length),
-        rhrFirst: first2[0].rhr, rhrLast: last2[last2.length - 1].rhr,
+        avgSpo2: sSpo2.length ? Math.round(sSpo2.reduce((s, l) => s + l.spo2, 0) / sSpo2.length * 10) / 10 : null,
+        spo2First: sSpo2.length ? two(sSpo2.slice(0, 2).map(l => l.spo2)) : null,
+        spo2Last: sSpo2.length ? two(sSpo2.slice(-2).map(l => l.spo2)) : null,
+        rhrFirst: rhrVals.length ? rhrVals[0] : null,
+        rhrLast: rhrVals.length ? rhrVals[rhrVals.length - 1] : null,
         maxLls: Math.max.apply(null, ls.map(l => l.lls || 0)),
-        kmh: Math.round(ls.reduce((s, l) => s + ((l.alt || 0) / 1000) * (l.hypHours || 24), 0))
+        kmh: Math.round(ls.reduce((s, l) => s + ((l.alt || 0) / 1000) * (l.hypHours != null ? l.hypHours : 24), 0))
       };
     }
 
@@ -4359,9 +4383,9 @@
         h += '<h2>Indicateurs clés</h2><div class="report-kpis">';
         const kpi = (v, lbl) => '<div class="report-kpi"><b>' + v + '</b><span>' + lbl + '</span></div>';
         h += kpi(st.days, 'Jours relevés');
-        h += kpi(st.avgSpo2 + ' %', 'SpO2 moyenne');
-        h += kpi((st.spo2Last - st.spo2First >= 0 ? '+' : '') + (st.spo2Last - st.spo2First) + ' pts', 'SpO2 début → fin');
-        h += kpi((st.rhrLast - st.rhrFirst >= 0 ? '+' : '') + (st.rhrLast - st.rhrFirst) + ' bpm', 'FC repos début → fin');
+        h += kpi(st.avgSpo2 != null ? st.avgSpo2 + ' %' : '—', 'SpO2 moyenne');
+        h += kpi(st.spo2First != null && st.spo2Last != null ? ((st.spo2Last - st.spo2First >= 0 ? '+' : '') + (st.spo2Last - st.spo2First) + ' pts') : '—', 'SpO2 début → fin');
+        h += kpi(st.rhrFirst != null && st.rhrLast != null ? ((st.rhrLast - st.rhrFirst >= 0 ? '+' : '') + (st.rhrLast - st.rhrFirst) + ' bpm') : '—', 'FC repos début → fin');
         h += kpi(st.load + ' UA', 'Charge sRPE');
         h += kpi(st.kmh + ' km·h', 'Dose hypoxique');
         h += kpi(st.dur + ' min', 'Durée totale');
@@ -4370,7 +4394,7 @@
         h += '<h2>Suivi journalier</h2>';
         h += '<table class="report-table"><tr><th>Jour</th><th>SpO2 %</th><th>FC repos</th><th>LnRMSSD</th><th>Poids kg</th><th>Durée min</th><th>RPE</th><th>UA</th><th>LL</th><th>Milieu</th></tr>';
         logs.forEach(l => {
-          h += '<tr><td>J' + l.day + '</td><td>' + l.spo2 + '</td><td>' + l.rhr + '</td><td>' + l.hrv + '</td><td>' + l.wt + '</td><td>' + (l.dur || 0) + '</td><td>' + (l.rpe || 0) + '</td><td>' + (l.srpe || 0) + '</td><td>' + (l.lls || 0) + '</td><td>' + (l.env === 'plaine' ? 'plaine' : 'altitude') + '</td></tr>';
+          h += '<tr><td>J' + l.day + '</td><td>' + (l.spo2 != null ? l.spo2 : '—') + '</td><td>' + (l.rhr != null ? l.rhr : '—') + '</td><td>' + (l.hrv != null ? l.hrv : '—') + '</td><td>' + (l.wt != null ? l.wt : '—') + '</td><td>' + (l.dur || 0) + '</td><td>' + (l.rpe || 0) + '</td><td>' + (l.srpe || 0) + '</td><td>' + (l.lls || 0) + '</td><td>' + (l.env === 'plaine' ? 'plaine' : 'altitude') + '</td></tr>';
         });
         h += '</table>';
         const sess = logs.filter(l => (l.dur || 0) > 0);
@@ -4450,7 +4474,7 @@
       } else {
         list.innerHTML = arch.map((a, i) => {
           const st = stageStats(a.logs);
-          return '<div class="arch-row"><div><b>' + a.label + '</b><div class="sub">' + st.days + ' jours • ' + st.load + ' UA • SpO2 moy ' + st.avgSpo2 + ' % • ' + st.kmh + ' km·h • ' + a.site + '</div></div><button class="log-del" onclick="deleteArchive(' + i + ')" aria-label="Supprimer ce stage archivé">×</button></div>';
+          return '<div class="arch-row"><div><b>' + a.label + '</b><div class="sub">' + st.days + ' jours • ' + st.load + ' UA • SpO2 moy ' + (st.avgSpo2 != null ? st.avgSpo2 + ' %' : '—') + ' • ' + st.kmh + ' km·h • ' + a.site + '</div></div><button class="log-del" onclick="deleteArchive(' + i + ')" aria-label="Supprimer ce stage archivé">×</button></div>';
         }).join('');
       }
       const cmp = document.getElementById('archiveCompare');
@@ -4575,7 +4599,7 @@
       logs.forEach(l => {
         const idx = p.logs.indexOf(l);
         if (l.spo2) {
-          h += '<div style="margin-bottom:12px;"><strong style="font-size:0.8rem; color:var(--text);">Relev\u00e9 matinal (J' + l.day + ')</strong><div style="font-size:0.76rem; color:var(--text-secondary); line-height:1.6;">SpO2 ' + l.spo2 + ' % \u2022 FC repos ' + l.rhr + ' bpm \u2022 LnRMSSD ' + l.hrv + ' \u2022 Poids ' + l.wt + ' kg \u2022 Lake Louise ' + (l.lls || 0) + '/12' + (l.llsSleep != null ? ' (sommeil ' + l.llsSleep + '/3)' : '') + ' \u2022 ' + (l.hypHours || 24) + ' h hypoxie \u00e0 ' + (l.alt || p.sleepAlt) + ' m</div></div>';
+          h += '<div style="margin-bottom:12px;"><strong style="font-size:0.8rem; color:var(--text);">Relev\u00e9 matinal (J' + l.day + ')</strong><div style="font-size:0.76rem; color:var(--text-secondary); line-height:1.6;">SpO2 ' + l.spo2 + ' % \u2022 FC repos ' + l.rhr + ' bpm \u2022 LnRMSSD ' + l.hrv + ' \u2022 Poids ' + l.wt + ' kg \u2022 Lake Louise ' + (l.lls || 0) + '/12' + (l.llsSleep != null ? ' (sommeil ' + l.llsSleep + '/3)' : '') + ' \u2022 ' + (l.hypHours != null ? l.hypHours : 24) + ' h hypoxie \u00e0 ' + (l.alt || p.sleepAlt) + ' m</div></div>';
         }
         if ((l.dur || 0) > 0) {
           const env = inferEnv(l);
@@ -4607,7 +4631,7 @@
       if (logs.length === 0) { showToast('Aucune journée à exporter'); return; }
       const header = 'Athlete;Jour;Altitude_Sommeil_m;SpO2_pct;FC_Repos_bpm;LnRMSSD;Poids_kg;Heures_Hypoxie;Duree_min;RPE;sRPE_UA;Score_Lake_Louise;Sommeil_Lake_Louise_0_3;Dose_hypoxique_kmh;Milieu;FC_Moy_bpm;FC_Max_bpm;Puissance_Moy_W\n';
       const rows = logs.map(l =>
-        `"${p.athleteName}";${l.day};${l.alt || p.sleepAlt};${l.spo2};${l.rhr};${l.hrv};${l.wt};${l.hypHours};${l.dur};${l.rpe};${l.srpe};${l.lls};${l.llsSleep != null ? l.llsSleep : ''};${(((l.alt || p.sleepAlt) / 1000) * (l.hypHours || 24)).toFixed(1)};${l.env === 'plaine' ? 'plaine' : (l.env || '')};${l.fit && l.fit.avgHr ? l.fit.avgHr : ''};${l.fit && l.fit.maxHr ? l.fit.maxHr : ''};${l.fit && l.fit.avgPwr ? l.fit.avgPwr : ''}`
+        `"${p.athleteName}";${l.day};${l.alt || p.sleepAlt};${l.spo2 != null ? l.spo2 : ''};${l.rhr != null ? l.rhr : ''};${l.hrv != null ? l.hrv : ''};${l.wt != null ? l.wt : ''};${l.hypHours != null ? l.hypHours : ''};${l.dur};${l.rpe};${l.srpe};${l.lls};${l.llsSleep != null ? l.llsSleep : ''};${(((l.alt || p.sleepAlt) / 1000) * (l.hypHours != null ? l.hypHours : 24)).toFixed(1)};${l.env === 'plaine' ? 'plaine' : (l.env || '')};${l.fit && l.fit.avgHr ? l.fit.avgHr : ''};${l.fit && l.fit.maxHr ? l.fit.maxHr : ''};${l.fit && l.fit.avgPwr ? l.fit.avgPwr : ''}`
       ).join('\n');
       const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');

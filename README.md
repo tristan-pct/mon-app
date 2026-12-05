@@ -17,6 +17,7 @@ PWA (application web installable, hors-ligne) destinée aux athlètes d'enduranc
 - **Rituel du matin** : rappel quotidien configurable (Notification locale, heure au choix dans Réglages), aperçu du relevé de la veille sous le formulaire, tendance 3 jours (SpO2 / FCR / VFC), encart « Test terrain J2 » au bon moment.
 - **Série de suivi** : badge dans le journal (« Série : X jours » en vert, « Série à reprendre » en ambre après un jour sans relevé) et bloc « Série » dans la Synthèse (plage J1 → Jn, jour de reprise après un trou) ; la série repart de zéro dès qu'une journée manque.
 - **Courbe d'acclimatation** : graphique SpO₂ / FC repos / charge, légende interactive (tap = masquer/afficher une série), résumé texte de tendance, inspectable au toucher.
+- **Relevés optionnels** : les séances importées en FIT sans relevé matinal n'ajoutent plus de valeurs fictives (SpO2, FCR, LnRMSSD, poids) — seules les mesures réelles alimentent journal, KPI, graphique, calendrier, rapport et CSV (les champs non mesurés apparaissent vides ou « — »).
 - **Import FIT** : lecture locale de fichiers `.fit` (Garmin, Wahoo, Polar, Coros…) — durée, FC moyenne/max, puissance, distance, calories, altitude moyenne et temps dans les zones (référence zones plaine) ; la séance est ajoutée au journal avec son milieu (Plaine/Altitude).
 - **Comparatif Acclimatation Plaine vs Altitude** : coût cardiaque (FC ÷ RPE) à effort perçu égal, puissance moyenne, temps Z4–Z5, évolution début vs fin de stage et SpO2 matinale — estimations locales, repère de discussion.
 - **Rapport de stage (PDF)** : document imprimable / enregistrable en PDF depuis « Partage & Exports » — contexte du stage, indicateurs clés, tableau journalier, comparatif plaine/altitude et rappel des limites ; généré 100 % localement.
@@ -43,10 +44,10 @@ Typographie d'affichage **Sora** sur les titres et valeurs, fond « aurore » à
 - `assets/pictos/` — pack de 9 pictogrammes sport duotone (CC BY 3.0, game-icons.net — Lorc, Delapouite, Carl Olsen, Caro Asercion ; crédits détaillés dans `SOURCES.md`) prêts pour de futures disciplines, + emblème sommet intégré au bloc Série de la Synthèse
 - `assets/icon-variants/` — 3 variantes d'icône d'app proposées (duotone, nuit, soleil, 512 px) avec aperçu ; l'icône active reste inchangée tant que vous n'avez pas choisi
 - `manifest.json` — manifeste PWA
-- `sw.js` — service worker : précache des assets, réseau d'abord puis cache (**v53**)
+- `sw.js` — service worker : précache des assets, réseau d'abord puis cache (**v54**)
 - `favicon.svg`, `icon-180/192/512.png` — icônes
 - `vendor/chart.umd-4.4.4.min.js` — Chart.js embarqué (hors-ligne)
-- `calc.js`, `tests/calc.test.js` — module de calculs historique et ses tests (258 tests Node, non chargé par l'interface de cette édition)
+- `calc.js`, `tests/calc.test.js` — module de calculs historique et ses tests (269 tests Node, non chargé par l'interface de cette édition)
 
 ## Lancer
 
