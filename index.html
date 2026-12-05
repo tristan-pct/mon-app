@@ -1055,6 +1055,26 @@
       body.report-mode .no-print { display:none !important; }
     }
 
+    /* ===== v53 : calendrier chronologique ===== */
+    .cal-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+    .cal-title { font-size:0.85rem; font-weight:800; color:var(--text); text-transform:capitalize; }
+    .cal-nav { display:flex; gap:6px; }
+    .cal-nav button { width:34px; height:34px; border-radius:9px; border:1px solid var(--border); background:var(--input-bg); color:var(--accent); font-family:inherit; font-weight:700; font-size:1rem; cursor:pointer; line-height:1; }
+    .cal-nav button:active { background:var(--accent); color:#ffffff; }
+    .cal-dow { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-bottom:4px; }
+    .cal-dow span { text-align:center; font-size:0.56rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.4px; }
+    .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+    .cal-cell { min-height:54px; border-radius:9px; border:1px solid var(--border); background:var(--input-bg); padding:4px 5px; cursor:pointer; display:flex; flex-direction:column; gap:3px; }
+    .cal-cell:active { border-color:var(--accent); }
+    .cal-cell.out { opacity:0.35; }
+    .cal-cell.today { border-color:var(--border-strong); box-shadow:0 0 0 1px var(--border-strong) inset; }
+    .cal-num { font-size:0.62rem; font-weight:700; color:var(--text-secondary); font-variant-numeric:tabular-nums; }
+    .cal-dot { width:7px; height:7px; border-radius:50%; background:var(--ok); flex-shrink:0; }
+    .cal-chip { font-size:0.52rem; font-weight:800; border-radius:5px; padding:1px 4px; line-height:1.4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; font-variant-numeric:tabular-nums; }
+    .cal-chip.c-alt { background:rgba(16,185,129,0.2); color:var(--ok); }
+    .cal-chip.c-plaine { background:var(--accent-soft); color:var(--accent); }
+    .cal-chip.c-fit { border:1px dashed currentColor; }
+
     @media (prefers-reduced-motion: reduce) {
       * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
@@ -1652,6 +1672,11 @@
           </div>
 
           <div class="field">
+            <label>Date réelle du jour (calendrier)</label>
+            <input type="date" id="logDate">
+          </div>
+
+          <div class="field">
             <label>Durée séance (min)</label>
             <input type="number" id="logDur" value="90" min="0" max="600">
           </div>
@@ -1719,7 +1744,28 @@
           <div id="fitQueue" style="display:none; margin-top:10px;"></div>
         </div>
 
-        <div class="card">
+                <div class="card">
+          <h2>
+            <span class="h2-title">
+              <span class="h2-icon"><i data-cicon="cal-c" style="width:14px;height:14px;"></i></span>
+              Calendrier chronologique
+            </span>
+          <button class="info-dot" data-sec="calendrier" aria-label="Explications : Calendrier chronologique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <div class="cal-head">
+            <div class="cal-nav">
+              <button type="button" onclick="calShift(-1)" aria-label="Mois précédent">‹</button>
+              <button type="button" onclick="calShift(1)" aria-label="Mois suivant">›</button>
+            </div>
+            <div class="cal-title" id="calTitle"></div>
+            <button type="button" class="btn-outline" onclick="calToday()">Aujourd'hui</button>
+          </div>
+          <div class="cal-dow"><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span></div>
+          <div class="cal-grid" id="calGrid"></div>
+          <div id="calNote" style="display:none; margin-top:10px; padding:9px 11px; border-radius:10px; background:var(--warn-soft); border:1px solid rgba(245,158,11,0.35); color:var(--warn); font-size:0.72rem; font-weight:600; line-height:1.5;"></div>
+          <div style="margin-top:10px; font-size:0.66rem; color:var(--muted); line-height:1.5;">Point vert = relevé matinal • pastille colorée = séance (<span style="color:var(--ok); font-weight:700;">vert = altitude</span>, <span style="color:var(--accent); font-weight:700;">bleu = plaine</span> ; pointillés = données FIT). Touche un jour pour le détail et corriger le milieu.</div>
+        </div>
+
+<div class="card">
           <h2>
             <span class="h2-title">
               <span class="h2-icon"><i data-cicon="bars-c" style="width:14px;height:14px;"></i></span>
@@ -2213,7 +2259,7 @@
 
   <script>
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v52';
+    const APP_VERSION = 'v53';
     const TAB_IDS = ['tab-profil', 'tab-zones', 'tab-suivi', 'tab-dash', 'tab-reglages'];
     const TAB_ACCENTS = ['var(--tab-0)', 'var(--tab-1)', 'var(--tab-2)', 'var(--tab-3)', 'var(--tab-4)'];
     const FIELDS = [
@@ -2331,6 +2377,10 @@
     Object.assign(CICONS, {
       'watch-c': '<defs><linearGradient id="ciWtc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0369a1"/></linearGradient></defs><rect x="7" y="2.2" width="10" height="3.4" rx="1.6" fill="#334155"/><rect x="7" y="18.4" width="10" height="3.4" rx="1.6" fill="#334155"/><rect x="4.6" y="4.6" width="14.8" height="14.8" rx="4.2" fill="url(#ciWtc)" stroke="#ffffff" stroke-opacity=".35" stroke-width=".8"/><path d="M7.6 12.4h2.2l1.2-2.4 1.8 4.8 1.3-2.4h2.3" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16.4" cy="8" r="1.3" fill="#ef4444"/>',
       'compare-c': '<rect x="2.5" y="11" width="5.4" height="9.5" rx="1.6" fill="#94a3b8"/><rect x="9.6" y="5" width="5.4" height="15.5" rx="1.6" fill="#0284c7"/><path d="M19.6 20.5V7.2m0 0-2.7 2.7M19.6 7.2l2.7 2.7" fill="none" stroke="#10b981" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>'
+    });
+
+    Object.assign(CICONS, {
+      'cal-c': '<defs><linearGradient id="ciCal" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0369a1"/></linearGradient></defs><rect x="3" y="4.5" width="18" height="16" rx="3" fill="url(#ciCal)"/><rect x="3" y="4.5" width="18" height="5.4" rx="3" fill="#0c4a6e"/><rect x="7" y="2.4" width="2.4" height="4.2" rx="1.2" fill="#bae6fd"/><rect x="14.6" y="2.4" width="2.4" height="4.2" rx="1.2" fill="#bae6fd"/><rect x="6.4" y="11.6" width="3" height="2.8" rx="0.8" fill="#ffffff" opacity="0.9"/><rect x="10.5" y="11.6" width="3" height="2.8" rx="0.8" fill="#f59e0b"/><rect x="14.6" y="11.6" width="3" height="2.8" rx="0.8" fill="#ffffff" opacity="0.45"/><rect x="6.4" y="15.6" width="3" height="2.8" rx="0.8" fill="#ffffff" opacity="0.45"/><rect x="10.5" y="15.6" width="3" height="2.8" rx="0.8" fill="#10b981"/>'
     });
 
     function renderIcons() {
@@ -2804,7 +2854,9 @@
 
       const prevLog = (p.logs || []).find(l => l.day === day);
       p.logs = (p.logs || []).filter(l => l.day !== day);
-      p.logs.push({ day, spo2, rhr, hrv, wt, hypHours, alt: logAlt, dur, rpe, srpe: dur * rpe, lls, llsSleep, env: logEnv || ((logAlt || 0) >= 1200 ? 'alt' : 'plaine'), fit: prevLog && prevLog.fit ? prevLog.fit : undefined });
+      const dateVal = document.getElementById('logDate') ? document.getElementById('logDate').value : '';
+      const dateMs = dateVal ? new Date(dateVal + 'T12:00:00').getTime() : Date.now();
+      p.logs.push({ day, spo2, rhr, hrv, wt, hypHours, alt: logAlt, dur, rpe, srpe: dur * rpe, lls, llsSleep, date: dateMs, env: logEnv || ((logAlt || 0) >= 1200 ? 'alt' : 'plaine'), fit: prevLog && prevLog.fit ? prevLog.fit : undefined });
       p.demoLogs = false;
       p.logs.sort((a, b) => a.day - b.day);
       document.getElementById('logDay').value = day + 1;
@@ -2829,6 +2881,7 @@
         { day: 7, spo2: 95, rhr: baseRhr + 1, hrv: +(baseHrv + 0.2).toFixed(1), wt: baseWt, hypHours: 24, alt: baseAlt, dur: 60, rpe: 3, srpe: 180, lls: 0, llsSleep: 0 }
       ];
       p.demoLogs = true;
+      p.logs.forEach(l => { l.date = Date.now() - (7 - l.day) * 86400000; });
       document.getElementById('logDay').value = 8;
       renderLogs();
       saveAndCompute();
@@ -2858,6 +2911,7 @@
         updateMorningHints();
         renderCompare(logs);
         updateTrendSummary(logs);
+        renderCalendar();
         return;
       }
 
@@ -2893,6 +2947,7 @@
       updateTrendSummary(logs);
       renderCompare(logs);
       renderChart(logs);
+      renderCalendar();
     }
 
     function computeStreak(logs) {
@@ -4025,6 +4080,7 @@
       entry.srpe = s.durMin * rpe;
       entry.env = env;
       entry.fit = { date: s.date, avgHr: s.avgHr, maxHr: s.maxHr, avgPwr: s.avgPwr, kcal: s.kcal, dist: s.dist, tz: s.tz, alt: s.avgAlt };
+      if (!entry.date && s.date) entry.date = s.date;
       p.demoLogs = false;
       p.logs = p.logs.filter(l => l.day !== day);
       p.logs.push(entry);
@@ -4158,6 +4214,7 @@
       planning: { t: 'Planning du stage', h: 'Le déroulé type de ton stage semaine par semaine : arrivée et acclimatation (Z1–Z2 uniquement), montée de charge, affûtage et retour. Un repère de structure, à adapter à ton plan d\'entraînement.' },
       charge7: { t: 'Charge 7 derniers jours', h: 'La charge d\'entraînement (durée × RPE) des 7 derniers jours. En altitude, on recommande de réduire la charge de 20 à 30 % les premiers jours : cette carte te montre si tu respectes cette progressions.' },
       checklist: { t: 'Checklist Préparation Stage', h: 'Les tâches à ne pas oublier avant et pendant le stage : bilan sanguin, supplémentation en fer (J-14), hyperhydratation, test J2, etc. Coche au fur et à mesure — l\'état est sauvegardé par profil.' },
+      calendrier: { t: 'Calendrier chronologique', h: 'Ton suivi mois par mois sur les vraies dates : chaque case montre un point vert (relev\u00e9 matinal fait) et une pastille par s\u00e9ance \u2014 verte en altitude, bleue en plaine, en pointill\u00e9s quand les donn\u00e9es viennent d\'un fichier FIT (pos\u00e9 automatiquement \u00e0 sa date de r\u00e9alisation). Touche un jour pour voir le d\u00e9tail et corriger le milieu (altitude/plaine) d\'une s\u00e9ance si n\u00e9cessaire : le comparatif plaine/altitude se met \u00e0 jour.' },
       archives: { t: 'Historique des stages', h: 'Quand un stage est termin\u00e9, archive-le : toutes ses journ\u00e9es sont sauvegard\u00e9es ici et le journal repart \u00e0 z\u00e9ro pour le stage suivant. L\'app compare automatiquement le stage en cours au pr\u00e9c\u00e9dent (jours relev\u00e9s, charge sRPE, SpO2 moyenne, dose hypoxique, sympt\u00f4mes) pour visualiser tes progr\u00e8s d\'un stage \u00e0 l\'autre. Les archives restent dans ce navigateur : pense \u00e0 la sauvegarde JSON.' },
       reglages: { t: 'Réglages & Données', h: 'Gestion des profils (créer, changer, supprimer), exports (CSV, sauvegarde JSON complète, lien de partage), thème clair/sombre et statut du service worker. En cas d\'affichage figé après une mise à jour, utilise « Réparer ici » : ça purge le cache et recharge l\'app. Pense à télécharger une sauvegarde JSON régulièrement : tes données ne vivent que dans ce navigateur.' },
       aPropos: { t: 'À propos & Limites', h: 'L\'app est un outil de suivi et de préparation, pas un dispositif médical : toutes les valeurs affichées (perte aérobie, gain d\'hémoglobine, score d\'aptitude…) sont des estimations issues de modèles publiés, recalculées sur ton appareil. Aucune donnée ne quitte ton téléphone. Pour toute décision de santé, parle-en à un médecin.' }
@@ -4415,6 +4472,133 @@
         cmp.style.display = 'none';
         cmp.innerHTML = '';
       }
+    }
+
+    // ===== v53 : calendrier chronologique =====
+    let calCursor = null;
+
+    function logDateMs(l) {
+      if (l.date) return l.date;
+      if (l.fit && l.fit.date) return l.fit.date;
+      return null;
+    }
+
+    function calKey(d) {
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function calShift(n) {
+      if (!calCursor) calCursor = new Date();
+      calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + n, 1);
+      renderCalendar();
+    }
+
+    function calToday() {
+      calCursor = new Date();
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('calGrid');
+      const title = document.getElementById('calTitle');
+      if (!grid || !title) return;
+      const logs = getCur().logs || [];
+      if (!calCursor) calCursor = new Date();
+      const byKey = {};
+      let undated = 0;
+      logs.forEach(l => {
+        const ms = logDateMs(l);
+        if (!ms) { undated++; return; }
+        const k = calKey(new Date(ms));
+        (byKey[k] = byKey[k] || []).push(l);
+      });
+      const y = calCursor.getFullYear(), m = calCursor.getMonth();
+      title.textContent = calCursor.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+      const first = new Date(y, m, 1);
+      const start = new Date(y, m, 1 - ((first.getDay() + 6) % 7));
+      const todayK = calKey(new Date());
+      let html = '';
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+        const k = calKey(d);
+        const cls = 'cal-cell' + (d.getMonth() !== m ? ' out' : '') + (k === todayK ? ' today' : '');
+        const dayLogs = byKey[k] || [];
+        let marks = '';
+        dayLogs.forEach(l => {
+          if (l.spo2) marks += '<span class="cal-dot" title="Relev\u00e9 matinal"></span>';
+          if ((l.dur || 0) > 0) {
+            const env = inferEnv(l);
+            marks += '<span class="cal-chip ' + (env === 'alt' ? 'c-alt' : 'c-plaine') + (l.fit ? ' c-fit' : '') + '" title="S\u00e9ance ' + (env === 'alt' ? 'altitude' : 'plaine') + ' \u2014 ' + l.dur + ' min">' + l.dur + '\u2032</span>';
+          }
+        });
+        html += '<div class="' + cls + '" onclick="calOpen(\'' + k + '\')" role="button" aria-label="Journ\u00e9e du ' + d.toLocaleDateString('fr-FR') + '"><div class="cal-num">' + d.getDate() + '</div>' + (marks ? '<div style="display:flex; flex-wrap:wrap; gap:3px; align-items:center;">' + marks + '</div>' : '') + '</div>';
+      }
+      grid.innerHTML = html;
+      const note = document.getElementById('calNote');
+      if (note) {
+        if (undated > 0) {
+          note.style.display = 'block';
+          note.innerHTML = '\u26a0\ufe0f ' + undated + ' relev\u00e9(s) sans date r\u00e9elle (saisis avant la v53). <button type="button" class="btn-outline" onclick="calDateAll()">Les dater automatiquement (dernier jour = aujourd\u2019hui)</button>';
+        } else {
+          note.style.display = 'none';
+          note.innerHTML = '';
+        }
+      }
+    }
+
+    function calDateAll() {
+      const p = getCur();
+      const logs = p.logs || [];
+      const need = logs.filter(l => !logDateMs(l));
+      if (!need.length) { renderCalendar(); return; }
+      const lastDay = Math.max.apply(null, logs.map(l => l.day || 1));
+      const base = Date.now() - (lastDay - 1) * 86400000;
+      logs.forEach(l => {
+        if (!logDateMs(l)) l.date = base + ((l.day || 1) - 1) * 86400000;
+      });
+      saveDB();
+      renderCalendar();
+      renderLogs();
+      showToast('Relev\u00e9s dat\u00e9s \u2014 J' + lastDay + ' = aujourd\u2019hui', 'ok');
+    }
+
+    function calOpen(k) {
+      const p = getCur();
+      const logs = (p.logs || []).filter(l => { const ms = logDateMs(l); return ms && calKey(new Date(ms)) === k; });
+      const d = new Date(k + 'T12:00:00');
+      const title = 'Journ\u00e9e du ' + d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+      if (!logs.length) {
+        openInfoSheet(title, '<p style="margin:0; line-height:1.6;">Aucune donn\u00e9e enregistr\u00e9e ce jour-l\u00e0.</p>');
+        return;
+      }
+      let h = '';
+      logs.forEach(l => {
+        const idx = p.logs.indexOf(l);
+        if (l.spo2) {
+          h += '<div style="margin-bottom:12px;"><strong style="font-size:0.8rem; color:var(--text);">Relev\u00e9 matinal (J' + l.day + ')</strong><div style="font-size:0.76rem; color:var(--text-secondary); line-height:1.6;">SpO2 ' + l.spo2 + ' % \u2022 FC repos ' + l.rhr + ' bpm \u2022 LnRMSSD ' + l.hrv + ' \u2022 Poids ' + l.wt + ' kg \u2022 Lake Louise ' + (l.lls || 0) + '/12' + (l.llsSleep != null ? ' (sommeil ' + l.llsSleep + '/3)' : '') + ' \u2022 ' + (l.hypHours || 24) + ' h hypoxie \u00e0 ' + (l.alt || p.sleepAlt) + ' m</div></div>';
+        }
+        if ((l.dur || 0) > 0) {
+          const env = inferEnv(l);
+          h += '<div style="margin-bottom:12px;"><strong style="font-size:0.8rem; color:var(--text);">S\u00e9ance (J' + l.day + ')</strong><div style="font-size:0.76rem; color:var(--text-secondary); line-height:1.6;">' + l.dur + ' min \u2022 RPE ' + (l.rpe || 0) + ' \u2022 ' + (l.srpe || 0) + ' UA';
+          if (l.fit) {
+            h += '<br>Donn\u00e9es FIT : FC moy ' + (l.fit.avgHr || '\u2014') + ' bpm (max ' + (l.fit.maxHr || '\u2014') + ')' + (l.fit.avgPwr ? ' \u2022 ' + l.fit.avgPwr + ' W moy' : '') + (l.fit.kcal ? ' \u2022 ' + l.fit.kcal + ' kcal' : '') + (l.fit.dist ? ' \u2022 ' + (l.fit.dist / 1000).toFixed(1) + ' km' : '') + (l.fit.alt != null ? ' \u2022 altitude moyenne ' + l.fit.alt + ' m' : '');
+          }
+          h += '</div><div style="display:flex; align-items:center; gap:8px; margin-top:6px; flex-wrap:wrap;"><span class="badge ' + (env === 'alt' ? 'badge-ok' : 'badge-accent') + '">' + (env === 'alt' ? 'Altitude' : 'Plaine') + '</span><button type="button" class="btn-outline" onclick="calSetEnv(' + idx + ',\'' + (env === 'alt' ? 'plaine' : 'alt') + '\')">Corriger : s\u00e9ance en ' + (env === 'alt' ? 'plaine' : 'altitude') + '</button></div></div>';
+        }
+      });
+      openInfoSheet(title, h);
+    }
+
+    function calSetEnv(idx, env) {
+      const p = getCur();
+      const l = (p.logs || [])[idx];
+      if (!l) return;
+      l.env = env;
+      saveDB();
+      renderCalendar();
+      renderLogs();
+      closeSheets();
+      showToast('S\u00e9ance de J' + l.day + ' marqu\u00e9e en ' + (env === 'alt' ? 'altitude' : 'plaine'), 'ok');
     }
 
     function exportCSV() {
@@ -4707,6 +4891,9 @@
       loadDB();
       updateInputWarnings();
       renderArchives();
+      renderCalendar();
+      const ld = document.getElementById('logDate');
+      if (ld && !ld.value) ld.value = new Date().toISOString().slice(0, 10);
       document.addEventListener('input', e => {
         if (e.target && LOG_RANGES.some(r => r.id === e.target.id)) updateInputWarnings();
       });

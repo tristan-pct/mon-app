@@ -19,3 +19,5 @@ jobs:
         run: node tests/inline-check.js
       - name: Aller-retour encodeur/décodeur FIT
         run: node tests/fit-roundtrip.js
+      - name: Calendrier chronologique
+        run: node tests/calendar-check.js
