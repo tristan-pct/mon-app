@@ -202,10 +202,10 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(145deg, #6366f1 0%, #8b5cf6 100%);
+      background: linear-gradient(145deg, #0ea5e9 0%, #0284c7 100%);
       border: 1px solid rgba(255,255,255,0.15);
       border-top-color: rgba(255,255,255,0.35);
-      box-shadow: 0 8px 24px rgba(99,102,241,0.35), inset 0 1px 0 rgba(255,255,255,0.25);
+      box-shadow: 0 8px 24px rgba(2,132,199,0.35), inset 0 1px 0 rgba(255,255,255,0.25);
       color: #fff;
     }
     .brand-logo svg { width: 22px; height: 22px; }
