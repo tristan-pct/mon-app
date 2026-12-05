@@ -854,7 +854,7 @@
     /* ==========================================================
        REFONTE GRAPHIQUE — identite « altitude » (surcouche)
        ========================================================== */
-    :root, [data-theme="dark"] {
+    [data-theme="dark"] {
       --font-display: 'Sora', 'Plus Jakarta Sans', sans-serif;
       --bg: #04070f;
       --bg-glow:
@@ -873,6 +873,12 @@
     }
     [data-theme="sun"] {
       --font-display: 'Sora', 'Plus Jakarta Sans', sans-serif;
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-elevated: #f4f7fb;
+      --border: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(2, 132, 199, 0.35);
+      --accent-glow: rgba(2, 132, 199, 0.2);
       --bg-glow:
         radial-gradient(ellipse 95% 50% at 50% -10%, rgba(2, 132, 199, 0.14), transparent 62%),
         radial-gradient(ellipse 55% 34% at 90% 108%, rgba(5, 150, 105, 0.10), transparent 60%);
@@ -2260,7 +2266,7 @@
 
   <script>
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v56';
+    const APP_VERSION = 'v57';
     const TAB_IDS = ['tab-profil', 'tab-zones', 'tab-suivi', 'tab-dash', 'tab-reglages'];
     const TAB_ACCENTS = ['var(--tab-0)', 'var(--tab-1)', 'var(--tab-2)', 'var(--tab-3)', 'var(--tab-4)'];
     const FIELDS = [

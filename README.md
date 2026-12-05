@@ -44,7 +44,7 @@ Typographie d'affichage **Sora** sur les titres et valeurs, fond « aurore » à
 - `assets/pictos/` — pack de 9 pictogrammes sport duotone (CC BY 3.0, game-icons.net — Lorc, Delapouite, Carl Olsen, Caro Asercion ; crédits détaillés dans `SOURCES.md`) prêts pour de futures disciplines, + emblème sommet intégré au bloc Série de la Synthèse
 - `assets/icon-variants/` — 3 variantes d'icône d'app proposées (duotone, nuit, soleil, 512 px) avec aperçu ; l'icône active reste inchangée tant que vous n'avez pas choisi
 - `manifest.json` — manifeste PWA
-- `sw.js` — service worker : précache des assets, réseau d'abord puis cache (**v56**)
+- `sw.js` — service worker : précache des assets, réseau d'abord puis cache (**v57**)
 - `favicon.svg`, `icon-180/192/512.png` — icônes
 - `vendor/chart.umd-4.4.4.min.js` — Chart.js embarqué (hors-ligne)
 - `calc.js`, `tests/calc.test.js` — module de calculs historique et ses tests (269 tests Node, non chargé par l'interface de cette édition)
