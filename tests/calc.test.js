@@ -647,6 +647,19 @@ console.log('\n--- Dose hypoxique : hypHours optionnel (séances FIT sans relev�
   eq(Calc.hypoxicDoseKmh([{ hypHours: 0 }], 1850), 0, 'séance seule sans altitude → 0 km·h');
 })();
 
+console.log('\n--- Monotonie de Foster & ACWR (v59) ---');
+(function testLoadRisk() {
+  eq(Calc.fosterMonotony([100, 100, 100, 100]), null, 'charge constante (sd 0) \u2192 non calculable');
+  eq(Calc.fosterMonotony([100, 100, 100]), null, 'moins de 4 jours \u2192 null');
+  eq(Calc.fosterMonotony([100, 95, 105, 100, 98, 102, 97]) > 2, true, 'charges uniformes \u2192 monotonie > 2');
+  eq(Calc.fosterMonotony([100, 20, 100, 20, 100, 20, 100]) < 2, true, 'charges altern\u00e9es (vari\u00e9es) \u2192 monotonie < 2');
+  eq(Calc.fosterMonotony([80, 80, 80, 80, -5, null, undefined]), null, 'valeurs n\u00e9gatives/nulles filtr\u00e9es');
+  eq(Calc.acwr(Array(10).fill(100)), 1, 'ACWR charge stable = 1,0');
+  eq(Calc.acwr([50, 50, 50, 200, 200, 200, 200, 200, 200, 200]), 1.29, 'ACWR pic aigu\u00eb = 1,29');
+  eq(Calc.acwr(Array(9).fill(100)), null, 'moins de 10 jours \u2192 null');
+  eq(Calc.acwr(Array(10).fill(0)), null, 'chronique nulle \u2192 null');
+})();
+
 if (failures > 0) {
   console.error(`ÉCHEC : ${failures}/${count} tests en erreur`);
   process.exit(1);

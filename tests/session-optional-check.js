@@ -6,7 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').replace(/\r\n/g, '\n');
+const src = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8').replace(/\r\n/g, '\n');
 const calcSrc = fs.readFileSync(path.join(__dirname, '..', 'calc.js'), 'utf8').replace(/\r\n/g, '\n');
 
 const assert = (cond, label) => {

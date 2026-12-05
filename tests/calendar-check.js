@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').replace(/\r\n/g, '\n');
+const src = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8').replace(/\r\n/g, '\n');
 
 function grabFn(name) {
   const re = new RegExp('    function ' + name + '\\([\\s\\S]*?\\n    }\\n');
