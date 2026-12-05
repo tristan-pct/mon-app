@@ -659,7 +659,6 @@
     .chart-legend { display: flex; justify-content: center; gap: 14px; font-size: 0.69rem; color: var(--muted); margin-top: 8px; flex-wrap: wrap; font-weight: 600; }
     .chart-tooltip { margin-top: 8px; padding: 7px 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-size: 0.74rem; text-align: center; color: var(--text-secondary); }
 
-
     .fit-input {
       display: block;
       width: 100%;
@@ -1260,6 +1259,19 @@
       animation: shimmer 0.8s infinite;
     }
     @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+    .group-label {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 8px 0 0;
+    }
+    .group-label::after { content: ""; flex: 1; height: 1px; background: var(--border); }
   </style>
 </head>
 <body>
@@ -1434,6 +1446,8 @@
           <div style="font-size:1rem;font-weight:800;line-height:1.35;">Vous prévoyez un stage en altitude ? Voyons comment l'optimiser.</div>
         </div>
 
+        <div class="group-label">Choix du site</div>
+
         <div class="card">
           <h2>
             <span class="h2-title">
@@ -1471,6 +1485,8 @@
 
           <div id="altAdviceBox" style="background:var(--input-bg); padding:11px 12px; border-radius:11px; border:1px solid var(--border); border-left:3px solid var(--accent); font-size:0.77rem; color:var(--text-secondary); line-height:1.45;"></div>
         </div>
+
+        <div class="group-label">État de forme & bilans</div>
 
         <div class="card" id="bloodCard">
           <h2>
@@ -1557,47 +1573,6 @@
           </div>
         </div>
 
-        <div class="card">
-          <h2>
-            <span class="h2-title">
-              <span class="h2-icon"><i data-cicon="sliders-c" style="width:14px;height:14px;"></i></span>
-              Zones Recalibrées par Phase
-            </span>
-          <button class="info-dot" data-sec="zonesPhase" aria-label="Explications : Zones Recalibrées par Phase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
-          <div class="phase-pills">
-            <button class="phase-btn active" id="phase-1" onclick="setPhase(1)">J1–J5 (Aigu)</button>
-            <button class="phase-btn" id="phase-2" onclick="setPhase(2)">J6–J12 (Trans.)</button>
-            <button class="phase-btn" id="phase-3" onclick="setPhase(3)">J13+ (Acclim.)</button>
-          </div>
-          <div id="phaseDropRow" class="phase-drop" aria-hidden="true"><span></span><span></span><span></span></div>
-          <div id="altDropInfo" class="num" style="font-size:0.75rem; color:var(--muted); margin-bottom:10px; text-align:center;"></div>
-          <div id="zonesList"></div>
-        </div>
-
-        <div class="card">
-          <h2>
-            <span class="h2-title">
-              <span class="h2-icon"><i data-cicon="gauge-c" style="width:14px;height:14px;"></i></span>
-              Test Calibration Terrain (J2)
-            </span>
-            <label style="display:flex; align-items:center; gap:5px; margin:0; cursor:pointer; color:var(--text-secondary); text-transform:none; letter-spacing:0;">
-              <input type="checkbox" id="calActive" style="width:16px; height:16px; accent-color:var(--accent);" onchange="saveAndCompute()"> Activer
-            </label>
-          <button class="info-dot" data-sec="calibration" aria-label="Explications : Test Calibration Terrain (J2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
-          <p style="font-size:0.74rem; color:var(--muted); margin:0 0 10px;">10 min à puissance/allure Z2 plaine : mesurez la réponse individuelle réelle à J2.</p>
-          <div class="grid-2">
-            <div class="field" style="margin-bottom:0;">
-              <label>SpO2 fin de bloc Z2 (%)</label>
-              <input type="number" id="calSpo2" value="90" min="75" max="100" oninput="saveAndCompute()">
-            </div>
-            <div class="field" style="margin-bottom:0;">
-              <label>Dérive FC (+bpm vs plaine)</label>
-              <input type="number" id="calHrDrift" value="8" min="-5" max="35" oninput="saveAndCompute()">
-            </div>
-          </div>
-          <div id="calSummary" style="font-size:0.74rem; color:var(--accent); margin-top:8px; font-weight:600;"></div>
-        </div>
-
         <div class="card span-full">
           <h2>
             <span class="h2-title">
@@ -1630,9 +1605,10 @@
       </div>
     </div>
 
-    <!-- ONGLET 3 : SUIVI STAGE -->
+    <!-- ONGLET 3 : JOURNAL -->
     <div id="tab-suivi" class="tab-content">
       <div class="desktop-grid">
+
         <div class="card">
           <h2>
             <span class="h2-title">
@@ -1703,7 +1679,6 @@
             <div class="rpe-grid" id="rpeButtons"></div>
           </div>
 
-
           <div class="field">
             <label>Séance réalisée en</label>
             <div class="phase-pills" id="envPills" style="grid-template-columns:1fr 1fr 1fr; margin-bottom:0;">
@@ -1742,11 +1717,10 @@
           <div id="logWarn" role="status"></div>
           <button class="btn" onclick="addLog()">+ Enregistrer la journée</button>
           <div id="j2Prompt" style="display:none; margin-top:10px; padding:10px 12px; border-radius:11px; background:var(--accent-soft); border:1px solid var(--border-strong); font-size:0.75rem; line-height:1.45;">
-            <strong style="color:var(--accent);">Test terrain J2</strong> — renseignez SpO2 effort et dérive FC dans la Calibration J2 (onglet Hypoxie) pour individualiser votre perte aérobie.
-            <button type="button" class="btn-outline" style="margin-top:6px; display:block;" onclick="switchTabByIndex(1)">Ouvrir la calibration J2</button>
+            <strong style="color:var(--accent);">Test terrain J2</strong> — renseignez SpO2 effort et dérive FC dans la carte « Zones & Calibration terrain » ci-dessous pour individualiser votre perte aérobie.
+            <button type="button" class="btn-outline" style="margin-top:6px; display:block;" onclick="document.getElementById('calSummary').scrollIntoView({behavior:'smooth', block:'center'})">Ouvrir la calibration J2</button>
           </div>
         </div>
-
 
         <div class="card">
           <h2>
@@ -1760,25 +1734,94 @@
           <div id="fitQueue" style="display:none; margin-top:10px;"></div>
         </div>
 
-                <div class="card">
+        <div class="card span-full">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-cicon="cal-c" style="width:14px;height:14px;"></i></span>
-              Calendrier chronologique
+              <span class="h2-icon"><i data-cicon="heart-red" style="width:14px;height:14px;"></i></span>
+              Indicateurs Stage & Alertes Terrain
             </span>
-          <button class="info-dot" data-sec="calendrier" aria-label="Explications : Calendrier chronologique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
-          <div class="cal-head">
-            <div class="cal-nav">
-              <button type="button" onclick="calShift(-1)" aria-label="Mois précédent">‹</button>
-              <button type="button" onclick="calShift(1)" aria-label="Mois suivant">›</button>
+          <button class="info-dot" data-sec="indicateurs" aria-label="Explications : Indicateurs Stage & Alertes Terrain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <div class="grid-3" style="margin-bottom:8px;">
+            <div class="kpi-box">
+              <div class="kpi-val accent" id="kpiSpo2">-- %</div>
+              <div class="kpi-lbl">SpO2 Moy.</div>
             </div>
-            <div class="cal-title" id="calTitle"></div>
-            <button type="button" class="btn-outline" onclick="calToday()">Aujourd'hui</button>
+            <div class="kpi-box">
+              <div class="kpi-val" id="kpiRhr">--</div>
+              <div class="kpi-lbl">Dérive FCR</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-val" id="kpiHrv">--</div>
+              <div class="kpi-lbl">VFC (ms)</div>
+            </div>
           </div>
-          <div class="cal-dow"><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span></div>
-          <div class="cal-grid" id="calGrid"></div>
-          <div id="calNote" style="display:none; margin-top:10px; padding:9px 11px; border-radius:10px; background:var(--warn-soft); border:1px solid rgba(245,158,11,0.35); color:var(--warn); font-size:0.72rem; font-weight:600; line-height:1.5;"></div>
-          <div style="margin-top:10px; font-size:0.66rem; color:var(--muted); line-height:1.5;">Point vert = relevé matinal • pastille colorée = séance (<span style="color:var(--ok); font-weight:700;">vert = altitude</span>, <span style="color:var(--accent); font-weight:700;">bleu = plaine</span> ; pointillés = données FIT). Touche un jour pour le détail et corriger le milieu.</div>
+          <div class="grid-3" style="margin-bottom:12px;">
+            <div class="kpi-box">
+              <div class="kpi-val" id="kpiWeight">--</div>
+              <div class="kpi-lbl">Var. Poids</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-val" id="kpiLls">--</div>
+              <div class="kpi-lbl">Lake Louise</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-val accent" id="kpiTrimp">0</div>
+              <div class="kpi-lbl">Charge sRPE</div>
+            </div>
+          </div>
+          <div class="kpi-box" id="streakStrip" style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; padding:11px 13px; text-align:left;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <svg viewBox="0 0 512 512" aria-hidden="true" style="width:30px;height:30px;flex-shrink:0;"><defs><linearGradient id="pg-sommet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#34d399"/></linearGradient></defs><path fill="url(#pg-sommet)" d="M96.07 20c-26.51 0-48 21.49-48 48 0 26.5 21.49 48 48 48 26.53 0 48.03-21.5 48.03-48 0-26.51-21.5-48-48.03-48zM326.2 81.5L217.1 237.9l-6.5 69.2-86.1-108.7-68.48 111.4-10.63 56.1-29.26 67.7 1.13.5L64.07 492l96.03-21.3 25.3-25.4-69.5-93.5 45.4-24.8-34.5-96.5 136.3 180.2 9-14.7-19.1-86 66.8-28.6.3-156.4 51.7 178.7-44.6 62.8-9 39.4-50.8 54.8L403 426.6l-37.1-21.2 34.5-31.8-27.8-23.3 52.8-72.3 6.1 90.6 52 49.9 12.4-13-47-45.1-7.5-112.8-57.3 33.8z"/></svg>
+              <div>
+                <div class="kpi-val" id="kpiStreak" style="font-size:0.95rem;">--</div>
+                <div class="kpi-lbl" style="margin-top:2px; text-transform:none; letter-spacing:0.2px;">Série de jours de suivi</div>
+              </div>
+            </div>
+            <span id="streakBadgeSynthese" class="badge badge-accent" style="display:none;"></span>
+          </div>
+          <div id="recommendationsList"></div>
+        </div>
+
+        <div class="card span-full">
+          <h2>
+            <span class="h2-title">
+              <span class="h2-icon"><i data-cicon="sliders-c" style="width:14px;height:14px;"></i></span>
+              Zones & Calibration terrain
+            </span>
+          <button class="info-dot" data-sec="zonesPhase" aria-label="Explications : Zones & Calibration terrain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <div class="phase-pills">
+            <button class="phase-btn active" id="phase-1" onclick="setPhase(1)">J1–J5 (Aigu)</button>
+            <button class="phase-btn" id="phase-2" onclick="setPhase(2)">J6–J12 (Trans.)</button>
+            <button class="phase-btn" id="phase-3" onclick="setPhase(3)">J13+ (Acclim.)</button>
+          </div>
+          <div id="phaseDropRow" class="phase-drop" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div id="altDropInfo" class="num" style="font-size:0.75rem; color:var(--muted); margin-bottom:10px; text-align:center;"></div>
+          <div id="zonesList"></div>
+          <hr style="border:none; border-top:1px solid var(--border); margin:16px 0 12px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="h2-icon"><i data-cicon="gauge-c" style="width:14px;height:14px;"></i></span>
+              <span style="font-size:0.74rem; font-weight:700; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.85px;">Calibration terrain (J2)</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <label style="display:flex; align-items:center; gap:5px; margin:0; cursor:pointer; color:var(--text-secondary); text-transform:none; letter-spacing:0; font-size:0.72rem; font-weight:600;">
+                <input type="checkbox" id="calActive" style="width:16px; height:16px; accent-color:var(--accent);" onchange="saveAndCompute()"> Activer
+              </label>
+              <button class="info-dot" data-sec="calibration" aria-label="Explications : Test Calibration Terrain (J2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button>
+            </div>
+          </div>
+          <p style="font-size:0.74rem; color:var(--muted); margin:0 0 10px;">10 min à puissance/allure Z2 plaine : mesurez la réponse individuelle réelle à J2.</p>
+          <div class="grid-2">
+            <div class="field" style="margin-bottom:0;">
+              <label>SpO2 fin de bloc Z2 (%)</label>
+              <input type="number" id="calSpo2" value="90" min="75" max="100" oninput="saveAndCompute()">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Dérive FC (+bpm vs plaine)</label>
+              <input type="number" id="calHrDrift" value="8" min="-5" max="35" oninput="saveAndCompute()">
+            </div>
+          </div>
+          <div id="calSummary" style="font-size:0.74rem; color:var(--accent); margin-top:8px; font-weight:600;"></div>
         </div>
 
 <div class="card">
@@ -1841,7 +1884,6 @@
           </div>
         </div>
 
-
         <div class="card span-full">
           <h2>
             <span class="h2-title">
@@ -1861,52 +1903,25 @@
           </div>
         </div>
 
-        <div class="card span-full">
+                <div class="card">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-cicon="heart-red" style="width:14px;height:14px;"></i></span>
-              Indicateurs Stage & Alertes Terrain
+              <span class="h2-icon"><i data-cicon="cal-c" style="width:14px;height:14px;"></i></span>
+              Calendrier chronologique
             </span>
-          <button class="info-dot" data-sec="indicateurs" aria-label="Explications : Indicateurs Stage & Alertes Terrain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
-          <div class="grid-3" style="margin-bottom:8px;">
-            <div class="kpi-box">
-              <div class="kpi-val accent" id="kpiSpo2">-- %</div>
-              <div class="kpi-lbl">SpO2 Moy.</div>
+          <button class="info-dot" data-sec="calendrier" aria-label="Explications : Calendrier chronologique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <div class="cal-head">
+            <div class="cal-nav">
+              <button type="button" onclick="calShift(-1)" aria-label="Mois précédent">‹</button>
+              <button type="button" onclick="calShift(1)" aria-label="Mois suivant">›</button>
             </div>
-            <div class="kpi-box">
-              <div class="kpi-val" id="kpiRhr">--</div>
-              <div class="kpi-lbl">Dérive FCR</div>
-            </div>
-            <div class="kpi-box">
-              <div class="kpi-val" id="kpiHrv">--</div>
-              <div class="kpi-lbl">VFC (ms)</div>
-            </div>
+            <div class="cal-title" id="calTitle"></div>
+            <button type="button" class="btn-outline" onclick="calToday()">Aujourd'hui</button>
           </div>
-          <div class="grid-3" style="margin-bottom:12px;">
-            <div class="kpi-box">
-              <div class="kpi-val" id="kpiWeight">--</div>
-              <div class="kpi-lbl">Var. Poids</div>
-            </div>
-            <div class="kpi-box">
-              <div class="kpi-val" id="kpiLls">--</div>
-              <div class="kpi-lbl">Lake Louise</div>
-            </div>
-            <div class="kpi-box">
-              <div class="kpi-val accent" id="kpiTrimp">0</div>
-              <div class="kpi-lbl">Charge sRPE</div>
-            </div>
-          </div>
-          <div class="kpi-box" id="streakStrip" style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; padding:11px 13px; text-align:left;">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <svg viewBox="0 0 512 512" aria-hidden="true" style="width:30px;height:30px;flex-shrink:0;"><defs><linearGradient id="pg-sommet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#34d399"/></linearGradient></defs><path fill="url(#pg-sommet)" d="M96.07 20c-26.51 0-48 21.49-48 48 0 26.5 21.49 48 48 48 26.53 0 48.03-21.5 48.03-48 0-26.51-21.5-48-48.03-48zM326.2 81.5L217.1 237.9l-6.5 69.2-86.1-108.7-68.48 111.4-10.63 56.1-29.26 67.7 1.13.5L64.07 492l96.03-21.3 25.3-25.4-69.5-93.5 45.4-24.8-34.5-96.5 136.3 180.2 9-14.7-19.1-86 66.8-28.6.3-156.4 51.7 178.7-44.6 62.8-9 39.4-50.8 54.8L403 426.6l-37.1-21.2 34.5-31.8-27.8-23.3 52.8-72.3 6.1 90.6 52 49.9 12.4-13-47-45.1-7.5-112.8-57.3 33.8z"/></svg>
-              <div>
-                <div class="kpi-val" id="kpiStreak" style="font-size:0.95rem;">--</div>
-                <div class="kpi-lbl" style="margin-top:2px; text-transform:none; letter-spacing:0.2px;">Série de jours de suivi</div>
-              </div>
-            </div>
-            <span id="streakBadgeSynthese" class="badge badge-accent" style="display:none;"></span>
-          </div>
-          <div id="recommendationsList"></div>
+          <div class="cal-dow"><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span></div>
+          <div class="cal-grid" id="calGrid"></div>
+          <div id="calNote" style="display:none; margin-top:10px; padding:9px 11px; border-radius:10px; background:var(--warn-soft); border:1px solid rgba(245,158,11,0.35); color:var(--warn); font-size:0.72rem; font-weight:600; line-height:1.5;"></div>
+          <div style="margin-top:10px; font-size:0.66rem; color:var(--muted); line-height:1.5;">Point vert = relevé matinal • pastille colorée = séance (<span style="color:var(--ok); font-weight:700;">vert = altitude</span>, <span style="color:var(--accent); font-weight:700;">bleu = plaine</span> ; pointillés = données FIT). Touche un jour pour le détail et corriger le milieu.</div>
         </div>
       </div>
     </div>
@@ -2003,7 +2018,7 @@
 
         <div class="col-stack">
           <div class="card">
-            <h2><span class="h2-title"><span class="h2-icon"><i data-cicon="check-emerald" style="width:14px;height:14px;"></i></span>Bilan pré-stage</span><button class="info-dot" data-sec="bilanPre" aria-label="Explications : Bilan pré-stage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+            <h2><span class="h2-title"><span class="h2-icon"><i data-cicon="check-emerald" style="width:14px;height:14px;"></i></span>Bilan avant départ</span><button class="info-dot" data-sec="bilanPre" aria-label="Explications : Bilan avant départ (résumé)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
             <div id="dashBilan"></div>
           </div>
 
@@ -2207,7 +2222,7 @@
     <div class="onboard-step">
       <div style="font-size:1.02rem; font-weight:800; color:var(--text); margin-bottom:8px;">3. Relevé matinal</div>
       <p style="margin:0 0 14px; font-size:0.8rem; color:var(--text-secondary); line-height:1.5;">
-        Chaque matin, notez SpO2, FC repos, VFC (RMSSD en ms), poids et score Lake Louise dans <strong>Suivi stage</strong>.
+        Chaque matin, notez SpO2, FC repos, VFC (RMSSD en ms), poids et score Lake Louise dans <strong>Journal</strong>.
         Le Dashboard suit votre acclimatation jour après jour, et chaque journée consécutive alimente votre
         <strong>série de suivi</strong> — elle s'arrête dès qu'un jour passe sans relevé.
       </p>
@@ -2251,7 +2266,7 @@
       </button>
       <button data-tab="2" onclick="switchTabByIndex(2)">
         <i data-lucide="activity"></i>
-        <span>Suivi stage</span>
+        <span>Journal</span>
       </button>
       <button data-tab="3" onclick="switchTabByIndex(3)">
         <i data-lucide="heart-pulse"></i>
@@ -2266,7 +2281,7 @@
 
   <script>
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v57';
+    const APP_VERSION = 'v58';
     const TAB_IDS = ['tab-profil', 'tab-zones', 'tab-suivi', 'tab-dash', 'tab-reglages'];
     const TAB_ACCENTS = ['var(--tab-0)', 'var(--tab-1)', 'var(--tab-2)', 'var(--tab-3)', 'var(--tab-4)'];
     const FIELDS = [
@@ -3328,7 +3343,7 @@
       document.getElementById('kmhGauge').style.width = Math.min(100, Math.round((totalKmh / 1000) * 100)) + '%';
       document.getElementById('kmhSummary').textContent = totalKmh > 0
         ? `Cumul : ${Math.round(totalKmh)} km·h (cible optimale : 600–1000 km·h). Gain estimé en masse d'hémoglobine (Hbmass) : +${expectedHbGain.toFixed(1)} %.`
-        : `Enregistrez vos journées dans l'onglet Suivi stage ou simulez un stage pour suivre la dose hypoxique cumulée.`;
+        : `Enregistrez vos journées dans l'onglet Journal ou simulez un stage pour suivre la dose hypoxique cumulée.`;
 
       const bloodEnabled = p.bloodEnabled !== false;
       document.getElementById('bloodCardBody').style.display = bloodEnabled ? '' : 'none';
@@ -3614,7 +3629,10 @@
         <p>${bad} point(s) bloquant(s) · ${warn} point(s) de vigilance. Estimation indicative, pas un avis médical.</p></div>`
         + items.map(i => `<div class="rec-item" style="border-left-color:${col[i[0]]};"><h3>${i[1]}</h3><p>${i[2]}</p></div>`).join('');
       document.getElementById('bilanBox').innerHTML = html;
-      document.getElementById('dashBilan').innerHTML = html;
+      const dvCol = col[verdict[1]];
+      document.getElementById('dashBilan').innerHTML =
+        `<div class="rec-item" style="border-left-color:${dvCol};"><h3 style="color:${dvCol};">${verdict[0]}</h3><p>${bad} point(s) bloquant(s) · ${warn} point(s) de vigilance. Estimation indicative, pas un avis médical.</p></div>`
+        + `<button type="button" class="btn-outline" style="margin-top:10px; display:block; width:100%;" onclick="switchTabByIndex(1)">Ouvrir le bilan complet (Pré-stage)</button>`;
 
       // Planning
       const plan = document.getElementById('planInfo'), d0 = p.planStart ? new Date(p.planStart) : null, d1 = p.planEnd ? new Date(p.planEnd) : null;
@@ -3631,7 +3649,7 @@
 
       // Charge 7 jours
       const logs = p.logs || [], el = document.getElementById('loadInfo');
-      if (!logs.length) { el.textContent = 'Aucune donnée : enregistrez vos journées dans Suivi stage.'; return; }
+      if (!logs.length) { el.textContent = 'Aucune donnée : enregistrez vos journées dans le Journal.'; return; }
       const maxD = logs[logs.length - 1].day;
       const sum = (a, b) => logs.filter(l => l.day > a && l.day <= b).reduce((s, l) => s + (l.srpe || 0), 0);
       const cur = sum(maxD - 7, maxD), prev = sum(maxD - 14, maxD - 7);
@@ -4235,8 +4253,8 @@
       zonesPlaine: { t: 'Mes zones en plaine', h: 'Ici tu peux saisir tes zones personnalisées en plaine : puissance (watts), vitesse (km/h) ou fréquence cardiaque (bpm) pour chaque zone Z1 à Z5. Si tu ne remplis rien, l\'app les estime automatiquement à partir de ta PMA ou VMA. Ces zones servent de référence pour les calculs en altitude et pour classer tes séances importées (FIT).' },
       sites: { t: 'Sites Références & Profil PiO2', h: 'Choisis ton site d\'altitude parmi les presets (Prémanon, Font-Romeu, Tignes, Sierra Nevada LHTL…) : l\'app calcule la pression d\'oxygène inspiré (PiO2) correspondante et détecte automatiquement ton protocole (LHTH : tout en altitude, ou LHTL : dormir haut, s\'entraîner bas). Le profil de montagne montre où se situent ton sommeil et tes séances.' },
       sang: { t: 'Bilan Sanguin & Réserves en Fer', h: 'Renseigne ta dernière prise de sang : ferritine (réserves de fer), hémoglobine, coefficient de saturation de la transferrine (CST), réticulocytes, sTfR et CRP (inflammation). L\'app calcule un statut martial : le fer est LA matière première des globules rouges qui transportent l\'O2. Des réserves insuffisantes = stage en altitude inefficace. Toute supplémentation se discute avec un médecin.' },
-      zonesPhase: { t: 'Zones Recalibrées par Phase', h: 'En altitude, ton endurance diminue : ces zones sont tes zones de plaine recalibrées pour l\'altitude et la phase du stage (aiguë, transition, acclimatée). Elles existent en 3 unités : vitesse ou puissance selon ta discipline, et fréquence cardiaque. Utilise-les pour calibrer tes séances sur le terrain.' },
-      calibration: { t: 'Test Calibration Terrain (J2)', h: 'Le J2 du stage, fais 10 minutes à allure Z2 de plaine et note ta SpO2 à l\'effort et la dérive de ta FC par rapport à la plaine. Ces deux mesures personalisent le modèle : la perte aérobie devient la tienne, pas une moyenne théorique. Active la case pour appliquer la correction.' },
+      zonesPhase: { t: 'Zones & Calibration terrain', h: 'En altitude, ton endurance diminue : ces zones sont tes zones de plaine recalibrées pour l\'altitude et la phase du stage (aiguë, transition, acclimatée). Elles existent en 3 unités : vitesse ou puissance selon ta discipline, et fréquence cardiaque. Utilise-les pour calibrer tes séances sur le terrain.' },
+      calibration: { t: 'Calibration terrain (J2)', h: 'Le J2 du stage, fais 10 minutes à allure Z2 de plaine et note ta SpO2 à l\'effort et la dérive de ta FC par rapport à la plaine. Ces deux mesures personalisent le modèle : la perte aérobie devient la tienne, pas une moyenne théorique. Active la case pour appliquer la correction.' },
       questionnaires: { t: 'Questionnaires pré-stage', h: 'Trois questionnaires courts : l\'indice de Hooper (sommeil, stress, fatigue, douleurs — sur 7), le PSS-4 (stress perçu de la semaine) et tes antécédents (mal aigu des montagnes, maladie récente, sommeil court). Ils alimentent le score d\'aptitude : un stress ou une fatigue élevés avant le départ augmentent le risque de malologie en altitude.' },
       bilanDepart: { t: 'Bilan avant départ', h: 'Synthèse automatique de ta préparation : score d\'aptitude global, réserves de fer, questionnaires et conseils d\'altitude par paliers (déconseillée, modérée, classique, haute). C\'est la photo à regarder avant de réserver ton stage.' },
       releve: { t: 'Relevé Matinal & Charge', h: 'Le geste quotidien : chaque matin, note ta SpO2, ta FC de repos, ta VFC, ton poids, les heures d\'hypoxie et tes symptômes (Lake Louise). Le soir, ajoute la séance : durée, RPE (ressenti de l\'effort de 0 à 10) et le milieu (plaine ou altitude). La charge sRPE = durée × RPE. Ta série de suivi grandit d\'un jour à chaque relevé et retombe à zéro si tu sautes un jour.' },
@@ -4246,7 +4264,7 @@
       indicateurs: { t: 'Indicateurs Stage & Alertes Terrain', h: 'Tes KPI du stage : SpO2 moyenne, évolution de la FC de repos, VFC, poids et symptômes Lake Louise, avec des alertes automatiques (fatigue autonome, mal aigu, perte de poids, inflammation). Une alerte n\'est pas un diagnostic : c\'est un signal pour lever le pied ou en parler à un encadrant.' },
       dose: { t: 'Dose Hypoxique (Garvican-Lewis)', h: 'La dose hypoxique cumule tes heures passées en altitude (km·h). La littérature (Garvican-Lewis) montre que le gain d\'hémoglobine devient notable à partir d\'environ 400 km·h, avec une cible optimale de 600 à 1000 km·h sur un stage. Cette valeur reste une estimation.' },
       surcomp: { t: 'Surcompensation Retour Plaine', h: 'Le retour en plaine est la phase la plus intéressante : pendant ~14 jours, ta masse d\'hémoglobine reste élevée alors que le coût de l\'effort chute. C\'est la fenêtre pour viser tes performances (courses, records, compétitions). L\'app t\'indique les moments clés de cette fenêtre.' },
-      bilanPre: { t: 'Bilan pré-stage', h: 'Récapitulatif de tes bilans avant le départ : sang, questionnaires, aptitude. Utile à partager avec ton entraîneur ou médecin pour valider que tout est au vert avant de monter.' },
+      bilanPre: { t: 'Bilan avant départ (résumé)', h: 'Résumé compact de ton bilan avant le départ : verdict global et points bloquants ou de vigilance. Le détail complet (sang, questionnaires, conseils par palier d\'altitude) est dans l\'onglet Pré-stage : le bouton de la carte y mène directement.' },
       planning: { t: 'Planning du stage', h: 'Le déroulé type de ton stage semaine par semaine : arrivée et acclimatation (Z1–Z2 uniquement), montée de charge, affûtage et retour. Un repère de structure, à adapter à ton plan d\'entraînement.' },
       charge7: { t: 'Charge 7 derniers jours', h: 'La charge d\'entraînement (durée × RPE) des 7 derniers jours. En altitude, on recommande de réduire la charge de 20 à 30 % les premiers jours : cette carte te montre si tu respectes cette progressions.' },
       checklist: { t: 'Checklist Préparation Stage', h: 'Les tâches à ne pas oublier avant et pendant le stage : bilan sanguin, supplémentation en fer (J-14), hyperhydratation, test J2, etc. Coche au fur et à mesure — l\'état est sauvegardé par profil.' },
