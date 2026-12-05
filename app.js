@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v61';
+    const APP_VERSION = 'v62';
     const TAB_IDS = ['tab-profil', 'tab-zones', 'tab-suivi', 'tab-dash', 'tab-nutrition', 'tab-reglages'];
     const TAB_ACCENTS = ['var(--tab-0)', 'var(--tab-1)', 'var(--tab-2)', 'var(--tab-3)', 'var(--tab-5)', 'var(--tab-4)'];
     const FIELDS = [
@@ -1932,8 +1932,115 @@
       }
       box.innerHTML = items.map(i => '<div class="rec-item" style="border-left-color:' + col[i[0]] + ';"><h3>' + i[1] + '</h3><p>' + i[2] + '</p></div>').join('');
     }
+      renderCarbCalc();
+      renderGutPlan();
+
+    let carbIntensity = 'mod';
+
+    function setCarbIntensity(v) {
+      carbIntensity = v;
+      document.querySelectorAll('#carbIntPills .phase-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-int') === v));
+      renderCarbCalc();
+    }
+
+    function renderCarbCalc() {
+      const box = document.getElementById('carbResult');
+      if (!box) return;
+      const p = getCur();
+      const durEl = document.getElementById('carbDur');
+      const wEl = document.getElementById('carbWeight');
+      const hotEl = document.getElementById('carbHot');
+      const dur = parseFloat(durEl ? durEl.value : '');
+      const wRaw = parseFloat(wEl ? wEl.value : '');
+      const weight = isFinite(wRaw) && wRaw > 0 ? wRaw : (p.weight || null);
+      const hot = !!(hotEl && hotEl.checked);
+      if (!isFinite(dur) || dur <= 0) {
+        box.innerHTML = '<div class="empty-state"><p>Indiquez la durée prévue de l\'effort : la cible de glucides s\'affiche automatiquement. Tout est facultatif — laissez le poids vide pour utiliser celui du profil.</p></div>';
+        return;
+      }
+      const r = Calc.carbsDuringEffort({ durationMin: dur, intensity: carbIntensity, weightKg: weight, hot: hot });
+      if (!r) {
+        box.innerHTML = '<div class="empty-state"><p>Durée invalide — entrez un nombre de minutes positif.</p></div>';
+        return;
+      }
+      const fmt = (arr, unit) => arr[0] === arr[1] ? arr[0] + unit : arr[0] + '–' + arr[1] + unit;
+      const kpi = (v, l) => '<div class="kpi-box"><div class="kpi-val accent">' + v + '</div><div class="kpi-lbl">' + l + '</div></div>';
+      const mixTxt = r.mix === 'none'
+        ? 'Séance courte : pas de glucides indispensable à l\'effort — l\'eau suffit. Une boisson légère reste utile en altitude ou par forte chaleur.'
+        : r.mix === 'multi'
+          ? 'Mix recommandé : <strong>glucose + fructose (2:1)</strong> — au-delà de 60 g/h, un seul sucre sature son transporteur intestinal ; la combinaison maltodextrine (ou glucose) + fructose permet d\'absorber jusqu\'à ~90 g/h (Jeukendrup 2014).'
+          : 'Mix recommandé : <strong>glucose seul</strong> — boisson de l\'effort, gel ou barre suffisent à ce niveau d\'apport.';
+      const notes = [];
+      if (r.ultra) notes.push('Effort de plus de 4 h : visez le haut de la plage, alternez les textures (boisson + solide) et ne testez rien de nouveau le jour J.');
+      if (p.sport === 'kmh') notes.push('Course à pied : tolérance digestive plus limitée qu\'à vélo — démarrez au bas de la plage et fractionnez les prises toutes les 15–20 min.');
+      if (hot) notes.push('Chaleur : majorer boisson et sodium ; le besoin en glucides ne baisse pas pour autant.');
+      if (weight == null) notes.push('Poids non renseigné : calcul sur la base de référence 70 kg — saisissez votre poids (profil ou champ ci-dessus) pour affiner.');
+      box.innerHTML =
+        '<div class="grid-2">' +
+        kpi(fmt(r.gPerHour, ' g/h'), 'Glucides / heure') +
+        kpi(fmt(r.totalG, ' g'), 'Total séance') +
+        kpi(fmt(r.fluidsMlH, ' mL/h'), 'Boisson') +
+        kpi(fmt(r.sodiumMgH, ' mg/h'), 'Sodium') +
+        '</div>' +
+        '<div class="rec-item" style="border-left-color:var(--accent); margin-top:10px;"><h3>' + (r.mix === 'none' ? 'Glucides facultatifs' : 'Stratégie d\'apport') + '</h3><p>' + mixTxt + '</p></div>' +
+        (notes.length ? '<div class="rec-item" style="border-left-color:var(--warn); margin-top:8px;"><h3>À ajuster</h3><p>' + notes.join(' ') + '</p></div>' : '');
+    }
+
+    function gutPlanFromInputs() {
+      const gv = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+      return Calc.gutTrainingPlan({
+        startGh: parseFloat(gv('gutStart')),
+        goalGh: parseFloat(gv('gutGoal')),
+        sessionsPerWeek: parseInt(gv('gutSpw'), 10)
+      });
+    }
+
+    function startGutPlan() {
+      const p = getCur();
+      const plan = gutPlanFromInputs();
+      if (!plan) {
+        showToast('Plan non calculable : départ ≥ 10 g/h, objectif entre 10 et 120 g/h et ≥ au départ', 'warn');
+        return;
+      }
+      p.gutPlan = { startGh: plan.startGh, goalGh: plan.goalGh, sessionsPerWeek: plan.sessionsPerWeek, startedAt: Date.now() };
+      saveDB();
+      renderGutPlan();
+      showToast('Protocole gut training démarré', 'ok');
+    }
+
+    function stopGutPlan() {
+      const p = getCur();
+      p.gutPlan = null;
+      saveDB();
+      renderGutPlan();
+      showToast('Protocole gut training arrêté');
+    }
+
+    function renderGutPlan() {
+      const box = document.getElementById('gutPlanBox');
+      if (!box) return;
+      const gp = getCur().gutPlan;
+      if (!gp) { box.innerHTML = ''; return; }
+      const plan = Calc.gutTrainingPlan({ startGh: gp.startGh, goalGh: gp.goalGh, sessionsPerWeek: gp.sessionsPerWeek });
+      if (!plan) { box.innerHTML = ''; return; }
+      const currentWeek = Math.floor((Date.now() - (gp.startedAt || Date.now())) / 604800000) + 1;
+      const focusTxt = { adaptation: 'Adaptation', progression: 'Progression', simulation: 'Simulation (allure course)' };
+      const rows = plan.weeks.map(w => {
+        const isNow = w.week === currentWeek;
+        const badge = isNow ? ' <span class="badge badge-accent">en cours</span>' : (w.week < currentWeek ? ' <span class="badge badge-ok">fait</span>' : '');
+        return '<div class="log-item"' + (isNow ? ' style="border-color:var(--accent); background:var(--accent-soft);"' : '') + '>' +
+          '<div><strong>S' + w.week + '</strong> • ' + focusTxt[w.focus] + badge + '</div>' +
+          '<div style="color:var(--text); font-weight:700;">' + w.targetGh + ' g/h</div></div>';
+      }).join('');
+      box.innerHTML =
+        '<div class="rec-item" style="border-left-color:var(--ok);"><h3>Protocole actif : ' + plan.startGh + ' → ' + plan.goalGh + ' g/h, ' + plan.sessionsPerWeek + ' séance(s)/sem.</h3><p>Semaine courante : S' + Math.min(currentWeek, plan.weeks.length) + '. Utilisez les produits exacts de course à l\'allure prévue ; des symptômes digestifs légers font partie de l\'entraînement, réduisez d\'un cran s\'ils deviennent invalidants.</p></div>' +
+        '<div style="margin-top:8px;">' + rows + '</div>' +
+        '<button class="btn btn-danger" type="button" style="margin-top:10px;" onclick="stopGutPlan()">Arrêter le protocole</button>';
+    }
 
     const SECTION_INFO = {
+      nutriCarbsCalc: { t: 'Calculateur — glucides à l\'effort', h: 'Les besoins en glucides pendant l\'effort dépendent de la durée, de l\'intensité et du poids : en dessous de 45 min, l\'eau suffit ; 45–60 min : 0–30 g/h ; 1–2,5 h : 30–60 g/h ; au-delà : 60–90 g/h. L\'intensité déplace la cible dans la plage (sortie facile = bas de plage, séance dure = haut) et le poids ajuste la valeur de ±15 % autour de 70 kg. Au-delà de 60 g/h, combinez glucose et fructose (2:1) : leurs transporteurs intestinaux sont différents et complémentaires (Jeukendrup 2014). Boisson et sodium indiqués sont des repères par heure, à majorer par chaleur. Contenu éducatif fondé sur la littérature, pas un avis médical.' },
+      nutriGut: { t: 'Gut training (entraînement intestinal)', h: 'L\'intestin est entraînable : s\'exposer régulièrement à des apports élevés de glucides à l\'effort augmente la vidange gastrique et l\'absorption intestinale (transporteurs SGLT1 pour le glucose, GLUT5 pour le fructose). Cela réduit les symptômes digestifs (30–70 % des coureurs d\'endurance, première cause d\'abandon en course) et fait passer la tolérance de 30–45 g/h à 60–90 g/h. Méthode : 2 séances par semaine avec les produits exacts du jour J, +10 g/h par semaine, symptômes légers normaux au début (Costa et al. 2019 ; Jeukendrup 2014).' },
       nutriHydratation: { t: 'Hydratation en altitude', h: 'En altitude, l\'air est sec et vous respirez beaucoup plus : les pertes d\'eau par la respiration peuvent approcher 2 L/j, sans compter la diurèse des premiers jours. Objectif : 2 à 3 L/j, urines claires. La déshydratation concentre le plasma : FC plus élevée, performance réduite, maux de tête pris à tort pour du mal aigu, et KPI du dashboard faussés.' },
       nutriGlucides: { t: 'Glucides & énergie', h: 'En hypoxie, le corps puise davantage dans les glucides et dépense plus au repos, alors que l\'appétit baisse (dérégulation leptine/ghréline). Visez 6–8 g/kg/j (jusqu\'à 8–10 en grosse charge), une collation glucides + protéines dans l\'heure post-séance, et 30–60 g/h sur les sorties longues. Le déficit énergétique est le principal frein nutritionnel à l\'acclimatation (RED-S).' },
       nutriFer: { t: 'Fer & bilan sanguin', h: 'La carte « Fer » s\'adapte automatiquement à votre dernière prise de sang saisie dans l\'onglet Pré-stage : carence (ferritine < 30 ou CST < 20 %), réserves limites (< 50 H / 40 F), ou réserves optimales. Le fer conditionne la synthèse d\'hémoglobine : c\'est LE facteur limitant des gains d\'altitude. Vitamine C booste son absorption, café/thé/calcium la bloquent pendant ~2 h. Toute supplémentation forte se fait avec avis médical.' },
