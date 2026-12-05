@@ -1,4 +1,4 @@
-const CACHE_NAME = 'passeport-altitude-v61';
+const CACHE_NAME = 'passeport-altitude-v62';
 const ASSETS = ['./', './index.html', './manifest.json', './favicon.svg', './icon-180.png', './icon-192.png', './icon-512.png', './calc.js', './style.css', './app.js', './fit.js', './vendor/chart.umd-4.4.4.min.js', './assets/grain.png', './assets/rock.webp', './assets/stars.webp', './assets/heroes/cycling.png', './assets/heroes/running.png'];
 
 self.addEventListener('install', event => {
@@ -18,7 +18,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-cache' })
       .then(response => {
         const cacheable = response && response.ok &&
           (response.type === 'basic' || response.type === 'cors');
