@@ -34,6 +34,9 @@ jobs:
           for n in cyclisme-h cyclisme-f course-h course-f; do
             cat assets/branding/icons-src/v3-hero-$n.b64.* | tr -d '\n' | base64 -d > /tmp/hero-$n.jpg
           done
+          for n in flag trending-up zap trophy; do
+            cat assets/branding/icons-src/v4-icons-$n.b64.* | tr -d '\n' | base64 -d > /tmp/v4-$n.jpg
+          done
       - name: Installer Pillow
         run: pip install pillow
       - name: Générer les PNG
@@ -51,10 +54,13 @@ jobs:
               im.save(dst, "PNG")
               print("ok", dst, size)
 
-          def fit(src, dst, max_dim):
+          def fit(src, dst, max_dim, jpeg=False):
               im = Image.open(src).convert("RGB")
               im.thumbnail((max_dim, max_dim), Image.LANCZOS)
-              im.save(dst, "PNG")
+              if jpeg:
+                  im.save(dst, "JPEG", quality=82, optimize=True)
+              else:
+                  im.save(dst, "PNG")
               print("ok", dst, im.size)
 
           os.makedirs("assets/icon-variants", exist_ok=True)
@@ -66,13 +72,9 @@ jobs:
           square("/tmp/icon.jpg", 512, "icon-512.png")
           square("/tmp/icon.jpg", 192, "icon-192.png")
           square("/tmp/icon.jpg", 180, "icon-180.png")
-          square("/tmp/icon.jpg", 512, "assets/icon-variants/nuit-512.png")
-          square("/tmp/icon.jpg", 512, "assets/icon-variants/sommet-duo-512.png")
-          square("/tmp/icon.jpg", 512, "assets/icon-variants/soleil-512.png")
-
           fit("/tmp/mascot.jpg", "assets/mascot-3d.png", 900)
-          fit("/tmp/hero.jpg", "assets/hero-3d.png", 1600)
-          square("/tmp/badge.jpg", 512, "assets/badge-flame-3d.png")
+          fit("/tmp/hero.jpg", "assets/hero-3d.jpg", 1280, True)
+          square("/tmp/badge.jpg", 256, "assets/badge-flame-3d.png")
 
           for n in ["sommet", "cycliste", "coureur", "nageur", "coeur", "flocon", "boussole", "nuit"]:
               square(f"/tmp/av-{n}.jpg", 256, f"assets/avatars3d/{n}.png")
@@ -83,15 +85,20 @@ jobs:
 
           for n in ["cyclisme-h", "cyclisme-f", "course-h", "course-f"]:
               fit(f"/tmp/hero-{n}.jpg", f"assets/heroes3d/{n}.png", 900)
+
+          for n in ["flag", "trending-up", "zap", "trophy"]:
+              square(f"/tmp/v4-{n}.jpg", 256, f"assets/icons3d/{n}.png")
           PY
       - name: Commit des PNG
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -r -q --ignore-unmatch assets/icon-variants assets/heroes assets/hero-3d.png
           git add icon-180.png icon-192.png icon-512.png \
-            assets/icon-variants assets/mascot-3d.png assets/hero-3d.png assets/badge-flame-3d.png \
+            assets/mascot-3d.png assets/hero-3d.jpg assets/badge-flame-3d.png \
             assets/icons3d assets/avatars3d assets/heroes3d
+          git add -A assets/
           git diff --cached --quiet && echo "rien à committer" && exit 0
-          git commit -m "restyling sobre: icônes 3D sections, nav et avatars en PNG"
+          git commit -m "assets: icônes 3D v4, hero JPG compressé, purge assets legacy"
           git push
 
