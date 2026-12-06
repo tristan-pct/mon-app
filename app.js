@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v93';
+    const APP_VERSION = 'v95';
 
     /* Buffer d'erreurs global : facilite le diagnostic utilisateur (Réglages → À propos). */
     const errorLog = [];
@@ -225,6 +225,42 @@
       if (c.phase === 'pre') txt.textContent = 'J-' + c.day + ' · avant départ';
       else if (c.phase === 'post') txt.textContent = 'Stage terminé';
       else txt.textContent = 'J' + c.day + (c.total ? '/' + c.total : '') + ' · ' + c.phaseShort;
+    }
+
+    function renderStageTimeline() {
+      const box = document.getElementById('stageTimelineBox');
+      if (!box) return;
+      const p = getCur() || {};
+      const sc = stageCtx();
+      if (!sc.set || sc.phase === 'pre' || !sc.total) {
+        box.innerHTML = sc.set && sc.phase === 'pre'
+          ? '<div style="font-size:.72rem;color:var(--muted);line-height:1.5;">Stage dans ' + sc.day + ' j — la timeline s\'affichera dès J1.</div>'
+          : '<div style="font-size:.72rem;color:var(--muted);line-height:1.5;">Renseigne les dates du stage ci-dessus pour afficher la timeline J1 → Jn avec les phases et tes relevés.</div>';
+        return;
+      }
+      const logs = p.logs || [];
+      const phaseOf = d => d <= 5 ? 1 : d <= 12 ? 2 : 3;
+      const cells = [];
+      for (let d = 1; d <= sc.total; d++) {
+        const l = logs.find(x => x.day === d);
+        const isNow = sc.phase === 'during' && d === sc.day;
+        const marks = [];
+        if (l && (l.lls || 0) >= 2) marks.push('<i class="stl-dot stl-alert"></i>');
+        if (l && l.sessions && l.sessions.some(s => s.gut)) marks.push('<i class="stl-dot stl-gut"></i>');
+        if (l && l.dur) marks.push('<i class="stl-dot stl-ses"></i>');
+        cells.push('<div class="stl-cell stl-p' + phaseOf(d) + (isNow ? ' stl-now' : '') + (l ? ' stl-logged' : '') + '" title="J' + d + (l ? ' — relevé fait' : ' — pas de relevé') + '"><span class="stl-n">' + (isNow ? 'J' + d : '') + '</span><span class="stl-marks">' + marks.join('') + '</span></div>');
+      }
+      const legend = '<div class="stl-legend"><span><i class="stl-dot stl-ses"></i> séance</span><span><i class="stl-dot stl-gut"></i> gut training</span><span><i class="stl-dot stl-alert"></i> symptômes (LLS ≥ 2)</span><span> nuances = phases 1 · 2 · 3</span></div>';
+      box.innerHTML = '<div class="stl">' + cells.join('') + '</div>' + legend +
+        '<div style="font-size:.66rem;color:var(--muted);margin-top:5px;">Phase aiguë J1–J5 · transition J6–J12 · acclimatée J13+ · jour courant encadré, cellules pleines = relevé saisi.</div>';
+    }
+
+    function updateCalBanner() {
+      const b = document.getElementById('calJ2Banner');
+      if (!b) return;
+      const sc = stageCtx();
+      const p = getCur() || {};
+      b.style.display = (sc.set && sc.phase === 'during' && sc.day === 2 && !p.calActive) ? '' : 'none';
     }
 
     function toggleTheme() {
@@ -523,7 +559,7 @@
       if (sbEl) sbEl.checked = !!p.stageBaseline;
       document.getElementById('logWeight').value = p.weight || 72;
       document.getElementById('logAlt').value = p.sleepAlt || 1850;
-      document.getElementById('logDay').value = (p.logs && p.logs.length > 0) ? (p.logs[p.logs.length - 1].day + 1) : 1;
+      document.getElementById('logDay').value = (stageCtx().phase === 'during') ? stageCtx().day : ((p.logs && p.logs.length > 0) ? (p.logs[p.logs.length - 1].day + 1) : 1);
       applyPhaseFromStage(false);
       updateStageBadge();
       renderChecklist();
@@ -819,7 +855,9 @@
       const sameDate = (p.logs || []).find(l => l !== prevLog && l.date && dateKeyOf(l.date) === (dateVal || ''));
       const extraSessions = sameDate ? ((sameDate.sessions && sameDate.sessions.length) ? sameDate.sessions.slice() : legacySessionsOf(sameDate)) : [];
       if (extraSessions.length) { sessions.push(...extraSessions); p.logs = p.logs.filter(l => l !== sameDate); }
-      if (formDur > 0) sessions.push({ dur: formDur, rpe: formRpe, srpe: formDur * formRpe, env: logEnv || (((logAlt != null ? logAlt : (p.sleepAlt || 0)) >= 1200) ? 'alt' : 'plaine') });
+      const gutEl = document.getElementById('sesGut');
+      const isGut = !!(gutEl && gutEl.checked);
+      if (formDur > 0) sessions.push({ dur: formDur, rpe: formRpe, srpe: formDur * formRpe, env: logEnv || (((logAlt != null ? logAlt : (p.sleepAlt || 0)) >= 1200) ? 'alt' : 'plaine'), gut: isGut || undefined });
       const dur = sessions.reduce((s, x) => s + (x.dur || 0), 0);
       const srpe = sessions.reduce((s, x) => s + (x.srpe || 0), 0);
       const rpe = dur ? +(srpe / dur).toFixed(1) : 0;
@@ -829,6 +867,7 @@
       p.logs.sort((a, b) => a.day - b.day);
       document.getElementById('logDay').value = day + 1;
       if (formDur > 0) { document.getElementById('logDur').value = ''; clearRpe(); }
+      if (gutEl) gutEl.checked = false;
       renderLogs();
       saveAndCompute();
       showToast(`Journée J${day} enregistrée (${srpe} UA) • série de ${computeStreak(getCur().logs)} jour${computeStreak(getCur().logs) > 1 ? 's' : ''}`, 'ok');
@@ -1703,6 +1742,24 @@
       if (questPenalty >= 15) {
         recs.unshift({ title: `Forme dégradée (questionnaires : −${questPenalty} pt(s))`, text: 'Hooper, PSS-4 ou antécédents défavorables : ils réduisent l\'indice d\'aptitude. Récupération, sommeil et avis médical avant le départ.' });
       }
+      const scR = stageCtx();
+      if (scR.set && scR.phase === 'during' && [5, 12, 21].includes(scR.day) && logs.length >= 3) {
+        const sp = logs.filter(l => l.spo2 != null), rh = logs.filter(l => l.rhr != null);
+        const avg = (arr, k) => arr.length ? arr.reduce((s, l) => s + l[k], 0) / arr.length : null;
+        const dSpo2 = (sp.length >= 4) ? +(avg(sp.slice(-3), 'spo2') - avg(sp.slice(0, 3), 'spo2')).toFixed(1) : null;
+        const dRhr = (rh.length >= 4) ? +(avg(rh.slice(-3), 'rhr') - avg(rh.slice(0, 3), 'rhr')).toFixed(1) : null;
+        const parts = [];
+        if (dSpo2 !== null) parts.push(`SpO2 ${dSpo2 > 0 ? '+' : ''}${dSpo2} pt depuis le début`);
+        if (dRhr !== null) parts.push(`FC de repos ${dRhr > 0 ? '+' : ''}${dRhr} bpm`);
+        parts.push(`dose hypoxique ${Math.round(totalKmh)} km·h`);
+        recs.unshift({
+          title: `Bilan de phase — ${scR.label} (${scR.phaseShort})`,
+          text: `Ton stage en chiffres : ${parts.join(' · ')}. ` + (scR.day === 5
+            ? 'La phase aiguë se referme : si les symptômes ont disparu et que la SpO2 remonte, tu peux commencer à monter la charge.'
+            : scR.day === 12 ? 'Fin de la transition : place aux séances intensives — les gains d\'Hbmass se consolident maintenant.'
+            : 'Fin de stage : compare avec le précédent dans Historique des stages, puis archive-le.')
+        });
+      }
       recs.push({ title: `Intensités Cibles (${trainAlt} m)`, text: `Appliquer une réduction calibrée de -${dropPct.toFixed(1)} % sur vos zones en phase ${phase}.` });
       const cross = Calc.crossInsights(p, logs);
       const crossCol = { bad: 'var(--danger)', warn: 'var(--warn)', info: 'var(--accent)', ok: 'var(--ok)' };
@@ -1882,8 +1939,8 @@
       const add = (d, n) => new Date(d.getTime() + n * DAY);
       let t = 'Renseignez vos dates pour voir le compte à rebours.';
       if (sc.set) {
-        if (sc.phase === 'pre') t = `Départ dans <strong>${sc.day} j</strong> (J-${sc.day}) — phase aiguë (J1–J5) dès l'arrivée.`;
-        else if (sc.phase === 'post') t = `Stage terminé. <strong>Fenêtre optimale de compétition : J+12 à J+21 après le retour.</strong>`;
+        if (sc.phase === 'pre') t = `Départ dans <strong>${sc.day} j</strong> (J-${sc.day}) — phase aiguë (J1–J5) dès l'arrivée.<br>Avant de partir : importe tes séances FIT de plaine (Journal → Entraînement) pour activer le comparatif Acclimatation.`;
+        else if (sc.phase === 'post') t = `Stage terminé. <strong>Fenêtre optimale de compétition : ${fmt(add(d1, 12))} → ${fmt(add(d1, 21))}</strong> (J+12 à J+21 après le retour).`;
         else {
           t = `Jour de stage <strong>${sc.label}${sc.total ? ' / ' + sc.total : ''}</strong> — ${sc.phaseName}.`;
           if (sc.daysLeft != null) t += ` <strong>${sc.daysLeft} j</strong> restant(s).`;
@@ -1891,6 +1948,8 @@
         }
       }
       plan.innerHTML = t;
+      renderStageTimeline();
+      updateCalBanner();
 
       // Charge 7 jours
       const logs = p.logs || [], el = document.getElementById('loadInfo');
@@ -2498,6 +2557,12 @@
         if (startRef < ps) { startRef = ps; stageAligned = true; }
       }
       const currentWeek = Math.max(1, Math.min(plan.weeks.length, Math.floor((Date.now() - startRef) / 604800000) + 1));
+      const weekStart = startRef + (currentWeek - 1) * 604800000;
+      const gutSessions = (p.logs || []).reduce((n, l) => n + ((l.sessions || []).filter(s => s.gut).length), 0);
+      const gutThisWeek = (p.logs || []).reduce((n, l) => n + ((l.sessions || []).filter(s => s.gut && (l.date || 0) >= weekStart && (l.date || 0) < weekStart + 604800000).length), 0);
+      const gutTxt = gutThisWeek >= gp.sessionsPerWeek
+        ? gutThisWeek + '/' + gp.sessionsPerWeek + ' séance(s) validée(s) cette semaine ✓'
+        : gutThisWeek + '/' + gp.sessionsPerWeek + ' séance(s) validée(s) cette semaine — coche « Séance gut training » quand tu la réalises (' + gutSessions + ' au total)';
       const focusTxt = { adaptation: 'Adaptation', progression: 'Progression', simulation: 'Simulation (allure course)' };
       const rows = plan.weeks.map(w => {
         const isNow = w.week === currentWeek;
@@ -2507,7 +2572,7 @@
           '<div style="color:var(--text); font-weight:700;">' + w.targetGh + ' g/h</div></div>';
       }).join('');
       box.innerHTML =
-        '<div class="rec-item" style="border-left-color:var(--ok);"><h3>Protocole actif : ' + plan.startGh + ' → ' + plan.goalGh + ' g/h, ' + plan.sessionsPerWeek + ' séance(s)/sem.</h3><p>Semaine courante : S' + currentWeek + (stageAligned ? ' (progression alignée sur le calendrier du stage, démarrée à J1)' : '') + '. Utilisez les produits exacts de course à l\'allure prévue ; des symptômes digestifs légers font partie de l\'entraînement, réduisez d\'un cran s\'ils deviennent invalidants.</p></div>' +
+        '<div class="rec-item" style="border-left-color:var(--ok);"><h3>Protocole actif : ' + plan.startGh + ' → ' + plan.goalGh + ' g/h, ' + plan.sessionsPerWeek + ' séance(s)/sem.</h3><p>Semaine courante : S' + currentWeek + (stageAligned ? ' (progression alignée sur le calendrier du stage, démarrée à J1)' : '') + ' · ' + gutTxt + '. Utilise tes produits exacts du jour J à l\'allure prévue ; des symptômes digestifs légers font partie de l\'entraînement, réduis d\'un cran s\'ils deviennent invalidants.</p></div>' +
         '<div style="margin-top:8px;">' + rows + '</div>' +
         '<button class="btn btn-danger" type="button" style="margin-top:10px;" onclick="stopGutPlan()">Arrêter le protocole</button>';
     }
@@ -2819,6 +2884,8 @@
       renderArchives();
       saveAndCompute();
       showToast('Stage archivé (' + logs.length + ' jours) — journal remis à zéro', 'ok');
+      setTimeout(() => showToast('Pense à télécharger une sauvegarde JSON (Réglages → Partage & Exports)', 'warn'), 2600);
+      updateBackupReminder();
     }
 
     function deleteArchive(i) {
@@ -3317,6 +3384,16 @@
           }).catch(() => { swEl.textContent = 'Service worker : inconnu'; });
         }
         initUx();
+        let __dayKey = new Date().toDateString();
+        setInterval(() => {
+          const k = new Date().toDateString();
+          if (k !== __dayKey) {
+            __dayKey = k;
+            updateStageBadge();
+            applyPhaseFromStage(false);
+            saveAndCompute();
+          }
+        }, 60000);
       } catch (bootErr) {
         errorLog.push({ t: new Date().toISOString(), msg: 'boot: ' + String(bootErr && bootErr.message || bootErr || 'erreur inconnue'), src: 'app.js' });
         if (errorLog.length > 50) errorLog.shift();

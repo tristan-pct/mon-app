@@ -1,0 +1,16 @@
+name: smoke-test
+on:
+  push:
+    paths: ['app.js', 'calc.js', 'index.html', 'tests/**', '.github/workflows/smoke-test.yml']
+  workflow_dispatch:
+
+jobs:
+  scenario:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Scénario athlète (pré-stage + 21 j + post)
+        run: node tests/scenario.js

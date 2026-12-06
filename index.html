@@ -354,6 +354,10 @@
     <!-- ONGLET 3 : JOURNAL -->
     <div id="tab-suivi" class="tab-content">
       <div class="desktop-grid">
+        <div class="rec-item" id="calJ2Banner" style="display:none; border-left-color:var(--accent); cursor:pointer;" onclick="switchTabByIndex(1)">
+          <h3>Aujourd'hui : J2 — Calibration terrain <button class="info-dot" data-sec="calibration" aria-label="Explications : Calibration J2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h3>
+          <p>Fais 10 min à allure Z2 de plaine et note ta SpO2 à l'effort + la dérive de FC : ces deux mesures rendent le modèle tien, pas théorique. Touche ici pour ouvrir Pré-stage → Calibration terrain.</p>
+        </div>
         <div class="card span-full quicklog" id="quickLogCard">
           <h2>
             <span class="h2-title">
@@ -493,6 +497,13 @@
             <label>RPE Séance : <strong id="rpeLabelText" style="color:var(--accent);">4 — Modéré</strong></label>
             <input type="hidden" id="logRpe">
             <div class="rpe-grid" id="rpeButtons"></div>
+          </div>
+
+          <div class="field">
+            <label class="check-item" style="margin:2px 0 0; cursor:pointer;">
+              <input type="checkbox" id="sesGut">
+              <span>Séance gut training (mes produits du jour J testés)</span>
+            </label>
           </div>
 
           <div class="field">
@@ -825,6 +836,7 @@
               <div class="field"><label>Fin</label><input type="date" id="planEnd"></div>
             </div>
             <div id="planInfo" style="font-size:.78rem;color:var(--text-secondary);line-height:1.5;"></div>
+            <div id="stageTimelineBox" style="margin-top:10px;"></div>
           </div>
 
         </div>

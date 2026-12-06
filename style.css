@@ -1646,3 +1646,20 @@
   white-space: nowrap;
 }
 .stage-day-badge svg { flex-shrink: 0; }
+
+/* ===== v4.5 : timeline du stage ===== */
+.stl { display:flex; gap:2px; overflow-x:auto; padding:2px 0; }
+.stl-cell { flex:1 1 0; min-width:13px; height:34px; border-radius:4px; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; }
+.stl-p1 { background: rgba(125,211,252,.16); }
+.stl-p2 { background: rgba(125,211,252,.34); }
+.stl-p3 { background: rgba(56,189,139,.28); }
+.stl-logged { box-shadow: inset 0 -3px 0 rgba(255,255,255,.35); }
+.stl-now { outline:2px solid var(--accent); outline-offset:1px; }
+.stl-n { font-size:.55rem; font-weight:800; color:var(--accent); position:absolute; top:1px; }
+.stl-marks { display:flex; gap:1px; margin-bottom:2px; }
+.stl-dot { width:5px; height:5px; border-radius:50%; display:inline-block; }
+.stl-ses { background: var(--text); }
+.stl-gut { background: var(--accent); }
+.stl-alert { background: var(--danger); }
+.stl-legend { display:flex; gap:12px; font-size:.64rem; color:var(--muted); margin-top:6px; flex-wrap:wrap; }
+.stl-legend span { display:inline-flex; align-items:center; gap:4px; }
