@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v86';
+    const APP_VERSION = 'v87';
 
     /* Buffer d'erreurs global : facilite le diagnostic utilisateur (Réglages → À propos). */
     const errorLog = [];
@@ -24,9 +24,9 @@
     ];
     const CHECKLIST_ITEMS = [
       { id: 'c1', icon: 'test-pipe', text: 'J-21 : Bilan sanguin complet (Ferritine, Hb, CST, CRP)' },
-      { id: 'c2', icon: 'pill', text: 'J-14 : Démarrage supplémentation martiale + Vitamine C si besoin' },
+      { id: 'c2', icon: 'pill', text: 'J-14 : Démarrage supplémentation martiale + Vitamine C si besoin', optional: true, infoSec: 'chkComplements' },
       { id: 'c3', icon: 'stopwatch', text: 'J-2 : Validation aptitude & recalibrage des zones sur montre GPS' },
-      { id: 'c4', icon: 'glass-full', text: 'J-1 : Hyperhydratation bicarbonatée/sodée (+750 mL) avant montée' },
+      { id: 'c4', icon: 'glass-full', text: 'J-1 : Hyperhydratation bicarbonatée/sodée (+750 mL) avant montée', optional: true, infoSec: 'chkHyperhydratation' },
       { id: 'c5', icon: 'gauge', text: 'J+2 : Réalisation du test terrain Z2 (10 min) pour individualiser les zones' }
     ];
     const RPE_DESC = [
@@ -507,10 +507,19 @@
         const iconSvg = (item.icon && ICONS[item.icon])
           ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;color:var(--accent);flex-shrink:0;" aria-hidden="true">${ICONS[item.icon]}</svg>`
           : '';
+        const infoSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg>';
+        const infoBtn = item.infoSec
+          ? `<button type="button" class="info-dot" data-sec="${item.infoSec}" aria-label="Explications : ${item.text.replace(/"/g, '')}" onclick="event.preventDefault()" style="margin-left:6px; flex-shrink:0;">${infoSvg}</button>`
+          : '';
+        const optBadge = item.optional
+          ? '<span style="font-size:0.62rem; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--accent-soft); color:var(--accent); flex-shrink:0;">Facultatif</span>'
+          : '';
         return `<label class="check-item ${checked ? 'done' : ''}">
           <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck('${item.id}', this.checked)">
           ${iconSvg}
-          <span>${item.text}</span>
+          <span style="flex:1;">${item.text}</span>
+          ${optBadge}
+          ${infoBtn}
         </label>`;
       }).join('');
     }
@@ -2459,12 +2468,24 @@
       bilanPre: { t: 'Bilan avant départ (résumé)', h: 'Résumé compact de ton bilan avant le départ : verdict global et points bloquants ou de vigilance. Le détail complet (sang, questionnaires, conseils par palier d\'altitude) est dans l\'onglet Pré-stage : le bouton de la carte y mène directement.' },
       planning: { t: 'Planning du stage', h: 'Le déroulé type de ton stage semaine par semaine : arrivée et acclimatation (Z1–Z2 uniquement), montée de charge, affûtage et retour. Un repère de structure, à adapter à ton plan d\'entraînement.' },
       charge7: { t: 'Charge & Risque (7–28 j)', h: 'La charge d\'entraînement (durée × RPE) des 7 derniers jours, compar\u00e9e \u00e0 la semaine pr\u00e9c\u00e9dente, avec deux indicateurs de risque : la monotonie de Foster (charges 7 j trop uniformes = risque de surcharge, vigilant au-dessus de 2) et l\'ACWR (charge aiguë 7 j / chronique 28 j, zone s\u00fbre 0,8\u20131,3 ; au-dessus de 1,5 le risque de blessure augmente). En altitude, r\u00e9duis la charge de 20 \u00e0 30 % les premiers jours.' },
-      checklist: { t: 'Checklist Préparation Stage', h: 'Les tâches à ne pas oublier avant et pendant le stage : bilan sanguin, supplémentation en fer (J-14), hyperhydratation, test J2, etc. Coche au fur et à mesure — l\'état est sauvegardé par profil.' },
+      checklist: { t: 'Checklist Préparation Stage', h: 'Les tâches à ne pas oublier avant et pendant le stage : bilan sanguin, hyperhydratation, test J2, etc. Coche au fur et à mesure — l\'état est sauvegardé par profil. Les items marqués « Facultatif » (supplémentation J-14, hyperhydratation J-1) dépendent de ton bilan et de ton médecin : le bouton ⓘ détaille pourquoi et renvoie vers l\'onglet Nutrition.' },
+      chkComplements: { t: 'J-14 : supplémentation martiale + Vitamine C', h: 'Item facultatif : il ne concerne que les athlètes dont la ferritine est basse ou limite, après avis médical. Le point de départ est ta prise de sang (J-21). Pour comprendre l\'intérêt du fer et de la vitamine C en altitude, ouvrez la section <button type="button" class="btn-outline" style="padding:2px 10px; font-size:0.72rem; vertical-align:middle;" onclick="goToNutrition(\'nutriComplementsCard\')">Intérêt des compléments en altitude</button> de l\'onglet Nutrition.' },
+      chkHyperhydratation: { t: 'J-1 : Hyperhydratation bicarbonatée/sodée', h: 'Item facultatif : boire environ 750 mL d\'une boisson sodée la veille du départ aide à stocker de l\'eau (le sodium retient l\'eau, contrairement à l\'eau pure). Les preuves d\'un effet direct sur le mal aigu des montagnes sont limitées. Pour le détail, ouvrez la section <button type="button" class="btn-outline" style="padding:2px 10px; font-size:0.72rem; vertical-align:middle;" onclick="goToNutrition(\'nutriHydraCard\')">Hydratation & sodium</button> de l\'onglet Nutrition.' },
+      nutriComplements: { t: 'Intérêt des compléments en altitude', h: 'Fer, vitamine C et sodium : ce que dit la littérature, quand c\'est utile, et pourquoi tout cela se décide avec ton médecin à partir de ta prise de sang.' },
       calendrier: { t: 'Calendrier chronologique', h: 'Ton suivi mois par mois sur les vraies dates : chaque case montre un point vert (relev\u00e9 matinal fait) et une pastille par s\u00e9ance \u2014 verte en altitude, bleue en plaine, en pointill\u00e9s quand les donn\u00e9es viennent d\'un fichier FIT (pos\u00e9 automatiquement \u00e0 sa date de r\u00e9alisation). Touche un jour pour voir le d\u00e9tail et corriger le milieu (altitude/plaine) d\'une s\u00e9ance si n\u00e9cessaire : le comparatif plaine/altitude se met \u00e0 jour.' },
       archives: { t: 'Historique des stages', h: 'Quand un stage est termin\u00e9, archive-le : toutes ses journ\u00e9es sont sauvegard\u00e9es ici et le journal repart \u00e0 z\u00e9ro pour le stage suivant. L\'app compare automatiquement le stage en cours au pr\u00e9c\u00e9dent (jours relev\u00e9s, charge sRPE, SpO2 moyenne, dose hypoxique, sympt\u00f4mes) pour visualiser tes progr\u00e8s d\'un stage \u00e0 l\'autre. Les archives restent dans ce navigateur : pense \u00e0 la sauvegarde JSON.' },
       reglages: { t: 'Réglages & Données', h: 'Gestion des profils (créer, changer, supprimer), exports (CSV, sauvegarde JSON complète, lien de partage), thème clair/sombre et statut du service worker. En cas d\'affichage figé après une mise à jour, utilise « Réparer ici » : ça purge le cache et recharge l\'app. Pense à télécharger une sauvegarde JSON régulièrement : tes données ne vivent que dans ce navigateur.' },
       aPropos: { t: 'À propos & Limites', h: 'L\'app est un outil de suivi et de préparation, pas un dispositif médical : toutes les valeurs affichées (perte aérobie, gain d\'hémoglobine, score d\'aptitude…) sont des estimations issues de modèles publiés, recalculées sur ton appareil. Aucune donnée ne quitte ton téléphone. Pour toute décision de santé, parle-en à un médecin.' }
     };
+
+    function goToNutrition(anchorId) {
+      closeSheets();
+      switchTabByIndex(4);
+      setTimeout(() => {
+        const el = document.getElementById(anchorId);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 350);
+    }
 
     function showSectionInfo(key) {
       const s = SECTION_INFO[key];
