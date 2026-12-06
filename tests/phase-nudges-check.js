@@ -36,7 +36,11 @@ assert(setNudge.includes("querySelector('.card-nudge')") && setNudge.includes("b
 assert(setNudge.includes("insertBefore(b, dot)") && setNudge.includes("querySelector('.info-dot')"), 'le badge s\u2019insère entre le titre et la pastille info');
 
 assert(nudge.includes("planning.classList.toggle('card-nudge-crit', !sc.set)"), 'planning du stage en rouge tant que les dates ne sont pas renseignées');
-assert(nudge.includes("sc.phase === 'pre'") && nudge.includes("'cardIdentite'") && nudge.includes("'cardZonesPlaine'") && nudge.includes("'cardSitesRef'"), 'phase pré-stage : badges sur profil, zones en plaine et sites de référence');
+assert(nudge.includes("sc.phase === 'pre'") && nudge.includes("'cardZonesPlaine'") && nudge.includes("'cardSitesRef'"), 'phase pré-stage : badges sur zones en plaine et sites de référence');
+
+/* v123 : le badge profil s'affiche quelle que soit la phase */
+assert(nudge.indexOf("nIdent") < nudge.indexOf("if (!sc.set)"), 'badge profil posé avant les branches de phase (permanent)');
+assert(/const nIdent = \['athleteName'[\s\S]*?setCardNudge\('cardIdentite', nIdent, 'orange'/.test(nudge), 'badge profil : champs manquants comptés et signalés en orange');
 
 /* v121 : Quick-Log matin badge lui aussi, et le relevé du jour se juge sur la date */
 assert(nudge.includes("'quickLogCard'") && /setCardNudge\('quickLogCard', 1, 'orange'/.test(nudge), 'phase stage : badge aussi sur Quick-Log matin');
