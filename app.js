@@ -1,7 +1,8 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v114';
+    const APP_VERSION = 'v115';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
+      { v: 'v115', t: 'Cartes repliées par défaut : seuls les titres s\'affichent, clic sur le titre ou la flèche pour déplier (état mémorisé)' },
       { v: 'v113', t: 'Suivi post-stage compact : saisie par date précise (comme pour les séances), échelles 1 à 5 avec libellés textuels (très mauvaise → très bonne)' },
       { v: 'v111', t: 'Suivi post-stage jour par jour (forme, jambes) dans Surcompensation Retour Plaine : pic de forme personnel détecté, mémorisé d\'un stage à l\'autre pour bien placer tes prochaines courses' },
       { v: 'v110', t: 'Import d\u2019une archive de stage (le pendant de l\u2019export), sommeil dans la courbe d\u2019acclimatation, tuto 11 étapes, alerte nuit courte dans la mission, saveDB robuste (stockage plein signalé), raccourcis PWA' },
@@ -3995,15 +3996,23 @@
         chev.className = 'card-chev';
         chev.setAttribute('aria-label', 'Replier ou déplier cette carte');
         chev.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="m6 9 6 6 6-6"/></svg>';
-        chev.addEventListener('click', e => {
-          e.stopPropagation();
+        const persist = on => {
           const cur = getCur();
           if (!Array.isArray(cur.uiCollapsed)) cur.uiCollapsed = [];
-          cur.uiCollapsed[i] = card.classList.toggle('is-collapsed');
+          cur.uiCollapsed[i] = on;
           saveDB();
+        };
+        chev.addEventListener('click', e => {
+          e.stopPropagation();
+          persist(card.classList.toggle('is-collapsed'));
+        });
+        h2.addEventListener('click', e => {
+          if (e.target.closest('.info-dot') || e.target.closest('.card-chev')) return;
+          persist(card.classList.toggle('is-collapsed'));
         });
         h2.appendChild(chev);
-        if (collapsed[i]) card.classList.add('is-collapsed');
+        /* v115 : repliées par défaut — seules les cartes dépliées explicitement restent ouvertes */
+        if (collapsed[i] !== false) card.classList.add('is-collapsed');
       });
 
       document.querySelectorAll('.kpi-box').forEach(box => {
