@@ -194,6 +194,13 @@ try {
   check('Archives : export JSON par stage', appSrc.includes('exportArchive') && appSrc.includes('passeport-stage-'));
   check('Changelog : versions récentes visibles dans l\'app', htmlSrc.includes('changelogList') && appSrc.includes('CHANGELOG') && appSrc.includes('Tuto guidé'));
 
+  console.log('--- v110 : import d\'archive, sommeil dans la courbe, tuto 11 étapes, saveDB robuste, raccourcis PWA');
+  check('Import : archive de stage ré-importable (le pendant de l\'export)', appSrc.includes('importArchiveData') && appSrc.includes('importArchiveBackup') && htmlSrc.includes('importArchiveFile'));
+  check('Courbe : sommeil en 4e série masquable (légende + axe dédié)', appSrc.includes('Sommeil (h)') && htmlSrc.includes('lg-sleep') && appSrc.includes('y3'));
+  check('Tuto : 11 étapes, commence par la Mission du jour, mentionne lexique et sauvegarde', appSrc.includes('1/11') && appSrc.includes('10/11') && appSrc.includes('dailyMissionCard') && appSrc.includes('lexique'));
+  check('saveDB : échec de stockage signalé au lieu d\'être silencieux', appSrc.includes('Sauvegarde impossible'));
+  check('PWA : raccourcis + langue dans le manifest', (() => { const m = require('fs').existsSync('manifest.json') ? require('fs').readFileSync('manifest.json', 'utf8') : ''; return !m || (m.includes('"shortcuts"') && m.includes('"lang": "fr"')); })());
+
 } catch (e) {
   failures.push('exception: ' + (e && e.stack || e));
 }

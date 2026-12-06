@@ -757,6 +757,7 @@
                 <button type="button" class="lg-chip" id="lg-spo2" aria-pressed="true">● SpO2 (%)</button>
                 <button type="button" class="lg-chip" id="lg-rhr" aria-pressed="true" style="color:#f59e0b;">● FC Repos (bpm)</button>
                 <button type="button" class="lg-chip" id="lg-srpe" aria-pressed="true">▮ Charge sRPE (UA)</button>
+                <button type="button" class="lg-chip" id="lg-sleep" aria-pressed="false">● Sommeil (h)</button>
               </div>
               <div class="chart-tooltip" id="chartTooltip">Touchez ou glissez sur la courbe pour inspecter chaque journée.</div>
               <div id="chartSummary" style="font-size:0.72rem; color:var(--muted); text-align:center; margin-top:6px; line-height:1.4;"></div>
@@ -875,6 +876,10 @@
           <button class="info-dot" data-sec="archives" aria-label="Explications : Historique des stages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <p style="font-size:0.74rem; color:var(--muted); margin:0 0 10px; line-height:1.5;">À la fin d'un stage, archive-le : le journal est remis à zéro et toutes les journées du stage rejoignent l'historique, avec une comparaison automatique entre le stage en cours et le précédent.</p>
           <div id="archivesList"></div>
+          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+            <button class="btn btn-secondary" onclick="document.getElementById('importArchiveFile').click()">⤒ Importer une archive de stage (JSON)</button>
+            <input type="file" id="importArchiveFile" accept=".json" style="display:none;" onchange="importArchiveBackup(event)">
+          </div>
           <button class="btn btn-secondary" style="margin-top:8px;" onclick="archiveStage()">Archiver le stage actuel (remet le journal à zéro)</button>
           <div id="archiveCompare" style="display:none; margin-top:12px;"></div>
           <div id="archiveCurve" style="display:none; margin-top:12px;">

@@ -195,10 +195,14 @@ const driver = `
   const acclimComp = global && global.components ? global.components.find(c => c.id === 'acclim') : null;
   S.globalAcclimComp = !!(acclimComp && acclimComp.value != null);
 
-  /* ---- 7b. Mission du jour (v109) : phase, relevé, boutons ---- */
+  /* ---- 7b. Mission du jour (v109) : phase, relevé, boutons, sommeil court ---- */
+  const l11 = p2.logs.find(x => x.day === 11);
+  if (l11) l11.sleepH = 5;
+  saveAndCompute();
   S.missionDuring = el('dailyMission').innerHTML || '';
   S.missionOk = S.missionDuring.indexOf('Phase transition') >= 0 && S.missionDuring.indexOf('Relevé matinal') >= 0 && S.missionDuring.indexOf('fait') >= 0;
   S.missionJournalBtn = S.missionDuring.indexOf('Ouvrir le Journal') >= 0;
+  S.missionSleep = S.missionDuring.indexOf('Nuit courte') >= 0;
 
   /* ---- 8. Réimport du même fichier : anti-doublons ---- */
   const dupFile = window.__FITFILES[window.__FITFILES.length - 1]; /* stage-j1.fit = aujourd'hui */
@@ -241,6 +245,17 @@ const driver = `
   S.exportBtn = S.archListHtml.indexOf('exportArchive') >= 0;
   S.missionArchived = (el('dailyMission').innerHTML || '').indexOf('stage(s) archivé(s)') >= 0;
   S.dayRecapShown = (el('dayRecap').innerHTML || '').indexOf('déjà enregistré') >= 0;
+
+  /* ---- 11. Import d'une archive (v110) : le pendant de l'export ---- */
+  const archN = getCur().archives.length;
+  const exportedArch = JSON.parse(JSON.stringify(getCur().archives[archN - 1]));
+  /* simulation d'un fichier venu d'un autre appareil : autre stage, autres dates */
+  exportedArch.label = 'Stage de juillet';
+  exportedArch.closedAt = '2025-07-15T08:00:00.000Z';
+  const impRes = importArchiveData({ app: 'Passeport Altitude Pro', archive: exportedArch });
+  S.importOk = !!(impRes && impRes.ok === true && getCur().archives.length === archN + 1);
+  S.importDup = !!(importArchiveData({ archive: exportedArch }).ok === false);
+  S.importBad = !!(importArchiveData({ foo: 1 }).ok === false);
 `;
 vm.runInContext(driver, sandbox, { filename: 'athlete-journey-driver.js' });
 
@@ -308,8 +323,14 @@ section('Organisation & compréhension (v109)');
 ok(J.missionOk, 'mission du jour : phase courante + relevé du matin détectés automatiquement');
 ok(J.missionJournalBtn, 'mission du jour : accès direct au Journal');
 ok(J.missionArchived, 'mission du jour : rappel des stages archivés après archivage');
+ok(J.missionSleep, 'mission du jour : alerte nuit courte (5 h) intégrée au conseil du jour');
 ok(J.dayRecapShown, 'Journal : récap « déjà enregistré » sur la journée sélectionnée');
 ok(J.exportBtn, 'archives : bouton d\u2019export JSON sur chaque stage archivé');
+
+section('Import d\u2019archive & robustesse (v110)');
+ok(J.importOk, 'archive exportée ré-importée dans l\u2019historique (boucle export → import fermée)');
+ok(J.importDup, 'réimport du même fichier refusé (anti-doublon)');
+ok(J.importBad, 'fichier invalide rejeté proprement');
 
 console.log('');
 if (failures) { console.log('ÉCHEC PARCOURS ATHLÈTE — ' + failures + ' assertion(s)'); process.exit(1); }

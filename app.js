@@ -2,6 +2,7 @@
     const APP_VERSION = 'v109';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
+      { v: 'v110', t: 'Import d\u2019une archive de stage (le pendant de l\u2019export), sommeil dans la courbe d\u2019acclimatation, tuto 11 étapes, alerte nuit courte dans la mission, saveDB robuste (stockage plein signalé), raccourcis PWA' },
       { v: 'v109', t: 'Mission du jour (copilote quotidien), lexique des sigles, récap de la journée dans le Journal, groupes thématiques dans Analyse, export d\u2019un stage archivé en JSON' },
       { v: 'v108', t: 'Courbes d\u2019acclimatation superposées entre stages + vitesse d\u2019acclimatation, FCR nocturne auto depuis les fichiers FIT, profil d\u2019altitude du stage' },
       { v: 'v107', t: 'Parcours athlète automatisé en tests, correction du sommet détecté' },
@@ -94,7 +95,7 @@
     let deleteConfirmTimer = null;
     let deleteArmed = false;
     let acclimChartInstance = null;
-    let chartVis = [true, true, true];
+    let chartVis = [true, true, true, false];
 
     const ICONS = {
       'utensils': '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
@@ -192,7 +193,15 @@
     }
 
     function saveDB() {
-      localStorage.setItem(STORE_KEY, JSON.stringify(db));
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(db));
+      } catch (e) {
+        /* v110 : quota localStorage dépassé ou stockage bloqué — ne pas perdre silencieusement les données */
+        try {
+          errorLog.push({ t: new Date().toISOString(), msg: 'saveDB: ' + String(e && e.message || e) });
+          showToast('Sauvegarde impossible (stockage plein ?) — exporte une sauvegarde JSON depuis Réglages', 'warn');
+        } catch (_) {}
+      }
     }
 
     function getCur() {
@@ -1205,6 +1214,20 @@
               barPercentage: 0.5,
               yAxisID: 'y2',
               hidden: !chartVis[2]
+            },
+            {
+              label: 'Sommeil (h)',
+              data: logs.map(l => (l.sleepH == null ? null : l.sleepH)),
+              borderColor: isSun ? '#475569' : '#94a3b8',
+              backgroundColor: 'transparent',
+              borderWidth: 1.8,
+              borderDash: [2, 3],
+              tension: 0.25,
+              pointRadius: 2,
+              pointHoverRadius: 4,
+              pointBackgroundColor: isSun ? '#475569' : '#94a3b8',
+              yAxisID: 'y3',
+              hidden: !chartVis[3]
             }
           ]
         },
@@ -1235,6 +1258,7 @@
                     l.rhr != null ? `FCR <strong>${l.rhr} bpm</strong>` : '',
                     l.hrv != null ? `VFC <strong>${hrvMs(l.hrv)} ms</strong>` : '',
                     l.wt != null ? `Poids <strong>${l.wt} kg</strong>` : '',
+                    l.sleepH != null ? `Sommeil <strong>${l.sleepH} h</strong>` : '',
                     `MAM <strong>${l.lls || 0}/12</strong>`,
                     l.srpe ? `Charge <strong>${l.srpe} UA</strong>` : ''
                   ].filter(Boolean).join(' • ');
@@ -1268,12 +1292,17 @@
               display: false,
               min: 0,
               suggestedMax: Math.max(400, Math.round((logs.reduce((m, l) => Math.max(m, l.srpe || 0), 0)) * 1.25))
+            },
+            y3: {
+              display: false,
+              suggestedMin: 4,
+              suggestedMax: 11
             }
           }
         }
       });
       document.querySelectorAll('.lg-chip').forEach(chip => {
-        const cIdx = { 'lg-spo2': 0, 'lg-rhr': 1, 'lg-srpe': 2 }[chip.id];
+        const cIdx = { 'lg-spo2': 0, 'lg-rhr': 1, 'lg-srpe': 2, 'lg-sleep': 3 }[chip.id];
         if (cIdx !== undefined) chip.classList.toggle('off', !chartVis[cIdx]);
       });
     }
@@ -3155,7 +3184,14 @@
       const today = new Date(); today.setHours(0, 0, 0, 0);
       const logs = p.logs || [];
       const DAYMS = 86400000;
-      const todayLog = logs.find(l => { const t = logDateMs(l); return t != null && Math.abs(t - today.getTime()) < DAYMS; })
+      /* v110 : correspondance sur le jour calendaire (les séances FIT à 8 h du matin
+         débordent d'une fenêtre ±24 h et attrapaient la veille) */
+      const sameDay = t => {
+        if (t == null) return false;
+        const d = new Date(t);
+        return d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth() && d.getDate() === today.getDate();
+      };
+      const todayLog = logs.find(l => sameDay(logDateMs(l)))
         || (sc.set && sc.phase === 'during' ? logs.find(l => l.day === sc.day) : null);
       const morningDone = !!(todayLog && (todayLog.spo2 != null || todayLog.rhr != null || todayLog.hrv != null || todayLog.wt != null));
       const sessionDone = !!(todayLog && (todayLog.dur || (todayLog.sessions && todayLog.sessions.length)));
@@ -3169,6 +3205,9 @@
       html += row(morningDone, 'Relevé matinal' + (morningDone ? ' : fait' : ' (SpO2, FCR, VFC, poids) — 2 minutes dans Journal'));
       html += row(sessionDone, sessionDone ? 'Séance du jour saisie' : 'Séance du jour à saisir (ou import FIT)');
       if (FIT_QUEUE.length) html += row(false, FIT_QUEUE.length + ' séance(s) FIT en attente (Journal → Import FIT)');
+      if (todayLog && todayLog.sleepH != null && todayLog.sleepH < 6.5) {
+        html += '<div class="mission-advice" style="border-left-color:var(--warn); background:rgba(245,158,11,0.10); color:var(--text-secondary);">Nuit courte (' + todayLog.sleepH + ' h) : privilégie Z1 ou repos aujourd\u2019hui — l\u2019altitude fait payer le manque de sommeil.</div>';
+      }
       if (sc.set && sc.phase === 'during') {
         const advice = sc.phaseNum === 1
           ? 'Phase aiguë : hydratation prioritaire (2,5 à 3 L/j), intensité modérée, surveille tes symptômes Lake Louise.'
@@ -3200,6 +3239,42 @@
       if (l.fit) bits.push('FIT');
       el.style.display = '';
       el.innerHTML = '<b>J' + day + ' — déjà enregistré :</b> ' + (bits.length ? bits.join(' · ') : 'relevé vide');
+    }
+
+    /* ===== v110 : import d'une archive de stage (JSON) — le pendant de l'export ===== */
+    function importArchiveData(obj) {
+      const p = getCur();
+      const a = obj && (obj.archive || obj);
+      if (!a || !Array.isArray(a.logs) || !a.logs.length) return { ok: false, err: 'Structure inconnue : pas de stage dans ce fichier' };
+      p.archives = p.archives || [];
+      const dup = p.archives.some(x => x.label === a.label && x.closedAt === a.closedAt && (x.logs || []).length === a.logs.length);
+      if (dup) return { ok: false, err: 'Ce stage est d\u00e9j\u00e0 dans l\u2019historique (doublon)' };
+      p.archives.push({
+        label: a.label || 'Stage import\u00e9',
+        closedAt: a.closedAt || new Date().toISOString(),
+        site: a.site || '',
+        logs: a.logs
+      });
+      saveDB();
+      renderArchives();
+      renderDailyMission();
+      return { ok: true, n: a.logs.length };
+    }
+
+    function importArchiveBackup(event) {
+      const file = event && event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      if (typeof FileReader === 'undefined') { showToast('Import indisponible sur cet appareil', 'warn'); return; }
+      const reader = new FileReader();
+      reader.onload = e => {
+        let obj = null;
+        try { obj = JSON.parse(e.target.result); } catch (err) { showToast('Fichier illisible (JSON invalide)', 'warn'); return; }
+        const res = importArchiveData(obj);
+        if (!res.ok) { showToast(res.err, 'warn'); return; }
+        showToast('Stage archiv\u00e9 import\u00e9 (' + res.n + ' jours)', 'ok');
+      };
+      reader.readAsText(file);
+      event.target.value = '';
     }
 
     /* ===== v109 : export d'un stage archivé en JSON ===== */
@@ -3764,7 +3839,7 @@
       });
 
       document.querySelectorAll('.lg-chip').forEach(chip => {
-        const cIdx = { 'lg-spo2': 0, 'lg-rhr': 1, 'lg-srpe': 2 }[chip.id];
+        const cIdx = { 'lg-spo2': 0, 'lg-rhr': 1, 'lg-srpe': 2, 'lg-sleep': 3 }[chip.id];
         if (cIdx === undefined) return;
         chip.addEventListener('click', () => {
           chartVis[cIdx] = !chartVis[cIdx];
@@ -3895,6 +3970,9 @@
           }).catch(() => { swEl.textContent = 'Service worker : inconnu'; });
         }
         initUx();
+        /* v110 : raccourcis PWA — #t0..#t5 ouvre directement l'onglet correspondant */
+        const hMatch = (location.hash || '').match(/^#t([0-5])$/);
+        if (hMatch) switchTabByIndex(parseInt(hMatch[1], 10));
         let __dayKey = new Date().toDateString();
         setInterval(() => {
           const k = new Date().toDateString();
@@ -4189,15 +4267,17 @@
     const TUTO_KEY = 'pap_tuto_v1';
     const TUTO_STEPS = [
       { center: true, title: 'Bienvenue !', text: "Je suis Voltige, ta mascotte altitude. Je te fais visiter l'app en 2 minutes, une section à la fois. Tu pourras rejouer cette visite quand tu veux depuis Réglages. C'est parti ?" },
-      { tab: 0, el: 'cardIdentite', title: '1/9 · Profil', text: "Tout commence ici : ton identité, ton sport, tes zones de plaine et les sites références qui calibrent les altitudes sommeil/séance. C'est la base de tous les calculs." },
-      { tab: 1, el: 'cardPlanning', title: '2/9 · Pré-stage : le planning', text: "Renseigne les dates de ton stage : l'app en déduit chaque jour où tu en es (J-x, J1, J2…) et la phase correspondante. Tout le reste s'adapte automatiquement." },
-      { tab: 1, el: 'bloodCard', title: '3/9 · Pré-stage : ta préparation', text: "Bilan sanguin (fer, ferritine), questionnaires de santé et checklist de départ : c'est ici que tu prépares ton corps avant l'altitude." },
-      { tab: 2, el: 'quickLogCard', title: '4/9 · Journal : le geste quotidien', text: "Chaque matin, 2 minutes : SpO2, FC de repos, VFC, poids. La série quotidienne est le cœur du suivi — un jour sauté et elle repart de zéro." },
-      { tab: 2, el: 'trainCard', title: '5/9 · Journal : tes séances', text: "Note tes séances avec le ressenti RPE, coche le gut training, importe tes fichiers de montre. Les alertes terrain (MAM, surcharge) s'affichent juste en dessous." },
-      { tab: 3, el: 'cardScores', title: '6/9 · Analyse : tes scores', text: "Les indices d'aptitude (départ, jour, forme, acclimatation) se mettent à jour en direct. C'est ta page du soir pour comprendre l'effet du stage." },
-      { tab: 3, el: 'stageTimelineBox', title: '7/9 · Analyse : le recul', text: "Fil du stage, courbe d'acclimatation, comparatif plaine/altitude, calendrier et historique des stages : tout pour prendre du recul sur tes données." },
-      { tab: 4, el: 'nutriHabitsCard', title: '8/9 · Nutrition', text: "Un plan alimentaire personnalisé : hydratation, glucides à l'effort, fer adapté à ta prise de sang. Les conseils suivent le jour de ton stage." },
-      { tab: 5, el: 'btnReplayTuto', title: '9/9 · Réglages', text: "Profils, exports et sauvegardes… et c'est ici que tu retrouves « Rejouer le tuto de découverte » si tu veux revoir cette visite. À bientôt !" }
+      { tab: 0, el: 'dailyMissionCard', title: '1/11 \u00b7 Mission du jour', text: "Ta premi\u00e8re carte, chaque matin : l'app regarde o\u00f9 tu en es (jour de stage, phase, relev\u00e9s d\u00e9j\u00e0 faits, s\u00e9ances FIT en attente) et te dit quoi faire maintenant. C'est ton copilote, commence toujours ici." },
+      { tab: 0, el: 'cardIdentite', title: '2/11 \u00b7 Profil', text: "Ensuite ton identit\u00e9, ton sport, tes zones de plaine et les sites r\u00e9f\u00e9rences qui calibrent les altitudes sommeil/s\u00e9ance. C'est la base de tous les calculs." },
+      { tab: 1, el: 'cardPlanning', title: '3/11 \u00b7 Pr\u00e9-stage : le planning', text: "Renseigne les dates de ton stage : l'app en d\u00e9duit chaque jour o\u00f9 tu en es (J-x, J1, J2\u2026) et la phase correspondante. Tout le reste s'adapte automatiquement." },
+      { tab: 1, el: 'bloodCard', title: '4/11 \u00b7 Pr\u00e9-stage : ta pr\u00e9paration', text: "Bilan sanguin (fer, ferritine), questionnaires de sant\u00e9 et checklist de d\u00e9part : c'est ici que tu pr\u00e9pares ton corps avant l'altitude." },
+      { tab: 2, el: 'quickLogCard', title: '5/11 \u00b7 Journal : le geste quotidien', text: "Chaque matin, 2 minutes : SpO2, FC de repos, VFC, poids, sommeil. La s\u00e9rie quotidienne est le c\u0153ur du suivi \u2014 un jour saut\u00e9 et elle repart \u00e0 z\u00e9ro. L'encadr\u00e9 pointill\u00e9 te rappelle ce qui est d\u00e9j\u00e0 saisi pour la journ\u00e9e choisie." },
+      { tab: 2, el: 'trainCard', title: '6/11 \u00b7 Journal : tes s\u00e9ances', text: "Note tes s\u00e9ances avec le ressenti RPE, coche le gut training, importe tes fichiers de montre. Les alertes terrain (MAM, surcharge) s'affichent juste en dessous." },
+      { tab: 3, el: 'cardScores', title: '7/11 \u00b7 Analyse : tes scores', text: "Les indices d'aptitude (d\u00e9part, jour, forme, acclimatation) se mettent \u00e0 jour en direct. C'est ta page du soir pour comprendre l'effet du stage." },
+      { tab: 3, el: 'stageTimelineBox', title: '8/11 \u00b7 Analyse : le recul', text: "Fil du stage, profil d'altitude de tes s\u00e9ances, courbe d'acclimatation (sommeil en pointill\u00e9s gris, tape la l\u00e9gende pour l'afficher), comparatif plaine/altitude, calendrier et historique des stages avec courbes compar\u00e9es entre stages." },
+      { tab: 4, el: 'nutriHabitsCard', title: '9/11 \u00b7 Nutrition', text: "Un plan alimentaire personnalis\u00e9 : hydratation, glucides \u00e0 l'effort, fer adapt\u00e9 \u00e0 ta prise de sang. Les conseils suivent le jour de ton stage." },
+      { tab: 5, el: 'btnReplayTuto', title: '10/11 \u00b7 R\u00e9glages & lexique', text: "Profils, exports et sauvegardes\u2026 et un lexique qui traduit tous les sigles (SpO2, VFC, LHTL\u2026) en langage courant. C'est aussi ici que tu retrouves \u00ab Rejouer le tuto de d\u00e9couverte \u00bb. \u00c0 bient\u00f4t !" },
+      { center: true, title: 'Pr\u00eat pour l\u2019altitude !', text: "Un dernier r\u00e9flexe : chaque soir, t\u00e9l\u00e9charge une sauvegarde JSON depuis R\u00e9glages \u2192 Partage & Exports. Tes donn\u00e9es ne vivent que dans ce navigateur. Bon stage, et \u00e0 bient\u00f4t dans la mission du jour !" }
     ];
     let tutoIdx = 0, tutoIsForced = false, tutoOpen = false;
     function tutoDone() { try { return !!localStorage.getItem(TUTO_KEY); } catch (_) { return true; } }
