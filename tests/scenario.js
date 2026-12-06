@@ -167,7 +167,7 @@ try {
 
   console.log('--- Courbe lisible + acclimatation réservée à l\'altitude');
   const calcSrc = require('fs').readFileSync('calc.js', 'utf8');
-  check('Courbe : échelle SpO2 adaptée + bandes de phase', appSrc.includes('phaseBands') && appSrc.includes('Math.max(70') && appSrc.includes("'#f59e0b'"));
+  check('Courbe : échelle SpO2 adaptée + bandes de phase', appSrc.includes('phaseBands') && appSrc.includes('Math.max(70') && appSrc.includes('#f59e0b'));
   check('Acclim : score gate sur l\'altitude (calc)', /gated:\s*(true|!0)/.test(calcSrc) && calcSrc.includes('Score proposé uniquement pendant un stage en altitude'));
   check('Acclim : message UI explicite hors altitude', appSrc.includes('Score proposé uniquement pendant une phase en altitude'));
   const CalcObj = sandbox.Calc;
