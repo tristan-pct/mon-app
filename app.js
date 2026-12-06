@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v113';
+    const APP_VERSION = 'v114';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
       { v: 'v113', t: 'Suivi post-stage compact : saisie par date précise (comme pour les séances), échelles 1 à 5 avec libellés textuels (très mauvaise → très bonne)' },
