@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v85';
+    const APP_VERSION = 'v86';
 
     /* Buffer d'erreurs global : facilite le diagnostic utilisateur (Réglages → À propos). */
     const errorLog = [];
@@ -617,6 +617,115 @@
         `Sommeil : PB ${sGas.pb} mmHg • PiO2 ${sGas.pio2} mmHg  |  Entraînement : PiO2 ${tGas.pio2} mmHg  (estimation)`;
     }
 
+    function dateKeyOf(ms) {
+      const d = new Date(ms);
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function findLogByDate(p, dateStr) {
+      return (p.logs || []).find(l => l.date && dateKeyOf(l.date) === dateStr);
+    }
+
+    function recalcAggregates(l) {
+      if (!l.sessions || !l.sessions.length) return;
+      l.dur = l.sessions.reduce((s, x) => s + (x.dur || 0), 0);
+      l.srpe = l.sessions.reduce((s, x) => s + (x.srpe || 0), 0);
+      l.rpe = l.dur ? +(l.srpe / l.dur).toFixed(1) : 0;
+      l.env = l.sessions[0].env || l.env;
+    }
+
+    function legacySessionsOf(l) {
+      if (!l || (l.dur || 0) <= 0) return [];
+      return [{ dur: l.dur, rpe: l.rpe || 0, srpe: l.srpe || (l.dur * (l.rpe || 0)), env: l.env }];
+    }
+
+    function renderSessions() {
+      const box = document.getElementById('sessionsList');
+      if (!box) return;
+      const p = getCur();
+      const sd = document.getElementById('logSeanceDate');
+      let dateStr = sd && sd.value;
+      if (!dateStr) {
+        const ld = document.getElementById('logDate');
+        dateStr = (ld && ld.value) || dateKeyOf(Date.now());
+      }
+      const l = findLogByDate(p, dateStr);
+      const rows = [];
+      if (l && l.sessions && l.sessions.length) {
+        l.sessions.forEach((s, i) => {
+          rows.push('<div style="display:flex; align-items:center; gap:8px; padding:7px 10px; border:1px solid var(--border); border-radius:10px; margin-bottom:6px; font-size:0.78rem;">'
+            + '<span style="font-weight:700; color:var(--accent);">Séance ' + (i + 1) + '</span>'
+            + '<span style="color:var(--text);">' + s.dur + ' min • RPE ' + s.rpe + ' • ' + s.srpe + ' UA' + (s.fit ? ' • FIT' : '') + '</span>'
+            + '<span style="color:var(--muted);">' + (s.env === 'plaine' ? 'plaine' : 'altitude') + '</span>'
+            + '<button type="button" class="btn-outline" style="margin-left:auto; padding:3px 8px; font-size:0.68rem;" onclick="delSession(\'' + dateStr + '\', ' + i + ')">Retirer</button>'
+            + '</div>');
+        });
+      } else if (l && (l.dur || 0) > 0) {
+        rows.push('<div style="display:flex; align-items:center; gap:8px; padding:7px 10px; border:1px solid var(--border); border-radius:10px; margin-bottom:6px; font-size:0.78rem;">'
+          + '<span style="font-weight:700; color:var(--accent);">Séance</span>'
+          + '<span style="color:var(--text);">' + l.dur + ' min • RPE ' + (l.rpe || 0) + ' • ' + (l.srpe || 0) + ' UA</span>'
+          + '<button type="button" class="btn-outline" style="margin-left:auto; padding:3px 8px; font-size:0.68rem;" onclick="delSession(\'' + dateStr + '\', -1)">Retirer</button>'
+          + '</div>');
+      }
+      box.innerHTML = rows.length ? rows.join('') : '<p style="font-size:0.72rem; color:var(--muted); margin:0;">Aucune séance enregistrée pour cette date.</p>';
+    }
+
+    function addSession() {
+      const p = getCur();
+      const dateEl = document.getElementById('logSeanceDate');
+      const dateStr = dateEl && dateEl.value;
+      if (!dateStr) { showToast('Renseignez la date de la séance', 'warn'); return; }
+      const dur = parseInt(document.getElementById('logDur').value, 10) || 0;
+      if (dur <= 0) { showToast('Renseignez la durée de la séance', 'warn'); return; }
+      const rpe = parseInt(document.getElementById('logRpe').value, 10) || 0;
+      const env = logEnv || (((p.sleepAlt || 0) >= 1200) ? 'alt' : 'plaine');
+      p.logs = p.logs || [];
+      let l = findLogByDate(p, dateStr);
+      if (!l) {
+        const day = p.logs.reduce((m, x) => Math.max(m, x.day || 0), 0) + 1;
+        l = { day, spo2: null, rhr: null, hrv: null, wt: null, hypHours: null, alt: null, lls: 0, llsSleep: 0, date: new Date(dateStr + 'T12:00:00').getTime() };
+        p.logs.push(l);
+        p.logs.sort((a, b) => a.day - b.day);
+      }
+      l.sessions = (l.sessions && l.sessions.length) ? l.sessions.slice() : legacySessionsOf(l);
+      l.sessions.push({ dur, rpe, srpe: dur * rpe, env });
+      recalcAggregates(l);
+      p.demoLogs = false;
+      document.getElementById('logDur').value = '';
+      clearRpe();
+      renderLogs();
+      saveAndCompute();
+      showToast(`Séance ajoutée (${dur * rpe} UA) • ${l.sessions.length} séance${l.sessions.length > 1 ? 's' : ''} ce jour`, 'ok');
+    }
+
+    function delSession(dateStr, idx) {
+      const p = getCur();
+      const l = findLogByDate(p, dateStr);
+      if (!l) return;
+      if (idx >= 0 && l.sessions && l.sessions[idx]) {
+        l.sessions.splice(idx, 1);
+      } else {
+        l.dur = 0; l.rpe = 0; l.srpe = 0;
+        l.sessions = [];
+      }
+      if (l.sessions) {
+        if (l.sessions.length) {
+          recalcAggregates(l);
+        } else {
+          const hasMorning = l.spo2 != null || l.rhr != null || l.hrv != null || l.wt != null;
+          if (!hasMorning && !l.fit) {
+            p.logs = p.logs.filter(x => x !== l);
+          } else {
+            l.dur = 0; l.rpe = 0; l.srpe = 0;
+            delete l.sessions;
+          }
+        }
+      }
+      renderLogs();
+      saveAndCompute();
+      showToast('Séance retirée', 'info');
+    }
+
     function addLog() {
       const p = getCur();
       const day = parseInt(document.getElementById('logDay').value, 10) || 1;
@@ -633,8 +742,8 @@
       const hypHours = (Number.isFinite(hypHoursIn) && hypHoursIn >= 0) ? hypHoursIn : null;
       const altIn = parseFloat(document.getElementById('logAlt').value);
       const logAlt = (Number.isFinite(altIn) && altIn > 0) ? Math.min(3000, Math.max(0, altIn)) : null;
-      const dur = parseInt(document.getElementById('logDur').value, 10) || 0;
-      const rpe = parseInt(document.getElementById('logRpe').value, 10) || 0;
+      const formDur = parseInt(document.getElementById('logDur').value, 10) || 0;
+      const formRpe = parseInt(document.getElementById('logRpe').value, 10) || 0;
       const llsSleep = parseInt(document.getElementById('llsSleep').value, 10) || 0;
       const lls = (parseInt(document.getElementById('llsHead').value, 10) || 0)
                 + (parseInt(document.getElementById('llsGi').value, 10) || 0)
@@ -645,13 +754,23 @@
       p.logs = (p.logs || []).filter(l => l.day !== day);
       const dateVal = document.getElementById('logDate') ? document.getElementById('logDate').value : '';
       const dateMs = dateVal ? new Date(dateVal + 'T12:00:00').getTime() : Date.now();
-      p.logs.push({ day, spo2, rhr, hrv, wt, hypHours, alt: logAlt, dur, rpe, srpe: dur * rpe, lls, llsSleep, date: dateMs, env: logEnv || (((logAlt != null ? logAlt : (p.sleepAlt || 0)) >= 1200) ? 'alt' : 'plaine'), fit: prevLog && prevLog.fit ? prevLog.fit : undefined });
+      const sessions = (prevLog && prevLog.sessions && prevLog.sessions.length) ? prevLog.sessions.slice() : legacySessionsOf(prevLog);
+      const sameDate = (p.logs || []).find(l => l !== prevLog && l.date && dateKeyOf(l.date) === (dateVal || ''));
+      const extraSessions = sameDate ? ((sameDate.sessions && sameDate.sessions.length) ? sameDate.sessions.slice() : legacySessionsOf(sameDate)) : [];
+      if (extraSessions.length) { sessions.push(...extraSessions); p.logs = p.logs.filter(l => l !== sameDate); }
+      if (formDur > 0) sessions.push({ dur: formDur, rpe: formRpe, srpe: formDur * formRpe, env: logEnv || (((logAlt != null ? logAlt : (p.sleepAlt || 0)) >= 1200) ? 'alt' : 'plaine') });
+      const dur = sessions.reduce((s, x) => s + (x.dur || 0), 0);
+      const srpe = sessions.reduce((s, x) => s + (x.srpe || 0), 0);
+      const rpe = dur ? +(srpe / dur).toFixed(1) : 0;
+      const env = sessions.length ? sessions[0].env : (logEnv || (((logAlt != null ? logAlt : (p.sleepAlt || 0)) >= 1200) ? 'alt' : 'plaine'));
+      p.logs.push({ day, spo2, rhr, hrv, wt, hypHours, alt: logAlt, dur, rpe, srpe, lls, llsSleep, date: dateMs, env, sessions: sessions.length ? sessions : undefined, fit: (prevLog && prevLog.fit) || (sameDate && sameDate.fit) || undefined });
       p.demoLogs = false;
       p.logs.sort((a, b) => a.day - b.day);
       document.getElementById('logDay').value = day + 1;
+      if (formDur > 0) { document.getElementById('logDur').value = ''; clearRpe(); }
       renderLogs();
       saveAndCompute();
-      showToast(`Journée J${day} enregistrée (${dur * rpe} UA) • série de ${computeStreak(getCur().logs)} jour${computeStreak(getCur().logs) > 1 ? 's' : ''}`, 'ok');
+      showToast(`Journée J${day} enregistrée (${srpe} UA) • série de ${computeStreak(getCur().logs)} jour${computeStreak(getCur().logs) > 1 ? 's' : ''}`, 'ok');
     }
 
     function loadSampleStage() {
@@ -739,6 +858,7 @@
     function renderLogs() {
       const logs = getCur().logs || [];
       quickLogRender();
+      renderSessions();
       const emptyEl = document.getElementById('emptyLogsState');
       const filledEl = document.getElementById('filledLogsState');
 
@@ -1136,6 +1256,7 @@
 
     function saveAndCompute() {
       const p = getCur();
+      const _countUpTimers = new WeakMap();
       FIELDS.forEach(f => {
         const el = document.getElementById(f);
         if (el) p[f] = (el.type === 'number' || el.type === 'range') ? (parseFloat(el.value) || 0) : el.value;
@@ -1315,7 +1436,6 @@
       function scoreColor(s) { return s >= 75 ? 'var(--ok)' : (s >= 50 ? 'var(--warn)' : 'var(--danger)'); }
 
       /* Animation count-up sur un élément texte. */
-      const _countUpTimers = new WeakMap();
       function animateCountUp(el, target, suffix) {
         if (!el) return;
         suffix = suffix || '';
@@ -2041,6 +2161,13 @@
       entry.srpe = s.durMin * rpe;
       entry.env = env;
       entry.fit = { date: s.date, avgHr: s.avgHr, maxHr: s.maxHr, avgPwr: s.avgPwr, kcal: s.kcal, dist: s.dist, tz: s.tz, alt: s.avgAlt };
+      const fitSessions = (prev && prev.sessions && prev.sessions.length) ? prev.sessions.slice() : legacySessionsOf(prev);
+      const fitIdx = fitSessions.findIndex(x => x.fit);
+      const fitSession = { dur: s.durMin, rpe, srpe: s.durMin * rpe, env, fit: true };
+      if (fitIdx >= 0 && prev && prev.fit && prev.fit.date === s.date) fitSessions[fitIdx] = fitSession;
+      else fitSessions.push(fitSession);
+      entry.sessions = fitSessions;
+      recalcAggregates(entry);
       if (!entry.date && s.date) entry.date = s.date;
       p.demoLogs = false;
       p.logs = p.logs.filter(l => l.day !== day);
@@ -2308,7 +2435,7 @@
       questionnaires: { t: 'Questionnaires pré-stage', h: 'Trois questionnaires courts : l\'indice de Hooper (sommeil, stress, fatigue, douleurs — sur 7), le PSS-4 (stress perçu de la semaine) et tes antécédents (mal aigu des montagnes, maladie récente, sommeil court). Ils alimentent le score d\'aptitude : un stress ou une fatigue élevés avant le départ augmentent le risque de malologie en altitude.' },
       bilanDepart: { t: 'Bilan avant départ', h: 'Synthèse automatique de ta préparation : score d\'aptitude global, réserves de fer, questionnaires et conseils d\'altitude par paliers (déconseillée, modérée, classique, haute). C\'est la photo à regarder avant de réserver ton stage.' },
       releve: { t: 'Relevé Matinal', h: 'Le geste quotidien : chaque matin, note ta SpO2, ta FC de repos, ta VFC, ton poids, les heures d\'hypoxie, l\'altitude de sommeil et tes symptômes (Lake Louise). Ta série de suivi grandit d\'un jour à chaque relevé et retombe à zéro si tu sautes un jour. La séance du jour se saisit dans la carte Entraînement.' },
-      entrainement: { t: 'Entraînement du jour', h: 'Saisis ici la séance : durée en minutes, RPE (ressenti de l\'effort de 0 à 10) et le milieu réel (plaine ou altitude ; Auto le déduit de ton altitude de sommeil). La charge d\'entraînement sRPE = durée × RPE (Foster) alimente le suivi de charge et les alertes de surmenage. Champs facultatifs : les enregistre avec la journée via le bouton du Relevé Matinal.' },
+      entrainement: { t: 'Entraînement du jour', h: 'Choisis d\'abord la date de la séance, puis la durée en minutes, le RPE (ressenti de l\'effort de 0 à 10) et le milieu réel (plaine ou altitude ; Auto le déduit de ton altitude de sommeil). Touche « Ajouter la séance » : tu peux ajouter plusieurs séances le même jour (elles s\'additionnent dans la charge du jour) et les retirer depuis la liste. La charge sRPE = durée × RPE (Foster) alimente le suivi de charge et les alertes de surmenage.' },
       fit: { t: 'Import Séances FIT', h: 'Si ta montre ou ton compteur (Garmin, Wahoo, Polar, Coros…) exporte des fichiers .fit, importe-les ici : l\'app lit la durée, la FC moyenne et max, la puissance, la distance et l\'altitude, et calcule ton temps dans chaque zone. La séance se place sur le jour de ton choix avec son milieu (plaine ou altitude). Tout est lu localement sur ton téléphone, rien n\'est envoyé sur Internet. Astuce : dans Garmin Connect, activité → roue dentée → « Exporter au format FIT ».' },
       courbe: { t: 'Courbe Tactile d\'Acclimatation', h: 'Le graphique de ton acclimatation : SpO2 (qui monte), FC de repos (qui descend) et charge d\'entraînement jour par jour. Touche la courbe pour inspecter une journée, tape une légende pour masquer/afficher une série. Une SpO2 qui remonte et une FC qui se stabilise = ton corps s\'adapte.' },
       acclimProgress: { t: 'Progression du Score d\'Acclimatation', h: 'Cette courbe retrace le score d\'acclimatation (0–100) recalculé jour par jour à partir de toutes tes métriques croisées (SpO2, FC repos, VFC, Lake Louise, poids, dose hypoxique, régularité). Une courbe qui monte = ton corps s\'adapte progressivement à l\'altitude. La pastille indique la variation entre le premier et le dernier point.' },
@@ -3041,6 +3168,12 @@
         fillCompareSelects();
         const ld = document.getElementById('logDate');
         if (ld && !ld.value) ld.value = new Date().toISOString().slice(0, 10);
+        const sd = document.getElementById('logSeanceDate');
+        if (ld && sd) {
+          if (!sd.value) sd.value = ld.value;
+          ld.addEventListener('input', () => { sd.value = ld.value; renderSessions(); });
+          sd.addEventListener('input', renderSessions);
+        }
         document.addEventListener('input', e => {
           if (e.target && LOG_RANGES.some(r => r.id === e.target.id)) updateInputWarnings();
         });
