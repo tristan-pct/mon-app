@@ -2422,6 +2422,9 @@
     const SECTION_INFO = {
       nutriCarbsCalc: { t: 'Calculateur — glucides à l\'effort', h: 'Les besoins en glucides pendant l\'effort dépendent de la durée, de l\'intensité et du poids : en dessous de 45 min, l\'eau suffit ; 45–60 min : 0–30 g/h ; 1–2,5 h : 30–60 g/h ; au-delà : 60–90 g/h. L\'intensité déplace la cible dans la plage (sortie facile = bas de plage, séance dure = haut) et le poids ajuste la valeur de ±15 % autour de 70 kg. Au-delà de 60 g/h, combinez glucose et fructose (2:1) : leurs transporteurs intestinaux sont différents et complémentaires (Jeukendrup 2014). Boisson et sodium indiqués sont des repères par heure, à majorer par chaleur. Contenu éducatif fondé sur la littérature, pas un avis médical.' },
       nutriGut: { t: 'Gut training (entraînement intestinal)', h: 'L\'intestin est entraînable : s\'exposer régulièrement à des apports élevés de glucides à l\'effort augmente la vidange gastrique et l\'absorption intestinale (transporteurs SGLT1 pour le glucose, GLUT5 pour le fructose). Cela réduit les symptômes digestifs (30–70 % des coureurs d\'endurance, première cause d\'abandon en course) et fait passer la tolérance de 30–45 g/h à 60–90 g/h. Méthode : 2 séances par semaine avec les produits exacts du jour J, +10 g/h par semaine, symptômes légers normaux au début (Costa et al. 2019 ; Jeukendrup 2014).' },
+      nutriPlan: { t: 'Plan du Jour personnalisé', h: 'Le Plan recalcule eau, glucides, sodium et protéines à partir de ton poids, ton sexe, ton altitude de sommeil et ta ferritine. Base 35 ml/kg, bonus altitude jusqu\'à +800 ml au-dessus de 2500 m, glucides 6 g/kg/j (+1 g/kg au-dessus de 2000 m), protéines 0.3 g/kg post-séance. Estimations éducatives recalculées sur ton appareil, pas des prescriptions.' },
+      nutriHabits: { t: 'Habitudes vs idéal', h: 'Le questionnaire compare ton état habituel à la cible idéale en altitude : tes réponses persistent dans le profil, alimentent le gut training (départ = ton g/h actuel) et les priorités classées par impact. Tout reste local à ton appareil.' },
+      nutriAltitude: { t: 'Nutrition en altitude', h: 'Au-dessus de 2000 m : appétit en chute (dérégulation leptine/ghréline), métabolisme de repos +5 à 10 %, pertes respiratoires jusqu\'à ~2 L/j et diurèse des premiers jours. D\'où le fractionnement en 5–6 prises, les cibles majorées et la surveillance de la couleur des urines.' },
       nutriHydratation: { t: 'Hydratation en altitude', h: 'En altitude, l\'air est sec et vous respirez beaucoup plus : les pertes d\'eau par la respiration peuvent approcher 2 L/j, sans compter la diurèse des premiers jours. Objectif : 2 à 3 L/j, urines claires. La déshydratation concentre le plasma : FC plus élevée, performance réduite, maux de tête pris à tort pour du mal aigu, et KPI du dashboard faussés.' },
       nutriGlucides: { t: 'Glucides & énergie', h: 'En hypoxie, le corps puise davantage dans les glucides et dépense plus au repos, alors que l\'appétit baisse (dérégulation leptine/ghréline). Visez 6–8 g/kg/j (jusqu\'à 8–10 en grosse charge), une collation glucides + protéines dans l\'heure post-séance, et 30–60 g/h sur les sorties longues. Le déficit énergétique est le principal frein nutritionnel à l\'acclimatation (RED-S).' },
       nutriFer: { t: 'Fer & bilan sanguin', h: 'La carte « Fer » s\'adapte automatiquement à votre dernière prise de sang saisie dans l\'onglet Pré-stage : carence (ferritine < 30 ou CST < 20 %), réserves limites (< 50 H / 40 F), ou réserves optimales. Le fer conditionne la synthèse d\'hémoglobine : c\'est LE facteur limitant des gains d\'altitude. Vitamine C booste son absorption, café/thé/calcium la bloquent pendant ~2 h. Toute supplémentation forte se fait avec avis médical.' },
@@ -3275,17 +3278,17 @@
       const fer = (p.bloodEnabled && isFinite(parseFloat(p.ferritin))) ? parseFloat(p.ferritin) : null;
       const ferTarget = p.sex === 'F' ? 40 : 50;
       const ferTxt = fer === null
-        ? '<div class="rec-item" style="border-left-color:var(--warn);"><h3>Ferritine non renseignée</h3><p>Renseignez votre bilan sanguin dans l\'onglet Pré-stage pour personnaliser les conseils fer (priorité n°1 en altitude).</p></div>'
+        ? '<div class="rec-item" style="border-left-color:var(--warn);"><h3>Ferritine non renseignée' + nutriDot('nutriFer') + '</h3><p>Renseignez votre bilan sanguin dans l\'onglet Pré-stage pour personnaliser les conseils fer (priorité n°1 en altitude).</p></div>'
         : fer < 30
-          ? '<div class="rec-item" style="border-left-color:var(--danger);"><h3>Ferritine ' + fer + ' ng/mL — carence probable</h3><p>Vos réserves de fer plafonnent les gains d\'altitude : priorité absolue à une stratégie fer (via votre médecin). Vitamine C aux repas, pas de thé/café dans les 2 h.</p></div>'
+          ? '<div class="rec-item" style="border-left-color:var(--danger);"><h3>Ferritine ' + fer + ' ng/mL — carence probable' + nutriDot('nutriFer') + '</h3><p>Vos réserves de fer plafonnent les gains d\'altitude : priorité absolue à une stratégie fer (via votre médecin). Vitamine C aux repas, pas de thé/café dans les 2 h.</p></div>'
           : fer < ferTarget
-            ? '<div class="rec-item" style="border-left-color:var(--warn);"><h3>Ferritine ' + fer + ' ng/mL — un peu juste</h3><p>Cible avant départ : ≥ ' + ferTarget + ' ng/mL. Privilégiez les sources de fer héminique et l\'association vitamine C aux repas.</p></div>'
-            : '<div class="rec-item" style="border-left-color:var(--ok);"><h3>Ferritine ' + fer + ' ng/mL — optimal</h3><p>Réserves compatibles avec un bloc hypoxique : maintenez les apports (fer + vitamine C).</p></div>';
+            ? '<div class="rec-item" style="border-left-color:var(--warn);"><h3>Ferritine ' + fer + ' ng/mL — un peu juste' + nutriDot('nutriFer') + '</h3><p>Cible avant départ : ≥ ' + ferTarget + ' ng/mL. Privilégiez les sources de fer héminique et l\'association vitamine C aux repas.</p></div>'
+            : '<div class="rec-item" style="border-left-color:var(--ok);"><h3>Ferritine ' + fer + ' ng/mL — optimal' + nutriDot('nutriFer') + '</h3><p>Réserves compatibles avec un bloc hypoxique : maintenez les apports (fer + vitamine C).</p></div>';
 
       let altAdvice = '';
-      if (sleepAlt >= 2000) altAdvice = '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Conseil altitude (' + Math.round(sleepAlt) + ' m)</h3><p>Appétit en chute et métabolisme +5 à 10 % : fractionnez en 5–6 prises, ne sautez jamais le petit-déjeuner, visez ~' + Math.round(7 * weight) + ' g de glucides/jour (' + Math.round(weight) + ' kg × 7 g) et surveillez la couleur des urines.</p></div>';
-      else if (sleepAlt >= 1500) altAdvice = '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Conseil altitude (' + Math.round(sleepAlt) + ' m)</h3><p>Diurèse d\'altitude les premiers jours : les ' + liters + ' L d\'eau incluent déjà le bonus d\'altitude. Buvez par petites gorgées, ajoutez du sodium dans les sorties longues.</p></div>';
-      else altAdvice = '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Altitude de sommeil non définie</h3><p>Réglez le curseur « Altitude de Sommeil » dans Pré-stage : le plan s\'adaptera automatiquement (hydratation, glucides, conseils).</p></div>';
+      if (sleepAlt >= 2000) altAdvice = '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Conseil altitude (' + Math.round(sleepAlt) + ' m)' + nutriDot('nutriAltitude') + '</h3><p>Appétit en chute et métabolisme +5 à 10 % : fractionnez en 5–6 prises, ne sautez jamais le petit-déjeuner, visez ~' + Math.round(7 * weight) + ' g de glucides/jour (' + Math.round(weight) + ' kg × 7 g) et surveillez la couleur des urines.</p></div>';
+      else if (sleepAlt >= 1500) altAdvice = '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Conseil altitude (' + Math.round(sleepAlt) + ' m)' + nutriDot('nutriAltitude') + '</h3><p>Diurèse d\'altitude les premiers jours : les ' + liters + ' L d\'eau incluent déjà le bonus d\'altitude. Buvez par petites gorgées, ajoutez du sodium dans les sorties longues.</p></div>';
+      else altAdvice = '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Altitude de sommeil non définie' + nutriDot('nutriAltitude') + '</h3><p>Réglez le curseur « Altitude de Sommeil » dans Pré-stage : le plan s\'adaptera automatiquement (hydratation, glucides, conseils).</p></div>';
 
       const kpi = (v, l, acc) => '<div class="kpi-box"><div class="kpi-val ' + (acc ? 'accent' : '') + ' num">' + v + '</div><div class="kpi-lbl">' + l + '</div></div>';
       box.innerHTML =
@@ -3302,7 +3305,7 @@
         '<div class="gauge-bar"><div class="gauge-fill" style="width:' + Math.min(100, Math.round(totalMl / 40)) + '%; background:var(--accent);"></div></div>' +
         '<div style="font-size:0.66rem; color:var(--muted); margin:4px 0 10px;">Eau : base 35 ml/kg (' + Math.round(base) + ' ml)' + (altBonus ? ' + altitude ' + altBonus + ' ml' : '') + (effMl ? ' + effort ' + Math.round(effMl) + ' ml' : '') + (hotBonus ? ' + chaleur ' + hotBonus + ' ml' : '') + '</div>' +
         altAdvice +
-        (dur > 0 && r ? '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Pendant la séance (' + dur + ' min)</h3><p>' + r.totalG[0] + (r.totalG[0] !== r.totalG[1] ? '–' + r.totalG[1] : '') + ' g de glucides au total · ' + (r.mix === 'multi' ? 'mix glucose+fructose 2:1 (au-delà de 60 g/h)' : r.mix === 'single' ? 'glucose seul suffit' : 'séance courte : l\'eau suffit') + ' · boisson ' + r.fluidsMlH[0] + '–' + r.fluidsMlH[1] + ' ml/h.</p></div>' : '') +
+        (dur > 0 && r ? '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Pendant la séance (' + dur + ' min)' + nutriDot('nutriCarbsCalc') + '</h3><p>' + r.totalG[0] + (r.totalG[0] !== r.totalG[1] ? '–' + r.totalG[1] : '') + ' g de glucides au total · ' + (r.mix === 'multi' ? 'mix glucose+fructose 2:1 (au-delà de 60 g/h)' : r.mix === 'single' ? 'glucose seul suffit' : 'séance courte : l\'eau suffit') + ' · boisson ' + r.fluidsMlH[0] + '–' + r.fluidsMlH[1] + ' ml/h.</p></div>' : '') +
         ferTxt;
     }
 
@@ -3404,7 +3407,7 @@
       if (h.alcool === 'frequent') prio.push({ w: 7, c: DANGER, t: 'Alcool fréquent : double frein à l\'acclimatation (diurèse + sommeil dégradé) — à suspendre pendant le stage.' });
 
       const prioHtml = prio.length
-        ? prio.sort((a, b) => a.w - b.w).slice(0, 4).map(x => '<div class="rec-item" style="border-left-color:' + x.c + ';"><h3>Priorité ' + (x.w + 1) + '</h3><p>' + x.t + '</p></div>').join('')
+        ? prio.sort((a, b) => a.w - b.w).slice(0, 4).map(x => '<div class="rec-item" style="border-left-color:' + x.c + ';"><h3>Priorité ' + (x.w + 1) + ' ' + nutriDot('nutriHabits') + '</h3><p>' + x.t + '</p></div>').join('')
         : '<div class="rec-item" style="border-left-color:var(--ok);"><h3>Aucun écart majeur 🎉</h3><p>Tes habitudes sont proches des cibles : affine avec le Plan du Jour et le gut training.</p></div>';
 
       box.innerHTML =
@@ -3414,3 +3417,7 @@
         prioHtml;
     }
 
+
+    function nutriDot(sec) {
+      return '<button class="info-dot" data-sec="' + sec + '" aria-label="Explications" style="width:20px;height:20px;vertical-align:middle;margin-left:5px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:12px;height:12px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button>';
+    }

@@ -835,7 +835,8 @@
         <span class="h2-title">
           <span class="h2-icon"><img src="assets/icons3d/circle-check.png" alt=""></span>
           Tes habitudes actuelles — le point de départ
-        </span>
+        
+            <button class="info-dot" data-sec="nutriHabits" aria-label="Explications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></span>
       </h2>
       <p style="font-size:0.74rem; color:var(--muted); margin:0 0 12px; line-height:1.5;">Réponds une fois : tes réponses sont gardées dans le profil. L'app compare ton état habituel à la cible idéale en altitude, priorise les écarts et alimente le gut training.</p>
       <div class="grid-2">
@@ -923,7 +924,8 @@
         <span class="h2-title">
           <span class="h2-icon"><img src="assets/icons3d/activity.png" alt=""></span>
           Plan Nutrition du Jour — personnalisé altitude
-        </span>
+        
+            <button class="info-dot" data-sec="nutriPlan" aria-label="Explications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></span>
         <span id="npAltBadge" class="badge badge-accent"></span>
       </h2>
       <div class="grid-2">
@@ -949,43 +951,27 @@
     </div>
       <div class="desktop-grid">
 
-        <div class="card">
+        <div class="card span-full">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-lucide="utensils" style="width:14px;height:14px;"></i></span>
-              Hydratation
+              <span class="h2-icon"><img src="assets/icons3d/droplet.png" alt=""></span>
+              Repères de base — hydratation & énergie
             </span>
-          <button class="info-dot" data-sec="nutriHydratation" aria-label="Explications : Hydratation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
-          <div class="rec-item" style="border-left-color:var(--accent);">
-            <h3>Objectif : 2 à 3 L/j en stage (≈ +0,5 à 1 L vs plaine)</h3>
-            <p>Boire par petites gorgées régulières : ~600–750 mL/h d'effort par forte chaleur, avec du sodium (≈ 300–600 mg/L) si vous transpirez beaucoup. Repère simple : urines couleur paille claire. Le matin, réhydratation ≈ 1,5 × le poids perdu la veille.</p>
-          </div>
-          <div class="rec-item" style="border-left-color:var(--accent);">
-            <h3>Pourquoi c'est important</h3>
-            <p>L'air sec et l'hyperventilation d'altitude peuvent faire perdre jusqu'à ~1,9 L/j par la respiration, auxquels s'ajoute la diurèse des premiers jours (Imray 2005 ; Castellani &amp; Young 2016). Déshydraté, le plasma se concentre : FC plus élevée, jambes lourdes, maux de tête qui se confondent avec le mal aigu — et vos KPI (SpO2, dérive FCR) deviennent impossibles à interpréter.</p>
-          </div>
-          <div class="rec-item" style="border-left-color:var(--warn);">
-            <h3>À éviter</h3>
-            <p>Alcool (diurèse + sommeil dégradé : double frein à l'acclimatation) et excès de café hors repas (il gêne aussi l'absorption du fer).</p>
+            <button class="info-dot" data-sec="nutriPlan" aria-label="Explications : Plan personnalisé"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button>
+          </h2>
+          <p style="font-size:0.74rem; color:var(--muted); margin:0 0 10px; line-height:1.5;">Ces repères s'appliquent à tous : le <strong>Plan du Jour</strong> ci-dessous les personnalise avec ton poids, ton altitude et ta ferritine.</p>
+          <div class="grid-2">
+            <div class="rec-item" style="border-left-color:var(--accent);">
+              <h3>Hydratation <button class="info-dot" data-sec="nutriHydratation" aria-label="Explications : Hydratation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h3>
+              <p>2 à 3 L/j en stage (≈ +0,5 à 1 L vs plaine), gorgées régulières, sodium 300–600 mg/L dans l'effort long, urines paille claire. Alcool à suspendre : double frein (diurèse + sommeil).</p>
+            </div>
+            <div class="rec-item" style="border-left-color:var(--accent);">
+              <h3>Glucides <button class="info-dot" data-sec="nutriGlucides" aria-label="Explications : Glucides"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h3>
+              <p>6–8 g/kg/j (8–10 en grosse charge), petit-déjeuner jamais sauté, collation glucides + 20–25 g protéines dans l'heure post-séance, 30–60 g/h au-delà de 2 h d'effort.</p>
+            </div>
           </div>
         </div>
 
-        <div class="card">
-          <h2>
-            <span class="h2-title">
-              <span class="h2-icon"><i data-lucide="zap" style="width:14px;height:14px;"></i></span>
-              Glucides & énergie
-            </span>
-          <button class="info-dot" data-sec="nutriGlucides" aria-label="Explications : Glucides & énergie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
-          <div class="rec-item" style="border-left-color:var(--accent);">
-            <h3>Objectif : 6–8 g/kg/j (jusqu'à 8–10 g en grosse charge)</h3>
-            <p>Exemple 72 kg = 430–580 g/j : féculents à chaque repas, jamais sauter le petit-déjeuner, collation glucides + 20–25 g de protéines dans l'heure après la séance, et 30–60 g/h pour les sorties de plus de 2 h.</p>
-          </div>
-          <div class="rec-item" style="border-left-color:var(--accent);">
-            <h3>Pourquoi c'est important</h3>
-            <p>En hypoxie, les muscles brûlent proportionnellement plus de glucides et le métabolisme de repos augmente, alors que l'appétit chute souvent (Butterfield 1992 ; Barnholt 2006). C'est le piège classique du stage : le déficit énergétique retarde l'acclimatation, entretient la fatigue et expose au RED-S. Fractionner les repas compense la perte d'appétit.</p>
-          </div>
-        </div>
 
         <div class="card span-full">
           <h2>
@@ -1025,16 +1011,8 @@
             </span>
           <button class="info-dot" data-sec="nutriGut" aria-label="Explications : Gut training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div class="rec-item" style="border-left-color:var(--accent);">
-            <h3>C'est quoi ?</h3>
-            <p>L'intestin est un organe entraînable : en s'exposant régulièrement à des apports élevés de glucides pendant l'effort, on améliore la vidange gastrique et l'absorption intestinale (transporteurs SGLT1 pour le glucose, GLUT5 pour le fructose). Résultat : on passe d'une tolérance de 30–45 g/h à 60–90 g/h sans troubles digestifs.</p>
-          </div>
-          <div class="rec-item" style="border-left-color:var(--accent);">
-            <h3>Pourquoi s'y mettre ?</h3>
-            <p>Les symptômes digestifs touchent 30–70 % des coureurs d'endurance (ballonnements, crampes, envies urgentes) et sont une des premières causes d'abandon en course. À vélo la tolérance est meilleure ; en course à pied, la vibration limite la vidange gastrique : le gut training fait la différence (Jeukendrup 2014 ; Costa et al. 2019).</p>
-          </div>
-          <div class="rec-item" style="border-left-color:var(--ok);">
-            <h3>Comment procéder</h3>
-            <p>2 séances par semaine (déjà des sorties faciles à moyennes), avec les produits exacts que vous utiliserez le jour J : démarrez à votre g/h actuel et montez de +10 g/h par semaine. Des symptômes légers pendant la séance sont normaux — c'est le signal d'adaptation ; réduisez d'un cran s'ils deviennent invalidants. Revenez au niveau atteint après chaque pause de plus de 2 semaines.</p>
+            <h3>L'intestin est entraînable <button class="info-dot" data-sec="nutriGut" aria-label="Explications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h3>
+            <p>2 séances/sem. avec tes produits du jour J, départ à ton g/h actuel puis +10 g/h par semaine : on passe de 30–45 à 60–90 g/h sans troubles digestifs. Symptômes légers au début = signal d'adaptation.</p>
           </div>
           <div class="grid-3">
             <div class="field">
@@ -1063,8 +1041,8 @@
           <button class="info-dot" data-sec="nutriFer" aria-label="Explications : Fer & bilan sanguin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div id="nutriFerBox"></div>
           <div class="rec-item" style="border-left-color:var(--accent);">
-            <h3>Pourquoi le fer est LA priorité en altitude</h3>
-            <p>Le fer est la matière première de l'hémoglobine : construire le gain d'Hbmass mobilise 1 à 2 g de fer supplémentaires. Une ferritine basse plafonne vos gains d'acclimatation et votre VO2max. Vitamine C aux repas = absorption multipliée ; thé, café ou calcium dans les 2 h = absorption bloquée (consensus « Iron and the athlete », BJSM 2019 ; Stoffel, Blood 2017).</p>
+            <h3>Le fer, matière première de l'acclimatation <button class="info-dot" data-sec="nutriFer" aria-label="Explications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h3>
+            <p>Un stage mobilise 1 à 2 g de fer en plus ; une ferritine basse plafonne les gains d'Hbmass et de VO2max. Vitamine C aux repas, thé/café à distance des repas, jamais d'auto-supplémentation sans bilan.</p>
           </div>
         </div>
 
