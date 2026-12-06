@@ -195,6 +195,38 @@
       return db.profiles[db.currentId];
     }
 
+    /* ===== Chronologie du stage : jour courant, phase, compte à rebours ===== */
+    function stageCtx() {
+      const p = getCur() || {};
+      const DAY = 86400000;
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const d0 = p.planStart ? new Date(p.planStart + 'T00:00:00') : null;
+      const d1 = p.planEnd ? new Date(p.planEnd + 'T00:00:00') : null;
+      if (!d0 || isNaN(d0.getTime())) return { set: false };
+      const diff = Math.round((today - d0) / DAY);
+      if (diff < 0) return { set: true, phase: 'pre', day: -diff, label: 'J-' + (-diff) };
+      const total = (d1 && !isNaN(d1.getTime())) ? Math.max(1, Math.round((d1 - d0) / DAY) + 1) : null;
+      if (d1 && !isNaN(d1.getTime()) && today > d1) return { set: true, phase: 'post', day: diff - total + 1, total, label: 'Terminé' };
+      const day = diff + 1;
+      const phaseNum = day <= 5 ? 1 : day <= 12 ? 2 : 3;
+      const phaseName = ({ 1: 'Phase aiguë (J1–J5)', 2: 'Phase transition (J6–J12)', 3: 'Phase acclimatée (J13+)' })[phaseNum];
+      const phaseShort = ({ 1: 'Aiguë', 2: 'Transition', 3: 'Acclimatée' })[phaseNum];
+      return { set: true, phase: 'during', phaseNum, phaseName, phaseShort, day, total, daysLeft: total ? total - day + 1 : null, label: 'J' + day };
+    }
+
+    function updateStageBadge() {
+      const b = document.getElementById('stageDayBadge');
+      if (!b) return;
+      const c = stageCtx();
+      const txt = document.getElementById('stageDayBadgeTxt');
+      if (!c.set) { b.style.display = 'none'; return; }
+      b.style.display = '';
+      if (!txt) return;
+      if (c.phase === 'pre') txt.textContent = 'J-' + c.day + ' · avant départ';
+      else if (c.phase === 'post') txt.textContent = 'Stage terminé';
+      else txt.textContent = 'J' + c.day + (c.total ? '/' + c.total : '') + ' · ' + c.phaseShort;
+    }
+
     function toggleTheme() {
       db.theme = db.theme === 'sun' ? 'dark' : 'sun';
       applyTheme(db.theme);
@@ -492,7 +524,8 @@
       document.getElementById('logWeight').value = p.weight || 72;
       document.getElementById('logAlt').value = p.sleepAlt || 1850;
       document.getElementById('logDay').value = (p.logs && p.logs.length > 0) ? (p.logs[p.logs.length - 1].day + 1) : 1;
-      setPhase(p.phase || 1, false);
+      applyPhaseFromStage(false);
+      updateStageBadge();
       renderChecklist();
       renderLogs();
       loadPreFields();
@@ -543,10 +576,29 @@
       });
     }
 
+    function setPhaseUI(n) {
+      [1, 2, 3].forEach(k => { const el = document.getElementById('phase-' + k); if (el) el.classList.toggle('active', k === n); });
+      const ab = document.getElementById('phase-auto'); if (ab) ab.classList.toggle('active', (getCur() || {}).phaseAuto !== false);
+    }
+
     function setPhase(phaseNum, recompute = true) {
-      getCur().phase = phaseNum;
-      [1, 2, 3].forEach(n => document.getElementById('phase-' + n).classList.toggle('active', n === phaseNum));
+      const p = getCur(); if (!p) return;
+      p.phase = phaseNum; p.phaseAuto = false;
+      setPhaseUI(phaseNum);
       if (recompute) saveAndCompute();
+    }
+
+    function setPhaseAutoMode() { applyPhaseFromStage(true); }
+
+    function applyPhaseFromStage(save) {
+      const p = getCur(); if (!p) return;
+      if (p.phaseAuto === false) { setPhaseUI(p.phase || 1); return; }
+      p.phaseAuto = true;
+      const c = stageCtx();
+      const n = c.set && c.phase === 'during' ? c.phaseNum : c.set && c.phase === 'pre' ? 1 : c.set && c.phase === 'post' ? 3 : (p.phase || 1);
+      p.phase = n;
+      setPhaseUI(n);
+      if (save) saveAndCompute();
     }
 
     const { formatPace, calcPiO2 } = Calc;
@@ -1279,6 +1331,8 @@
       document.getElementById('currentProfileName').textContent = displayName;
       document.getElementById('currentProfileName').title = displayName;
       renderProfileAvatar();
+      updateStageBadge();
+      applyPhaseFromStage(false);
       document.getElementById('heroAthleteTitle').textContent = displayName;
 
       const sport = p.sport;
@@ -1744,6 +1798,9 @@
       });
       ['planStart', 'planEnd'].forEach(id => document.getElementById(id).addEventListener('change', e => {
         getCur()[id] = e.target.value; saveAndCompute();
+        applyPhaseFromStage(false);
+        updateStageBadge();
+        renderNutrition(getCur());
       }));
     }
 
@@ -1808,11 +1865,15 @@
       const fmt = d => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }), DAY = 86400000;
       const add = (d, n) => new Date(d.getTime() + n * DAY);
       let t = 'Renseignez vos dates pour voir le compte à rebours.';
-      if (d0) {
-        const today = new Date(); today.setHours(0, 0, 0, 0);
-        const diff = Math.round((d0 - today) / DAY);
-        t = diff > 0 ? `Départ dans <strong>${diff} j</strong> (J-${diff}).` : `Jour de stage <strong>J${1 - diff}</strong>.`;
-        if (d1) t += `<br>Fenêtre optimale de compétition (J+12 à J+21 après le retour) : <strong>${fmt(add(d1, 12))} → ${fmt(add(d1, 21))}</strong>.`;
+      const sc = stageCtx();
+      if (sc.set) {
+        if (sc.phase === 'pre') t = `Départ dans <strong>${sc.day} j</strong> (J-${sc.day}) — phase aiguë (J1–J5) dès l'arrivée.`;
+        else if (sc.phase === 'post') t = `Stage terminé. <strong>Fenêtre optimale de compétition : J+12 à J+21 après le retour.</strong>`;
+        else {
+          t = `Jour de stage <strong>${sc.label}${sc.total ? ' / ' + sc.total : ''}</strong> — ${sc.phaseName}.`;
+          if (sc.daysLeft != null) t += ` <strong>${sc.daysLeft} j</strong> restant(s).`;
+          if (d1) t += `<br>Fenêtre optimale de compétition (J+12 à J+21 après le retour) : <strong>${fmt(add(d1, 12))} → ${fmt(add(d1, 21))}</strong>.`;
+        }
       }
       plan.innerHTML = t;
 
@@ -2441,6 +2502,7 @@
       hbBoisson: { t: 'Boisson d\'effort : la cible', h: 'Au-delà de 60–75 min, l\'eau seule ne couvre ni les glucides ni le sodium. Cible : glucides 30–60 g/h et sodium 300–600 mg/L dans la boisson. Teste ton mix en entraînement, jamais le jour J — c\'est l\'objet du gut training.' },
       hbProt: { t: 'Protéines récupération', h: '~0,3 g/kg (soit 20–25 g) de protéines dans l\'heure qui suit la séance pour relancer la synthèse protéique musculaire, d\'autant plus importante en hypoxie où la dégradation est accrue.' },
       hbFer: { t: 'Fer : ta cible', h: 'Cible ferritine ≥ 50 ng/mL (homme) / 40 (femme) avant un bloc hypoxique. Vitamine C aux repas (absorption ×2–3), thé/café/calcium à distance (~2 h). Supplémentation uniquement sur bilan et avis médical.' },
+      stageDay: { t: 'Chronologie du stage', h: 'Dès que les dates sont renseignées (Pré-stage), l\'app sait où tu en es chaque jour : compte à rebours J-x avant le départ, puis J1, J2, J3… et la phase correspondante — aiguë J1–J5 (acclimatation, diurèse, appétit en baisse), transition J6–J12, acclimatée J13+. Le badge dans l\'en-tête affiche le jour courant sur toutes les pages, la phase des zones (bouton « Auto (dates) ») suit le calendrier, et le Plan Nutrition adapte ses conseils au jour : hydratation prioritaire en phase aiguë, montée du fueling en transition, intensité possible une fois acclimaté.' },
       hbAlcool: { t: 'Alcool en stage', h: 'L\'alcool double le frein à l\'acclimatation : diurèse (déshydratation, surtout le soir en altitude sèche) et sommeil dégradé (moins d\'EPO nocturne, récupération amoindrie). À suspendre pendant le stage.' },
       nutriAltitude: { t: 'Nutrition en altitude', h: 'Au-dessus de 2000 m : appétit en chute (dérégulation leptine/ghréline), métabolisme de repos +5 à 10 %, pertes respiratoires jusqu\'à ~2 L/j et diurèse des premiers jours. D\'où le fractionnement en 5–6 prises, les cibles majorées et la surveillance de la couleur des urines.' },
       nutriHydratation: { t: 'Hydratation en altitude', h: 'En altitude, l\'air est sec et vous respirez beaucoup plus : les pertes d\'eau par la respiration peuvent approcher 2 L/j, sans compter la diurèse des premiers jours. Objectif : 2 à 3 L/j, urines claires. La déshydratation concentre le plasma : FC plus élevée, performance réduite, maux de tête pris à tort pour du mal aigu, et KPI du dashboard faussés.' },
@@ -3322,6 +3384,21 @@
       else if (sleepAlt >= 1500) altAdvice = '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Conseil altitude (' + Math.round(sleepAlt) + ' m)' + nutriDot('nutriAltitude') + '</h3><p>Diurèse d\'altitude les premiers jours : les ' + liters + ' L d\'eau incluent déjà le bonus d\'altitude. Buvez par petites gorgées, ajoutez du sodium dans les sorties longues.</p></div>';
       else altAdvice = '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Altitude de sommeil non définie' + nutriDot('nutriAltitude') + '</h3><p>Réglez le curseur « Altitude de Sommeil » dans Pré-stage : le plan s\'adaptera automatiquement (hydratation, glucides, conseils).</p></div>';
 
+      const sc = stageCtx();
+      let phaseTxt = '';
+      if (sc.set && sc.phase === 'pre') {
+        phaseTxt = '<div class="rec-item" style="border-left-color:var(--warn);"><h3>J-' + sc.day + ' avant le départ' + nutriDot('stageDay') + '</h3><p>Derniers jours de préparation : charge réduite, fer et questionnaires bouclés, hyperhydratation la veille (J-1). La checklist Pré-stage pilote ces ' + sc.day + ' jour(s) restant(s).</p></div>';
+      } else if (sc.set && sc.phase === 'post') {
+        phaseTxt = '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Stage terminé' + nutriDot('stageDay') + '</h3><p>Fenêtre optimale de compétition : J+12 à J+21 après le retour. Maintiens hydratation et ration glucidique normale sur cette période pour capitaliser sur l\'Hbmass gagnée.</p></div>';
+      } else if (sc.set) {
+        const phaseAdvice = {
+          1: 'Phase aiguë : diurèse et appétit en baisse. Priorité absolue à l\'hydratation (' + liters + ' L aujourd\'hui) et au fractionnement en 5–6 prises. Séances Z1–Z2 uniquement, pas de recherche de performance ces premiers jours.',
+          2: 'Phase transition : l\'appétit revient, remonte la ration glucidique (' + dailyG + ' g visés) et l\'intensité. C\'est le bon moment pour les séances gut training avec tes produits réels du jour J.',
+          3: 'Phase acclimatée : fueling complet et intensité possible (' + dailyG + ' g de glucides, ' + liters + ' L). Continue la surveillance SpO2/sommeil pour consolider les gains.'
+        }[sc.phaseNum];
+        phaseTxt = '<div class="rec-item" style="border-left-color:var(--accent);"><h3>' + sc.label + (sc.total ? ' / ' + sc.total : '') + ' — ' + sc.phaseName + nutriDot('stageDay') + '</h3><p>' + phaseAdvice + '</p></div>';
+      }
+
       const kpi = (v, l, acc) => '<div class="kpi-box"><div class="kpi-val ' + (acc ? 'accent' : '') + ' num">' + v + '</div><div class="kpi-lbl">' + l + '</div></div>';
       box.innerHTML =
         '<div class="grid-3" style="margin-bottom:10px;">' +
@@ -3338,6 +3415,7 @@
         '<div style="font-size:0.66rem; color:var(--muted); margin:4px 0 10px;">Eau : base 35 ml/kg (' + Math.round(base) + ' ml)' + (altBonus ? ' + altitude ' + altBonus + ' ml' : '') + (effMl ? ' + effort ' + Math.round(effMl) + ' ml' : '') + (hotBonus ? ' + chaleur ' + hotBonus + ' ml' : '') + '</div>' +
         '<div style="font-size:0.66rem; color:var(--muted); margin:0 0 10px;">Glucides/jour : ' + carbF + ' g/kg (' + (dur > 0 ? 'séance de ' + dur + ' min, ' + ({ low: 'intensité faible', mod: 'intensité modérée', high: 'intensité élevée' }[npIntensity]) : 'jour sans séance') + ')' + (altCarbBonus ? ' + 1 g/kg (altitude)' : '') + ' × ' + Math.round(weight) + ' kg.</div>' +
         altAdvice +
+        phaseTxt +
         '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Pendant la séance' + nutriDot('nutriCarbsCalc') + '</h3><p>Glucides g/h, boisson et sodium pour ta séance type : c\'est la carte <strong>« Glucides à l\'effort &amp; gut training »</strong> ci-dessous, qui t\'entraîne aussi à tolérer ces apports. Ta séance prévue (' + (dur > 0 ? dur + ' min' : 'durée à renseigner') + ') alimente déjà le calcul d\'eau du jour.</p></div>' +
         ferTxt;
     }

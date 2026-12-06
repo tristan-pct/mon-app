@@ -1627,3 +1627,22 @@
       align-self: flex-start; padding: 10px 16px; border: 0; border-radius: 12px;
       background: var(--accent); color: #fff; font-weight: 700; cursor: pointer;
     }
+
+/* ===== v4.4 : chronologie du stage — badge jour global ===== */
+.stage-day-badge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border-strong);
+  color: var(--accent);
+  padding: 0 12px;
+  height: 38px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.stage-day-badge svg { flex-shrink: 0; }

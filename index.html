@@ -60,6 +60,10 @@
       </div>
 
       <div class="header-controls">
+        <button class="stage-day-badge" id="stageDayBadge" onclick="showSectionInfo('stageDay')" style="display:none;" title="Chronologie du stage — cliquer pour le détail">
+          <i data-lucide="calendar-days" style="width:14px;height:14px;"></i>
+          <span id="stageDayBadgeTxt">J1</span>
+        </button>
         <button class="profile-pill" onclick="openSheet('profileSheet')">
           <span style="display:flex; align-items:center; gap:7px;">
             <span id="profileAvatar" style="display:inline-flex; width:19px; height:19px; color:var(--accent); flex-shrink:0;" aria-hidden="true"></span>
@@ -582,6 +586,7 @@
             <button class="phase-btn active" id="phase-1" onclick="setPhase(1)">J1–J5 (Aigu)</button>
             <button class="phase-btn" id="phase-2" onclick="setPhase(2)">J6–J12 (Trans.)</button>
             <button class="phase-btn" id="phase-3" onclick="setPhase(3)">J13+ (Acclim.)</button>
+            <button class="phase-btn active" id="phase-auto" onclick="setPhaseAutoMode()" title="Phase déduite automatiquement des dates du stage">Auto (dates)</button>
           </div>
           <div id="phaseDropRow" class="phase-drop" aria-hidden="true"><span></span><span></span><span></span></div>
           <div id="altDropInfo" class="num" style="font-size:0.75rem; color:var(--muted); margin-bottom:10px; text-align:center;"></div>
