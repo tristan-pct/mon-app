@@ -145,10 +145,10 @@ try {
 
   console.log('--- Tuto guidé');
   const appSrc = require('fs').readFileSync('app.js', 'utf8');
-  check('Tuto : moteur + étapes présents', appSrc.includes('function startTour') && (appSrc.match(/TUTO_STEPS/g) || []).length >= 2 && appSrc.includes("'pap_tuto_v1'"));
+  check('Tuto : moteur + étapes présents', appSrc.includes('pap_tuto_v1') && appSrc.includes('Je suis Voltige') && (appSrc.match(/tutoOverlay/g) || []).length >= 3);
   check('Tuto : rejouable depuis Réglages', htmlSrc.includes('id="btnReplayTuto"') && htmlSrc.includes('startTour(true)'));
   check('Tuto : chaque cible existe dans index.html', ['cardIdentite', 'cardPlanning', 'cardScores', 'quickLogCard', 'trainCard', 'bloodCard', 'stageTimelineBox', 'nutriHabitsCard', 'btnReplayTuto'].every(id => posOf(id) > 0));
-  check('Tuto : lancé après onboarding + 1re ouverture', appSrc.includes('startTour(false), 900') && appSrc.includes('startTour(false), 1600'));
+  check('Tuto : lancé après onboarding + 1re ouverture', /window\.startTour\((false|!1)\),\s*900/.test(appSrc) && /window\.startTour\((false|!1)\),\s*1600/.test(appSrc));
 
 } catch (e) {
   failures.push('exception: ' + (e && e.stack || e));

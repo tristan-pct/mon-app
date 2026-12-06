@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v100';
+    const APP_VERSION = 'v101';
 
     /* Buffer d'erreurs global : facilite le diagnostic utilisateur (Réglages → À propos). */
     const errorLog = [];
@@ -3168,7 +3168,7 @@
         getCur().onboarded = true;
         getCur().onboardVersion = ONBOARD_VERSION;
         saveDB();
-        setTimeout(() => startTour(false), 900);
+        setTimeout(() => window.startTour(false), 900);
       }
     }
 
@@ -3400,7 +3400,7 @@
           const splash = document.getElementById('splashScreen');
           if (splash) splash.classList.add('hidden');
         }, 500));
-        if (!tutoDone()) setTimeout(() => startTour(false), 1600);
+        if (!tutoDone()) setTimeout(() => window.startTour(false), 1600);
       }
       /* Ripple au clic sur les boutons .btn */
       document.addEventListener('click', e => {
@@ -3776,3 +3776,8 @@
         try { errorLog.push({ t: new Date().toISOString(), msg: 'tuto: ' + String(e && e.message || e) }); } catch (_) {}
       }
     }
+    /* Exposition globale : les onclick du HTML (Rejouer le tuto, boutons de la bulle) et les hooks */
+    window.startTour = startTour;
+    window.tutoEnd = tutoEnd;
+    window.tutoPrev = tutoPrev;
+    window.tutoNext = tutoNext;
