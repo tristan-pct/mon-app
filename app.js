@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v127';
+    const APP_VERSION = 'v128';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
       { v: 'v127', t: "Conseil du jour scientifique dans la Mission : séance + altitude de sommeil recommandées selon tes données (MAM Lake Louise → pas d'ascension, fatigue FCR/VFC/sommeil → repos, ACWR Gabbett 2016 → réduire, monotonie Foster → varier, règles d'ascension WMS 2019), avec justifications visibles" },
