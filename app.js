@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v98';
+    const APP_VERSION = 'v100';
 
     /* Buffer d'erreurs global : facilite le diagnostic utilisateur (Réglages → À propos). */
     const errorLog = [];
@@ -3168,6 +3168,7 @@
         getCur().onboarded = true;
         getCur().onboardVersion = ONBOARD_VERSION;
         saveDB();
+        setTimeout(() => startTour(false), 900);
       }
     }
 
@@ -3399,6 +3400,7 @@
           const splash = document.getElementById('splashScreen');
           if (splash) splash.classList.add('hidden');
         }, 500));
+        if (!tutoDone()) setTimeout(() => startTour(false), 1600);
       }
       /* Ripple au clic sur les boutons .btn */
       document.addEventListener('click', e => {
@@ -3667,3 +3669,110 @@
       const w = document.getElementById('fabWrap');
       if (w && !w.contains(e.target)) fabClose();
     });
+
+    /* ===== v100 : tuto guidé mascotte (visite guidée rejouable) ===== */
+    const TUTO_KEY = 'pap_tuto_v1';
+    const TUTO_STEPS = [
+      { center: true, title: 'Bienvenue !', text: "Je suis Voltige, ta mascotte altitude. Je te fais visiter l'app en 2 minutes, une section à la fois. Tu pourras rejouer cette visite quand tu veux depuis Réglages. C'est parti ?" },
+      { tab: 0, el: 'cardIdentite', title: '1/9 · Profil', text: "Tout commence ici : ton identité, ton sport, tes zones de plaine et les sites références qui calibrent les altitudes sommeil/séance. C'est la base de tous les calculs." },
+      { tab: 1, el: 'cardPlanning', title: '2/9 · Pré-stage : le planning', text: "Renseigne les dates de ton stage : l'app en déduit chaque jour où tu en es (J-x, J1, J2…) et la phase correspondante. Tout le reste s'adapte automatiquement." },
+      { tab: 1, el: 'bloodCard', title: '3/9 · Pré-stage : ta préparation', text: "Bilan sanguin (fer, ferritine), questionnaires de santé et checklist de départ : c'est ici que tu prépares ton corps avant l'altitude." },
+      { tab: 2, el: 'quickLogCard', title: '4/9 · Journal : le geste quotidien', text: "Chaque matin, 2 minutes : SpO2, FC de repos, VFC, poids. La série quotidienne est le cœur du suivi — un jour sauté et elle repart de zéro." },
+      { tab: 2, el: 'trainCard', title: '5/9 · Journal : tes séances', text: "Note tes séances avec le ressenti RPE, coche le gut training, importe tes fichiers de montre. Les alertes terrain (MAM, surcharge) s'affichent juste en dessous." },
+      { tab: 3, el: 'cardScores', title: '6/9 · Analyse : tes scores', text: "Les indices d'aptitude (départ, jour, forme, acclimatation) se mettent à jour en direct. C'est ta page du soir pour comprendre l'effet du stage." },
+      { tab: 3, el: 'stageTimelineBox', title: '7/9 · Analyse : le recul', text: "Fil du stage, courbe d'acclimatation, comparatif plaine/altitude, calendrier et historique des stages : tout pour prendre du recul sur tes données." },
+      { tab: 4, el: 'nutriHabitsCard', title: '8/9 · Nutrition', text: "Un plan alimentaire personnalisé : hydratation, glucides à l'effort, fer adapté à ta prise de sang. Les conseils suivent le jour de ton stage." },
+      { tab: 5, el: 'btnReplayTuto', title: '9/9 · Réglages', text: "Profils, exports et sauvegardes… et c'est ici que tu retrouves « Rejouer le tuto de découverte » si tu veux revoir cette visite. À bientôt !" }
+    ];
+    let tutoIdx = 0, tutoIsForced = false, tutoOpen = false;
+    function tutoDone() { try { return !!localStorage.getItem(TUTO_KEY); } catch (_) { return true; } }
+    function tutoSetDone() { try { localStorage.setItem(TUTO_KEY, '1'); } catch (_) {} }
+    function tutoBuild() {
+      if (document.getElementById('tutoOverlay')) return;
+      const ov = document.createElement('div');
+      ov.id = 'tutoOverlay';
+      ov.innerHTML =
+        '<div id="tutoSpot"></div>' +
+        '<div id="tutoBubble" role="dialog" aria-modal="true" aria-label="Tuto de découverte">' +
+        '  <img class="tuto-mascot" src="assets/mascot-3d.png" alt="Mascotte">' +
+        '  <div class="tuto-body">' +
+        '    <div id="tutoTitle"></div>' +
+        '    <div id="tutoText"></div>' +
+        '    <div class="tuto-row">' +
+        '      <div id="tutoDots"></div>' +
+        '      <div class="tuto-btns">' +
+        '        <button type="button" class="tuto-skip" onclick="tutoEnd(false)">Passer</button>' +
+        '        <button type="button" class="tuto-prev" id="tutoPrevBtn" onclick="tutoPrev()" aria-label="Étape précédente">Précédent</button>' +
+        '        <button type="button" class="tuto-next" id="tutoNextBtn" onclick="tutoNext()">Suivant</button>' +
+        '      </div>' +
+        '    </div>' +
+        '  </div>' +
+        '</div>';
+      document.body.appendChild(ov);
+      window.addEventListener('resize', () => { if (tutoOpen) tutoPosition(); });
+      window.addEventListener('scroll', () => { if (tutoOpen) tutoPosition(); }, true);
+      document.addEventListener('keydown', e => { if (tutoOpen && e.key === 'Escape') tutoEnd(false); });
+    }
+    function tutoPosition() {
+      const step = TUTO_STEPS[tutoIdx];
+      const spot = document.getElementById('tutoSpot');
+      const ov = document.getElementById('tutoOverlay');
+      if (!spot || !ov || !step) return;
+      if (step.center || !step.el) { ov.classList.add('tuto-full'); spot.style.display = 'none'; return; }
+      ov.classList.remove('tuto-full');
+      const el = document.getElementById(step.el);
+      if (!el || !el.getBoundingClientRect) { ov.classList.add('tuto-full'); spot.style.display = 'none'; return; }
+      const r = el.getBoundingClientRect();
+      const pad = 10;
+      spot.style.display = 'block';
+      spot.style.left = Math.max(6, r.left - pad) + 'px';
+      spot.style.top = Math.max(6, r.top - pad) + 'px';
+      spot.style.width = Math.min(window.innerWidth - 12, r.width + pad * 2) + 'px';
+      spot.style.height = (r.height + pad * 2) + 'px';
+    }
+    function tutoShow(i) {
+      const step = TUTO_STEPS[i];
+      if (!step) { tutoEnd(true); return; }
+      tutoIdx = i;
+      const apply = () => {
+        const el = step.el ? document.getElementById(step.el) : null;
+        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(tutoPosition, 260);
+      };
+      if (step.tab != null && typeof switchTabByIndex === 'function') switchTabByIndex(step.tab);
+      setTimeout(apply, step.tab != null ? 320 : 40);
+      const bubble = document.getElementById('tutoBubble');
+      document.getElementById('tutoTitle').textContent = step.title || '';
+      document.getElementById('tutoText').textContent = step.text || '';
+      const prev = document.getElementById('tutoPrevBtn');
+      if (prev) prev.style.display = i === 0 ? 'none' : '';
+      const next = document.getElementById('tutoNextBtn');
+      if (next) next.textContent = i === TUTO_STEPS.length - 1 ? 'Terminer' : 'Suivant';
+      const dots = document.getElementById('tutoDots');
+      if (dots) dots.innerHTML = TUTO_STEPS.map((_, k) => '<i class="' + (k === i ? 'on' : '') + '"></i>').join('');
+      if (bubble && bubble.classList) bubble.classList.remove('pop'); void (bubble && bubble.offsetWidth); if (bubble && bubble.classList) bubble.classList.add('pop');
+    }
+    function tutoNext() {
+      if (tutoIdx >= TUTO_STEPS.length - 1) { tutoEnd(true); return; }
+      tutoShow(tutoIdx + 1);
+    }
+    function tutoPrev() { if (tutoIdx > 0) tutoShow(tutoIdx - 1); }
+    function tutoEnd() {
+      tutoOpen = false;
+      const ov = document.getElementById('tutoOverlay');
+      if (ov) ov.style.display = 'none';
+      tutoSetDone();
+    }
+    function startTour(force) {
+      try {
+        tutoIsForced = !!force;
+        closeSheets();
+        tutoBuild();
+        const ov = document.getElementById('tutoOverlay');
+        ov.style.display = 'block';
+        tutoOpen = true;
+        tutoShow(0);
+      } catch (e) {
+        try { errorLog.push({ t: new Date().toISOString(), msg: 'tuto: ' + String(e && e.message || e) }); } catch (_) {}
+      }
+    }

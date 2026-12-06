@@ -143,6 +143,13 @@ try {
   check('FAB : présent avec relevé + séance', htmlSrc.includes('id="fabMain"') && htmlSrc.includes("fabGo('quick')") && htmlSrc.includes("fabGo('session')"));
   check('FAB : carte séance adressable', posOf('trainCard') > posOf('tab-suivi') && posOf('trainCard') < posOf('tab-dash'));
 
+  console.log('--- Tuto guidé');
+  const appSrc = require('fs').readFileSync('app.js', 'utf8');
+  check('Tuto : moteur + étapes présents', appSrc.includes('function startTour') && (appSrc.match(/TUTO_STEPS/g) || []).length >= 2 && appSrc.includes("'pap_tuto_v1'"));
+  check('Tuto : rejouable depuis Réglages', htmlSrc.includes('id="btnReplayTuto"') && htmlSrc.includes('startTour(true)'));
+  check('Tuto : chaque cible existe dans index.html', ['cardIdentite', 'cardPlanning', 'cardScores', 'quickLogCard', 'trainCard', 'bloodCard', 'stageTimelineBox', 'nutriHabitsCard', 'btnReplayTuto'].every(id => posOf(id) > 0));
+  check('Tuto : lancé après onboarding + 1re ouverture', appSrc.includes('startTour(false), 900') && appSrc.includes('startTour(false), 1600'));
+
 } catch (e) {
   failures.push('exception: ' + (e && e.stack || e));
 }

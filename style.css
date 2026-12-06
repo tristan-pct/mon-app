@@ -1688,3 +1688,27 @@ body.report-mode .fab-wrap { display: none !important; }
 
 @property --score-pct { syntax: '<number>'; inherits: false; initial-value: 0; }
 .circle-score { transition: background .4s ease, --score-pct .9s cubic-bezier(.25,.7,.3,1); }
+
+
+/* ===== v100 : tuto guidé mascotte ===== */
+#tutoOverlay { position: fixed; inset: 0; z-index: 220; pointer-events: none; display: none; transition: background .3s ease; }
+#tutoOverlay.tuto-full { background: rgba(4, 8, 15, 0.85); }
+#tutoSpot { position: fixed; display: none; border-radius: 16px; border: 2px solid var(--accent); box-shadow: 0 0 0 200vmax rgba(4, 8, 15, 0.82); pointer-events: none; transition: all .3s ease; }
+#tutoBubble { position: fixed; left: 50%; transform: translateX(-50%); bottom: 92px; width: min(440px, calc(100vw - 20px)); background: var(--surface-elevated); border: 1px solid var(--border-strong); border-radius: 18px; padding: 12px; display: flex; gap: 12px; pointer-events: auto; box-shadow: 0 12px 34px rgba(0,0,0,0.55); z-index: 221; }
+#tutoBubble.pop { animation: tutoPop .3s ease; }
+@keyframes tutoPop { from { opacity: 0; transform: translateX(-50%) translateY(12px); } to { opacity: 1; transform: translateX(-50%); } }
+.tuto-mascot { width: 64px; height: 64px; flex-shrink: 0; border-radius: 14px; object-fit: cover; }
+.tuto-body { flex: 1; min-width: 0; }
+#tutoTitle { font-size: 0.86rem; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; }
+#tutoText { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.45; margin: 5px 0 10px; }
+.tuto-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#tutoDots { display: flex; gap: 4px; }
+#tutoDots i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); opacity: .4; }
+#tutoDots i.on { background: var(--accent); opacity: 1; }
+.tuto-btns { display: flex; gap: 6px; align-items: center; }
+.tuto-skip { background: none; border: none; color: var(--muted); font-size: 0.72rem; font-weight: 600; cursor: pointer; padding: 6px; }
+.tuto-prev, .tuto-next { border-radius: 10px; font-size: 0.72rem; font-weight: 800; cursor: pointer; padding: 8px 12px; }
+.tuto-prev { background: var(--input-bg); border: 1px solid var(--border-strong); color: var(--text-secondary); }
+.tuto-next { background: var(--accent); border: 1px solid var(--accent); color: #061220; }
+body.report-mode #tutoOverlay { display: none !important; }
+@media (prefers-reduced-motion: reduce) { #tutoSpot, #tutoBubble { transition: none; animation: none; } }
