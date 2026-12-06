@@ -828,7 +828,125 @@
 
 
     <!-- ONGLET 5 : NUTRITION -->
-    <div id="tab-nutrition" class="tab-content">
+    <div id="tab-nutrition" class="tab-content"><!-- PLAN NUTRITION PERSONNALISÉ -->
+    <!-- HABITUDES ALIMENTAIRES -->
+    <div class="card span-full" id="nutriHabitsCard">
+      <h2>
+        <span class="h2-title">
+          <span class="h2-icon"><img src="assets/icons3d/circle-check.png" alt=""></span>
+          Tes habitudes actuelles — le point de départ
+        </span>
+      </h2>
+      <p style="font-size:0.74rem; color:var(--muted); margin:0 0 12px; line-height:1.5;">Réponds une fois : tes réponses sont gardées dans le profil. L'app compare ton état habituel à la cible idéale en altitude, priorise les écarts et alimente le gut training.</p>
+      <div class="grid-2">
+        <div class="field">
+          <label>Verres d'eau / jour (250 ml, hors effort)</label>
+          <input type="number" id="nhEau" min="0" max="20" inputmode="numeric" placeholder="6" oninput="saveNutriHabits()">
+        </div>
+        <div class="field">
+          <label>Glucides à l'heure en séance longue (g/h)</label>
+          <input type="number" id="nhGh" min="0" max="120" step="5" inputmode="numeric" placeholder="30" oninput="saveNutriHabits()">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Repas / collations par jour</label>
+          <select id="nhRepas" onchange="saveNutriHabits()">
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
+            <option value="4-5">4–5</option>
+            <option value="5-6">5–6</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Petit-déjeuner</label>
+          <select id="nhPdj" onchange="saveNutriHabits()">
+            <option value="complet">Complet, systématique</option>
+            <option value="rapide">Rapide / irrégulier</option>
+            <option value="saute">Souvent sauté</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Boisson pendant l'effort</label>
+          <select id="nhBoisson" onchange="saveNutriHabits()">
+            <option value="eau">Eau seule</option>
+            <option value="glucidique">Boisson glucidique du commerce</option>
+            <option value="mix">Mix maison (sucre + sodium)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Protéines après séance</label>
+          <select id="nhProt" onchange="saveNutriHabits()">
+            <option value="non">Non</option>
+            <option value="parfois">Parfois</option>
+            <option value="oui">Systématique</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Viande rouge / sources de fer</label>
+          <select id="nhFer" onchange="saveNutriHabits()">
+            <option value="rare">Rare</option>
+            <option value="23x">2–3 / semaine</option>
+            <option value="quotidien">Quotidien</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Thé / café</label>
+          <select id="nhCafe" onchange="saveNutriHabits()">
+            <option value="horsRepas">Hors des repas</option>
+            <option value="auxRepas">Pendant les repas</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Alcool pendant un stage</label>
+          <select id="nhAlcool" onchange="saveNutriHabits()">
+            <option value="jamais">Jamais</option>
+            <option value="occasionnel">Occasionnel</option>
+            <option value="frequent">Fréquent</option>
+          </select>
+        </div>
+        <div class="field" style="display:flex; align-items:flex-end;">
+          <button class="btn" style="width:100%;" onclick="applyHabitsToGut()">Régler le gut training sur mes habitudes</button>
+        </div>
+      </div>
+      <div id="nhResult" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="card span-full" id="nutriPlanCard">
+      <h2>
+        <span class="h2-title">
+          <span class="h2-icon"><img src="assets/icons3d/activity.png" alt=""></span>
+          Plan Nutrition du Jour — personnalisé altitude
+        </span>
+        <span id="npAltBadge" class="badge badge-accent"></span>
+      </h2>
+      <div class="grid-2">
+        <div class="field">
+          <label>Durée de séance prévue (min)</label>
+          <input type="number" id="npDur" min="0" max="600" step="15" inputmode="numeric" placeholder="60" oninput="renderNutriPlan()">
+        </div>
+        <div class="field">
+          <label>Intensité prévue</label>
+          <div class="phase-pills" id="npIntPills">
+            <button type="button" class="phase-btn" data-np="low" onclick="setNpIntensity('low')">Faible</button>
+            <button type="button" class="phase-btn active" data-np="mod" onclick="setNpIntensity('mod')">Modérée</button>
+            <button type="button" class="phase-btn" data-np="high" onclick="setNpIntensity('high')">Élevée</button>
+          </div>
+        </div>
+      </div>
+      <label class="check-item" style="margin-bottom:10px;">
+        <input type="checkbox" id="npHot" onchange="renderNutriPlan()">
+        <span>Chaleur / forte sudation</span>
+      </label>
+      <div id="npResult"></div>
+      <p style="font-size:0.68rem; color:var(--muted); margin:10px 0 0; line-height:1.5;">Estimations éducatives recalculées sur votre profil (poids, sexe, altitude de sommeil, ferritine). Repères de discussion avec votre médecin du sport, pas des prescriptions.</p>
+    </div>
       <div class="desktop-grid">
 
         <div class="card">
