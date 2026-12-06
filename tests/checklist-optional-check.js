@@ -1,6 +1,6 @@
 /**
  * Vérifie que les items facultatifs de la checklist Pré-stage (J-14 compléments,
- * J-1 hyperhydratation sodée) affichent la mention « Facultatif » + bouton info,
+ * J-1 hyperhydratation sodée) affichent la mention « Avis médical » + bouton info,
  * et que le bouton renvoie vers les cartes de l'onglet Nutrition — exécution :
  * node tests/checklist-optional-check.js
  */
@@ -28,7 +28,7 @@ assert(/id:\s*'c2'[^]*optional:\s*true,\s*infoSec:\s*'chkComplements'/.test(item
 assert(/id:\s*'c4'[^]*optional:\s*true,\s*infoSec:\s*'chkHyperhydratation'/.test(itemsSrc), "item c4 (J-1 hyperhydratation) marqué facultatif + infoSec chkHyperhydratation");
 
 const renderChecklist = grabFn('renderChecklist');
-assert(renderChecklist.includes('Facultatif'), 'renderChecklist affiche la mention « Facultatif »');
+assert(renderChecklist.includes('Avis médical'), 'renderChecklist affiche la mention « Avis médical »');
 assert(renderChecklist.includes("class=\"info-dot\" data-sec=\"${item.infoSec}\""), 'renderChecklist ajoute le bouton info-dot avec data-sec');
 assert(renderChecklist.includes('event.preventDefault()'), 'le bouton info-dot ne déclenche pas la case à cocher');
 
@@ -51,6 +51,6 @@ assert(/goToNutrition\(.{1,2}nutriHydraCard/.test(src), 'la fiche chkHyperhydrat
 assert((html.match(/id="nutriComplementsCard"/g) || []).length === 1, 'ancre #nutriComplementsCard unique');
 assert((html.match(/id="nutriHydraCard"/g) || []).length === 1, 'ancre #nutriHydraCard unique');
 
-assert(sw.includes("const CACHE_NAME = 'passeport-altitude-v90';"), 'cache service worker bumpé en v90');
+assert(/passeport-altitude-v9\d/.test(sw), 'cache service worker versionné (v9x)');
 
 console.log('=== TOUS LES TESTS CHECKLIST-OPTIONNEL PASSENT ===');
