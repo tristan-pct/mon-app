@@ -1710,6 +1710,139 @@
     };
   }
 
+  /* ===== Plan du jour : séance + altitude de sommeil recommandées =====
+     Hiérarchie : symptômes MAM (Lake Louise, SpO2) > signaux de fatigue (FCR, VFC, sommeil)
+     > charge (ACWR, monotonie) > phase du stage.
+     Ancrages scientifiques :
+     - Consensus Wilderness Medical Society (Luks et al. 2019) : au-dessus de 3000 m, ne pas
+       augmenter l'altitude de sommeil de plus de ~500 m/jour, nuit à la même altitude
+       environ tous les 1000 m gagnés ; en cas de MAM (Lake Louise ≥ 3 avec céphalées),
+       stopper l'ascension tant que les symptômes ne régressent pas.
+     - Gabbett (BJSM 2016) : charge aiguë/chronique (ACWR) « sweet spot » 0,8-1,3 ; au-delà
+       de 1,5, le risque de blessure augmente fortement → réduire la charge.
+     - Foster (monotonie) : un ratio > 2,0 signale une charge trop uniforme → varier.
+     - Dérive de FCR ≥ +8 bpm vs base de plaine : fatigue autonome → Z1 ou repos 24-48 h.
+     - VFC < 80 % de la base de plaine : récupération incomplète → séance allégée.
+     - Sommeil < 6,5 h : acclimatation et performance dégradées → privilégier Z1. */
+  function computeDailyPlan(p, logs, sc) {
+    const num = v => { const x = typeof v === 'string' ? parseFloat(v) : v; return (x != null && isFinite(x)) ? x : null; };
+    const fr = v => String(Math.round(v * 10) / 10).replace('.', ',');
+    const f2 = v => v.toFixed(2).replace('.', ',');
+    const L = (Array.isArray(logs) ? logs : []).filter(l => l && l.demo !== true);
+    const last = L.length ? L[L.length - 1] : null;
+    /* contexte stage : fourni par l'app (stageCtx) ou déduit de planStart */
+    let ctx = (sc && sc.set) ? sc : null;
+    if (!ctx) {
+      const DAY = 86400000;
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const d0 = p && p.planStart ? new Date(p.planStart + 'T00:00:00') : null;
+      if (d0 && !isNaN(d0.getTime())) {
+        const diff = Math.round((today - d0) / DAY);
+        if (diff >= 0) {
+          const day = diff + 1;
+          ctx = { set: true, phase: 'during', day, phaseNum: day <= 5 ? 1 : day <= 12 ? 2 : 3 };
+        }
+      }
+    }
+    const rhrBase = num(p && p.rhrBase);
+    const hrvBase = num(p && p.hrvBase);
+    const sleepAlt = num(p && p.sleepAlt) || null;
+    const rhr = last ? num(last.rhr) : null;
+    const hrv = last ? num(last.hrv) : null;
+    const spo2 = last ? num(last.spo2) : null;
+    const lls = last ? (num(last.lls) || 0) : 0;
+    const sleepH = last ? num(last.sleepH) : null;
+    const rhrDrift = (rhr != null && rhrBase) ? rhr - rhrBase : null;
+    const hrvRatio = (hrv != null && hrvBase) ? Math.exp(hrv) / Math.exp(hrvBase) : null;
+    const loads = L.map(l => {
+      const s = num(l.srpe);
+      if (s != null) return s;
+      const d = num(l.dur), r = num(l.rpe);
+      return (d != null && r != null) ? d * r : null;
+    }).filter(v => v != null);
+    const acwrV = acwr(loads);
+    const monoV = fosterMonotony(loads.slice(-7));
+
+    const markers = [];
+    if (rhrDrift != null && rhrDrift >= 8) markers.push('FCR ' + (rhrDrift >= 0 ? '+' : '') + fr(rhrDrift) + ' bpm vs plaine');
+    if (hrvRatio != null && hrvRatio < 0.8) markers.push('VFC à ' + Math.round(hrvRatio * 100) + ' % de la base');
+    if (sleepH != null && sleepH < 6.5) markers.push('sommeil ' + fr(sleepH) + ' h (< 6,5 h)');
+
+    const alt = sleepAlt != null ? sleepAlt + ' m' : 'l\u2019altitude actuelle';
+    const reasons = [];
+    let action, label = '', detail = '', sleepNote = '', noAscent = false, urgent = false;
+
+    if (lls >= 5 || (spo2 != null && spo2 <= 82)) {
+      action = 'rest'; urgent = true;
+      label = 'Repos complet — surveille-toi aujourd\u2019hui';
+      detail = 'Sympt\u00f4mes de mal aigu des montagnes marqu\u00e9s (Lake Louise ' + lls + '/12' + (spo2 != null && spo2 <= 82 ? ', SpO2 ' + fr(spo2) + ' % au repos' : '') + '). Pas de s\u00e9ance, hydratation, et si aucun sympt\u00f4me ne s\u2019am\u00e9liore (ou si un s\u2019aggrave) : descends de 500 m et consulte un m\u00e9decin.';
+      sleepNote = 'Ce soir : rester \u00e0 ' + alt + ', voire descendre de 500 m si les sympt\u00f4mes persistent.';
+      noAscent = true;
+      reasons.push({ t: 'Lake Louise ' + lls + '/12' + (spo2 != null && spo2 <= 82 ? ' + SpO2 ' + fr(spo2) + ' %' : ''), ref: 'MAM : stopper l\u2019ascension tant que les sympt\u00f4mes persistent ; d\u00e9saturation s\u00e9v\u00e8re \u2192 descente et avis m\u00e9dical (consensus WMS 2019)' });
+    } else if (lls >= 3 || (spo2 != null && spo2 <= 86 && ctx && ctx.phase === 'during')) {
+      action = 'rest';
+      label = 'Jour facile : repos ou Z1 tr\u00e8s l\u00e9ger';
+      detail = 'Score Lake Louise ' + lls + '/12' + (lls < 3 && spo2 != null && spo2 <= 86 ? ' avec SpO2 ' + fr(spo2) + ' % au repos' : '') + '. Pas d\u2019ascension ni d\u2019intensit\u00e9 aujourd\u2019hui : hydrate-toi, attends la r\u00e9gression des sympt\u00f4mes, et remets la mont\u00e9e \u00e0 demain.';
+      sleepNote = 'Ce soir : rester \u00e0 ' + alt + ' — pas de mont\u00e9e tant que les sympt\u00f4mes ne r\u00e9gressent pas.';
+      noAscent = true;
+      reasons.push({ t: lls >= 3 ? 'Lake Louise ' + lls + '/12' : 'SpO2 ' + fr(spo2) + ' % au repos', ref: 'MAM l\u00e9ger : pas d\u2019ascension tant que les sympt\u00f4mes ne r\u00e9gressent pas (WMS 2019)' });
+    } else if (markers.length >= 2 || (markers.length === 1 && acwrV != null && acwrV >= 1.5)) {
+      action = 'rest';
+      label = 'Repos conseill\u00e9 aujourd\u2019hui';
+      detail = markers.join(' \u2022 ') + '. Ton corps n\u2019a pas fini de s\u2019adapter : un jour de repos (ou 30 min en Z1 sur le plat) acc\u00e9l\u00e8re l\u2019acclimatation, il ne la retarde pas.';
+      sleepNote = 'Altitude de sommeil : maintenir ' + alt + ' — la mont\u00e9e attend que la fatigue retombe.';
+      noAscent = true;
+      reasons.push({ t: markers.join(' + ') + (acwrV != null && acwrV >= 1.5 ? ' + ACWR ' + f2(acwrV) : ''), ref: 'FCR \u2265 +8 bpm ou VFC < 80 % de la base = fatigue \u2192 repos/Z1 ; ACWR > 1,5 = r\u00e9duire la charge (Gabbett BJSM 2016)' });
+    } else if (markers.length === 1 || (acwrV != null && acwrV >= 1.5)) {
+      action = 'z1';
+      label = 'S\u00e9ance l\u00e9g\u00e8re en Z1 (endurance douce)';
+      detail = (markers.length ? markers[0] + ' — reste ' : (acwrV != null && acwrV >= 1.5 ? 'Ta charge aigu\u00e9/chronique est \u00e0 ' + f2(acwrV) + ', au-del\u00e0 du sweet spot 0,8\u20131,3 : r\u00e9duis de 30 \u00e0 50 %. ' : '')) + 'endurance fondamentale au gaz : l\u2019hypoxie fait d\u00e9j\u00e0 le travail.';
+      sleepNote = 'Altitude de sommeil : maintenir ' + alt + '.';
+      noAscent = markers.length > 0;
+      reasons.push({ t: markers.length ? markers[0] : 'ACWR ' + f2(acwrV), ref: 'Un signal de fatigue \u2192 all\u00e9ger ; ACWR sweet spot 0,8\u20131,3 (Gabbett BJSM 2016)' });
+    } else if (monoV != null && monoV > 2) {
+      action = 'z2';
+      label = 'S\u00e9ance Z2 — mais varie le contenu';
+      detail = 'Monotonie de charge \u00e0 ' + f2(monoV) + ' (> 2,0) : trop de jours identiques. Garde le volume, change le contenu (c\u00f4tes, fartlek, terrain roulant).';
+      sleepNote = 'Altitude de sommeil : maintenir ' + alt + '.';
+      reasons.push({ t: 'Monotonie ' + f2(monoV), ref: 'Monotonie de Foster > 2,0 = charge trop uniforme \u2192 varier l\u2019entra\u00eenement' });
+    } else if (!ctx || ctx.phase !== 'during') {
+      action = 'z2';
+      label = ctx && ctx.phase === 'pre' ? 'S\u00e9ance normale en plaine — et remplis ton planning' : 'Pas de stage en cours : entretien en plaine';
+      detail = ctx && ctx.phase === 'pre'
+        ? 'D\u00e9part dans ' + (sc && sc.day || '?') + ' jour(s) : garde Z2 + une s\u00e9ance de qualit\u00e9 par semaine en plaine, et termine le bilan pr\u00e9-stage.'
+        : 'Z2 majoritaire + une s\u00e9ance de qualit\u00e9 par semaine suffisent \u00e0 garder la base. D\u00e8s que tu planifies un stage, le conseil s\u2019adapte \u00e0 l\u2019altitude.';
+      sleepNote = sleepAlt != null ? 'Altitude de sommeil habituelle : ' + alt + '.' : '';
+      reasons.push({ t: 'Hors stage', ref: 'Entretien de base en plaine : la sp\u00e9cifique altitude se joue pendant le stage' });
+    } else if (ctx.phaseNum === 1) {
+      action = 'z2';
+      label = 'S\u00e9ance Z2 mod\u00e9r\u00e9e — intensit\u00e9 basse';
+      detail = 'Phase aigu\u00eb (J1\u2013J5) : ton corps construit son acclimatation. Volume raisonnable en Z2, pas d\u2019intensit\u00e9 : la performance reviendra en phase acclimat\u00e9e.';
+      sleepNote = sleepAlt != null && sleepAlt < 3000
+        ? 'Altitude de sommeil : stabiliser ' + alt + ' ces premiers jours avant d\u2019envisager de monter.'
+        : 'Au-dessus de 3000 m : ne pas monter l\u2019altitude de sommeil de plus de ~500 m/j, et dormir \u00e0 la m\u00eame altitude environ tous les 1000 m gagn\u00e9s (WMS 2019).';
+      noAscent = true;
+      reasons.push({ t: 'Phase aigu\u00eb', ref: 'Le gros de l\u2019adaptation se joue en J1\u2013J5 : volume mod\u00e9r\u00e9, intensit\u00e9 basse ; progression de sommeil \u2264 500 m/j > 3000 m (WMS 2019)' });
+    } else if (ctx.phaseNum === 2) {
+      action = 'z3';
+      label = 'Z2 + un peu d\u2019intensit\u00e9 (2 \u00d7 8 min en Z3)';
+      detail = 'Phase transition (J6\u2013J12) : la VFC et la SpO2 remontent, tu peux remettre des acc\u00e9l\u00e9rations courtes. Garde 1 jour facile sur 2.';
+      sleepNote = (sleepAlt != null && ctx.day >= 3)
+        ? 'Acclimatation en cours : tu peux viser une nuit \u00e0 ~' + (sleepAlt < 3000 ? sleepAlt + 300 : sleepAlt + 500) + ' m si l\u2019h\u00e9bergement le permet, sinon maintenir ' + alt + ' (jamais plus de ~500 m/j au-dessus de 3000 m).'
+        : 'Altitude de sommeil : maintenir ' + alt + '.';
+      reasons.push({ t: 'Phase transition', ref: 'Apr\u00e8s J5\u2013J6, la tol\u00e9rance \u00e0 l\u2019intensit\u00e9 revient ; mont\u00e9e de sommeil progressive \u2264 500 m/j (WMS 2019)' });
+    } else {
+      action = 'quality';
+      label = 'S\u00e9ance de qualit\u00e9 — la fen\u00eatre des gains';
+      detail = 'Phase acclimat\u00e9e (J13+) : ton corps a assimil\u00e9 l\u2019altitude, c\u2019est le moment des intervalles courts en Z4\u2013Z5 et des tests de calibration terrain.';
+      sleepNote = (sleepAlt != null && sleepAlt < 3000)
+        ? 'Tu peux viser une nuit \u00e0 ~' + (sleepAlt + 300) + ' m si l\u2019h\u00e9bergement le permet, sinon maintenir ' + alt + '.'
+        : 'Altitude de sommeil : maintenir ' + alt + ' (progression \u2264 500 m/j au-dessus de 3000 m, WMS 2019).';
+      reasons.push({ t: 'Phase acclimat\u00e9e', ref: 'Apr\u00e8s J12\u2013J13, EPO et ventilation ont assimil\u00e9 l\u2019altitude : place \u00e0 la qualit\u00e9 avant le retour en plaine' });
+    }
+    return { action, label, detail, sleepNote, sleepTarget: sleepAlt, noAscent, urgent, reasons, markers, acwr: acwrV, monotony: monoV, phaseNum: ctx ? ctx.phaseNum : null, day: ctx ? ctx.day : null };
+  }
+
   const api = {
     PIO2_ASSUMPTIONS,
     calcPiO2,
@@ -1749,6 +1882,7 @@
     questAptitudeScore,
     fosterMonotony,
     acwr,
+    computeDailyPlan,
     carbsDuringEffort,
     gutTrainingPlan,
     crossInsights,

@@ -203,6 +203,9 @@ const driver = `
   S.missionOk = S.missionDuring.indexOf('Phase transition') >= 0 && S.missionDuring.indexOf('Relevé matinal') >= 0 && S.missionDuring.indexOf('fait') >= 0;
   S.missionJournalBtn = S.missionDuring.indexOf('Ouvrir le Journal') >= 0;
   S.missionSleep = S.missionDuring.indexOf('Nuit courte') >= 0;
+  S.planBlock = S.missionDuring.indexOf('Conseil du jour') >= 0 && S.missionDuring.indexOf('Séance légère en Z1') >= 0;
+  S.planWhy = S.missionDuring.indexOf('Pourquoi cette recommandation ?') >= 0;
+  S.planSleepNote = S.missionDuring.indexOf('Altitude de sommeil') >= 0;
 
   /* ---- 8. Réimport du même fichier : anti-doublons ---- */
   const dupFile = window.__FITFILES[window.__FITFILES.length - 1]; /* stage-j1.fit = aujourd'hui */
@@ -324,6 +327,9 @@ ok(J.missionOk, 'mission du jour : phase courante + relevé du matin détectés 
 ok(J.missionJournalBtn, 'mission du jour : accès direct au Journal');
 ok(J.missionArchived, 'mission du jour : rappel des stages archivés après archivage');
 ok(J.missionSleep, 'mission du jour : alerte nuit courte (5 h) intégrée au conseil du jour');
+ok(J.planBlock, 'plan du jour : « Séance légère en Z1 » affiché (sommeil 5 h = fatigue modérée)');
+ok(J.planWhy, 'plan du jour : justifications « Pourquoi cette recommandation ? » visibles');
+ok(J.planSleepNote, 'plan du jour : altitude de sommeil conseillée pour ce soir');
 ok(J.dayRecapShown, 'Journal : récap « déjà enregistré » sur la journée sélectionnée');
 ok(J.exportBtn, 'archives : bouton d\u2019export JSON sur chaque stage archivé');
 

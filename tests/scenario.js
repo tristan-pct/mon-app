@@ -201,6 +201,22 @@ try {
   check('saveDB : échec de stockage signalé au lieu d\'être silencieux', appSrc.includes('Sauvegarde impossible'));
   check('PWA : raccourcis + langue dans le manifest', (() => { const m = require('fs').existsSync('manifest.json') ? require('fs').readFileSync('manifest.json', 'utf8') : ''; return !m || (m.includes('"shortcuts"') && m.includes('"lang": "fr"')); })());
 
+  console.log('--- v127 : plan du jour — séance & altitude de sommeil recommandées');
+  check('Plan : moteur ancré littérature (WMS 2019, Gabbett 2016, Foster)', calcSrc.includes('computeDailyPlan') && calcSrc.includes('Gabbett BJSM 2016') && calcSrc.includes('WMS 2019'));
+  check('Plan : intégré en tête de la Mission du jour, carte toujours dépliée', appSrc.includes('computeDailyPlan') && appSrc.includes('Conseil du jour') && appSrc.includes('plan-why') && htmlSrc.includes('keep-open'));
+  const planRest = CalcObj ? CalcObj.computeDailyPlan({ rhrBase: 50, sleepAlt: 2000 }, [{ day: 10, rhr: 60, sleepH: 5 }], { set: true, phase: 'during', day: 10, phaseNum: 2 }) : null;
+  check('Plan : fatigue nette (FCR +10, sommeil 5 h) → repos, pas de montée', !!(planRest && planRest.action === 'rest' && planRest.noAscent === true));
+  const planAms = CalcObj ? CalcObj.computeDailyPlan({ rhrBase: 50, sleepAlt: 2000 }, [{ day: 3, lls: 4 }], { set: true, phase: 'during', day: 3, phaseNum: 1 }) : null;
+  check('Plan : MAM (Lake Louise 4/12) → jour facile, pas d\'ascension (WMS 2019)', !!(planAms && planAms.action === 'rest' && planAms.noAscent === true && String(planAms.reasons[0].ref).indexOf('WMS 2019') >= 0));
+  const planSev = CalcObj ? CalcObj.computeDailyPlan({ rhrBase: 50, sleepAlt: 3200 }, [{ day: 3, lls: 6, spo2: 80 }], { set: true, phase: 'during', day: 3, phaseNum: 1 }) : null;
+  check('Plan : MAM sévère (LLS 6, SpO2 80 %) → urgent + descente conseillée', !!(planSev && planSev.urgent === true && String(planSev.sleepNote).indexOf('descendre') >= 0));
+  const planZ1 = CalcObj ? CalcObj.computeDailyPlan({ rhrBase: 50, sleepAlt: 2000 }, [{ day: 6, sleepH: 5.5 }], { set: true, phase: 'during', day: 6, phaseNum: 2 }) : null;
+  check('Plan : un seul signal de fatigue → séance Z1 allégée', !!(planZ1 && planZ1.action === 'z1'));
+  const planQ = CalcObj ? CalcObj.computeDailyPlan({ rhrBase: 50, sleepAlt: 2000 }, [{ day: 15, spo2: 95 }], { set: true, phase: 'during', day: 15, phaseNum: 3 }) : null;
+  check('Plan : acclimaté et en forme → séance qualité + montée possible (viser)', !!(planQ && planQ.action === 'quality' && planQ.noAscent === false && String(planQ.sleepNote).indexOf('viser') >= 0));
+  const planPre = CalcObj ? CalcObj.computeDailyPlan({ rhrBase: 50, sleepAlt: 1000 }, [], null) : null;
+  check('Plan : hors stage → entretien plaine, pas de faux conseil d\'altitude', !!(planPre && planPre.action === 'z2' && !planPre.noAscent));
+
 } catch (e) {
   failures.push('exception: ' + (e && e.stack || e));
 }

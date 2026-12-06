@@ -1754,3 +1754,16 @@ body.report-mode #tutoOverlay { display: none !important; }
     .lexique dt { font-weight: 700; color: var(--text); margin-top: 10px; font-size: 0.86rem; }
     .lexique dd { margin: 2px 0 0 0; font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5; }
     .lexique summary::-webkit-details-marker { color: var(--accent); }
+
+    /* ===== v127 : plan du jour — séance & altitude de sommeil ===== */
+    .daily-plan { background: var(--accent-soft); border: 1px solid var(--border-strong); border-left: 3px solid var(--accent); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+    .daily-plan.plan-urgent { border-left-color: var(--warn); background: rgba(245, 158, 11, 0.12); }
+    .plan-kicker { font-size: 0.66rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: var(--accent); margin-bottom: 4px; }
+    .plan-urgent .plan-kicker { color: var(--warn); }
+    .plan-action { font-size: 1rem; font-weight: 800; color: var(--text); line-height: 1.3; }
+    .plan-urgent .plan-action { color: var(--warn); }
+    .plan-detail { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5; margin-top: 5px; }
+    .plan-sleep { font-size: 0.8rem; color: var(--text); line-height: 1.5; margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--border-strong); }
+    .plan-why summary { cursor: pointer; font-size: 0.72rem; font-weight: 700; color: var(--muted); margin-top: 7px; }
+    .plan-why summary:hover { color: var(--accent); }
+    .plan-ref { font-size: 0.72rem; color: var(--text-secondary); line-height: 1.5; margin-top: 5px; padding-left: 8px; border-left: 2px solid var(--border-strong); }

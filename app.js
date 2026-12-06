@@ -2,6 +2,7 @@
     const APP_VERSION = 'v126';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
+      { v: 'v127', t: "Conseil du jour scientifique dans la Mission : séance + altitude de sommeil recommandées selon tes données (MAM Lake Louise → pas d'ascension, fatigue FCR/VFC/sommeil → repos, ACWR Gabbett 2016 → réduire, monotonie Foster → varier, règles d'ascension WMS 2019), avec justifications visibles" },
       { v: 'v125', t: "Badges « données manquantes » permanents aussi sur Zones en plaine et Sites de référence ; altitudes des sites à 0 par défaut (= non renseigné)" },
       { v: 'v123', t: "Le badge « données manquantes » du profil s'affiche en permanence (pré-stage, stage, post-stage, même sans stage planifié)" },
       { v: 'v121', t: "Correctif : pendant le stage, le badge « données manquantes » s'affiche bien sur Quick-Log matin et Relevé Matinal (les données de démonstration et les anciens stages ne masquent plus le manque du jour)" },
@@ -3254,7 +3255,7 @@
       releve: { t: 'Relevé Matinal', h: 'Le geste quotidien : chaque matin, note ta SpO2, ta FC de repos, ta VFC, ton poids, les heures d\'hypoxie, l\'altitude de sommeil et tes symptômes (Lake Louise). Ta série de suivi grandit d\'un jour à chaque relevé et retombe à zéro si tu sautes un jour. La séance du jour se saisit dans la carte Entraînement.' },
       entrainement: { t: 'Entraînement du jour', h: 'Choisis d\'abord la date de la séance, puis la durée en minutes, le RPE (ressenti de l\'effort de 0 à 10) et le milieu réel (plaine ou altitude ; Auto le déduit de ton altitude de sommeil). Touche « Ajouter la séance » : tu peux ajouter plusieurs séances le même jour (elles s\'additionnent dans la charge du jour) et les retirer depuis la liste. La charge sRPE = durée × RPE (Foster) alimente le suivi de charge et les alertes de surmenage.' },
       fit: { t: 'Import Séances FIT', h: 'Si ta montre ou ton compteur (Garmin, Wahoo, Polar, Coros…) exporte des fichiers .fit, importe-les ici : l\'app lit la durée, la FC moyenne et max, la puissance, la distance et l\'altitude, et calcule ton temps dans chaque zone. En import massif, une barre de progression suit l\'analyse fichier par fichier (annulable à tout moment), la file reste pilotable (tout intégrer, replier, vider, retirer une séance) et les doublons sont signalés. Chaque séance place le jour suggéré selon ton planning. Si au moins 3 jours d\'activité à ≥ 1500 m sont détectés, l\'app te propose même ces dates comme stage. Tout est lu localement sur ton téléphone, rien n\'est envoyé sur Internet. Astuce : dans Garmin Connect, activité → roue dentée → « Exporter au format FIT ».' },
-      mission: { t: 'Mission du jour', h: 'Ton copilote quotidien : l\u2019app regarde où tu en es (jour de stage, phase, relevés déjà saisis, séances FIT en attente) et te dit quoi faire maintenant. Une case cochée = un geste fait ; le conseil du bas s\u2019adapte à la phase du stage (aiguë, transition, acclimatée).' },
+      mission: { t: 'Mission du jour', h: 'Ton copilote quotidien. En tête, le conseil du jour : la séance recommandée et l\u2019altitude de sommeil à viser ce soir, calculées sur TES données du moment (sympt\u00f4mes Lake Louise, SpO2, fatigue FCR/VFC, sommeil, charge) et ancrées dans la littérature (consensus WMS 2019 sur l\u2019ascension et le MAM, ACWR de Gabbett 2016, monotonie de Foster). Tape « Pourquoi cette recommandation ? » pour voir les signaux qui ont déclenché le conseil. Dessous : les cases à cocher du jour et les accès rapides.' },
       lexique: { t: 'Lexique', h: 'Tous les sigles de l\u2019app traduits en langage courant : mesures du matin (SpO2, VFC, FCR), charge (RPE, sRPE), santé (Lake Louise, ferritine, CST) et protocoles (LHTL, PiO2, RED-S). À garder sous la main pour relire tes rapports sans dictionnaire.' },
       altProfile: { t: 'Profil d\'Altitude du Stage', h: 'Jour après jour, l\'altitude réelle de tes séances : celle des fichiers FIT importés ou celle saisie dans le relevé matinal. Les bandes de fond repèrent les étages (plaine, 1500-2500 m, au-delà de 2500 m) : tu vois d\'un coup d\'œil si tu respectes le protocole LHTL prévu — dormir haut, t\'entraîner bas — et comment tu montes progressivement.' },
       courbe: { t: 'Courbe Tactile d\'Acclimatation', h: 'Le graphique de ton acclimatation : SpO2 (qui monte), FC de repos (qui descend) et charge d\'entraînement jour par jour. L\'échelle SpO2 s\'adapte à tes valeurs pour rendre chaque variation visible, et les bandes de fond repèrent les phases (aiguë J1-5, transition J6-12, acclimatée J13+). Touche la courbe pour inspecter une journée, tape une légende pour masquer/afficher une série. Une SpO2 qui remonte et une FC qui se stabilise = ton corps s\'adapte.' },
@@ -3535,12 +3536,25 @@
       const morningDone = !!(todayLog && (todayLog.spo2 != null || todayLog.rhr != null || todayLog.hrv != null || todayLog.wt != null));
       const sessionDone = !!(todayLog && (todayLog.dur || (todayLog.sessions && todayLog.sessions.length)));
       const row = (ok, txt) => '<div class="mission-row"><span class="mission-' + (ok ? 'ok' : 'todo') + '">' + (ok ? '✓' : '○') + '</span><span>' + txt + '</span></div>';
+      /* v127 : plan du jour — séance + altitude de sommeil recommandées (moteur Calc, ancré littérature) */
+      const plan = Calc.computeDailyPlan(p, logs, sc);
+      let planHtml = '<div class="daily-plan' + (plan.urgent ? ' plan-urgent' : '') + '">';
+      planHtml += '<div class="plan-kicker">Conseil du jour — séance &amp; altitude</div>';
+      planHtml += '<div class="plan-action">' + plan.label + '</div>';
+      if (plan.detail) planHtml += '<div class="plan-detail">' + plan.detail + '</div>';
+      if (plan.sleepNote) planHtml += '<div class="plan-sleep">🛏 ' + plan.sleepNote + '</div>';
+      if (plan.reasons && plan.reasons.length) {
+        planHtml += '<details class="plan-why"><summary>Pourquoi cette recommandation ?</summary>'
+          + plan.reasons.map(r => '<div class="plan-ref"><b>' + r.t + '</b> — ' + r.ref + '</div>').join('')
+          + '</details>';
+      }
+      planHtml += '</div>';
       let head;
       if (!sc.set) head = 'Aucun stage planifié. Prochaine étape : renseigner les dates dans Pré-stage → Planning.';
       else if (sc.phase === 'pre') head = 'Départ dans ' + sc.day + ' jour' + (sc.day > 1 ? 's' : '') + ' — bonne préparation !';
       else if (sc.phase === 'post') head = 'Stage terminé — pense à archiver ton journal dans Analyse → Historique des stages.';
       else head = sc.label + (sc.total ? '/' + sc.total : '') + ' · ' + sc.phaseName + ' — ton programme aujourd\u2019hui :';
-      let html = '<div class="mission-head">' + head + '</div>';
+      let html = planHtml + '<div class="mission-head">' + head + '</div>';
       html += row(morningDone, 'Relevé matinal' + (morningDone ? ' : fait' : ' (SpO2, FCR, VFC, poids) — 2 minutes dans Journal'));
       html += row(sessionDone, sessionDone ? 'Séance du jour saisie' : 'Séance du jour à saisir (ou import FIT)');
       if (FIT_QUEUE.length) html += row(false, FIT_QUEUE.length + ' séance(s) FIT en attente (Journal → Import FIT)');
@@ -4132,7 +4146,7 @@
         ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stop));
       });
 
-      const cards = Array.from(document.querySelectorAll('#swipeArea .card'));
+      const cards = Array.from(document.querySelectorAll('#swipeArea .card')).filter(c => !c.classList.contains('keep-open'));
       const collapsed = Array.isArray(p.uiCollapsed) ? p.uiCollapsed : [];
       cards.forEach((card, i) => {
         const h2 = card.querySelector('h2');
