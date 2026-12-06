@@ -1719,3 +1719,14 @@ body.report-mode #tutoOverlay { display: none !important; }
     .fit-rm { position: absolute; top: 6px; right: 8px; width: 24px; height: 24px; border-radius: 8px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text-secondary); font-size: 0.72rem; line-height: 1; cursor: pointer; }
     .fit-rm:hover { color: var(--warn); border-color: var(--warn); }
     @media (prefers-reduced-motion: reduce) { .fit-progress-fill { transition: none; } }
+
+    /* ===== v109 : mission du jour, groupes Analyse, lexique, récap journée ===== */
+    .analyse-group-title { font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.9px; color: var(--accent); margin: 16px 0 8px; padding-bottom: 5px; border-bottom: 1px solid var(--border); }
+    .mission-head { font-size: 0.92rem; font-weight: 700; color: var(--text); margin-bottom: 8px; line-height: 1.45; }
+    .mission-row { display: flex; gap: 9px; align-items: baseline; font-size: 0.85rem; color: var(--text-secondary); padding: 3px 0; line-height: 1.45; }
+    .mission-ok { color: var(--ok); font-weight: 700; }
+    .mission-todo { color: var(--accent); font-weight: 700; }
+    .mission-advice { font-size: 0.8rem; color: var(--text-secondary); background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 8px 10px; border-radius: 8px; margin-top: 9px; line-height: 1.55; }
+    .lexique dt { font-weight: 700; color: var(--text); margin-top: 10px; font-size: 0.86rem; }
+    .lexique dd { margin: 2px 0 0 0; font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5; }
+    .lexique summary::-webkit-details-marker { color: var(--accent); }

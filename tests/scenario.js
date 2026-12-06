@@ -186,6 +186,14 @@ try {
   check('Inter-stages : courbes SpO2 superposées + vitesse d\'acclimatation', htmlSrc.includes('archiveCurveCanvas') && appSrc.includes('renderArchiveCurve') && appSrc.includes('Vitesse d') && appSrc.includes('Stage en cours'));
   check('Auto-bump : minify.yml incrémente sw.js + app.js et les commite', (() => { const y = require('fs').existsSync('.github/workflows/minify.yml') ? require('fs').readFileSync('.github/workflows/minify.yml', 'utf8') : ''; return !y || (y.includes('Bump automatique de version') && y.includes('app.min.js calc.min.js fit.min.js style.min.css app.js sw.js')); })());
 
+  console.log('--- v109 : mission du jour, lexique, groupes Analyse, récap, export, changelog');
+  check('Mission : carte + moteur + conseils par phase', htmlSrc.includes('dailyMission') && appSrc.includes('renderDailyMission') && appSrc.includes('mission-advice') && appSrc.includes('Phase aiguë'));
+  check('Analyse : 3 groupes thématiques', (htmlSrc.match(/analyse-group-title/g) || []).length === 3);
+  check('Lexique : sigles expliqués dans Réglages', htmlSrc.includes('Lexique — parler altitude') && htmlSrc.includes('RED-S') && htmlSrc.includes('sRPE'));
+  check('Journal : récap de la journée sélectionnée', htmlSrc.includes('dayRecap') && appSrc.includes('renderDayRecap') && appSrc.includes('déjà enregistré'));
+  check('Archives : export JSON par stage', appSrc.includes('exportArchive') && appSrc.includes('passeport-stage-'));
+  check('Changelog : versions récentes visibles dans l\'app', htmlSrc.includes('changelogList') && appSrc.includes('CHANGELOG') && appSrc.includes('Tuto guidé'));
+
 } catch (e) {
   failures.push('exception: ' + (e && e.stack || e));
 }

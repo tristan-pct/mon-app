@@ -108,6 +108,11 @@
     <!-- ONGLET 1 : PROFIL -->
     <div id="tab-profil" class="tab-content active">
       <div class="desktop-grid">
+        <div class="card" id="dailyMissionCard" style="border-left:3px solid var(--accent);">
+          <h2><span class="h2-title"><span class="h2-icon"><img src="assets/icons3d/zap.png" alt=""></span>Mission du jour</span><button class="info-dot" data-sec="mission" aria-label="Explications : Mission du jour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <div id="dailyMission" aria-live="polite"></div>
+        </div>
+
         <div class="card" id="cardIdentite">
           <h2>
             <span class="h2-title">
@@ -406,6 +411,7 @@
                 <button type="button" data-step="logDay|1|1|60">+</button>
               </div>
             </div>
+            <div id="dayRecap" style="grid-column:1 / -1; display:none; font-size:0.75rem; color:var(--muted); line-height:1.5; padding:6px 10px; border:1px dashed var(--border-strong); border-radius:8px;"></div>
             <div class="field">
               <p style="font-size:0.72rem; color:var(--muted); margin:0 0 10px; line-height:1.5;">Tous les champs sont facultatifs : seules les valeurs que tu saisis sont enregistrées, les autres restent vides (—).</p>
             <label>SpO2 Matin (%)</label>
@@ -631,6 +637,8 @@
             </div>
           </div>
 
+          <div class="analyse-group-title">📈 Suivre mon acclimatation</div>
+
           <div class="card" id="cardAcclimProgress">
             <h2>
               <span class="h2-title">
@@ -784,6 +792,8 @@
           </div>
         </div>
 
+        <div class="analyse-group-title">🎯 Piloter zones &amp; charge</div>
+
         <div class="card span-full">
           <h2>
             <span class="h2-title">
@@ -832,6 +842,8 @@
           <h2><span class="h2-title"><span class="h2-icon"><img src="assets/icons3d/activity.png" alt=""></span>Charge &amp; Risque (7–28 j)</span><button class="info-dot" data-sec="charge7" aria-label="Explications : Charge &amp; Risque (7–28 j)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div id="loadInfo" style="font-size:.78rem;color:var(--text-secondary);line-height:1.5;"></div>
         </div>
+
+                <div class="analyse-group-title">🗂 Historique &amp; comparaisons</div>
 
                 <div class="card">
           <h2>
@@ -1195,9 +1207,48 @@
               <span id="appVersion" style="font-size:0.78rem; font-weight:800; color:var(--accent); background:var(--accent-soft); border:1px solid var(--border-strong); border-radius:999px; padding:3px 10px;"></span>
             </div>
             <div id="swStatus" style="font-size:0.72rem; color:var(--muted); margin-top:2px;"></div>
+            <details style="margin-top:8px;">
+              <summary style="cursor:pointer; font-size:0.8rem; font-weight:700; color:var(--text);">Nouveautés des dernières versions</summary>
+              <div id="changelogList" style="font-size:0.74rem; color:var(--text-secondary); line-height:1.55; margin-top:6px;"></div>
+            </details>
             Toutes vos données restent sur cet appareil (stockage local du navigateur). Aucun compte, aucun serveur.
             Pensez à télécharger une sauvegarde .JSON depuis « Partage & Exports » avant de changer de téléphone ou de vider le navigateur.
           </div>
+        </div>
+
+<div class="card">
+          <h2>
+            <span class="h2-title">
+              <span class="h2-icon"><img src="assets/icons3d/boussole.png" alt=""></span>
+              Lexique — parler altitude comme un pro
+            </span>
+          <button class="info-dot" data-sec="lexique" aria-label="Explications : Lexique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <p style="font-size:0.74rem; color:var(--muted); margin:0 0 6px; line-height:1.5;">Tous les sigles utilisés dans l'app, en language courant.</p>
+          <details class="lexique" open>
+            <summary style="cursor:pointer; font-size:0.8rem; font-weight:700; color:var(--text);">Mesures &amp; sigles</summary>
+            <dl>
+              <dt>SpO2</dt><dd>Saturation pulsée en oxygène : le % d'oxygène porté par ton sang. En altitude, elle baisse au repos puis remonte à mesure que tu t'acclimates.</dd>
+              <dt>FCR (FC de repos)</dt><dd>Fréquence cardiaque au réveil. Une FCR qui reste élevée signale une récupération incomplète.</dd>
+              <dt>VFC</dt><dd>Variabilité de la fréquence cardiaque (en ms) : elle traduit l'équilibre du système nerveux autonome. Elle chute en cas de fatigue ou de surmenage.</dd>
+              <dt>RPE</dt><dd>Rating of Perceived Exertion : ton ressenti d'effort de 0 à 10, saisi après la séance.</dd>
+              <dt>sRPE (UA)</dt><dd>Charge de la séance = durée (min) × RPE, en Unités Arbitraires. C'est la méthode de Foster pour suivre la charge d'entraînement.</dd>
+              <dt>Lake Louise (LL)</dt><dd>Score de mal aigu des montagnes : somme des symptômes (maux de tête, troubles du sommeil, digestifs, fatigue, vertiges) sur 12. ≥ 3 avec mal de tête = alerte.</dd>
+              <dt>Dose hypoxique (km·h)</dt><dd>Nombre d'heures passées en altitude pondérées par l'altitude (Garvican-Lewis) : la « monnaie » de ton stage.</dd>
+            </dl>
+          </details>
+          <details class="lexique" style="margin-top:10px;">
+            <summary style="cursor:pointer; font-size:0.8rem; font-weight:700; color:var(--text);">Protocoles &amp; biologie</summary>
+            <dl>
+              <dt>LHTH / LHTL</dt><dd>« Live High, Train High » (tout en altitude) ou « Live High, Train Low » (dormir en altitude, s'entraîner plus bas pour garder l'intensité).</dd>
+              <dt>PiO2</dt><dd>Pression inspirée en oxygène : elle chute avec l'altitude, c'est le vrai stimulus physiologique de l'acclimatation.</dd>
+              <dt>PMA / VMA</dt><dd>Puissance Max Aérobie (watts, vélo) ou Vitesse Max Aérobie (km/h, course) : tes références en plaine, base de toutes les zones.</dd>
+              <dt>Z1–Z5</dt><dd>Cinq zones d'intensité, du repos actif (Z1) au maximal (Z5). En altitude, l'app les recalibre selon la phase du stage.</dd>
+              <dt>Ferritine / CST</dt><dd>Réserves de fer et Coefficient de Saturation de la Transferrine : la matière première des globules rouges. À vérifier avant un stage.</dd>
+              <dt>Hb / réticulocytes / sTfR</dt><dd>Hémoglobine (transport d'O2), réticulocytes (jeunes globules rouges) et récepteur soluble de la transferrine : le suivi de ton statut martial.</dd>
+              <dt>CRP</dt><dd>Protéine C-réactive : marqueur d'inflammation. Élevée = méfiance avant un bloc hypoxique.</dd>
+              <dt>RED-S</dt><dd>Déficit énergétique relatif : manger moins que ce que l'effort demande casse la santé et la performance — le premier frein nutritionnel en stage.</dd>
+            </dl>
+          </details>
         </div>
 
 <div class="card">

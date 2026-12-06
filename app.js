@@ -1,5 +1,14 @@
     const STORE_KEY = 'alt_passport_db_v10';
     const APP_VERSION = 'v108';
+    /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
+    const CHANGELOG = [
+      { v: 'v109', t: 'Mission du jour (copilote quotidien), lexique des sigles, récap de la journée dans le Journal, groupes thématiques dans Analyse, export d\u2019un stage archivé en JSON' },
+      { v: 'v108', t: 'Courbes d\u2019acclimatation superposées entre stages + vitesse d\u2019acclimatation, FCR nocturne auto depuis les fichiers FIT, profil d\u2019altitude du stage' },
+      { v: 'v107', t: 'Parcours athlète automatisé en tests, correction du sommet détecté' },
+      { v: 'v106', t: 'Courbe d\u2019acclimatation plus lisible, score réservé aux phases en altitude' },
+      { v: 'v102 à v105', t: 'Import FIT massif pilotable (barre de progression, anti-doublons), détection de stage à partir des séances' },
+      { v: 'v100', t: 'Tuto guidé en 10 étapes avec Voltige' }
+    ];
 
     /* Buffer d'erreurs global : facilite le diagnostic utilisateur (Réglages → À propos). */
     const errorLog = [];
@@ -212,6 +221,7 @@
     function updateStageBadge() {
       const b = document.getElementById('stageDayBadge');
       if (!b) return;
+      renderDailyMission();
       const c = stageCtx();
       const txt = document.getElementById('stageDayBadgeTxt');
       if (!c.set) { b.style.display = 'none'; return; }
@@ -966,6 +976,7 @@
         renderCompare(logs);
         updateTrendSummary(logs);
         renderCalendar();
+        renderDayRecap();
         return;
       }
 
@@ -998,6 +1009,7 @@
       });
       document.getElementById('logsList').innerHTML = html;
       updateMorningHints();
+      renderDayRecap();
       updateTrendSummary(logs);
       renderCompare(logs);
       renderChart(logs);
@@ -2875,6 +2887,8 @@
       releve: { t: 'Relevé Matinal', h: 'Le geste quotidien : chaque matin, note ta SpO2, ta FC de repos, ta VFC, ton poids, les heures d\'hypoxie, l\'altitude de sommeil et tes symptômes (Lake Louise). Ta série de suivi grandit d\'un jour à chaque relevé et retombe à zéro si tu sautes un jour. La séance du jour se saisit dans la carte Entraînement.' },
       entrainement: { t: 'Entraînement du jour', h: 'Choisis d\'abord la date de la séance, puis la durée en minutes, le RPE (ressenti de l\'effort de 0 à 10) et le milieu réel (plaine ou altitude ; Auto le déduit de ton altitude de sommeil). Touche « Ajouter la séance » : tu peux ajouter plusieurs séances le même jour (elles s\'additionnent dans la charge du jour) et les retirer depuis la liste. La charge sRPE = durée × RPE (Foster) alimente le suivi de charge et les alertes de surmenage.' },
       fit: { t: 'Import Séances FIT', h: 'Si ta montre ou ton compteur (Garmin, Wahoo, Polar, Coros…) exporte des fichiers .fit, importe-les ici : l\'app lit la durée, la FC moyenne et max, la puissance, la distance et l\'altitude, et calcule ton temps dans chaque zone. En import massif, une barre de progression suit l\'analyse fichier par fichier (annulable à tout moment), la file reste pilotable (tout intégrer, replier, vider, retirer une séance) et les doublons sont signalés. Chaque séance place le jour suggéré selon ton planning. Si au moins 3 jours d\'activité à ≥ 1500 m sont détectés, l\'app te propose même ces dates comme stage. Tout est lu localement sur ton téléphone, rien n\'est envoyé sur Internet. Astuce : dans Garmin Connect, activité → roue dentée → « Exporter au format FIT ».' },
+      mission: { t: 'Mission du jour', h: 'Ton copilote quotidien : l\u2019app regarde où tu en es (jour de stage, phase, relevés déjà saisis, séances FIT en attente) et te dit quoi faire maintenant. Une case cochée = un geste fait ; le conseil du bas s\u2019adapte à la phase du stage (aiguë, transition, acclimatée).' },
+      lexique: { t: 'Lexique', h: 'Tous les sigles de l\u2019app traduits en langage courant : mesures du matin (SpO2, VFC, FCR), charge (RPE, sRPE), santé (Lake Louise, ferritine, CST) et protocoles (LHTL, PiO2, RED-S). À garder sous la main pour relire tes rapports sans dictionnaire.' },
       altProfile: { t: 'Profil d\'Altitude du Stage', h: 'Jour après jour, l\'altitude réelle de tes séances : celle des fichiers FIT importés ou celle saisie dans le relevé matinal. Les bandes de fond repèrent les étages (plaine, 1500-2500 m, au-delà de 2500 m) : tu vois d\'un coup d\'œil si tu respectes le protocole LHTL prévu — dormir haut, t\'entraîner bas — et comment tu montes progressivement.' },
       courbe: { t: 'Courbe Tactile d\'Acclimatation', h: 'Le graphique de ton acclimatation : SpO2 (qui monte), FC de repos (qui descend) et charge d\'entraînement jour par jour. L\'échelle SpO2 s\'adapte à tes valeurs pour rendre chaque variation visible, et les bandes de fond repèrent les phases (aiguë J1-5, transition J6-12, acclimatée J13+). Touche la courbe pour inspecter une journée, tape une légende pour masquer/afficher une série. Une SpO2 qui remonte et une FC qui se stabilise = ton corps s\'adapte.' },
       acclimProgress: { t: 'Progression du Score d\'Acclimatation', h: 'Cette courbe retrace le score d\'acclimatation (0–100) recalculé jour par jour à partir de toutes tes métriques croisées (SpO2, FC repos, VFC, Lake Louise, poids, dose hypoxique, régularité). Une courbe qui monte = ton corps s\'adapte progressivement à l\'altitude. La pastille indique la variation entre le premier et le dernier point.' },
@@ -3132,6 +3146,83 @@
       document.body.classList.remove('report-mode');
     }
 
+    /* ===== v109 : mission du jour — le copilote quotidien ===== */
+    function renderDailyMission() {
+      const box = document.getElementById('dailyMission');
+      if (!box) return;
+      const p = getCur();
+      const sc = stageCtx();
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const logs = p.logs || [];
+      const DAYMS = 86400000;
+      const todayLog = logs.find(l => { const t = logDateMs(l); return t != null && Math.abs(t - today.getTime()) < DAYMS; })
+        || (sc.set && sc.phase === 'during' ? logs.find(l => l.day === sc.day) : null);
+      const morningDone = !!(todayLog && (todayLog.spo2 != null || todayLog.rhr != null || todayLog.hrv != null || todayLog.wt != null));
+      const sessionDone = !!(todayLog && (todayLog.dur || (todayLog.sessions && todayLog.sessions.length)));
+      const row = (ok, txt) => '<div class="mission-row"><span class="mission-' + (ok ? 'ok' : 'todo') + '">' + (ok ? '✓' : '○') + '</span><span>' + txt + '</span></div>';
+      let head;
+      if (!sc.set) head = 'Aucun stage planifié. Prochaine étape : renseigner les dates dans Pré-stage → Planning.';
+      else if (sc.phase === 'pre') head = 'Départ dans ' + sc.day + ' jour' + (sc.day > 1 ? 's' : '') + ' — bonne préparation !';
+      else if (sc.phase === 'post') head = 'Stage terminé — pense à archiver ton journal dans Analyse → Historique des stages.';
+      else head = sc.label + (sc.total ? '/' + sc.total : '') + ' · ' + sc.phaseName + ' — ton programme aujourd\u2019hui :';
+      let html = '<div class="mission-head">' + head + '</div>';
+      html += row(morningDone, 'Relevé matinal' + (morningDone ? ' : fait' : ' (SpO2, FCR, VFC, poids) — 2 minutes dans Journal'));
+      html += row(sessionDone, sessionDone ? 'Séance du jour saisie' : 'Séance du jour à saisir (ou import FIT)');
+      if (FIT_QUEUE.length) html += row(false, FIT_QUEUE.length + ' séance(s) FIT en attente (Journal → Import FIT)');
+      if (sc.set && sc.phase === 'during') {
+        const advice = sc.phaseNum === 1
+          ? 'Phase aiguë : hydratation prioritaire (2,5 à 3 L/j), intensité modérée, surveille tes symptômes Lake Louise.'
+          : sc.phaseNum === 2
+            ? 'Phase transition : le fueling monte (glucides 6 à 8 g/kg/j), tu peux remettre de l\u2019intensité en séance.'
+            : 'Phase acclimatée : ton corps a assimilé l\u2019altitude, profite des séances de qualité avant le retour.';
+        html += '<div class="mission-advice">' + advice + '</div>';
+      }
+      const arch = p.archives || [];
+      html += '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">'
+        + '<button class="btn btn-secondary" onclick="switchTabByIndex(2)">Ouvrir le Journal</button>'
+        + (arch.length ? '<button class="btn btn-secondary" onclick="switchTabByIndex(3)">' + arch.length + ' stage(s) archivé(s) — revoir l\u2019historique</button>' : '')
+        + '</div>';
+      box.innerHTML = html;
+    }
+
+    /* ===== v109 : récap de la journée sélectionnée dans le Journal ===== */
+    function renderDayRecap() {
+      const el = document.getElementById('dayRecap');
+      if (!el) return;
+      const day = parseInt((document.getElementById('logDay') || {}).value, 10) || 1;
+      const l = (getCur().logs || []).find(x => x.day === day);
+      if (!l) { el.style.display = 'none'; el.innerHTML = ''; return; }
+      const bits = [];
+      if (l.spo2 != null) bits.push('SpO2 ' + l.spo2 + ' %');
+      if (l.rhr != null) bits.push('FCR ' + l.rhr + ' bpm');
+      if (l.hrv != null) bits.push('VFC ' + hrvMs(l.hrv) + ' ms');
+      if (l.dur) bits.push(l.dur + ' min • ' + (l.srpe || 0) + ' UA');
+      if (l.fit) bits.push('FIT');
+      el.style.display = '';
+      el.innerHTML = '<b>J' + day + ' — déjà enregistré :</b> ' + (bits.length ? bits.join(' · ') : 'relevé vide');
+    }
+
+    /* ===== v109 : export d'un stage archivé en JSON ===== */
+    function exportArchive(i) {
+      const p = getCur();
+      const a = p.archives && p.archives[i];
+      if (!a) return;
+      const payload = JSON.stringify({ app: 'Passeport Altitude Pro', version: APP_VERSION, archive: a }, null, 2);
+      if (typeof Blob === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) {
+        showToast('Export indisponible sur cet appareil', 'warn');
+        return;
+      }
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const aEl = document.createElement('a');
+      aEl.href = url;
+      aEl.download = 'passeport-stage-' + String(a.closedAt || '').slice(0, 10) + '.json';
+      document.body.appendChild(aEl);
+      aEl.click();
+      setTimeout(() => { try { URL.revokeObjectURL(url); aEl.remove(); } catch (e) {} }, 800);
+      showToast('Stage archivé exporté en JSON', 'ok');
+    }
+
     /* ===== v107 : profil d'altitude du stage ===== */
     let altProfileChartInstance = null;
     const ALT_PROFILE_PLUGIN = {
@@ -3258,7 +3349,7 @@
       } else {
         list.innerHTML = arch.map((a, i) => {
           const st = stageStats(a.logs);
-          return '<div class="arch-row"><div><b>' + a.label + '</b><div class="sub">' + st.days + ' jours • ' + st.load + ' UA • SpO2 moy ' + (st.avgSpo2 != null ? st.avgSpo2 + ' %' : '—') + ' • ' + st.kmh + ' km·h • ' + a.site + '</div></div><button class="log-del" onclick="deleteArchive(' + i + ')" aria-label="Supprimer ce stage archivé">×</button></div>';
+          return '<div class="arch-row"><div><b>' + a.label + '</b><div class="sub">' + st.days + ' jours • ' + st.load + ' UA • SpO2 moy ' + (st.avgSpo2 != null ? st.avgSpo2 + ' %' : '—') + ' • ' + st.kmh + ' km·h • ' + a.site + '</div></div><button class="log-del" style="color:var(--accent);" onclick="exportArchive(' + i + ')" aria-label="Exporter ce stage en JSON" title="Exporter en JSON">⤓</button><button class="log-del" onclick="deleteArchive(' + i + ')" aria-label="Supprimer ce stage archivé">×</button></div>';
         }).join('');
       }
       const cmp = document.getElementById('archiveCompare');
@@ -3744,7 +3835,7 @@
         });
       }
 
-      document.getElementById('logDay').addEventListener('input', () => { updateMorningHints(); quickLogRender(); });
+      document.getElementById('logDay').addEventListener('input', () => { updateMorningHints(); quickLogRender(); renderDayRecap(); });
       const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
       const ib = document.getElementById('installBtn');
       if (ib && !standalone && /iphone|ipad|ipod/i.test(navigator.userAgent)) {
@@ -3786,6 +3877,8 @@
         });
         const vEl = document.getElementById('appVersion');
         if (vEl) vEl.textContent = 'Version ' + APP_VERSION;
+        const clEl = document.getElementById('changelogList');
+        if (clEl) clEl.innerHTML = CHANGELOG.map(e => '<div style="margin-bottom:6px;"><b style="color:var(--accent);">' + e.v + '</b> — ' + e.t + '</div>').join('');
         const subEl = document.getElementById('brandSub');
         if (subEl) subEl.textContent = 'Hypoxic Telemetry Lab · ' + APP_VERSION;
         if (detectForceDark()) {

@@ -195,6 +195,11 @@ const driver = `
   const acclimComp = global && global.components ? global.components.find(c => c.id === 'acclim') : null;
   S.globalAcclimComp = !!(acclimComp && acclimComp.value != null);
 
+  /* ---- 7b. Mission du jour (v109) : phase, relevé, boutons ---- */
+  S.missionDuring = el('dailyMission').innerHTML || '';
+  S.missionOk = S.missionDuring.indexOf('Phase transition') >= 0 && S.missionDuring.indexOf('Relevé matinal') >= 0 && S.missionDuring.indexOf('fait') >= 0;
+  S.missionJournalBtn = S.missionDuring.indexOf('Ouvrir le Journal') >= 0;
+
   /* ---- 8. Réimport du même fichier : anti-doublons ---- */
   const dupFile = window.__FITFILES[window.__FITFILES.length - 1]; /* stage-j1.fit = aujourd'hui */
   const res2 = fitParse(new Uint8Array(dupFile.u8).buffer);
@@ -225,6 +230,7 @@ const driver = `
   S.archiveSite = pA.archives[0] ? pA.archives[0].site : '';
   [[1, 94], [2, 95], [3, 96]].forEach(([d, s]) => pA.logs.push({ day: d, spo2: s, rhr: 52, alt: 1850, hypHours: 12 }));
   saveAndCompute();
+  renderLogs();
   renderArchives();
   S.cmpShown = el('archiveCompare').style.display === 'block';
   S.curveShown = el('archiveCurve').style.display === 'block';
@@ -232,6 +238,9 @@ const driver = `
   S.curveSpeedOk = S.curveSpeed.indexOf('Vitesse d') >= 0 && S.curveSpeed.indexOf('plus vite') >= 0;
   S.archListHtml = el('archivesList').innerHTML || '';
   S.archListOk = S.archListHtml.indexOf(S.archiveLabel) >= 0 && S.archListHtml.indexOf('SpO2 moy') >= 0;
+  S.exportBtn = S.archListHtml.indexOf('exportArchive') >= 0;
+  S.missionArchived = (el('dailyMission').innerHTML || '').indexOf('stage(s) archivé(s)') >= 0;
+  S.dayRecapShown = (el('dayRecap').innerHTML || '').indexOf('déjà enregistré') >= 0;
 `;
 vm.runInContext(driver, sandbox, { filename: 'athlete-journey-driver.js' });
 
@@ -294,6 +303,13 @@ ok(J.archListOk, 'liste des archives avec statistiques (jours, charge, SpO2 moy)
 ok(J.cmpShown, 'tableau de comparaison précédent vs en cours affiché');
 ok(J.curveShown, 'courbes d\u2019acclimatation superposées affichées');
 ok(J.curveSpeedOk, 'vitesse d\u2019acclimatation chiffrée (SpO2 J3 +6.5 pts → plus vite)');
+
+section('Organisation & compréhension (v109)');
+ok(J.missionOk, 'mission du jour : phase courante + relevé du matin détectés automatiquement');
+ok(J.missionJournalBtn, 'mission du jour : accès direct au Journal');
+ok(J.missionArchived, 'mission du jour : rappel des stages archivés après archivage');
+ok(J.dayRecapShown, 'Journal : récap « déjà enregistré » sur la journée sélectionnée');
+ok(J.exportBtn, 'archives : bouton d\u2019export JSON sur chaque stage archivé');
 
 console.log('');
 if (failures) { console.log('ÉCHEC PARCOURS ATHLÈTE — ' + failures + ' assertion(s)'); process.exit(1); }
