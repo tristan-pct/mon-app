@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v108';
+    const APP_VERSION = 'v109';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
       { v: 'v109', t: 'Mission du jour (copilote quotidien), lexique des sigles, récap de la journée dans le Journal, groupes thématiques dans Analyse, export d\u2019un stage archivé en JSON' },
