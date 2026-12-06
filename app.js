@@ -1,7 +1,8 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v122';
+    const APP_VERSION = 'v123';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
+      { v: 'v123', t: "Le badge « données manquantes » du profil s'affiche en permanence (pré-stage, stage, post-stage, même sans stage planifié)" },
       { v: 'v121', t: "Correctif : pendant le stage, le badge « données manquantes » s'affiche bien sur Quick-Log matin et Relevé Matinal (les données de démonstration et les anciens stages ne masquent plus le manque du jour)" },
       { v: 'v119', t: "Badges aussi sur la barre d'onglets ; bilan sanguin vide par défaut (plus de valeurs indicatives) pour afficher le badge « données manquantes » tant que la prise de sang n'est pas saisie" },
       { v: 'v117', t: 'Guidage par phase : planning en rouge tant que les dates ne sont pas remplies, badges oranges sur les blocs incomplets selon la phase (pré-stage / stage / post-stage), signal vert ou rouge sur les alertes d\'analyse quand un seuil change' },
@@ -493,7 +494,10 @@
       const planning = document.getElementById('cardPlanning');
       if (planning) planning.classList.toggle('card-nudge-crit', !sc.set);
       ['cardIdentite', 'cardZonesPlaine', 'cardSitesRef', 'cardQuest', 'bloodCard', 'quickLogCard', 'cardMatin', 'trainCard', 'cardSurcomp', 'cardIndicateurs'].forEach(id => setCardNudge(id, 0));
-      if (!sc.set) return;
+      /* v123 : les données de profil guident quelle que soit la phase (pré, pendant, post, sans stage) */
+      const nIdent = ['athleteName', 'sport', 'sex', 'refPerf', 'weight', 'rhrBase', 'hrvBase'].filter(f => !p[f]).length;
+      if (nIdent) setCardNudge('cardIdentite', nIdent, 'orange', 'Données manquantes dans Identité & Profil');
+      if (!sc.set) { renderTabNudges(false); return; }
       const logs = p.logs || [];
       const today = new Date(); today.setHours(0, 0, 0, 0);
       const sameDay = t => {
@@ -507,8 +511,6 @@
       const todayLog = realLogs.find(l => sameDay(logDateMs(l)))
         || (sc.phase === 'during' ? realLogs.find(l => !logDateMs(l) && l.day === sc.day) : null);
       if (sc.phase === 'pre') {
-        const nIdent = ['athleteName', 'sport', 'sex', 'refPerf', 'weight', 'rhrBase', 'hrvBase'].filter(f => !p[f]).length;
-        if (nIdent) setCardNudge('cardIdentite', nIdent, 'orange', 'Données manquantes dans Identité & Profil');
         const nz = [0, 1, 2, 3, 4].filter(i => !plainRange(p, p.sport || 'W', i)).length;
         if (nz) setCardNudge('cardZonesPlaine', nz, 'orange', 'Zones en plaine non calibrées (ou performance de référence manquante)');
         const nSites = ['sleepAlt', 'trainAlt'].filter(f => !p[f]).length;
