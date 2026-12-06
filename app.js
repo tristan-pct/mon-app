@@ -2422,11 +2422,11 @@
     const SECTION_INFO = {
       nutriCarbsCalc: { t: 'Calculateur — glucides à l\'effort', h: 'Les besoins en glucides pendant l\'effort dépendent de la durée, de l\'intensité et du poids : en dessous de 45 min, l\'eau suffit ; 45–60 min : 0–30 g/h ; 1–2,5 h : 30–60 g/h ; au-delà : 60–90 g/h. L\'intensité déplace la cible dans la plage (sortie facile = bas de plage, séance dure = haut) et le poids ajuste la valeur de ±15 % autour de 70 kg. Au-delà de 60 g/h, combinez glucose et fructose (2:1) : leurs transporteurs intestinaux sont différents et complémentaires (Jeukendrup 2014). Boisson et sodium indiqués sont des repères par heure, à majorer par chaleur. Contenu éducatif fondé sur la littérature, pas un avis médical.' },
       nutriGut: { t: 'Gut training (entraînement intestinal)', h: 'L\'intestin est entraînable : s\'exposer régulièrement à des apports élevés de glucides à l\'effort augmente la vidange gastrique et l\'absorption intestinale (transporteurs SGLT1 pour le glucose, GLUT5 pour le fructose). Cela réduit les symptômes digestifs (30–70 % des coureurs d\'endurance, première cause d\'abandon en course) et fait passer la tolérance de 30–45 g/h à 60–90 g/h. Méthode : 2 séances par semaine avec les produits exacts du jour J, +10 g/h par semaine, symptômes légers normaux au début (Costa et al. 2019 ; Jeukendrup 2014).' },
-      nutriPlan: { t: 'Plan du Jour personnalisé', h: 'Le Plan recalcule eau, glucides, sodium et protéines à partir de ton poids, ton sexe, ton altitude de sommeil et ta ferritine. Base 35 ml/kg, bonus altitude jusqu\'à +800 ml au-dessus de 2500 m, glucides 6 g/kg/j (+1 g/kg au-dessus de 2000 m), protéines 0.3 g/kg post-séance. Estimations éducatives recalculées sur ton appareil, pas des prescriptions.' },
+      nutriPlan: { t: 'Plan du Jour personnalisé', h: 'Le Plan recalcule eau, glucides, sodium et protéines à partir de ton poids, ton sexe, ton altitude de sommeil et ta ferritine. Base 35 ml/kg, bonus altitude jusqu\'à +800 ml au-dessus de 2500 m, glucides/jour adaptés à ta séance (de 3,5 g/kg un jour de repos à 7,5–9,5 g/kg pour une grosse sortie, +1 g/kg au-dessus de 2000 m), protéines 0.3 g/kg post-séance. Estimations éducatives recalculées sur ton appareil, pas des prescriptions.' },
       nutriHabits: { t: 'Habitudes vs idéal', h: 'Le questionnaire compare ton état habituel à la cible idéale en altitude : tes réponses persistent dans le profil, alimentent le gut training (départ = ton g/h actuel) et les priorités classées par impact. Tout reste local à ton appareil.' },
       hbEau: { t: 'Eau : ta cible', h: 'Base 35 ml/kg + bonus altitude (jusqu\'à +800 ml au-dessus de 2500 m), convertie en verres de 250 ml. En altitude les pertes respiratoires approchent 2 L/j et la soif est un mauvais indicateur : bois par rythme (gorgées régulières), pas par envie. Urines paille claire = bon signal.' },
       hbGh: { t: 'Glucides à l\'effort : ta cible', h: 'Repères : 0–30 g/h de 45 min à 1 h, 30–60 g/h de 1 à 2,5 h, 60–90 g/h au-delà. La cible affichée (75 g/h à vélo, 60 en course) est celle que le gut training doit te permettre d\'atteindre sans troubles digestifs : d\'où le lien direct avec le protocole.' },
-      hbGluJour: { t: 'Glucides du jour : ta cible', h: '6 g/kg/j, +1 g/kg au-dessus de 2000 m (jusqu\'à 8–10 en grosse charge). L\'estimation « Toi » se base sur ton nombre de prises ; le Plan du Jour chiffre la même cible avec ton poids réel. Le déficit énergétique est le premier frein à l\'acclimatation (RED-S).' },
+      hbGluJour: { t: 'Glucides du jour : ta cible', h: 'Repère moyen 6 g/kg/j (+1 au-dessus de 2000 m, jusqu\'à 8–10 en grosse charge), mais la vraie cible varie avec la séance : de 3,5 g/kg un jour de repos à 7,5–9,5 g/kg après une grosse sortie — c\'est ce que le Plan du Jour calcule. L\'estimation « Toi » se base sur ton nombre de prises ; le Plan du Jour chiffre la même cible avec ton poids réel. Le déficit énergétique est le premier frein à l\'acclimatation (RED-S).' },
       hbPrises: { t: 'Fractionnement : ta cible', h: 'Au-dessus de 2000 m, l\'appétit chute (dérégulation leptine/ghréline) alors que le métabolisme de repos monte de 5 à 10 % : 5–6 prises valent mieux que 3 gros repas, même sans faim. En dessous, 4–5 prises suffisent.' },
       hbPdj: { t: 'Petit-déjeuner : la base', h: 'Le petit-déjeuner porte la ration glucidique de la journée et protège la masse maigre en hypoxie. Le sauter compromet la séance du matin et la récupération de la veille : c\'est le premier réflexe à corriger en stage.' },
       hbBoisson: { t: 'Boisson d\'effort : la cible', h: 'Au-delà de 60–75 min, l\'eau seule ne couvre ni les glucides ni le sodium. Cible : glucides 30–60 g/h et sodium 300–600 mg/L dans la boisson. Teste ton mix en entraînement, jamais le jour J — c\'est l\'objet du gut training.' },
@@ -3277,7 +3277,13 @@
       const totalMl = base + altBonus + effMl + hotBonus;
       const liters = (totalMl / 1000).toFixed(1).replace('.', ',');
 
-      const dailyG = Math.round(((6 * weight) + (sleepAlt >= 2000 ? weight : 0)) / 5) * 5;
+      const carbF = dur <= 0 ? 3.5
+        : dur <= 60 ? ({ low: 4.5, mod: 5.5, high: 6.5 }[npIntensity] || 5.5)
+        : dur <= 120 ? ({ low: 5.5, mod: 6.5, high: 7.5 }[npIntensity] || 6.5)
+        : dur <= 180 ? ({ low: 6.5, mod: 7.5, high: 8.5 }[npIntensity] || 7.5)
+        : ({ low: 7.5, mod: 8.5, high: 9.5 }[npIntensity] || 8.5);
+      const altCarbBonus = sleepAlt >= 2000 ? 1 : 0;
+      const dailyG = Math.round(((carbF + altCarbBonus) * weight) / 5) * 5;
       const protRecovery = Math.round(0.3 * weight);
 
       const fer = (p.bloodEnabled && isFinite(parseFloat(p.ferritin))) ? parseFloat(p.ferritin) : null;
@@ -3291,7 +3297,7 @@
             : '<div class="rec-item" style="border-left-color:var(--ok);"><h3>Ferritine ' + fer + ' ng/mL — optimal' + nutriDot('nutriFer') + '</h3><p>Réserves compatibles avec un bloc hypoxique : maintenez les apports (fer + vitamine C).</p></div>';
 
       let altAdvice = '';
-      if (sleepAlt >= 2000) altAdvice = '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Conseil altitude (' + Math.round(sleepAlt) + ' m)' + nutriDot('nutriAltitude') + '</h3><p>Appétit en chute et métabolisme +5 à 10 % : fractionnez en 5–6 prises, ne sautez jamais le petit-déjeuner, visez ~' + Math.round(7 * weight) + ' g de glucides/jour (' + Math.round(weight) + ' kg × 7 g) et surveillez la couleur des urines.</p></div>';
+      if (sleepAlt >= 2000) altAdvice = '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Conseil altitude (' + Math.round(sleepAlt) + ' m)' + nutriDot('nutriAltitude') + '</h3><p>Appétit en chute et métabolisme +5 à 10 % : fractionnez en 5–6 prises, ne sautez jamais le petit-déjeuner, visez ~' + dailyG + ' g de glucides/jour (' + Math.round(weight) + ' kg × ' + (carbF + altCarbBonus) + ' g, séance-dépendant) et surveillez la couleur des urines.</p></div>';
       else if (sleepAlt >= 1500) altAdvice = '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Conseil altitude (' + Math.round(sleepAlt) + ' m)' + nutriDot('nutriAltitude') + '</h3><p>Diurèse d\'altitude les premiers jours : les ' + liters + ' L d\'eau incluent déjà le bonus d\'altitude. Buvez par petites gorgées, ajoutez du sodium dans les sorties longues.</p></div>';
       else altAdvice = '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Altitude de sommeil non définie' + nutriDot('nutriAltitude') + '</h3><p>Réglez le curseur « Altitude de Sommeil » dans Pré-stage : le plan s\'adaptera automatiquement (hydratation, glucides, conseils).</p></div>';
 
@@ -3299,7 +3305,7 @@
       box.innerHTML =
         '<div class="grid-3" style="margin-bottom:10px;">' +
           kpi(liters + ' L', 'Eau du jour (≈)', true) +
-          kpi(dailyG + ' g', 'Glucides/jour', true) +
+          kpi(dailyG + ' g', 'Glucides/jour (' + (dur > 0 ? 'selon séance' : 'jour de repos') + ')', true) +
           kpi(Math.round(2 * weight) + ' g', 'Avant séance (2 g/kg, 3 h avant)', false) +
         '</div>' +
         '<div class="grid-3" style="margin-bottom:10px;">' +
@@ -3309,6 +3315,7 @@
         '</div>' +
         '<div class="gauge-bar"><div class="gauge-fill" style="width:' + Math.min(100, Math.round(totalMl / 40)) + '%; background:var(--accent);"></div></div>' +
         '<div style="font-size:0.66rem; color:var(--muted); margin:4px 0 10px;">Eau : base 35 ml/kg (' + Math.round(base) + ' ml)' + (altBonus ? ' + altitude ' + altBonus + ' ml' : '') + (effMl ? ' + effort ' + Math.round(effMl) + ' ml' : '') + (hotBonus ? ' + chaleur ' + hotBonus + ' ml' : '') + '</div>' +
+        '<div style="font-size:0.66rem; color:var(--muted); margin:0 0 10px;">Glucides/jour : ' + carbF + ' g/kg (' + (dur > 0 ? 'séance de ' + dur + ' min, ' + ({ low: 'intensité faible', mod: 'intensité modérée', high: 'intensité élevée' }[npIntensity]) : 'jour sans séance') + ')' + (altCarbBonus ? ' + 1 g/kg (altitude)' : '') + ' × ' + Math.round(weight) + ' kg.</div>' +
         altAdvice +
         '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Pendant la séance' + nutriDot('nutriCarbsCalc') + '</h3><p>Glucides g/h, boisson et sodium pour ta séance type : c\'est la carte <strong>« Glucides à l\'effort &amp; gut training »</strong> ci-dessous, qui t\'entraîne aussi à tolérer ces apports. Ta séance prévue (' + (dur > 0 ? dur + ' min' : 'durée à renseigner') + ') alimente déjà le calcul d\'eau du jour.</p></div>' +
         ferTxt;
