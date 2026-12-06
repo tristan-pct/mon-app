@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v84';
+    const APP_VERSION = 'v85';
 
     /* Buffer d'erreurs global : facilite le diagnostic utilisateur (Réglages → À propos). */
     const errorLog = [];
@@ -2305,7 +2305,8 @@
       calibration: { t: 'Calibration terrain (J2)', h: 'Le J2 du stage, fais 10 minutes à allure Z2 de plaine et note ta SpO2 à l\'effort et la dérive de ta FC par rapport à la plaine. Ces deux mesures personalisent le modèle : la perte aérobie devient la tienne, pas une moyenne théorique. Active la case pour appliquer la correction.' },
       questionnaires: { t: 'Questionnaires pré-stage', h: 'Trois questionnaires courts : l\'indice de Hooper (sommeil, stress, fatigue, douleurs — sur 7), le PSS-4 (stress perçu de la semaine) et tes antécédents (mal aigu des montagnes, maladie récente, sommeil court). Ils alimentent le score d\'aptitude : un stress ou une fatigue élevés avant le départ augmentent le risque de malologie en altitude.' },
       bilanDepart: { t: 'Bilan avant départ', h: 'Synthèse automatique de ta préparation : score d\'aptitude global, réserves de fer, questionnaires et conseils d\'altitude par paliers (déconseillée, modérée, classique, haute). C\'est la photo à regarder avant de réserver ton stage.' },
-      releve: { t: 'Relevé Matinal & Charge', h: 'Le geste quotidien : chaque matin, note ta SpO2, ta FC de repos, ta VFC, ton poids, les heures d\'hypoxie et tes symptômes (Lake Louise). Le soir, ajoute la séance : durée, RPE (ressenti de l\'effort de 0 à 10) et le milieu (plaine ou altitude). La charge sRPE = durée × RPE. Ta série de suivi grandit d\'un jour à chaque relevé et retombe à zéro si tu sautes un jour.' },
+      releve: { t: 'Relevé Matinal', h: 'Le geste quotidien : chaque matin, note ta SpO2, ta FC de repos, ta VFC, ton poids, les heures d\'hypoxie, l\'altitude de sommeil et tes symptômes (Lake Louise). Ta série de suivi grandit d\'un jour à chaque relevé et retombe à zéro si tu sautes un jour. La séance du jour se saisit dans la carte Entraînement.' },
+      entrainement: { t: 'Entraînement du jour', h: 'Saisis ici la séance : durée en minutes, RPE (ressenti de l\'effort de 0 à 10) et le milieu réel (plaine ou altitude ; Auto le déduit de ton altitude de sommeil). La charge d\'entraînement sRPE = durée × RPE (Foster) alimente le suivi de charge et les alertes de surmenage. Champs facultatifs : les enregistre avec la journée via le bouton du Relevé Matinal.' },
       fit: { t: 'Import Séances FIT', h: 'Si ta montre ou ton compteur (Garmin, Wahoo, Polar, Coros…) exporte des fichiers .fit, importe-les ici : l\'app lit la durée, la FC moyenne et max, la puissance, la distance et l\'altitude, et calcule ton temps dans chaque zone. La séance se place sur le jour de ton choix avec son milieu (plaine ou altitude). Tout est lu localement sur ton téléphone, rien n\'est envoyé sur Internet. Astuce : dans Garmin Connect, activité → roue dentée → « Exporter au format FIT ».' },
       courbe: { t: 'Courbe Tactile d\'Acclimatation', h: 'Le graphique de ton acclimatation : SpO2 (qui monte), FC de repos (qui descend) et charge d\'entraînement jour par jour. Touche la courbe pour inspecter une journée, tape une légende pour masquer/afficher une série. Une SpO2 qui remonte et une FC qui se stabilise = ton corps s\'adapte.' },
       acclimProgress: { t: 'Progression du Score d\'Acclimatation', h: 'Cette courbe retrace le score d\'acclimatation (0–100) recalculé jour par jour à partir de toutes tes métriques croisées (SpO2, FC repos, VFC, Lake Louise, poids, dose hypoxique, régularité). Une courbe qui monte = ton corps s\'adapte progressivement à l\'altitude. La pastille indique la variation entre le premier et le dernier point.' },
@@ -2392,7 +2393,7 @@
     const LOG_RANGES = [
       { id: 'logSpo2', label: 'SpO2', min: 75, max: 100 },
       { id: 'logRhr', label: 'FC repos', min: 30, max: 130 },
-      { id: 'logHrv', label: 'VFC (RMSSD ms)', min: 15, max: 250 },
+      { id: 'logHrv', label: 'VFC (ms)', min: 15, max: 250 },
       { id: 'logWeight', label: 'Poids', min: 35, max: 150 }
     ];
 
@@ -2864,7 +2865,7 @@
     const KPI_INFO = {
       kpiSpo2: ['SpO2 moyenne', "Saturation pulsée en oxygène mesurée au doigt (oxymètre), moyennée sur les jours enregistrés. Repère : ≥ 92 % en altitude est confortable ; < 90 % = vigilance et allègement. Mesure d'estimation, non un diagnostic."],
       kpiRhr: ['FC Repos — dérive', 'Différence entre la FC de repos du dernier jour et votre FC de repos de plaine. Une dérive ≥ +8 bpm signale une fatigue autonome : passer en Z1 ou repos 24–48 h.'],
-      kpiHrv: ['VFC (RMSSD, ms)', 'Valeur brute du RMSSD en millisecondes (variabilité de la fréquence cardiaque), mesurée au réveil. Une baisse marquée vs votre baseline de plaine (≈ 5 % ou plus) indique un stress autonomique : alléger la charge.'],
+      kpiHrv: ['VFC (ms)', 'Valeur brute du RMSSD en millisecondes (variabilité de la fréquence cardiaque), mesurée au réveil. Une baisse marquée vs votre baseline de plaine (≈ 5 % ou plus) indique un stress autonomique : alléger la charge.'],
       kpiWeight: ['Poids — variation', 'Variation en % par rapport à votre poids de base. Une perte > 1,5 % évoque une déshydratation (contraction plasmatique) ou un déficit énergétique : boire plus et augmenter les glucides.'],
       kpiLls: ['Lake Louise (2018)', "Somme des 4 symptômes (céphalée, digestif, fatigue, vertige), de 0 à 12 — le sommeil est suivi à part (consensus 2018). ≥ 3 = mal aigu des montagnes : stopper l'intensité, hydrater, surveiller la SpO2. Avis médical si aggravation."],
       kpiTrimp: ['Charge cumulée (sRPE)', "Somme des charges de séance : durée (min) × RPE, en unités arbitraires (UA). Méthode subjective validée de suivi de charge, à interpréter avec votre entraîneur."],

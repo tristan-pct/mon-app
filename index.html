@@ -157,7 +157,7 @@
               <input type="number" id="rhrBase" value="48" oninput="saveAndCompute()">
             </div>
             <div class="field" style="margin-bottom:0;">
-              <label>VFC Plaine (RMSSD, ms)</label>
+              <label>VFC Plaine (ms)</label>
               <input type="number" step="1" id="hrvBase" value="81" min="15" max="250" oninput="saveAndCompute()">
             </div>
           </div>
@@ -361,7 +361,7 @@
           <div class="qk-grid">
             <div class="qk-field"><label for="qkSpo2">SpO₂ %</label><input id="qkSpo2" type="number" min="70" max="100" inputmode="numeric" placeholder="—" aria-label="SpO2 du matin"></div>
             <div class="qk-field"><label for="qkRhr">FC repos bpm</label><input id="qkRhr" type="number" min="30" max="130" inputmode="numeric" placeholder="—" aria-label="FC repos du matin"></div>
-            <div class="qk-field"><label for="qkHrv">LnRMSSD</label><input id="qkHrv" type="number" min="15" max="250" step="0.1" inputmode="decimal" placeholder="—" aria-label="LnRMSSD du matin"></div>
+            <div class="qk-field"><label for="qkHrv">VFC (ms)</label><input id="qkHrv" type="number" min="15" max="250" step="0.1" inputmode="decimal" placeholder="—" aria-label="VFC du matin en ms"></div>
             <div class="qk-field"><label for="qkWeight">Poids kg</label><input id="qkWeight" type="number" min="35" max="150" step="0.1" inputmode="decimal" placeholder="—" aria-label="Poids du matin"></div>
             <div class="qk-field"><label for="qkSleep">Sommeil h</label><input id="qkSleep" type="number" min="0" max="16" step="0.5" inputmode="decimal" placeholder="—" aria-label="Heures de sommeil"></div>
           </div>
@@ -372,9 +372,9 @@
           <h2>
             <span class="h2-title">
               <span class="h2-icon"><img src="assets/icons3d/pen-line.png" alt=""></span>
-              Relevé Matinal & Charge
+              Relevé Matinal
             </span>
-          <button class="info-dot" data-sec="releve" aria-label="Explications : Relevé Matinal & Charge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <button class="info-dot" data-sec="releve" aria-label="Explications : Relevé Matinal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div class="grid-3">
             <div class="field">
               <label>Jour Stage</label>
@@ -405,7 +405,7 @@
 
           <div class="grid-3">
             <div class="field">
-              <label>VFC Matin (RMSSD, ms)</label>
+              <label>VFC Matin (ms)</label>
               <input type="number" step="1" id="logHrv" placeholder="—" min="15" max="250">
             </div>
             <div class="field">
@@ -428,25 +428,6 @@
             <input type="date" id="logDate">
           </div>
 
-          <div class="field">
-            <label>Durée séance (min)</label>
-            <input type="number" id="logDur" placeholder="—" min="0" max="600">
-          </div>
-
-          <div class="field">
-            <label>RPE Séance : <strong id="rpeLabelText" style="color:var(--accent);">4 — Modéré</strong></label>
-            <input type="hidden" id="logRpe">
-            <div class="rpe-grid" id="rpeButtons"></div>
-          </div>
-
-          <div class="field">
-            <label>Séance réalisée en</label>
-            <div class="phase-pills" id="envPills" style="grid-template-columns:1fr 1fr 1fr; margin-bottom:0;">
-              <button type="button" class="phase-btn active" data-env="" onclick="setLogEnv('')">Auto</button>
-              <button type="button" class="phase-btn" data-env="plaine" onclick="setLogEnv('plaine')">Plaine</button>
-              <button type="button" class="phase-btn" data-env="alt" onclick="setLogEnv('alt')">Altitude</button>
-            </div>
-          </div>
 
           <details class="accordion" style="margin-bottom:12px;">
             <summary>
@@ -484,6 +465,37 @@
             <strong style="color:var(--accent);">Test terrain J2</strong> — renseignez SpO2 effort et dérive FC dans la carte « Zones & Calibration terrain » ci-dessous pour individualiser votre perte aérobie.
             <button type="button" class="btn-outline" style="margin-top:6px; display:block;" onclick="document.getElementById('calSummary').scrollIntoView({behavior:'smooth', block:'center'})">Ouvrir la calibration J2</button>
           </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span class="h2-title">
+              <span class="h2-icon"><img src="assets/icons3d/activity.png" alt=""></span>
+              Entraînement du jour
+            </span>
+          <button class="info-dot" data-sec="entrainement" aria-label="Explications : Entraînement du jour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+
+          <div class="field">
+            <label>Durée séance (min)</label>
+            <input type="number" id="logDur" placeholder="—" min="0" max="600">
+          </div>
+
+          <div class="field">
+            <label>RPE Séance : <strong id="rpeLabelText" style="color:var(--accent);">4 — Modéré</strong></label>
+            <input type="hidden" id="logRpe">
+            <div class="rpe-grid" id="rpeButtons"></div>
+          </div>
+
+          <div class="field">
+            <label>Séance réalisée en</label>
+            <div class="phase-pills" id="envPills" style="grid-template-columns:1fr 1fr 1fr; margin-bottom:0;">
+              <button type="button" class="phase-btn active" data-env="" onclick="setLogEnv('')">Auto</button>
+              <button type="button" class="phase-btn" data-env="plaine" onclick="setLogEnv('plaine')">Plaine</button>
+              <button type="button" class="phase-btn" data-env="alt" onclick="setLogEnv('alt')">Altitude</button>
+            </div>
+          </div>
+
+          <p style="font-size:0.72rem; color:var(--muted); margin:0; line-height:1.5;">Champs facultatifs : la séance est enregistrée avec la journée via le bouton « + Enregistrer la journée » du Relevé Matinal. Sans séance, laisse vide.</p>
         </div>
 
         <div class="card">
