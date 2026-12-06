@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v115';
+    const APP_VERSION = 'v116';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
       { v: 'v115', t: 'Cartes repliées par défaut : seuls les titres s\'affichent, clic sur le titre ou la flèche pour déplier (état mémorisé)' },
