@@ -23,7 +23,7 @@ function section(t) { console.log('--- ' + t); }
 
 /* ===== Fabrication de vrais fichiers .FIT (binaire, CRC) ===== */
 /* records gm20 : ts / FC / altitude (u16, (alt+500)*5) / puissance ; session gm18 */
-function buildFitFile(name, startMs, durMin, altAvg, altMax, hrAvg, hrMax, pwrAvg) {
+function buildFitFile(name, startMs, durMin, altAvg, altMax, hrAvg, hrMax, pwrAvg, hrMin) {
   const out = [];
   const push = (...bs) => bs.forEach(b => out.push(b & 0xFF));
   const u16 = v => push(v & 255, (v >> 8) & 255);
@@ -40,7 +40,7 @@ function buildFitFile(name, startMs, durMin, altAvg, altMax, hrAvg, hrMax, pwrAv
   for (let i = 0; i < nRec; i++) {
     const frac = i / (nRec - 1);
     const alt = i === Math.floor(nRec / 2) ? altMax : altAvg;
-    const hr = Math.round(hrAvg + (hrMax - hrAvg) * Math.pow(frac, 2));
+    const hr = (hrMin != null && i < 2) ? hrMin : Math.round(hrAvg + (hrMax - hrAvg) * Math.pow(frac, 2));
     push(0x01); u32(startSec + Math.round(i * durMin * 60 / nRec));
     push(hr); u16(Math.round((alt + 500) * 5)); u16(pwrAvg);
   }
@@ -78,6 +78,9 @@ for (let i = 10; i >= 0; i--) {
   fitFiles.push(buildFitFile('stage-j' + (11 - i) + '.fit', at(-i) + 8 * 3600000, 120, alt, 2200, 132 + i, 158, 230));
 }
 sandbox.__FITFILES = fitFiles;
+/* v107 : un fichier "récup" du surlendemain — 2 records à 48 bpm (repos nocturne)
+   puis la montée en charge : la FC mini doit être détectée, pas la FC moyenne. */
+sandbox.__RECUP = buildFitFile('recup-j12.fit', at(1) + 8 * 3600000, 60, 1850, 2000, 132, 148, 120, 48);
 
 const driver = `
   const el = id => document.getElementById(id);
@@ -201,6 +204,34 @@ const driver = `
   S.dupBadge = el('fitQueue').innerHTML.indexOf('déjà importée') >= 0;
   addAllFitSessions();
   S.dupSkipped = FIT_QUEUE.length === 0 && getCur().logs.length === 11;
+
+  /* ---- 9. FCR auto : un fichier "récup" avec des records à FC basse (48 bpm) ---- */
+  const resR = fitParse(new Uint8Array(window.__RECUP.u8).buffer);
+  const sR = fitBuildSessions(resR, window.__RECUP.name)[0];
+  S.recupMinHr = sR && sR.minHr;
+  S.recupGateOk = !!(sR && sR.avgHr === 132 && sR.minHr === 48); /* FC moyenne d'effort, FC mini de repos */
+  fitAddOne(sR, 12, 2, 'alt', false);
+  const p3 = getCur();
+  const l12 = p3.logs.find(x => x.day === 12);
+  S.recupDayAdded = p3.logs.length === 12 && !!l12 && !!l12.fit && l12.fit.alt != null;
+  S.recupRhrAuto = !!(l12 && l12.rhr === 48); /* FCR pré-remplie depuis le FIT */
+  S.recupToast = ((el('toast').textContent || '').indexOf('FCR auto') >= 0) || (toastQueue || []).some(t => (t[0] || '').indexOf('FCR auto') >= 0);
+
+  /* ---- 10. Archives : on archive ce stage, puis un mini-stage plus rapide ---- */
+  archiveStage();
+  const pA = getCur();
+  S.archived = pA.archives.length === 1 && pA.logs.length === 0;
+  S.archiveLabel = pA.archives[0] ? pA.archives[0].label : '';
+  S.archiveSite = pA.archives[0] ? pA.archives[0].site : '';
+  [[1, 94], [2, 95], [3, 96]].forEach(([d, s]) => pA.logs.push({ day: d, spo2: s, rhr: 52, alt: 1850, hypHours: 12 }));
+  saveAndCompute();
+  renderArchives();
+  S.cmpShown = el('archiveCompare').style.display === 'block';
+  S.curveShown = el('archiveCurve').style.display === 'block';
+  S.curveSpeed = el('archiveCurveSummary').textContent || '';
+  S.curveSpeedOk = S.curveSpeed.indexOf('Vitesse d') >= 0 && S.curveSpeed.indexOf('plus vite') >= 0;
+  S.archListHtml = el('archivesList').innerHTML || '';
+  S.archListOk = S.archListHtml.indexOf(S.archiveLabel) >= 0 && S.archListHtml.indexOf('SpO2 moy') >= 0;
 `;
 vm.runInContext(driver, sandbox, { filename: 'athlete-journey-driver.js' });
 
@@ -247,6 +278,22 @@ section('Anti-doublons en réimport');
 ok(J.dupDetected, 'le même fichier réimporté est reconnu comme déjà en journal');
 ok(J.dupBadge, 'badge « déjà importée » affiché dans la file');
 ok(J.dupSkipped, '« Tout intégrer » ignore le doublon, le journal reste à 11 jours');
+
+section('FCR nocturne auto depuis FIT (v107)');
+ok(J.recupMinHr === 48, 'FC mini de la séance = 5e percentile des records (' + J.recupMinHr + ' bpm)');
+ok(J.recupGateOk, 'FC moyenne d\u2019effort préservée (132 bpm), seule la FC mini est exploitée');
+ok(J.recupDayAdded, 'séance récup ajoutée sur J12 avec son altitude');
+ok(J.recupRhrAuto, 'FC de repos de J12 pré-remplie automatiquement (48 bpm) sans relevé matinal');
+ok(J.recupToast, 'toast « FCR auto » affiché à l\u2019intégration');
+
+section('Archives & comparaison inter-stages (v107)');
+ok(J.archived, 'stage archivé : 1 entrée dans l\u2019historique, journal remis à zéro');
+ok(J.archiveLabel && J.archiveLabel.indexOf('Stage du') === 0, 'label : ' + J.archiveLabel);
+ok(J.archiveSite && J.archiveSite.indexOf('m') >= 0, 'site mémorisé : ' + J.archiveSite);
+ok(J.archListOk, 'liste des archives avec statistiques (jours, charge, SpO2 moy)');
+ok(J.cmpShown, 'tableau de comparaison précédent vs en cours affiché');
+ok(J.curveShown, 'courbes d\u2019acclimatation superposées affichées');
+ok(J.curveSpeedOk, 'vitesse d\u2019acclimatation chiffrée (SpO2 J3 +6.5 pts → plus vite)');
 
 console.log('');
 if (failures) { console.log('ÉCHEC PARCOURS ATHLÈTE — ' + failures + ' assertion(s)'); process.exit(1); }

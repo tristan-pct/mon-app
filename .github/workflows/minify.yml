@@ -18,9 +18,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Minification (terser + clean-css)
+      - name: Bump automatique de version
         run: |
           exec > min-build.log 2>&1
+          set -ex
+          CUR=$(grep -o 'passeport-altitude-v[0-9]\{1,\}' sw.js | head -1 | sed 's/.*-v//')
+          NEXT=$((CUR + 1))
+          sed -i "s/passeport-altitude-v$CUR/passeport-altitude-v$NEXT/" sw.js
+          sed -i "s/const APP_VERSION = 'v$CUR'/const APP_VERSION = 'v$NEXT'/" app.js
+          grep -q "passeport-altitude-v$NEXT" sw.js
+          grep -q "APP_VERSION = 'v$NEXT'" app.js
+          echo "bump automatique de version v$CUR -> v$NEXT (sw.js + app.js)"
+      - name: Minification (terser + clean-css)
+        run: |
+          exec >> min-build.log 2>&1
           set -ex
           npx -y terser@5 app.js  -c -m --ecma 2021 -o app.min.js
           npx -y terser@5 calc.js -c -m --ecma 2021 -o calc.min.js
@@ -45,13 +56,13 @@ jobs:
           cd /tmp/verify
           node tests/scenario.js
           echo "=== VERIFICATION OK ==="
-      - name: Commit des fichiers minifies
+      - name: Commit des fichiers minifies (avec versions bumpees)
         run: |
           exec >> min-build.log 2>&1
           set -ex
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app.min.js calc.min.js fit.min.js style.min.css
+          git add app.min.js calc.min.js fit.min.js style.min.css app.js sw.js
           git diff --cached --quiet && echo "rien a committer" && exit 0
           git commit -m "min: build minifie [skip ci]"
           git push

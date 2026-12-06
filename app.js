@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v106';
+    const APP_VERSION = 'v107';
 
     /* Buffer d'erreurs global : facilite le diagnostic utilisateur (Réglages → À propos). */
     const errorLog = [];
@@ -1001,6 +1001,7 @@
       updateTrendSummary(logs);
       renderCompare(logs);
       renderChart(logs);
+      renderAltProfile();
       renderCalendar();
     }
 
@@ -2251,6 +2252,10 @@
           inS = recs.filter(r => r.ts != null && r.ts >= s.start - 30000 && r.ts <= end + 300000);
         }
         const hrs = inS.map(r => r.hr).filter(v => v > 0);
+        /* v107 : FC la plus basse de la séance (5e percentile) ≈ FC de repos nocturne
+           quand le fichier couvre aussi le repos/échauffement très léger. */
+        const hrsSorted = hrs.slice().sort((a, b) => a - b);
+        const minHr = hrsSorted.length ? hrsSorted[Math.floor(hrsSorted.length * 0.05)] : null;
         const pwrs = inS.map(r => r.pwr).filter(v => v > 0);
         const alts = inS.map(r => r.alt).filter(v => v != null);
         const spds = inS.map(r => r.speed).filter(v => v > 0);
@@ -2263,7 +2268,7 @@
         const avgAlt = alts.length ? Math.round(alts.reduce((a, b) => a + b, 0) / alts.length) : null;
         const maxAlt = alts.length ? Math.round(Math.max.apply(null, alts)) : null;
         const tz = fitTimeInZones(inS, pwrs.length > 0, spds.length > 0);
-        return { fname, date, durMin, avgHr, maxHr, avgPwr, avgAlt, maxAlt, kcal: s.kcal, dist: s.dist, tz, env: avgAlt != null ? (avgAlt >= 1200 ? 'alt' : 'plaine') : null };
+        return { fname, date, durMin, avgHr, maxHr, minHr, avgPwr, avgAlt, maxAlt, kcal: s.kcal, dist: s.dist, tz, env: avgAlt != null ? (avgAlt >= 1200 ? 'alt' : 'plaine') : null };
       });
     }
 
@@ -2433,7 +2438,7 @@
             ${s.avgAlt != null && s.avgAlt >= 1200 ? `<div class="badge" style="flex-basis:100%; text-align:center; background:rgba(125,211,252,0.14); color:var(--accent);">⛰ Altitude détectée : ${s.avgAlt} m moyen${s.maxAlt ? ' (max ' + s.maxAlt + ' m)' : ''}</div>` : ''}
           </div>
           <div style="font-size:0.73rem; color:var(--text-secondary); margin:4px 0 8px; line-height:1.55;">
-            ${s.durMin} min${s.avgHr ? ' • FC moy ' + s.avgHr + ' bpm' : ''}${s.maxHr ? ' (max ' + s.maxHr + ')' : ''}${s.avgPwr ? ' • ' + s.avgPwr + ' W moy' : ''}${s.dist ? ' • ' + (s.dist / 1000).toFixed(1) + ' km' : ''}${s.kcal ? ' • ' + s.kcal + ' kcal' : ''}${s.avgAlt != null ? ' • alt. moy ' + s.avgAlt + ' m' : ''}
+            ${s.durMin} min${s.avgHr ? ' • FC moy ' + s.avgHr + ' bpm' : ''}${s.maxHr ? ' (max ' + s.maxHr + ')' : ''}${s.minHr && s.minHr < s.avgHr ? ' • FC mini ' + s.minHr + ' bpm' : ''}${s.avgPwr ? ' • ' + s.avgPwr + ' W moy' : ''}${s.dist ? ' • ' + (s.dist / 1000).toFixed(1) + ' km' : ''}${s.kcal ? ' • ' + s.kcal + ' kcal' : ''}${s.avgAlt != null ? ' • alt. moy ' + s.avgAlt + ' m' : ''}
             <br>${fitTzStr(s)}
           </div>
           <div style="display:grid; grid-template-columns:0.8fr 0.8fr 1.1fr 1.6fr; gap:6px; align-items:end;">
@@ -2464,13 +2469,17 @@
       entry.rpe = rpe;
       entry.srpe = s.durMin * rpe;
       entry.env = env;
-      entry.fit = { date: s.date, avgHr: s.avgHr, maxHr: s.maxHr, avgPwr: s.avgPwr, kcal: s.kcal, dist: s.dist, tz: s.tz, alt: s.avgAlt };
+      entry.fit = { date: s.date, avgHr: s.avgHr, maxHr: s.maxHr, minHr: s.minHr, avgPwr: s.avgPwr, kcal: s.kcal, dist: s.dist, tz: s.tz, alt: s.avgAlt };
+      /* v107 : FCR auto — si le fichier contient une FC vraiment basse (40-90 bpm, pas un échauffement
+         à 120) et que la journée n'a pas encore de FC de repos, on la pré-remplit. */
+      const rhrAuto = !!(s.minHr != null && s.minHr >= 40 && s.minHr <= 90 && entry.rhr == null);
       const fitSessions = (prev && prev.sessions && prev.sessions.length) ? prev.sessions.slice() : legacySessionsOf(prev);
       const fitIdx = fitSessions.findIndex(x => x.fit);
       const fitSession = { dur: s.durMin, rpe, srpe: s.durMin * rpe, env, fit: true };
       if (fitIdx >= 0 && prev && prev.fit && prev.fit.date === s.date) fitSessions[fitIdx] = fitSession;
       else fitSessions.push(fitSession);
       entry.sessions = fitSessions;
+      if (rhrAuto) entry.rhr = s.minHr;
       recalcAggregates(entry);
       if (!entry.date && s.date) entry.date = s.date;
       p.demoLogs = false;
@@ -2484,7 +2493,7 @@
       const hadMorning = !!(prev && (prev.spo2 != null || prev.rhr != null || prev.hrv != null || prev.wt != null));
       showToast(hadMorning
         ? 'Séance FIT associée au relevé matinal de J' + day + ' (' + s.durMin + ' min • ' + (s.durMin * rpe) + ' UA)'
-        : 'Séance FIT ajoutée à J' + day + ' (' + s.durMin + ' min • ' + (s.durMin * rpe) + ' UA)', 'ok');
+        : 'Séance FIT ajoutée à J' + day + ' (' + s.durMin + ' min • ' + (s.durMin * rpe) + ' UA)' + (rhrAuto ? ' • FCR auto ' + s.minHr + ' bpm' : ''), 'ok');
       return true;
     }
 
@@ -2866,6 +2875,7 @@
       releve: { t: 'Relevé Matinal', h: 'Le geste quotidien : chaque matin, note ta SpO2, ta FC de repos, ta VFC, ton poids, les heures d\'hypoxie, l\'altitude de sommeil et tes symptômes (Lake Louise). Ta série de suivi grandit d\'un jour à chaque relevé et retombe à zéro si tu sautes un jour. La séance du jour se saisit dans la carte Entraînement.' },
       entrainement: { t: 'Entraînement du jour', h: 'Choisis d\'abord la date de la séance, puis la durée en minutes, le RPE (ressenti de l\'effort de 0 à 10) et le milieu réel (plaine ou altitude ; Auto le déduit de ton altitude de sommeil). Touche « Ajouter la séance » : tu peux ajouter plusieurs séances le même jour (elles s\'additionnent dans la charge du jour) et les retirer depuis la liste. La charge sRPE = durée × RPE (Foster) alimente le suivi de charge et les alertes de surmenage.' },
       fit: { t: 'Import Séances FIT', h: 'Si ta montre ou ton compteur (Garmin, Wahoo, Polar, Coros…) exporte des fichiers .fit, importe-les ici : l\'app lit la durée, la FC moyenne et max, la puissance, la distance et l\'altitude, et calcule ton temps dans chaque zone. En import massif, une barre de progression suit l\'analyse fichier par fichier (annulable à tout moment), la file reste pilotable (tout intégrer, replier, vider, retirer une séance) et les doublons sont signalés. Chaque séance place le jour suggéré selon ton planning. Si au moins 3 jours d\'activité à ≥ 1500 m sont détectés, l\'app te propose même ces dates comme stage. Tout est lu localement sur ton téléphone, rien n\'est envoyé sur Internet. Astuce : dans Garmin Connect, activité → roue dentée → « Exporter au format FIT ».' },
+      altProfile: { t: 'Profil d\'Altitude du Stage', h: 'Jour après jour, l\'altitude réelle de tes séances : celle des fichiers FIT importés ou celle saisie dans le relevé matinal. Les bandes de fond repèrent les étages (plaine, 1500-2500 m, au-delà de 2500 m) : tu vois d\'un coup d\'œil si tu respectes le protocole LHTL prévu — dormir haut, t\'entraîner bas — et comment tu montes progressivement.' },
       courbe: { t: 'Courbe Tactile d\'Acclimatation', h: 'Le graphique de ton acclimatation : SpO2 (qui monte), FC de repos (qui descend) et charge d\'entraînement jour par jour. L\'échelle SpO2 s\'adapte à tes valeurs pour rendre chaque variation visible, et les bandes de fond repèrent les phases (aiguë J1-5, transition J6-12, acclimatée J13+). Touche la courbe pour inspecter une journée, tape une légende pour masquer/afficher une série. Une SpO2 qui remonte et une FC qui se stabilise = ton corps s\'adapte.' },
       acclimProgress: { t: 'Progression du Score d\'Acclimatation', h: 'Cette courbe retrace le score d\'acclimatation (0–100) recalculé jour par jour à partir de toutes tes métriques croisées (SpO2, FC repos, VFC, Lake Louise, poids, dose hypoxique, régularité). Une courbe qui monte = ton corps s\'adapte progressivement à l\'altitude. La pastille indique la variation entre le premier et le dernier point.' },
       compareProfiles: { t: 'Comparaison Inter-Profils', h: 'Sélectionne deux athlètes pour comparer leurs scores unifiés côte à côte : indice global d\'aptitude (qui relie biologie, forme, signaux du jour et acclimatation), score d\'acclimatation, et chaque composante détaillée. Idéal pour un coach qui suit plusieurs sportifs.' },
@@ -3122,6 +3132,89 @@
       document.body.classList.remove('report-mode');
     }
 
+    /* ===== v107 : profil d'altitude du stage ===== */
+    let altProfileChartInstance = null;
+    const ALT_PROFILE_PLUGIN = {
+      id: 'altBands',
+      beforeDatasetsDraw(chart, args, opts) {
+        const bands = (opts && opts.bands) || [];
+        const y = chart.scales && chart.scales.y;
+        if (!y || !chart.chartArea) return;
+        bands.forEach(b => {
+          if (b.to == null) return;
+          const y1 = y.getPixelForValue(b.from == null ? y.min : b.from);
+          const y2 = y.getPixelForValue(b.to);
+          const ctx = chart.ctx;
+          ctx.save();
+          ctx.fillStyle = b.color;
+          ctx.fillRect(chart.chartArea.left, Math.min(y1, y2), chart.chartArea.width, Math.abs(y2 - y1));
+          ctx.restore();
+        });
+      }
+    };
+
+    function renderAltProfile() {
+      const card = document.getElementById('altProfileCard');
+      if (!card) return;
+      const cv = document.getElementById('altProfileCanvas');
+      const sumEl = document.getElementById('altProfileSummary');
+      const empty = document.getElementById('altProfileEmpty');
+      const p = getCur();
+      const pts = (p.logs || [])
+        .filter(l => (l.fit && l.fit.alt != null) || l.alt != null)
+        .map(l => ({ day: l.day, alt: l.fit && l.fit.alt != null ? l.fit.alt : l.alt }))
+        .sort((a, b) => a.day - b.day);
+      if (!pts.length) {
+        if (empty) empty.style.display = '';
+        if (sumEl) sumEl.textContent = '';
+        if (cv && cv.parentElement) cv.parentElement.style.display = 'none';
+        if (altProfileChartInstance) { try { altProfileChartInstance.destroy(); } catch (e) {} altProfileChartInstance = null; }
+        return;
+      }
+      if (empty) empty.style.display = 'none';
+      if (cv && cv.parentElement) cv.parentElement.style.display = '';
+      const maxA = Math.max.apply(null, pts.map(x => x.alt));
+      const minA = Math.min.apply(null, pts.map(x => x.alt));
+      const avgA = Math.round(pts.reduce((a, b) => a + b.alt, 0) / pts.length);
+      const nAlt = pts.filter(x => x.alt >= 1500).length;
+      if (sumEl) sumEl.textContent = 'Altitude des séances : ' + minA + ' à ' + maxA + ' m (moyenne ' + avgA + ' m) • ' + nAlt + ' séance' + (nAlt > 1 ? 's' : '') + ' à 1500 m ou plus.';
+      if (typeof Chart === 'undefined') return;
+      if (altProfileChartInstance) { try { altProfileChartInstance.destroy(); } catch (e) {} altProfileChartInstance = null; }
+      altProfileChartInstance = new Chart(cv, {
+        type: 'line',
+        data: {
+          labels: pts.map(x => 'J' + x.day),
+          datasets: [{
+            label: 'Altitude (m)',
+            data: pts.map(x => x.alt),
+            borderColor: '#7dd3fc',
+            backgroundColor: 'rgba(125, 211, 252, 0.18)',
+            fill: true,
+            tension: 0.25,
+            pointRadius: 3,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: {
+            legend: { display: false },
+            altBands: { bands: [
+              { from: 0, to: 1500, color: 'rgba(148, 163, 184, 0.10)' },
+              { from: 1500, to: 2500, color: 'rgba(125, 211, 252, 0.10)' },
+              { from: 2500, to: 4200, color: 'rgba(56, 189, 248, 0.18)' }
+            ] }
+          },
+          scales: {
+            y: { suggestedMin: 0, suggestedMax: Math.max(3000, maxA + 400), ticks: { callback: v => v + ' m' } }
+          }
+        },
+        plugins: [ALT_PROFILE_PLUGIN]
+      });
+    }
+
     // ===== v52 : historique multi-stages =====
     function archiveStage() {
       const p = getCur();
@@ -3187,6 +3280,72 @@
         cmp.style.display = 'none';
         cmp.innerHTML = '';
       }
+      renderArchiveCurve(p, arch);
+    }
+
+    /* ===== v107 : courbes d'acclimatation superposées (archives + stage en cours) ===== */
+    let archiveCurveChartInstance = null;
+    function renderArchiveCurve(p, arch) {
+      const curve = document.getElementById('archiveCurve');
+      if (!curve) return;
+      const cv = document.getElementById('archiveCurveCanvas');
+      const sumEl = document.getElementById('archiveCurveSummary');
+      const grays = ['rgba(100, 116, 139, 0.55)', 'rgba(148, 163, 184, 0.55)', 'rgba(203, 213, 225, 0.55)'];
+      const spo2Series = day => (day.logs || []).filter(l => l.spo2 != null).sort((a, b) => a.day - b.day).map(l => ({ d: l.day, v: l.spo2 }));
+      const series = [];
+      (arch || []).slice(-3).forEach((a, i) => {
+        const pts = spo2Series(a);
+        if (pts.length >= 2) series.push({ label: a.label, pts, cur: false, gray: grays[Math.min(i, 2)] });
+      });
+      const curPts = spo2Series({ logs: p.logs || [] });
+      if (curPts.length >= 2) series.push({ label: 'Stage en cours', pts: curPts, cur: true });
+      if (!series.length) { curve.style.display = 'none'; return; }
+      curve.style.display = 'block';
+      /* vitesse d'acclimatation : SpO2 du stage en cours vs précédent au même jour de stage */
+      let speedTxt = '';
+      if (series.length >= 2) {
+        const curS = series[series.length - 1];
+        const prevS = series[series.length - 2];
+        const common = curS.pts.filter(x => prevS.pts.some(y => y.d === x.d)).map(x => x.d);
+        if (common.length) {
+          const D = common.indexOf(5) >= 0 ? 5 : common[common.length - 1];
+          const cvv = curS.pts.find(x => x.d === D).v;
+          const pvv = prevS.pts.find(x => x.d === D).v;
+          const delta = Math.round((cvv - pvv) * 10) / 10;
+          speedTxt = 'Vitesse d\u2019acclimatation : à J' + D + ', SpO2 ' + cvv + ' % contre ' + pvv + ' % au stage précédent (' + (delta >= 0 ? '+' : '') + delta + ' pts' + (delta > 0 ? ' — tu t\u2019acclimates plus vite' : delta < 0 ? ' — acclimatation plus lente, garde la patience' : ' — rythme identique') + ').';
+        }
+      }
+      if (!speedTxt) speedTxt = 'Courbe du stage en cours : dès que tu auras archivé un premier stage, les courbes se superposeront pour comparer les acclimations.';
+      if (sumEl) sumEl.textContent = speedTxt;
+      if (typeof Chart === 'undefined') return;
+      if (archiveCurveChartInstance) { try { archiveCurveChartInstance.destroy(); } catch (e) {} archiveCurveChartInstance = null; }
+      const maxDay = series.reduce((m, s) => Math.max(m, s.pts[s.pts.length - 1].d), 0);
+      const labels = [];
+      for (let d = 1; d <= maxDay; d++) labels.push('J' + d);
+      archiveCurveChartInstance = new Chart(cv, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: series.map(s => ({
+            label: s.label,
+            data: labels.map((_, di) => { const pt = s.pts.find(x => x.d === di + 1); return pt ? pt.v : null; }),
+            borderColor: s.cur ? '#7dd3fc' : s.gray,
+            backgroundColor: s.cur ? 'rgba(125, 211, 252, 0.12)' : 'transparent',
+            borderWidth: s.cur ? 2.5 : 1.5,
+            tension: 0.25,
+            pointRadius: s.cur ? 3 : 2,
+            spanGaps: true,
+            fill: s.cur
+          }))
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: { legend: { labels: { boxWidth: 10, font: { size: 10 } } } },
+          scales: { y: { suggestedMin: 82, suggestedMax: 100, ticks: { callback: v => v + ' %' } } }
+        }
+      });
     }
 
     // ===== v53 : calendrier chronologique =====

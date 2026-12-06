@@ -178,6 +178,14 @@ try {
   check('Détection : relevés « Altitude » sans valeur chiffrée comptent', sandbox.fitDetectStages([{ date: t0, durMin: 60, atAlt: true }, { date: t0 + DAYMS, durMin: 60, atAlt: true }, { date: t0 + 2 * DAYMS, durMin: 60, atAlt: true }]).length === 1);
   check('Détection : stage proposé dans le planning', htmlSrc.includes('planDetectHint') && appSrc.includes('renderStageDetectHint'));
 
+  console.log('--- v107 : FCR auto FIT, profil d\'altitude, courbes inter-stages');
+  check('FCR auto : FC mini (5e percentile des records) calculée par séance FIT', appSrc.includes('.minHr') && appSrc.includes('FCR auto') && appSrc.includes('FC mini '));
+  check('FCR auto : garde-fou physiologique (40-90 bpm, jour sans FCR uniquement)', /\bs\.minHr >= 40\b|\.minHr>=40|\.minHr >= 40/.test(appSrc) && appSrc.includes('40'));
+  check('Profil d\'altitude : carte + moteur + bandes d\'étage (altBands)', htmlSrc.includes('altProfileCanvas') && appSrc.includes('renderAltProfile') && appSrc.includes('altBands') && appSrc.includes('altProfileCard'));
+  check('Profil d\'altitude : résumé calculé avant le rendu Chart (testable sans lib)', appSrc.indexOf('altProfileSummary') > 0 && appSrc.indexOf('typeof Chart') < appSrc.indexOf('altProfileSummary'));
+  check('Inter-stages : courbes SpO2 superposées + vitesse d\'acclimatation', htmlSrc.includes('archiveCurveCanvas') && appSrc.includes('renderArchiveCurve') && appSrc.includes('Vitesse d') && appSrc.includes('Stage en cours'));
+  check('Auto-bump : minify.yml incrémente sw.js + app.js et les commite', (() => { const y = require('fs').existsSync('.github/workflows/minify.yml') ? require('fs').readFileSync('.github/workflows/minify.yml', 'utf8') : ''; return !y || (y.includes('Bump automatique de version') && y.includes('app.min.js calc.min.js fit.min.js style.min.css app.js sw.js')); })());
+
 } catch (e) {
   failures.push('exception: ' + (e && e.stack || e));
 }
