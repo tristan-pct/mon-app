@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v111';
+    const APP_VERSION = 'v112';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
       { v: 'v111', t: 'Suivi post-stage jour par jour (forme, jambes) dans Surcompensation Retour Plaine : pic de forme personnel détecté, mémorisé d\'un stage à l\'autre pour bien placer tes prochaines courses' },
