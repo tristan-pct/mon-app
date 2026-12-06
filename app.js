@@ -2336,7 +2336,7 @@
       const weight = isFinite(wRaw) && wRaw > 0 ? wRaw : (p.weight || null);
       const hot = !!(hotEl && hotEl.checked);
       if (!isFinite(dur) || dur <= 0) {
-        box.innerHTML = '<div class="empty-state"><p>Indiquez la durée prévue de l\'effort : la cible de glucides s\'affiche automatiquement. Tout est facultatif — laissez le poids vide pour utiliser celui du profil.</p></div>';
+        box.innerHTML = '<div class="empty-state"><p>Indique la durée de ta séance type : la cible de glucides, la boisson et le sodium s\'affichent automatiquement (calcul sur ton poids de profil, chaleur en option).</p></div>';
         return;
       }
       const r = Calc.carbsDuringEffort({ durationMin: dur, intensity: carbIntensity, weightKg: weight, hot: hot });
@@ -2355,7 +2355,7 @@
       if (r.ultra) notes.push('Effort de plus de 4 h : visez le haut de la plage, alternez les textures (boisson + solide) et ne testez rien de nouveau le jour J.');
       if (p.sport === 'kmh') notes.push('Course à pied : tolérance digestive plus limitée qu\'à vélo — démarrez au bas de la plage et fractionnez les prises toutes les 15–20 min.');
       if (hot) notes.push('Chaleur : majorer boisson et sodium ; le besoin en glucides ne baisse pas pour autant.');
-      if (weight == null) notes.push('Poids non renseigné : calcul sur la base de référence 70 kg — saisissez votre poids (profil ou champ ci-dessus) pour affiner.');
+      if (weight == null) notes.push('Poids non renseigné : calcul sur la base de référence 70 kg — saisis ton poids dans le profil pour affiner.');
       box.innerHTML =
         '<div class="grid-2">' +
         kpi(fmt(r.gPerHour, ' g/h'), 'Glucides / heure') +
@@ -2424,6 +2424,15 @@
       nutriGut: { t: 'Gut training (entraînement intestinal)', h: 'L\'intestin est entraînable : s\'exposer régulièrement à des apports élevés de glucides à l\'effort augmente la vidange gastrique et l\'absorption intestinale (transporteurs SGLT1 pour le glucose, GLUT5 pour le fructose). Cela réduit les symptômes digestifs (30–70 % des coureurs d\'endurance, première cause d\'abandon en course) et fait passer la tolérance de 30–45 g/h à 60–90 g/h. Méthode : 2 séances par semaine avec les produits exacts du jour J, +10 g/h par semaine, symptômes légers normaux au début (Costa et al. 2019 ; Jeukendrup 2014).' },
       nutriPlan: { t: 'Plan du Jour personnalisé', h: 'Le Plan recalcule eau, glucides, sodium et protéines à partir de ton poids, ton sexe, ton altitude de sommeil et ta ferritine. Base 35 ml/kg, bonus altitude jusqu\'à +800 ml au-dessus de 2500 m, glucides 6 g/kg/j (+1 g/kg au-dessus de 2000 m), protéines 0.3 g/kg post-séance. Estimations éducatives recalculées sur ton appareil, pas des prescriptions.' },
       nutriHabits: { t: 'Habitudes vs idéal', h: 'Le questionnaire compare ton état habituel à la cible idéale en altitude : tes réponses persistent dans le profil, alimentent le gut training (départ = ton g/h actuel) et les priorités classées par impact. Tout reste local à ton appareil.' },
+      hbEau: { t: 'Eau : ta cible', h: 'Base 35 ml/kg + bonus altitude (jusqu\'à +800 ml au-dessus de 2500 m), convertie en verres de 250 ml. En altitude les pertes respiratoires approchent 2 L/j et la soif est un mauvais indicateur : bois par rythme (gorgées régulières), pas par envie. Urines paille claire = bon signal.' },
+      hbGh: { t: 'Glucides à l\'effort : ta cible', h: 'Repères : 0–30 g/h de 45 min à 1 h, 30–60 g/h de 1 à 2,5 h, 60–90 g/h au-delà. La cible affichée (75 g/h à vélo, 60 en course) est celle que le gut training doit te permettre d\'atteindre sans troubles digestifs : d\'où le lien direct avec le protocole.' },
+      hbGluJour: { t: 'Glucides du jour : ta cible', h: '6 g/kg/j, +1 g/kg au-dessus de 2000 m (jusqu\'à 8–10 en grosse charge). L\'estimation « Toi » se base sur ton nombre de prises ; le Plan du Jour chiffre la même cible avec ton poids réel. Le déficit énergétique est le premier frein à l\'acclimatation (RED-S).' },
+      hbPrises: { t: 'Fractionnement : ta cible', h: 'Au-dessus de 2000 m, l\'appétit chute (dérégulation leptine/ghréline) alors que le métabolisme de repos monte de 5 à 10 % : 5–6 prises valent mieux que 3 gros repas, même sans faim. En dessous, 4–5 prises suffisent.' },
+      hbPdj: { t: 'Petit-déjeuner : la base', h: 'Le petit-déjeuner porte la ration glucidique de la journée et protège la masse maigre en hypoxie. Le sauter compromet la séance du matin et la récupération de la veille : c\'est le premier réflexe à corriger en stage.' },
+      hbBoisson: { t: 'Boisson d\'effort : la cible', h: 'Au-delà de 60–75 min, l\'eau seule ne couvre ni les glucides ni le sodium. Cible : glucides 30–60 g/h et sodium 300–600 mg/L dans la boisson. Teste ton mix en entraînement, jamais le jour J — c\'est l\'objet du gut training.' },
+      hbProt: { t: 'Protéines récupération', h: '~0,3 g/kg (soit 20–25 g) de protéines dans l\'heure qui suit la séance pour relancer la synthèse protéique musculaire, d\'autant plus importante en hypoxie où la dégradation est accrue.' },
+      hbFer: { t: 'Fer : ta cible', h: 'Cible ferritine ≥ 50 ng/mL (homme) / 40 (femme) avant un bloc hypoxique. Vitamine C aux repas (absorption ×2–3), thé/café/calcium à distance (~2 h). Supplémentation uniquement sur bilan et avis médical.' },
+      hbAlcool: { t: 'Alcool en stage', h: 'L\'alcool double le frein à l\'acclimatation : diurèse (déshydratation, surtout le soir en altitude sèche) et sommeil dégradé (moins d\'EPO nocturne, récupération amoindrie). À suspendre pendant le stage.' },
       nutriAltitude: { t: 'Nutrition en altitude', h: 'Au-dessus de 2000 m : appétit en chute (dérégulation leptine/ghréline), métabolisme de repos +5 à 10 %, pertes respiratoires jusqu\'à ~2 L/j et diurèse des premiers jours. D\'où le fractionnement en 5–6 prises, les cibles majorées et la surveillance de la couleur des urines.' },
       nutriHydratation: { t: 'Hydratation en altitude', h: 'En altitude, l\'air est sec et vous respirez beaucoup plus : les pertes d\'eau par la respiration peuvent approcher 2 L/j, sans compter la diurèse des premiers jours. Objectif : 2 à 3 L/j, urines claires. La déshydratation concentre le plasma : FC plus élevée, performance réduite, maux de tête pris à tort pour du mal aigu, et KPI du dashboard faussés.' },
       nutriGlucides: { t: 'Glucides & énergie', h: 'En hypoxie, le corps puise davantage dans les glucides et dépense plus au repos, alors que l\'appétit baisse (dérégulation leptine/ghréline). Visez 6–8 g/kg/j (jusqu\'à 8–10 en grosse charge), une collation glucides + protéines dans l\'heure post-séance, et 30–60 g/h sur les sorties longues. Le déficit énergétique est le principal frein nutritionnel à l\'acclimatation (RED-S).' },
@@ -3268,10 +3277,6 @@
       const totalMl = base + altBonus + effMl + hotBonus;
       const liters = (totalMl / 1000).toFixed(1).replace('.', ',');
 
-      const r = dur > 0 ? Calc.carbsDuringEffort({ durationMin: dur, intensity: npIntensity, weightKg: weight, hot }) : null;
-      const gH = r ? (r.gPerHour[0] === r.gPerHour[1] ? r.gPerHour[0] : r.gPerHour[0] + '–' + r.gPerHour[1]) : '—';
-      const naH = r ? (r.sodiumMgH[0] + '–' + r.sodiumMgH[1]) : '—';
-
       const dailyG = Math.round(((6 * weight) + (sleepAlt >= 2000 ? weight : 0)) / 5) * 5;
       const protRecovery = Math.round(0.3 * weight);
 
@@ -3294,18 +3299,18 @@
       box.innerHTML =
         '<div class="grid-3" style="margin-bottom:10px;">' +
           kpi(liters + ' L', 'Eau du jour (≈)', true) +
-          kpi(dur > 0 ? gH + ' g/h' : '—', 'Glucides à l\'effort', true) +
-          kpi(dailyG + ' g', 'Glucides/jour', false) +
+          kpi(dailyG + ' g', 'Glucides/jour', true) +
+          kpi(Math.round(2 * weight) + ' g', 'Avant séance (2 g/kg, 3 h avant)', false) +
         '</div>' +
         '<div class="grid-3" style="margin-bottom:10px;">' +
-          kpi(dur > 0 ? naH + ' mg/L' : '—', 'Sodium boisson', false) +
-          kpi(Math.round(2 * weight) + ' g', 'Avant séance (2 g/kg, 3 h avant)', false) +
           kpi(protRecovery + ' g', 'Protéines récupération', false) +
+          kpi('300–600 mg/L', 'Sodium boisson longue', false) +
+          kpi(sleepAlt >= 2000 ? '5–6' : '4–5', 'Prises / jour', false) +
         '</div>' +
         '<div class="gauge-bar"><div class="gauge-fill" style="width:' + Math.min(100, Math.round(totalMl / 40)) + '%; background:var(--accent);"></div></div>' +
         '<div style="font-size:0.66rem; color:var(--muted); margin:4px 0 10px;">Eau : base 35 ml/kg (' + Math.round(base) + ' ml)' + (altBonus ? ' + altitude ' + altBonus + ' ml' : '') + (effMl ? ' + effort ' + Math.round(effMl) + ' ml' : '') + (hotBonus ? ' + chaleur ' + hotBonus + ' ml' : '') + '</div>' +
         altAdvice +
-        (dur > 0 && r ? '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Pendant la séance (' + dur + ' min)' + nutriDot('nutriCarbsCalc') + '</h3><p>' + r.totalG[0] + (r.totalG[0] !== r.totalG[1] ? '–' + r.totalG[1] : '') + ' g de glucides au total · ' + (r.mix === 'multi' ? 'mix glucose+fructose 2:1 (au-delà de 60 g/h)' : r.mix === 'single' ? 'glucose seul suffit' : 'séance courte : l\'eau suffit') + ' · boisson ' + r.fluidsMlH[0] + '–' + r.fluidsMlH[1] + ' ml/h.</p></div>' : '') +
+        '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Pendant la séance' + nutriDot('nutriCarbsCalc') + '</h3><p>Glucides g/h, boisson et sodium pour ta séance type : c\'est la carte <strong>« Glucides à l\'effort &amp; gut training »</strong> ci-dessous, qui t\'entraîne aussi à tolérer ces apports. Ta séance prévue (' + (dur > 0 ? dur + ' min' : 'durée à renseigner') + ') alimente déjà le calcul d\'eau du jour.</p></div>' +
         ferTxt;
     }
 
@@ -3365,35 +3370,35 @@
 
       const OK = 'var(--ok)', WARN = 'var(--warn)', DANGER = 'var(--danger)';
       const rows = [];
-      const cmp = (label, moi, ideal, level) => rows.push(
-        '<div class="cmp-row"><span class="cmp-lbl">' + label + '</span>' +
+      const cmp = (label, moi, ideal, level, sec) => rows.push(
+        '<div class="cmp-row"><span class="cmp-lbl">' + label + (sec ? nutriDot(sec) : '') + '</span>' +
         '<span class="cmp-val" style="color:' + level + ';">' + moi + '</span>' +
         '<span class="cmp-val" style="color:var(--text);">' + ideal + '</span></div>'
       );
 
       // Eau
       const eauOk = h.eau !== null && h.eau >= idealGlasses * 0.9;
-      cmp('Eau / jour', h.eau !== null ? h.eau + ' verres' : '—', idealGlasses + ' verres', h.eau === null ? WARN : (eauOk ? OK : (h.eau >= idealGlasses * 0.7 ? WARN : DANGER)));
+      cmp('Eau / jour', h.eau !== null ? h.eau + ' verres' : '—', idealGlasses + ' verres', h.eau === null ? WARN : (eauOk ? OK : (h.eau >= idealGlasses * 0.7 ? WARN : DANGER)), 'hbEau');
       // Glucides à l'effort
       const ghRatio = h.gh !== null ? h.gh / idealGh : 0;
-      cmp('Glucides à l\'effort', h.gh !== null ? h.gh + ' g/h' : '—', idealGh + '–90 g/h', h.gh === null ? WARN : (ghRatio >= 0.85 ? OK : ghRatio >= 0.6 ? WARN : DANGER));
+      cmp('Glucides à l\'effort', h.gh !== null ? h.gh + ' g/h' : '—', idealGh + '–90 g/h', h.gh === null ? WARN : (ghRatio >= 0.85 ? OK : ghRatio >= 0.6 ? WARN : DANGER), 'hbGh');
       // Glucides du jour
       const repasG = { '2': 4, '3': 5, '4-5': 6, '5-6': 7 }[h.repas] || 5;
-      cmp('Glucides / jour (estim.)', Math.round(repasG * weight) + ' g', idealDailyG + ' g', repasG * weight >= idealDailyG * 0.9 ? OK : WARN);
+      cmp('Glucides / jour (estim.)', Math.round(repasG * weight) + ' g', idealDailyG + ' g', repasG * weight >= idealDailyG * 0.9 ? OK : WARN, 'hbGluJour');
       // Fractionnement
       const idealRepas = sleepAlt >= 2000 ? '5–6' : '4–5';
-      cmp('Prises / jour', h.repas, idealRepas, (h.repas === '5-6' || (h.repas === '4-5' && sleepAlt < 2000)) ? OK : WARN);
+      cmp('Prises / jour', h.repas, idealRepas, (h.repas === '5-6' || (h.repas === '4-5' && sleepAlt < 2000)) ? OK : WARN, 'hbPrises');
       // Petit-déj
-      cmp('Petit-déjeuner', { complet: 'Complet', rapide: 'Rapide', saute: 'Sauté' }[h.pdj] || '—', 'Complet', h.pdj === 'complet' ? OK : (h.pdj === 'rapide' ? WARN : DANGER));
+      cmp('Petit-déjeuner', { complet: 'Complet', rapide: 'Rapide', saute: 'Sauté' }[h.pdj] || '—', 'Complet', h.pdj === 'complet' ? OK : (h.pdj === 'rapide' ? WARN : DANGER), 'hbPdj');
       // Boisson effort
-      cmp('Boisson d\'effort', { eau: 'Eau seule', glucidique: 'Glucidique', mix: 'Mix maison' }[h.boisson] || '—', 'Mix glucides + sodium', h.boisson === 'mix' ? OK : (h.boisson === 'glucidique' ? WARN : DANGER));
+      cmp('Boisson d\'effort', { eau: 'Eau seule', glucidique: 'Glucidique', mix: 'Mix maison' }[h.boisson] || '—', 'Mix glucides + sodium', h.boisson === 'mix' ? OK : (h.boisson === 'glucidique' ? WARN : DANGER), 'hbBoisson');
       // Protéines récup
-      cmp('Protéines récup.', { non: 'Non', parfois: 'Parfois', oui: 'Systématique' }[h.prot] || '—', idealProt + ' g post-séance', h.prot === 'oui' ? OK : (h.prot === 'parfois' ? WARN : DANGER));
+      cmp('Protéines récup.', { non: 'Non', parfois: 'Parfois', oui: 'Systématique' }[h.prot] || '—', idealProt + ' g post-séance', h.prot === 'oui' ? OK : (h.prot === 'parfois' ? WARN : DANGER), 'hbProt');
       // Fer
       const ferLevel = (h.fer === 'quotidien' && h.cafe !== 'auxRepas') ? OK : (fer !== null && fer < 30) ? DANGER : WARN;
-      cmp('Apports en fer', { rare: 'Rare', '23x': '2–3/sem.', quotidien: 'Quotidien' }[h.fer] || '—', 'Quotidien + vit. C' + (fer !== null ? ' (ferritine ' + fer + ')' : ''), ferLevel);
+      cmp('Apports en fer', { rare: 'Rare', '23x': '2–3/sem.', quotidien: 'Quotidien' }[h.fer] || '—', 'Quotidien + vit. C' + (fer !== null ? ' (ferritine ' + fer + ')' : ''), ferLevel, 'hbFer');
       // Alcool
-      cmp('Alcool en stage', { jamais: 'Jamais', occasionnel: 'Occasionnel', frequent: 'Fréquent' }[h.alcool] || '—', 'Jamais / très occasionnel', h.alcool === 'jamais' ? OK : (h.alcool === 'occasionnel' ? WARN : DANGER));
+      cmp('Alcool en stage', { jamais: 'Jamais', occasionnel: 'Occasionnel', frequent: 'Fréquent' }[h.alcool] || '—', 'Jamais / très occasionnel', h.alcool === 'jamais' ? OK : (h.alcool === 'occasionnel' ? WARN : DANGER), 'hbAlcool');
 
       // Priorités
       const prio = [];

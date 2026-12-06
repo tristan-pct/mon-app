@@ -959,7 +959,7 @@
             </span>
             <button class="info-dot" data-sec="nutriPlan" aria-label="Explications : Plan personnalisé"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button>
           </h2>
-          <p style="font-size:0.74rem; color:var(--muted); margin:0 0 10px; line-height:1.5;">Ces repères s'appliquent à tous : le <strong>Plan du Jour</strong> ci-dessous les personnalise avec ton poids, ton altitude et ta ferritine.</p>
+          <p style="font-size:0.74rem; color:var(--muted); margin:0 0 10px; line-height:1.5;">Ces repères s'appliquent à tous : le <strong>Plan du Jour</strong> ci-dessus les personnalise avec ton poids, ton altitude et ta ferritine.</p>
           <div class="grid-2">
             <div class="rec-item" style="border-left-color:var(--accent);">
               <h3>Hydratation <button class="info-dot" data-sec="nutriHydratation" aria-label="Explications : Hydratation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h3>
@@ -976,44 +976,35 @@
         <div class="card span-full">
           <h2>
             <span class="h2-title">
-              <span class="h2-icon"><i data-lucide="bar-chart-3" style="width:14px;height:14px;"></i></span>
-              Calculateur — glucides à l'effort
-            </span>
-          <button class="info-dot" data-sec="nutriCarbsCalc" aria-label="Explications : Calculateur glucides à l'effort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
-          <div class="grid-2">
-            <div class="field">
-              <label for="carbDur">Durée de l'effort (min)</label>
-              <input type="number" id="carbDur" min="5" step="5" inputmode="numeric" placeholder="—" oninput="renderCarbCalc()">
-            </div>
-            <div class="field">
-              <label for="carbWeight">Poids (kg) — vide : poids du profil</label>
-              <input type="number" id="carbWeight" min="30" max="200" step="1" inputmode="decimal" placeholder="—" oninput="renderCarbCalc()">
-            </div>
-          </div>
-          <div class="phase-pills" id="carbIntPills" style="margin-bottom:10px;">
-            <button type="button" class="phase-btn" data-int="low" onclick="setCarbIntensity('low')">Faible</button>
-            <button type="button" class="phase-btn active" data-int="mod" onclick="setCarbIntensity('mod')">Modérée</button>
-
-            <button type="button" class="phase-btn" data-int="high" onclick="setCarbIntensity('high')">Élevée</button>
-          </div>
-          <div class="check-item" style="cursor:default;">
-            <input type="checkbox" id="carbHot" onchange="renderCarbCalc()">
-            <span>Chaleur / forte sudation (majorer boisson et sodium)</span>
-          </div>
-          <div id="carbResult" style="margin-top:10px;"></div>
-        </div>
-
-        <div class="card span-full">
-          <h2>
-            <span class="h2-title">
               <span class="h2-icon"><i data-lucide="calendar" style="width:14px;height:14px;"></i></span>
-              Gut training — entraînement intestinal
+              Glucides à l'effort &amp; gut training
             </span>
           <button class="info-dot" data-sec="nutriGut" aria-label="Explications : Gut training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div class="rec-item" style="border-left-color:var(--accent);">
             <h3>L'intestin est entraînable <button class="info-dot" data-sec="nutriGut" aria-label="Explications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h3>
             <p>2 séances/sem. avec tes produits du jour J, départ à ton g/h actuel puis +10 g/h par semaine : on passe de 30–45 à 60–90 g/h sans troubles digestifs. Symptômes légers au début = signal d'adaptation.</p>
           </div>
+          <div style="font-size:0.82rem; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-secondary); margin:12px 0 8px;">Ta séance type <button class="info-dot" data-sec="nutriCarbsCalc" aria-label="Explications : Glucides à l'effort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="carbDur">Durée de l'effort (min)</label>
+              <input type="number" id="carbDur" min="5" step="5" inputmode="numeric" placeholder="—" oninput="renderCarbCalc()">
+            </div>
+            <div class="field">
+              <label>Intensité prévue</label>
+              <div class="phase-pills" id="carbIntPills">
+                <button type="button" class="phase-btn" data-int="low" onclick="setCarbIntensity('low')">Faible</button>
+                <button type="button" class="phase-btn active" data-int="mod" onclick="setCarbIntensity('mod')">Modérée</button>
+                <button type="button" class="phase-btn" data-int="high" onclick="setCarbIntensity('high')">Élevée</button>
+              </div>
+            </div>
+          </div>
+          <label class="check-item" style="cursor:default; margin-bottom:10px;">
+            <input type="checkbox" id="carbHot" onchange="renderCarbCalc()">
+            <span>Chaleur / forte sudation (majorer boisson et sodium)</span>
+          </label>
+          <div id="carbResult"></div>
+          <div style="font-size:0.82rem; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-secondary); margin:14px 0 8px; padding-top:12px; border-top:1px solid var(--border);">Ton protocole intestinal <button class="info-dot" data-sec="nutriGut" aria-label="Explications : Protocole gut training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></div>
           <div class="grid-3">
             <div class="field">
               <label for="gutStart">Départ (g/h)</label>
