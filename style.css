@@ -712,7 +712,7 @@
 
     .log-item { display: flex; justify-content: space-between; align-items: center; background: var(--input-bg); padding: 9px 12px; border-radius: 10px; margin-bottom: 6px; font-size: 0.76rem; border: 1px solid var(--border); }
     .chart-box { background: var(--input-bg); border-radius: 13px; padding: 10px; border: 1px solid var(--border); margin-bottom: 10px; }
-    .chart-canvas-wrap { position: relative; height: 195px; width: 100%; }
+    .chart-canvas-wrap { position: relative; height: 230px; width: 100%; }
     .chart-legend { display: flex; justify-content: center; gap: 14px; font-size: 0.69rem; color: var(--muted); margin-top: 8px; flex-wrap: wrap; font-weight: 600; }
     .chart-tooltip { margin-top: 8px; padding: 7px 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-size: 0.74rem; text-align: center; color: var(--text-secondary); }
 

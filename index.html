@@ -238,6 +238,7 @@
             <div class="field"><label>Fin</label><input type="date" id="planEnd"></div>
           </div>
           <div id="planInfo" style="font-size:.78rem;color:var(--text-secondary);line-height:1.5;"></div>
+          <div id="planDetectHint" style="display:none; margin-top:10px;"></div>
         </div>
 
         <div class="group-label">État de forme & bilans</div>
@@ -738,7 +739,7 @@
               </div>
               <div class="chart-legend">
                 <button type="button" class="lg-chip" id="lg-spo2" aria-pressed="true">● SpO2 (%)</button>
-                <button type="button" class="lg-chip" id="lg-rhr" aria-pressed="true">● FC Repos (bpm)</button>
+                <button type="button" class="lg-chip" id="lg-rhr" aria-pressed="true" style="color:#f59e0b;">● FC Repos (bpm)</button>
                 <button type="button" class="lg-chip" id="lg-srpe" aria-pressed="true">▮ Charge sRPE (UA)</button>
               </div>
               <div class="chart-tooltip" id="chartTooltip">Touchez ou glissez sur la courbe pour inspecter chaque journée.</div>

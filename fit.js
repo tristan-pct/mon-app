@@ -231,13 +231,17 @@
     (sessions || []).forEach(s => {
       if (!s || s.date == null) return;
       const alt = s.avgAlt != null ? s.avgAlt : (s.fit && s.fit.alt != null ? s.fit.alt : null);
-      if (alt == null || alt < minAlt) return;
+      if (alt != null && alt < minAlt) return;
+      if (alt == null && !s.atAlt) return; /* altitude confirmée sans valeur : compte pour la détection */
       const d = new Date(s.date); d.setHours(0, 0, 0, 0);
       const k = d.getTime();
       const w = Math.max(1, s.durMin || 60);
-      const cur = byDay.get(k) || { ts: k, wSum: 0, altSum: 0, n: 0, maxAlt: alt };
-      cur.wSum += w; cur.altSum += alt * w; cur.n += 1;
-      if ((s.maxAlt || 0) > cur.maxAlt) cur.maxAlt = s.maxAlt;
+      const cur = byDay.get(k) || { ts: k, wSum: 0, altSum: 0, n: 0, maxAlt: 0, hasKnown: false };
+      if (alt != null) {
+        cur.wSum += w; cur.altSum += alt * w; cur.hasKnown = true;
+        if (alt > cur.maxAlt) cur.maxAlt = alt;
+      }
+      cur.n += 1;
       byDay.set(k, cur);
     });
     const days = Array.from(byDay.values()).sort((a, b) => a.ts - b.ts);
@@ -247,14 +251,16 @@
       if (last && (d.ts - last.endTs) / DAY <= gapDays + 1) {
         last.endTs = d.ts; last.days += 1; last.sessions += d.n;
         last.wSum += d.wSum; last.altSum += d.altSum;
+        last.hasKnown = last.hasKnown || d.hasKnown;
         if (d.maxAlt > last.maxAlt) last.maxAlt = d.maxAlt;
       } else {
-        clusters.push({ startTs: d.ts, endTs: d.ts, days: 1, sessions: d.n, wSum: d.wSum, altSum: d.altSum, maxAlt: d.maxAlt });
+        clusters.push({ startTs: d.ts, endTs: d.ts, days: 1, sessions: d.n, wSum: d.wSum, altSum: d.altSum, hasKnown: d.hasKnown, maxAlt: d.maxAlt });
       }
     });
     return clusters.filter(c => c.days >= minDays).map(c => ({
       startTs: c.startTs, endTs: c.endTs, days: c.days, sessions: c.sessions,
-      avgAlt: Math.round(c.altSum / Math.max(1, c.wSum)), maxAlt: Math.round(c.maxAlt)
+      avgAlt: c.hasKnown ? Math.round(c.altSum / Math.max(1, c.wSum)) : null,
+      maxAlt: c.hasKnown ? Math.round(c.maxAlt) : null
     }));
   }
 

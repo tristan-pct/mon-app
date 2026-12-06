@@ -165,6 +165,19 @@ try {
   check('FIT : jours suggérés + détection de doublons', appSrc.includes('fitSuggestDay') && appSrc.includes('fitAlreadyImported'));
   check('FIT : détection de stage branchée dans l\'UI', htmlSrc.includes('fitAltHint') && appSrc.includes('fitApplyDetectedStage') && appSrc.includes('renderFitAltHints'));
 
+  console.log('--- Courbe lisible + acclimatation réservée à l\'altitude');
+  const calcSrc = require('fs').readFileSync('calc.js', 'utf8');
+  check('Courbe : échelle SpO2 adaptée + bandes de phase', appSrc.includes('phaseBands') && appSrc.includes('Math.max(70') && appSrc.includes('rhrColor'));
+  check('Acclim : score gate sur l\'altitude (calc)', calcSrc.includes('gated: true') && calcSrc.includes('Score proposé uniquement pendant un stage en altitude'));
+  check('Acclim : message UI explicite hors altitude', appSrc.includes('Score proposé uniquement pendant une phase en altitude'));
+  const CalcObj = sandbox.Calc;
+  const gatedRes = CalcObj ? CalcObj.computeAcclimatationScore({ sleepAlt: 400, rhrBase: 50 }, [{ day: 1, spo2: 95, rhr: 48 }, { day: 2, spo2: 96, rhr: 47 }]) : null;
+  check('Acclim : relevés plaine sans altitude → score non proposé', !!(gatedRes && gatedRes.score == null && gatedRes.gated === true));
+  const altRes = CalcObj ? CalcObj.computeAcclimatationScore({ sleepAlt: 400, rhrBase: 50 }, [{ day: 1, spo2: 88, rhr: 58, env: 'alt' }, { day: 2, spo2: 91, rhr: 55, env: 'alt' }]) : null;
+  check('Acclim : relevés « altitude » → score proposé', !!(altRes && altRes.score != null && !altRes.gated));
+  check('Détection : relevés « Altitude » sans valeur chiffrée comptent', sandbox.fitDetectStages([{ date: t0, durMin: 60, atAlt: true }, { date: t0 + DAYMS, durMin: 60, atAlt: true }, { date: t0 + 2 * DAYMS, durMin: 60, atAlt: true }]).length === 1);
+  check('Détection : stage proposé dans le planning', htmlSrc.includes('planDetectHint') && appSrc.includes('renderStageDetectHint'));
+
 } catch (e) {
   failures.push('exception: ' + (e && e.stack || e));
 }

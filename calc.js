@@ -1426,6 +1426,19 @@
       return { score: null, coverage: 0, subscores: [], missing, factors, verdict: null, method: ACCLIM_METHOD };
     }
 
+    /* v103 : le score d'acclimatation n'est proposé QUE pour une phase en altitude.
+       Exposition = altitude de sommeil du profil ≥ 1500 m, ou relevés/séances marqués
+       en altitude (milieu « Altitude », FIT ≥ 1200 m, altitude du jour ≥ 1200 m). */
+    const inAlt = (num(p.sleepAlt) || 0) >= 1500
+      || real.some(l => l && (l.env === 'alt'
+        || (l.fit && l.fit.alt != null && l.fit.alt >= 1200)
+        || (l.alt != null && l.alt >= 1200)
+        || l.atAlt === true));
+    if (!inAlt) {
+      ACCLIM_METHOD.subscores.forEach(s => missing.push({ id: s.id, label: s.label, howToComplete: 'Score proposé uniquement pendant un stage en altitude : enregistre des relevés avec le milieu « Altitude » (ou des séances FIT en altitude), ou règle ton altitude de sommeil (≥ 1500 m) dans Pré-stage.' }));
+      return { score: null, coverage: 0, subscores: [], missing, factors, verdict: null, gated: true, method: ACCLIM_METHOD };
+    }
+
     const last = real[real.length - 1];
     const first3 = real.slice(0, 3);
     const last3 = real.slice(-3);
