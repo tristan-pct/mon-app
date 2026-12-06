@@ -2186,6 +2186,7 @@
       renderCarbCalc();
       renderGutPlan();
       renderNutriPlan();
+      restoreNutriHabits();
     }
 
     let carbIntensity = 'mod';
@@ -3171,3 +3172,112 @@
         (dur > 0 && r ? '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Pendant la séance (' + dur + ' min)</h3><p>' + r.totalG[0] + (r.totalG[0] !== r.totalG[1] ? '–' + r.totalG[1] : '') + ' g de glucides au total · ' + (r.mix === 'multi' ? 'mix glucose+fructose 2:1 (au-delà de 60 g/h)' : r.mix === 'single' ? 'glucose seul suffit' : 'séance courte : l\'eau suffit') + ' · boisson ' + r.fluidsMlH[0] + '–' + r.fluidsMlH[1] + ' ml/h.</p></div>' : '') +
         ferTxt;
     }
+
+    /* ===== Habitudes alimentaires : état actuel vs idéal ===== */
+    function nhVal(id) { const el = document.getElementById(id); return el ? el.value : ''; }
+    function nhNum(id) { const v = parseFloat(nhVal(id)); return isFinite(v) ? v : null; }
+
+    function saveNutriHabits() {
+      const p = getCur(); if (!p) return;
+      p.nutriHabits = {
+        eau: nhNum('nhEau'), gh: nhNum('nhGh'), repas: nhVal('nhRepas'), pdj: nhVal('nhPdj'),
+        boisson: nhVal('nhBoisson'), prot: nhVal('nhProt'), fer: nhVal('nhFer'),
+        cafe: nhVal('nhCafe'), alcool: nhVal('nhAlcool')
+      };
+      saveDB();
+      renderNutriHabits();
+      renderNutriPlan();
+      applyHabitsToGut(true);
+    }
+
+    function restoreNutriHabits() {
+      const p = getCur() || {}; const h = p.nutriHabits || {};
+      const set = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== null && v !== '') el.value = v; };
+      set('nhEau', h.eau); set('nhGh', h.gh); set('nhRepas', h.repas); set('nhPdj', h.pdj);
+      set('nhBoisson', h.boisson); set('nhProt', h.prot); set('nhFer', h.fer); set('nhCafe', h.cafe); set('nhAlcool', h.alcool);
+      renderNutriHabits();
+    }
+
+    function applyHabitsToGut(silent) {
+      const p = getCur() || {}; const h = p.nutriHabits || {};
+      const gutStart = document.getElementById('gutStart');
+      const gutGoal = document.getElementById('gutGoal');
+      if (!gutStart || !gutGoal) return;
+      const curGh = isFinite(parseFloat(h.gh)) ? parseFloat(h.gh) : 30;
+      gutStart.value = curGh;
+      gutGoal.value = (p.sport === 'kmh') ? 70 : 90;
+      if (typeof renderGutPlan === 'function') renderGutPlan();
+      if (!silent) showToast('Gut training réglé : ' + curGh + ' g/h → ' + gutGoal.value + ' g/h');
+    }
+
+    function renderNutriHabits() {
+      const box = document.getElementById('nhResult'); if (!box) return;
+      const p = getCur() || {}; const h = p.nutriHabits;
+      const weight = (p.weight && p.weight > 0) ? p.weight : 70;
+      const sleepAlt = (p.sleepAlt && p.sleepAlt > 0) ? p.sleepAlt : 0;
+      const altBonus = sleepAlt >= 2500 ? 800 : sleepAlt >= 2000 ? 650 : sleepAlt >= 1500 ? 350 : 0;
+      const idealGlasses = Math.round((35 * weight + altBonus) / 250);
+      const idealDailyG = Math.round(((6 * weight) + (sleepAlt >= 2000 ? weight : 0)) / 5) * 5;
+      const idealGh = (p.sport === 'kmh') ? 60 : 75;
+      const idealProt = Math.round(0.3 * weight);
+      const fer = (p.bloodEnabled && isFinite(parseFloat(p.ferritin))) ? parseFloat(p.ferritin) : null;
+
+      if (!h) {
+        box.innerHTML = '<div class="empty-state"><p>Réponds aux questions ci-dessus : l\'app comparera tes habitudes actuelles à la cible idéale et priorisera les écarts à combler.</p></div>';
+        return;
+      }
+
+      const OK = 'var(--ok)', WARN = 'var(--warn)', DANGER = 'var(--danger)';
+      const rows = [];
+      const cmp = (label, moi, ideal, level) => rows.push(
+        '<div class="cmp-row"><span class="cmp-lbl">' + label + '</span>' +
+        '<span class="cmp-val" style="color:' + level + ';">' + moi + '</span>' +
+        '<span class="cmp-val" style="color:var(--text);">' + ideal + '</span></div>'
+      );
+
+      // Eau
+      const eauOk = h.eau !== null && h.eau >= idealGlasses * 0.9;
+      cmp('Eau / jour', h.eau !== null ? h.eau + ' verres' : '—', idealGlasses + ' verres', h.eau === null ? WARN : (eauOk ? OK : (h.eau >= idealGlasses * 0.7 ? WARN : DANGER)));
+      // Glucides à l'effort
+      const ghRatio = h.gh !== null ? h.gh / idealGh : 0;
+      cmp('Glucides à l\'effort', h.gh !== null ? h.gh + ' g/h' : '—', idealGh + '–90 g/h', h.gh === null ? WARN : (ghRatio >= 0.85 ? OK : ghRatio >= 0.6 ? WARN : DANGER));
+      // Glucides du jour
+      const repasG = { '2': 4, '3': 5, '4-5': 6, '5-6': 7 }[h.repas] || 5;
+      cmp('Glucides / jour (estim.)', Math.round(repasG * weight) + ' g', idealDailyG + ' g', repasG * weight >= idealDailyG * 0.9 ? OK : WARN);
+      // Fractionnement
+      const idealRepas = sleepAlt >= 2000 ? '5–6' : '4–5';
+      cmp('Prises / jour', h.repas, idealRepas, (h.repas === '5-6' || (h.repas === '4-5' && sleepAlt < 2000)) ? OK : WARN);
+      // Petit-déj
+      cmp('Petit-déjeuner', { complet: 'Complet', rapide: 'Rapide', saute: 'Sauté' }[h.pdj] || '—', 'Complet', h.pdj === 'complet' ? OK : (h.pdj === 'rapide' ? WARN : DANGER));
+      // Boisson effort
+      cmp('Boisson d\'effort', { eau: 'Eau seule', glucidique: 'Glucidique', mix: 'Mix maison' }[h.boisson] || '—', 'Mix glucides + sodium', h.boisson === 'mix' ? OK : (h.boisson === 'glucidique' ? WARN : DANGER));
+      // Protéines récup
+      cmp('Protéines récup.', { non: 'Non', parfois: 'Parfois', oui: 'Systématique' }[h.prot] || '—', idealProt + ' g post-séance', h.prot === 'oui' ? OK : (h.prot === 'parfois' ? WARN : DANGER));
+      // Fer
+      const ferLevel = (h.fer === 'quotidien' && h.cafe !== 'auxRepas') ? OK : (fer !== null && fer < 30) ? DANGER : WARN;
+      cmp('Apports en fer', { rare: 'Rare', '23x': '2–3/sem.', quotidien: 'Quotidien' }[h.fer] || '—', 'Quotidien + vit. C' + (fer !== null ? ' (ferritine ' + fer + ')' : ''), ferLevel);
+      // Alcool
+      cmp('Alcool en stage', { jamais: 'Jamais', occasionnel: 'Occasionnel', frequent: 'Fréquent' }[h.alcool] || '—', 'Jamais / très occasionnel', h.alcool === 'jamais' ? OK : (h.alcool === 'occasionnel' ? WARN : DANGER));
+
+      // Priorités
+      const prio = [];
+      if (fer !== null && fer < 30) prio.push({ w: 0, c: DANGER, t: 'Fer : ferritine ' + fer + ' ng/mL — stratégie fer prioritaire (voir bilan sanguin), vitamine C aux repas' + (h.cafe === 'auxRepas' ? ', thé/café hors des repas' : '') + '.' });
+      if (h.pdj === 'saute') prio.push({ w: 1, c: DANGER, t: 'Petit-déjeuner souvent sauté : c\'est la base de la ration glucidique en stage — objectif : jamais le sauter dès demain.' });
+      if (h.gh !== null && h.gh < idealGh * 0.6) prio.push({ w: 2, c: WARN, t: 'Glucides à l\'effort : ' + h.gh + ' g/h vs ' + idealGh + '–90 g/h visés — le gut training ci-dessous part de ton niveau actuel, monte par paliers de +10 g/h.' });
+      if (h.eau !== null && h.eau < idealGlasses * 0.8) prio.push({ w: 3, c: WARN, t: 'Hydratation : ' + h.eau + ' verres vs ' + idealGlasses + ' en altitude — prévois une gourde visible sur le bureau et les sorties.' });
+      if (h.prot === 'non') prio.push({ w: 4, c: WARN, t: 'Récupération : 0.3 g/kg de protéines (≈ ' + idealProt + ' g) dans l\'heure après chaque séance.' });
+      if (h.boisson === 'eau') prio.push({ w: 5, c: WARN, t: 'Boisson d\'effort : eau seule ne couvre ni glucides ni sodium au-delà de 60–75 min — teste le mix maison en entraînement.' });
+      if (sleepAlt >= 2000 && (h.repas === '2' || h.repas === '3')) prio.push({ w: 6, c: WARN, t: 'Au-dessus de 2000 m, l\'appétit chute et le métabolisme monte : passe à 5–6 prises/jour même sans faim.' });
+      if (h.alcool === 'frequent') prio.push({ w: 7, c: DANGER, t: 'Alcool fréquent : double frein à l\'acclimatation (diurèse + sommeil dégradé) — à suspendre pendant le stage.' });
+
+      const prioHtml = prio.length
+        ? prio.sort((a, b) => a.w - b.w).slice(0, 4).map(x => '<div class="rec-item" style="border-left-color:' + x.c + ';"><h3>Priorité ' + (x.w + 1) + '</h3><p>' + x.t + '</p></div>').join('')
+        : '<div class="rec-item" style="border-left-color:var(--ok);"><h3>Aucun écart majeur 🎉</h3><p>Tes habitudes sont proches des cibles : affine avec le Plan du Jour et le gut training.</p></div>';
+
+      box.innerHTML =
+        '<div class="cmp-row cmp-head"><span>Habitude vs Idéal</span><span style="text-align:right;">Toi</span><span style="text-align:right;">Cible (altitude)</span></div>' +
+        rows.join('') +
+        '<div style="font-size:0.66rem; color:var(--muted); margin:8px 0 10px;">Vert = conforme · ambre = à améliorer · rouge = priorité. La cible se recalcule avec ton poids, ton altitude de sommeil et ta ferritine.</div>' +
+        prioHtml;
+    }
+
