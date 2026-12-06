@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v87';
+    const APP_VERSION = 'v93';
 
     /* Buffer d'erreurs global : facilite le diagnostic utilisateur (Réglages → À propos). */
     const errorLog = [];
@@ -1872,7 +1872,7 @@
         else {
           t = `Jour de stage <strong>${sc.label}${sc.total ? ' / ' + sc.total : ''}</strong> — ${sc.phaseName}.`;
           if (sc.daysLeft != null) t += ` <strong>${sc.daysLeft} j</strong> restant(s).`;
-          if (d1) t += `<br>Fenêtre optimale de compétition (J+12 à J+21 après le retour) : <strong>${fmt(add(d1, 12))} → ${fmt(add(d1, 21))}</strong>.`;
+          if (d1) t += `<br>Fenêtre optimale de compétition (J+12 à J+21 après le retour) : <strong>${fmt(add(d1, 12))} → ${fmt(add(d1, 21))}</strong>`;
         }
       }
       plan.innerHTML = t;
@@ -3351,10 +3351,14 @@
       const durRaw = parseFloat(document.getElementById('npDur') ? document.getElementById('npDur').value : '');
       const dur = isFinite(durRaw) && durRaw > 0 ? Math.min(600, durRaw) : 0;
       const altBadge = document.getElementById('npAltBadge');
-      if (altBadge) altBadge.textContent = sleepAlt ? (Math.round(sleepAlt) + ' m · ' + (sleepAlt >= 2000 ? 'réponse hypoxique forte' : sleepAlt >= 1500 ? 'stimulus EPO actif' : 'altitude modérée')) : 'Altitude non définie';
+      const sc = stageCtx();
+      const atAltitude = !sc.set || sc.phase === 'during';
+      if (altBadge) altBadge.textContent = sleepAlt
+        ? (Math.round(sleepAlt) + ' m · ' + (sc.set && sc.phase === 'pre' ? 'dès le J1' : sc.set && sc.phase === 'post' ? 'retour plaine' : (sleepAlt >= 2000 ? 'réponse hypoxique forte' : sleepAlt >= 1500 ? 'stimulus EPO actif' : 'altitude modérée')))
+        : 'Altitude non définie';
 
       const base = 35 * weight;
-      const altBonus = sleepAlt >= 2500 ? 800 : sleepAlt >= 2000 ? 650 : sleepAlt >= 1500 ? 350 : sleepAlt >= 1150 ? 200 : 0;
+      const altBonus = atAltitude ? (sleepAlt >= 2500 ? 800 : sleepAlt >= 2000 ? 650 : sleepAlt >= 1500 ? 350 : sleepAlt >= 1150 ? 200 : 0) : 0;
       const effMl = dur > 0 ? dur / 60 * (hot ? 800 : 650) : 0;
       const hotBonus = hot && dur > 0 ? 250 : 0;
       const totalMl = base + altBonus + effMl + hotBonus;
@@ -3365,7 +3369,8 @@
         : dur <= 120 ? ({ low: 5.5, mod: 6.5, high: 7.5 }[npIntensity] || 6.5)
         : dur <= 180 ? ({ low: 6.5, mod: 7.5, high: 8.5 }[npIntensity] || 7.5)
         : ({ low: 7.5, mod: 8.5, high: 9.5 }[npIntensity] || 8.5);
-      const altCarbBonus = sleepAlt >= 2000 ? 1 : 0;
+      const fr = x => String(x).replace('.', ',');
+      const altCarbBonus = (atAltitude && sleepAlt >= 2000) ? 1 : 0;
       const dailyG = Math.round(((carbF + altCarbBonus) * weight) / 5) * 5;
       const protRecovery = Math.round(0.3 * weight);
 
@@ -3380,11 +3385,15 @@
             : '<div class="rec-item" style="border-left-color:var(--ok);"><h3>Ferritine ' + fer + ' ng/mL — optimal' + nutriDot('nutriFer') + '</h3><p>Réserves compatibles avec un bloc hypoxique : maintenez les apports (fer + vitamine C).</p></div>';
 
       let altAdvice = '';
-      if (sleepAlt >= 2000) altAdvice = '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Conseil altitude (' + Math.round(sleepAlt) + ' m)' + nutriDot('nutriAltitude') + '</h3><p>Appétit en chute et métabolisme +5 à 10 % : fractionnez en 5–6 prises, ne sautez jamais le petit-déjeuner, visez ~' + dailyG + ' g de glucides/jour (' + Math.round(weight) + ' kg × ' + (carbF + altCarbBonus) + ' g, séance-dépendant) et surveillez la couleur des urines.</p></div>';
+      if (sc.set && sc.phase === 'pre') {
+        altAdvice = '<div class="rec-item" style="border-left-color:var(--muted);"><h3>Avant le départ — cibles de plaine' + nutriDot('stageDay') + '</h3><p>Tant que tu es en plaine, aucun bonus d\'altitude n\'est appliqué. Dès J1 à ' + Math.round(sleepAlt) + ' m, l\'app ajoutera automatiquement le bonus d\'hydratation et +1 g/kg de glucides (au-dessus de 2000 m), et le conseil altitude prendra le relais.</p></div>';
+      } else if (sc.set && sc.phase === 'post') {
+        altAdvice = '<div class="rec-item" style="border-left-color:var(--muted);"><h3>Retour en plaine — cibles de base' + nutriDot('stageDay') + '</h3><p>Les bonus d\'altitude sont retirés automatiquement depuis la fin du stage. Fenêtre optimale de compétition : J+12 à J+21 après le retour.</p></div>';
+      } else if (sleepAlt >= 2000) altAdvice = '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Conseil altitude (' + Math.round(sleepAlt) + ' m)' + nutriDot('nutriAltitude') + '</h3><p>Appétit en chute et métabolisme +5 à 10 % : fractionnez en 5–6 prises, ne sautez jamais le petit-déjeuner, visez ~' + dailyG + ' g de glucides/jour (' + Math.round(weight) + ' kg × ' + fr(carbF + altCarbBonus) + ' g, séance-dépendant) et surveillez la couleur des urines.</p></div>';
       else if (sleepAlt >= 1500) altAdvice = '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Conseil altitude (' + Math.round(sleepAlt) + ' m)' + nutriDot('nutriAltitude') + '</h3><p>Diurèse d\'altitude les premiers jours : les ' + liters + ' L d\'eau incluent déjà le bonus d\'altitude. Buvez par petites gorgées, ajoutez du sodium dans les sorties longues.</p></div>';
       else altAdvice = '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Altitude de sommeil non définie' + nutriDot('nutriAltitude') + '</h3><p>Réglez le curseur « Altitude de Sommeil » dans Pré-stage : le plan s\'adaptera automatiquement (hydratation, glucides, conseils).</p></div>';
 
-      const sc = stageCtx();
+      const fr2 = x => String(x).replace('.', ',');
       let phaseTxt = '';
       if (sc.set && sc.phase === 'pre') {
         phaseTxt = '<div class="rec-item" style="border-left-color:var(--warn);"><h3>J-' + sc.day + ' avant le départ' + nutriDot('stageDay') + '</h3><p>Derniers jours de préparation : charge réduite, fer et questionnaires bouclés, hyperhydratation la veille (J-1). La checklist Pré-stage pilote ces ' + sc.day + ' jour(s) restant(s).</p></div>';
@@ -3409,11 +3418,11 @@
         '<div class="grid-3" style="margin-bottom:10px;">' +
           kpi(protRecovery + ' g', 'Protéines récupération', false) +
           kpi('300–600 mg/L', 'Sodium boisson longue', false) +
-          kpi(sleepAlt >= 2000 ? '5–6' : '4–5', 'Prises / jour', false) +
+          kpi((atAltitude && sleepAlt >= 2000) ? '5–6' : '4–5', 'Prises / jour', false) +
         '</div>' +
         '<div class="gauge-bar"><div class="gauge-fill" style="width:' + Math.min(100, Math.round(totalMl / 40)) + '%; background:var(--accent);"></div></div>' +
         '<div style="font-size:0.66rem; color:var(--muted); margin:4px 0 10px;">Eau : base 35 ml/kg (' + Math.round(base) + ' ml)' + (altBonus ? ' + altitude ' + altBonus + ' ml' : '') + (effMl ? ' + effort ' + Math.round(effMl) + ' ml' : '') + (hotBonus ? ' + chaleur ' + hotBonus + ' ml' : '') + '</div>' +
-        '<div style="font-size:0.66rem; color:var(--muted); margin:0 0 10px;">Glucides/jour : ' + carbF + ' g/kg (' + (dur > 0 ? 'séance de ' + dur + ' min, ' + ({ low: 'intensité faible', mod: 'intensité modérée', high: 'intensité élevée' }[npIntensity]) : 'jour sans séance') + ')' + (altCarbBonus ? ' + 1 g/kg (altitude)' : '') + ' × ' + Math.round(weight) + ' kg.</div>' +
+        '<div style="font-size:0.66rem; color:var(--muted); margin:0 0 10px;">Glucides/jour : ' + fr2(carbF) + ' g/kg (' + (dur > 0 ? 'séance de ' + dur + ' min, ' + ({ low: 'intensité faible', mod: 'intensité modérée', high: 'intensité élevée' }[npIntensity]) : 'jour sans séance') + ')' + (altCarbBonus ? ' + 1 g/kg (altitude)' : '') + ' × ' + Math.round(weight) + ' kg.</div>' +
         altAdvice +
         phaseTxt +
         '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Pendant la séance' + nutriDot('nutriCarbsCalc') + '</h3><p>Glucides g/h, boisson et sodium pour ta séance type : c\'est la carte <strong>« Glucides à l\'effort &amp; gut training »</strong> ci-dessous, qui t\'entraîne aussi à tolérer ces apports. Ta séance prévue (' + (dur > 0 ? dur + ' min' : 'durée à renseigner') + ') alimente déjà le calcul d\'eau du jour.</p></div>' +
