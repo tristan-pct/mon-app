@@ -821,7 +821,36 @@
 
 
     <!-- ONGLET 5 : NUTRITION -->
-    <div id="tab-nutrition" class="tab-content">
+    <div id="tab-nutrition" class="tab-content"><!-- PLAN NUTRITION PERSONNALISÉ -->
+    <div class="card span-full" id="nutriPlanCard">
+      <h2>
+        <span class="h2-title">
+          <span class="h2-icon"><img src="assets/icons3d/activity.png" alt=""></span>
+          Plan Nutrition du Jour — personnalisé altitude
+        </span>
+        <span id="npAltBadge" class="badge badge-accent"></span>
+      </h2>
+      <div class="grid-2">
+        <div class="field">
+          <label>Durée de séance prévue (min)</label>
+          <input type="number" id="npDur" min="0" max="600" step="15" inputmode="numeric" placeholder="60" oninput="renderNutriPlan()">
+        </div>
+        <div class="field">
+          <label>Intensité prévue</label>
+          <div class="phase-pills" id="npIntPills">
+            <button type="button" class="phase-btn" data-np="low" onclick="setNpIntensity('low')">Faible</button>
+            <button type="button" class="phase-btn active" data-np="mod" onclick="setNpIntensity('mod')">Modérée</button>
+            <button type="button" class="phase-btn" data-np="high" onclick="setNpIntensity('high')">Élevée</button>
+          </div>
+        </div>
+      </div>
+      <label class="check-item" style="margin-bottom:10px;">
+        <input type="checkbox" id="npHot" onchange="renderNutriPlan()">
+        <span>Chaleur / forte sudation</span>
+      </label>
+      <div id="npResult"></div>
+      <p style="font-size:0.68rem; color:var(--muted); margin:10px 0 0; line-height:1.5;">Estimations éducatives recalculées sur votre profil (poids, sexe, altitude de sommeil, ferritine). Repères de discussion avec votre médecin du sport, pas des prescriptions.</p>
+    </div>
       <div class="desktop-grid">
 
         <div class="card">

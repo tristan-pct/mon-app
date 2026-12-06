@@ -2185,6 +2185,7 @@
       box.innerHTML = items.map(i => '<div class="rec-item" style="border-left-color:' + col[i[0]] + ';"><h3>' + i[1] + '</h3><p>' + i[2] + '</p></div>').join('');
       renderCarbCalc();
       renderGutPlan();
+      renderNutriPlan();
     }
 
     let carbIntensity = 'mod';
@@ -3100,4 +3101,73 @@
           window.location.reload();
         });
       }
+    }
+
+    /* ===== Plan Nutrition du Jour — personnalisé altitude & athlète ===== */
+    let npIntensity = 'mod';
+
+    function setNpIntensity(v) {
+      npIntensity = v;
+      document.querySelectorAll('#npIntPills .phase-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-np') === v));
+      renderNutriPlan();
+    }
+
+    function renderNutriPlan() {
+      const box = document.getElementById('npResult');
+      if (!box) return;
+      const p = getCur() || {};
+      const weight = (p.weight && p.weight > 0) ? p.weight : 70;
+      const sleepAlt = (p.sleepAlt && p.sleepAlt > 0) ? p.sleepAlt : 0;
+      const hot = !!(document.getElementById('npHot') && document.getElementById('npHot').checked);
+      const durRaw = parseFloat(document.getElementById('npDur') ? document.getElementById('npDur').value : '');
+      const dur = isFinite(durRaw) && durRaw > 0 ? Math.min(600, durRaw) : 0;
+      const altBadge = document.getElementById('npAltBadge');
+      if (altBadge) altBadge.textContent = sleepAlt ? (Math.round(sleepAlt) + ' m · ' + (sleepAlt >= 2000 ? 'réponse hypoxique forte' : sleepAlt >= 1500 ? 'stimulus EPO actif' : 'altitude modérée')) : 'Altitude non définie';
+
+      const base = 35 * weight;
+      const altBonus = sleepAlt >= 2500 ? 800 : sleepAlt >= 2000 ? 650 : sleepAlt >= 1500 ? 350 : sleepAlt >= 1150 ? 200 : 0;
+      const effMl = dur > 0 ? dur / 60 * (hot ? 800 : 650) : 0;
+      const hotBonus = hot && dur > 0 ? 250 : 0;
+      const totalMl = base + altBonus + effMl + hotBonus;
+      const liters = (totalMl / 1000).toFixed(1).replace('.', ',');
+
+      const r = dur > 0 ? Calc.carbsDuringEffort({ durationMin: dur, intensity: npIntensity, weightKg: weight, hot }) : null;
+      const gH = r ? (r.gPerHour[0] === r.gPerHour[1] ? r.gPerHour[0] : r.gPerHour[0] + '–' + r.gPerHour[1]) : '—';
+      const naH = r ? (r.sodiumMgH[0] + '–' + r.sodiumMgH[1]) : '—';
+
+      const dailyG = Math.round(((6 * weight) + (sleepAlt >= 2000 ? weight : 0)) / 5) * 5;
+      const protRecovery = Math.round(0.3 * weight);
+
+      const fer = (p.bloodEnabled && isFinite(parseFloat(p.ferritin))) ? parseFloat(p.ferritin) : null;
+      const ferTarget = p.sex === 'F' ? 40 : 50;
+      const ferTxt = fer === null
+        ? '<div class="rec-item" style="border-left-color:var(--warn);"><h3>Ferritine non renseignée</h3><p>Renseignez votre bilan sanguin dans l\'onglet Pré-stage pour personnaliser les conseils fer (priorité n°1 en altitude).</p></div>'
+        : fer < 30
+          ? '<div class="rec-item" style="border-left-color:var(--danger);"><h3>Ferritine ' + fer + ' ng/mL — carence probable</h3><p>Vos réserves de fer plafonnent les gains d\'altitude : priorité absolue à une stratégie fer (via votre médecin). Vitamine C aux repas, pas de thé/café dans les 2 h.</p></div>'
+          : fer < ferTarget
+            ? '<div class="rec-item" style="border-left-color:var(--warn);"><h3>Ferritine ' + fer + ' ng/mL — un peu juste</h3><p>Cible avant départ : ≥ ' + ferTarget + ' ng/mL. Privilégiez les sources de fer héminique et l\'association vitamine C aux repas.</p></div>'
+            : '<div class="rec-item" style="border-left-color:var(--ok);"><h3>Ferritine ' + fer + ' ng/mL — optimal</h3><p>Réserves compatibles avec un bloc hypoxique : maintenez les apports (fer + vitamine C).</p></div>';
+
+      let altAdvice = '';
+      if (sleepAlt >= 2000) altAdvice = '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Conseil altitude (' + Math.round(sleepAlt) + ' m)</h3><p>Appétit en chute et métabolisme +5 à 10 % : fractionnez en 5–6 prises, ne sautez jamais le petit-déjeuner, visez ~' + Math.round(7 * weight) + ' g de glucides/jour (' + Math.round(weight) + ' kg × 7 g) et surveillez la couleur des urines.</p></div>';
+      else if (sleepAlt >= 1500) altAdvice = '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Conseil altitude (' + Math.round(sleepAlt) + ' m)</h3><p>Diurèse d\'altitude les premiers jours : les ' + liters + ' L d\'eau incluent déjà le bonus d\'altitude. Buvez par petites gorgées, ajoutez du sodium dans les sorties longues.</p></div>';
+      else altAdvice = '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Altitude de sommeil non définie</h3><p>Réglez le curseur « Altitude de Sommeil » dans Pré-stage : le plan s\'adaptera automatiquement (hydratation, glucides, conseils).</p></div>';
+
+      const kpi = (v, l, acc) => '<div class="kpi-box"><div class="kpi-val ' + (acc ? 'accent' : '') + ' num">' + v + '</div><div class="kpi-lbl">' + l + '</div></div>';
+      box.innerHTML =
+        '<div class="grid-3" style="margin-bottom:10px;">' +
+          kpi(liters + ' L', 'Eau du jour (≈)', true) +
+          kpi(dur > 0 ? gH + ' g/h' : '—', 'Glucides à l\'effort', true) +
+          kpi(dailyG + ' g', 'Glucides/jour', false) +
+        '</div>' +
+        '<div class="grid-3" style="margin-bottom:10px;">' +
+          kpi(dur > 0 ? naH + ' mg/L' : '—', 'Sodium boisson', false) +
+          kpi(Math.round(2 * weight) + ' g', 'Avant séance (2 g/kg, 3 h avant)', false) +
+          kpi(protRecovery + ' g', 'Protéines récupération', false) +
+        '</div>' +
+        '<div class="gauge-bar"><div class="gauge-fill" style="width:' + Math.min(100, Math.round(totalMl / 40)) + '%; background:var(--accent);"></div></div>' +
+        '<div style="font-size:0.66rem; color:var(--muted); margin:4px 0 10px;">Eau : base 35 ml/kg (' + Math.round(base) + ' ml)' + (altBonus ? ' + altitude ' + altBonus + ' ml' : '') + (effMl ? ' + effort ' + Math.round(effMl) + ' ml' : '') + (hotBonus ? ' + chaleur ' + hotBonus + ' ml' : '') + '</div>' +
+        altAdvice +
+        (dur > 0 && r ? '<div class="rec-item" style="border-left-color:var(--accent);"><h3>Pendant la séance (' + dur + ' min)</h3><p>' + r.totalG[0] + (r.totalG[0] !== r.totalG[1] ? '–' + r.totalG[1] : '') + ' g de glucides au total · ' + (r.mix === 'multi' ? 'mix glucose+fructose 2:1 (au-delà de 60 g/h)' : r.mix === 'single' ? 'glucose seul suffit' : 'séance courte : l\'eau suffit') + ' · boisson ' + r.fluidsMlH[0] + '–' + r.fluidsMlH[1] + ' ml/h.</p></div>' : '') +
+        ferTxt;
     }
