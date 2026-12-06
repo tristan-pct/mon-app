@@ -37,7 +37,7 @@ jobs:
           for n in flag trending-up zap trophy; do
             cat assets/branding/icons-src/v4-icons-$n.b64.* | tr -d '\n' | base64 -d > /tmp/v4-$n.jpg
           done
-          for n in map bar-chart-3 arrow-left-right gauge calendar users pill utensils; do
+          for n in map bar-chart-3 arrow-left-right gauge calendar users pill user utensils; do
             cat assets/branding/icons-src/v5-icons-$n.b64.* | tr -d '\n' | base64 -d > /tmp/v5-$n.jpg
           done
       - name: Installer Pillow
@@ -92,7 +92,7 @@ jobs:
           for n in ["flag", "trending-up", "zap", "trophy"]:
               square(f"/tmp/v4-{n}.jpg", 256, f"assets/icons3d/{n}.png")
 
-          for n in ["map", "bar-chart-3", "arrow-left-right", "gauge", "calendar", "users", "pill", "utensils"]:
+          for n in ["map", "bar-chart-3", "arrow-left-right", "gauge", "calendar", "users", "pill", "user", "utensils"]:
               square(f"/tmp/v5-{n}.jpg", 256, f"assets/icons3d/{n}.png")
           PY
       - name: Commit des PNG
