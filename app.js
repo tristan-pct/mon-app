@@ -1,7 +1,8 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v124';
+    const APP_VERSION = 'v125';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
+      { v: 'v125', t: "Badges « données manquantes » permanents aussi sur Zones en plaine et Sites de référence ; altitudes des sites à 0 par défaut (= non renseigné)" },
       { v: 'v123', t: "Le badge « données manquantes » du profil s'affiche en permanence (pré-stage, stage, post-stage, même sans stage planifié)" },
       { v: 'v121', t: "Correctif : pendant le stage, le badge « données manquantes » s'affiche bien sur Quick-Log matin et Relevé Matinal (les données de démonstration et les anciens stages ne masquent plus le manque du jour)" },
       { v: 'v119', t: "Badges aussi sur la barre d'onglets ; bilan sanguin vide par défaut (plus de valeurs indicatives) pour afficher le badge « données manquantes » tant que la prise de sang n'est pas saisie" },
@@ -156,7 +157,7 @@
       return {
         athleteName: name, sex: 'M', sport: 'W', refPerf: 380, weight: 72,
         rhrBase: 48, hrvBase: 4.4, ferritin: '', hb: '', cst: '', crp: '', retic: '', stfr: '',
-        sleepAlt: 1850, trainAlt: 1850, phase: 1, calActive: false, calSpo2: 90, calHrDrift: 8,
+        sleepAlt: 0, trainAlt: 0, phase: 1, calActive: false, calSpo2: 90, calHrDrift: 8,
         checklist: {}, logs: [], pz: {}, q: {}, bloodEnabled: true, bloodDone: false, planStart: '', planEnd: '', avatar: 'sommet'
       };
     }
@@ -184,6 +185,11 @@
         if (pr && typeof pr === 'object' && !pr.bloodDone
           && Object.keys(OLD_BLOOD_DEFAULTS).every(k => pr[k] === OLD_BLOOD_DEFAULTS[k])) {
           Object.keys(OLD_BLOOD_DEFAULTS).forEach(k => { pr[k] = ''; });
+        }
+        /* v124 : les anciens profils restés sur le site par défaut (1850 m) passent à 0 = non renseigné,
+           sauf si l'utilisateur a déjà choisi son site (presets ou curseur) */
+        if (pr && typeof pr === 'object' && !pr.altTouched && pr.sleepAlt === 1850 && pr.trainAlt === 1850) {
+          pr.sleepAlt = 0; pr.trainAlt = 0;
         }
       });
 
@@ -497,6 +503,14 @@
       /* v123 : les données de profil guident quelle que soit la phase (pré, pendant, post, sans stage) */
       const nIdent = ['athleteName', 'sport', 'sex', 'refPerf', 'weight', 'rhrBase', 'hrvBase'].filter(f => !p[f]).length;
       if (nIdent) setCardNudge('cardIdentite', nIdent, 'orange', 'Données manquantes dans Identité & Profil');
+      /* v124 : zones en plaine et sites de référence guident aussi quelle que soit la phase —
+         les zones ne comptent comme calibrées que si elles sont saisies manuellement, et une
+         altitude à 0 (position par défaut du curseur) compte comme non renseignée */
+      const pzArr = (p.pz && p.pz[p.sport || 'W']) || [];
+      const nz = [0, 1, 2, 3, 4].filter(i => !(pzArr[i] && pzArr[i][0] > 0 && pzArr[i][1] > 0)).length;
+      if (nz) setCardNudge('cardZonesPlaine', nz, 'orange', 'Zones en plaine non calibrées (à saisir dans Zones & Allures)');
+      const nSites = ['sleepAlt', 'trainAlt'].filter(f => !(p[f] > 0)).length;
+      if (nSites) setCardNudge('cardSitesRef', nSites, 'orange', 'Sites de référence (altitudes) à renseigner');
       if (!sc.set) { renderTabNudges(false); return; }
       const logs = p.logs || [];
       const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -511,10 +525,6 @@
       const todayLog = realLogs.find(l => sameDay(logDateMs(l)))
         || (sc.phase === 'during' ? realLogs.find(l => !logDateMs(l) && l.day === sc.day) : null);
       if (sc.phase === 'pre') {
-        const nz = [0, 1, 2, 3, 4].filter(i => !plainRange(p, p.sport || 'W', i)).length;
-        if (nz) setCardNudge('cardZonesPlaine', nz, 'orange', 'Zones en plaine non calibrées (ou performance de référence manquante)');
-        const nSites = ['sleepAlt', 'trainAlt'].filter(f => !p[f]).length;
-        if (nSites) setCardNudge('cardSitesRef', nSites, 'orange', 'Sites de référence (altitudes) à renseigner');
         if (p.bloodEnabled !== false && !p.bloodDone && !(p.ferritin && p.hb && p.cst)) setCardNudge('bloodCard', 1, 'orange', 'Bilan sanguin à renseigner (ou à désactiver si non fait)');
         const q = p.q || {};
         const qDone = ['h1', 'h2', 'h3', 'h4', 's1', 's2', 's3', 's4', 'a1', 'a2', 'a3'].some(k => q[k] !== undefined && q[k] !== '');
@@ -709,7 +719,7 @@
             <span style="display:inline-flex; width:30px; height:30px; border-radius:9px; background:var(--accent-soft); color:var(--accent); padding:5px; flex-shrink:0;" aria-hidden="true">${avatarSvg(key)}</span>
             <div style="min-width:0;">
               <div style="font-weight:700; font-size:0.87rem;">${p.athleteName || 'Sans nom'}</div>
-              <div style="font-size:0.72rem; color:var(--muted);">${p.sport === 'W' ? p.refPerf + ' W' : p.refPerf + ' km/h'} • Stage ${p.sleepAlt} m</div>
+              <div style="font-size:0.72rem; color:var(--muted);">${p.sport === 'W' ? p.refPerf + ' W' : p.refPerf + ' km/h'} • Stage ${p.sleepAlt > 0 ? p.sleepAlt + ' m' : 'à renseigner'}</div>
             </div>
           </div>
           <span style="font-weight:700; font-size:0.78rem; color:var(--accent);">${isCur ? 'Actif' : 'Ouvrir'}</span>
@@ -885,7 +895,7 @@
       const sbEl = document.getElementById('stageBaseline');
       if (sbEl) sbEl.checked = !!p.stageBaseline;
       document.getElementById('logWeight').value = p.weight || 72;
-      document.getElementById('logAlt').value = p.sleepAlt || 1850;
+      document.getElementById('logAlt').value = p.sleepAlt > 0 ? p.sleepAlt : '';
       document.getElementById('logDay').value = (stageCtx().phase === 'during') ? stageCtx().day : ((p.logs && p.logs.length > 0) ? (p.logs[p.logs.length - 1].day + 1) : 1);
       applyPhaseFromStage(false);
       updateStageBadge();
@@ -1267,7 +1277,7 @@
       p.logs = p.logs || [];
       const prev = p.logs.find(l => l.day === day);
       const entry = prev ? Object.assign({}, prev)
-        : { day, hypHours: (parseInt(document.getElementById('logHypHours').value, 10) || null), alt: p.sleepAlt || 1850 };
+        : { day, hypHours: (parseInt(document.getElementById('logHypHours').value, 10) || null), alt: p.sleepAlt > 0 ? p.sleepAlt : 0 };
       Object.assign(entry, patch);
       if (!entry.env) entry.env = (entry.alt || 0) >= 1200 ? 'alt' : 'plaine';
       p.demoLogs = false;
@@ -1766,6 +1776,8 @@
         const el = document.getElementById(f);
         if (el && el.value === '') p[f] = null;
       });
+      /* v124 : site choisi volontairement (preset ou curseur > 0) — ne plus le considérer comme non renseigné */
+      if (p.sleepAlt > 0 || p.trainAlt > 0) p.altTouched = true;
       const hrvBaseMs = parseFloat(document.getElementById('hrvBase').value);
       if (hrvBaseMs > 0) p.hrvBase = msToLn(hrvBaseMs);
       p.calActive = document.getElementById('calActive').checked;
@@ -1783,8 +1795,8 @@
       const sport = p.sport;
       const refPerf = p.refPerf || 0;
       const weight = p.weight || 70;
-      const sleepAlt = p.sleepAlt || 1850;
-      const trainAlt = p.trainAlt || 1850;
+      const sleepAlt = p.sleepAlt || 0;
+      const trainAlt = p.trainAlt || 0;
       const phase = p.phase || 1;
 
       const heroSex = (p.sex === 'F') ? 'f' : 'h';
@@ -1793,8 +1805,8 @@
       document.getElementById('heroBaseConsts').textContent = `Poids ${weight} kg • FC Repos ${p.rhrBase} bpm • VFC ${hrvMs(p.hrvBase) || '—'} ms`;
 
       document.getElementById('refLabel').textContent = sport === 'W' ? 'PMA Plaine (W)' : 'VMA Plaine (km/h)';
-      document.getElementById('sleepAltVal').textContent = `${sleepAlt} m`;
-      document.getElementById('trainAltVal').textContent = `${trainAlt} m`;
+      document.getElementById('sleepAltVal').textContent = sleepAlt > 0 ? `${sleepAlt} m` : '—';
+      document.getElementById('trainAltVal').textContent = trainAlt > 0 ? `${trainAlt} m` : '—';
       markPresets(sleepAlt, trainAlt);
       renderMountainProfile(sleepAlt, trainAlt);
 
@@ -2403,7 +2415,7 @@
     async function openFieldMode() {
       const p = getCur();
       document.getElementById('fieldModeTitle').textContent = `Zones • ${p.athleteName || 'Athlète'}`;
-      document.getElementById('fieldModeSub').textContent = `Entraînement ${p.trainAlt} m • Phase ${p.phase}`;
+      document.getElementById('fieldModeSub').textContent = `Entraînement ${p.trainAlt > 0 ? p.trainAlt + ' m' : '—'} • Phase ${p.phase}`;
       const zv = p.zview === 'plaine' ? 'plaine' : 'alt';
       document.querySelectorAll('.zview-toggle .zview-btn').forEach(b => b.classList.toggle('active', b.dataset.zv === zv));
       document.getElementById('fieldZonesContainer').innerHTML = lastComputedZones.map(z => `
