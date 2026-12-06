@@ -35,6 +35,12 @@
 
   <div id="toast" class="toast"></div>
 
+  <div id="bootFail" role="alert">
+    <strong>L'application n'a pas pu démarrer.</strong>
+    <span>Vos données restent stockées sur cet appareil. Réparez le cache local puis la page se rechargera :</span>
+    <button type="button" onclick="paRepairCache()">Réparer le cache</button>
+  </div>
+
   <div id="fdBanner" class="fd-banner" role="alert">
     <strong>Votre navigateur force son mode sombre sur l'app</strong> et altère les couleurs (fond et textes).
     Dans Chrome : menu ⋮ → <strong>Paramètres</strong> → <strong>Thème</strong> → désactivez
@@ -1207,6 +1213,31 @@
 
   <script src="fit.js"></script>
   <script src="app.js"></script>
+  <script>
+    /* Filet de sécurité : si app.js ne démarre pas (cache/service worker cassé),
+       on masque le splash après 7 s et on propose la réparation du cache local. */
+    setTimeout(function () {
+      var splash = document.getElementById('splashScreen');
+      if (!splash || splash.classList.contains('hidden')) return;
+      splash.classList.add('hidden');
+      document.body.classList.remove('booting');
+      var el = document.getElementById('bootFail');
+      if (el) el.classList.add('show');
+    }, 7000);
+    window.paRepairCache = function () {
+      var go = function () { location.reload(); };
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        navigator.serviceWorker.getRegistrations().then(function (rs) {
+          rs.forEach(function (r) { r.unregister(); });
+        }).catch(function () {});
+      }
+      if (window.caches && caches.keys) {
+        caches.keys().then(function (ks) {
+          return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+        }).then(go).catch(go);
+      } else { go(); }
+    };
+  </script>
 </body>
 </html>
 
