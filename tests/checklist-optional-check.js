@@ -51,6 +51,6 @@ assert(/goToNutrition\(.{1,2}nutriHydraCard/.test(src), 'la fiche chkHyperhydrat
 assert((html.match(/id="nutriComplementsCard"/g) || []).length === 1, 'ancre #nutriComplementsCard unique');
 assert((html.match(/id="nutriHydraCard"/g) || []).length === 1, 'ancre #nutriHydraCard unique');
 
-assert(/passeport-altitude-v9\d/.test(sw), 'cache service worker versionné (v9x)');
+assert(/passeport-altitude-v\d+/.test(sw), 'cache service worker versionné');
 
 console.log('=== TOUS LES TESTS CHECKLIST-OPTIONNEL PASSENT ===');

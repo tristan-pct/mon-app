@@ -1,7 +1,8 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v110';
+    const APP_VERSION = 'v111';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
+      { v: 'v111', t: 'Suivi post-stage jour par jour (forme, jambes) dans Surcompensation Retour Plaine : pic de forme personnel détecté, mémorisé d\'un stage à l\'autre pour bien placer tes prochaines courses' },
       { v: 'v110', t: 'Import d\u2019une archive de stage (le pendant de l\u2019export), sommeil dans la courbe d\u2019acclimatation, tuto 11 étapes, alerte nuit courte dans la mission, saveDB robuste (stockage plein signalé), raccourcis PWA' },
       { v: 'v109', t: 'Mission du jour (copilote quotidien), lexique des sigles, récap de la journée dans le Journal, groupes thématiques dans Analyse, export d\u2019un stage archivé en JSON' },
       { v: 'v108', t: 'Courbes d\u2019acclimatation superposées entre stages + vitesse d\u2019acclimatation, FCR nocturne auto depuis les fichiers FIT, profil d\u2019altitude du stage' },
@@ -227,6 +228,149 @@
       return { set: true, phase: 'during', phaseNum, phaseName, phaseShort, day, total, daysLeft: total ? total - day + 1 : null, label: 'J' + day };
     }
 
+    /* ===== v111 : suivi post-stage — pic de forme personnel ===== */
+    const POST_PEAK_DAYS = 21;
+    function postLogData(p) {
+      return (p.postLog && p.postLog.days) ? p.postLog : { anchor: '', days: {} };
+    }
+    function postPeakStats(p) {
+      const pl = postLogData(p);
+      const raw = [];
+      for (let d = 1; d <= POST_PEAK_DAYS; d++) {
+        const e = pl.days && pl.days[d];
+        raw[d] = (e && e.f != null && e.j != null) ? (e.f + e.j) : null;
+      }
+      const nDays = raw.filter(v => v != null).length;
+      let peak = null, score = null, smooth = null, win = null;
+      if (nDays >= 3) {
+        const sm = [];
+        for (let d = 1; d <= POST_PEAK_DAYS; d++) {
+          const vals = [raw[d - 1], raw[d], raw[d + 1]].filter(v => v != null);
+          sm[d] = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+        }
+        smooth = sm;
+        peak = 1;
+        for (let d = 2; d <= POST_PEAK_DAYS; d++) {
+          if (sm[d] != null && (sm[peak] == null || sm[d] > sm[peak] + 1e-9)) peak = d;
+        }
+        score = raw[peak];
+        win = [Math.max(1, peak - 1), Math.min(POST_PEAK_DAYS, peak + 1)];
+      }
+      return { raw, smooth, nDays, peak, score, win };
+    }
+    function setPostSens(day, field, val) {
+      const p = getCur();
+      const pl = postLogData(p);
+      pl.days = pl.days || {};
+      pl.days[day] = pl.days[day] || {};
+      const v = parseInt(val, 10);
+      if (!v) delete pl.days[day][field]; else pl.days[day][field] = v;
+      if (!Object.keys(pl.days[day]).length) delete pl.days[day];
+      pl.anchor = p.planEnd || '';
+      p.postLog = pl;
+      saveDB();
+      renderPostPeak();
+    }
+    function memorizePostPeak() {
+      const p = getCur();
+      const st = postPeakStats(p);
+      if (!st.peak) { showToast('Remplis au moins 3 jours de sensations (forme + jambes) pour mémoriser un pic', 'warn'); return; }
+      p.peakHistory = p.peakHistory || [];
+      p.peakHistory.push({
+        label: p.planEnd ? 'Stage terminé le ' + new Date(p.planEnd + 'T00:00:00').toLocaleDateString('fr-FR') : 'Stage du ' + new Date().toLocaleDateString('fr-FR'),
+        peakDay: st.peak, winA: st.win[0], winB: st.win[1], score: st.score, nDays: st.nDays,
+        savedAt: new Date().toISOString()
+      });
+      saveDB();
+      renderPostPeak();
+      showToast('Pic mémorisé : J+' + st.peak + ' — il servira de repère pour tes prochains stages', 'ok');
+    }
+    function deletePostPeak(i) {
+      const p = getCur();
+      if (!p.peakHistory || !p.peakHistory[i]) return;
+      if (!confirm('Supprimer ce pic de forme mémorisé ?')) return;
+      p.peakHistory.splice(i, 1);
+      saveDB();
+      renderPostPeak();
+    }
+    function clearPostLog() {
+      if (!confirm('Effacer les sensations post-stage saisies pour ce stage ?')) return;
+      const p = getCur();
+      p.postLog = { anchor: p.planEnd || '', days: {} };
+      saveDB();
+      renderPostPeak();
+    }
+    function renderPostPeak() {
+      const box = document.getElementById('postPeakBox');
+      if (!box) return;
+      const p = getCur() || {};
+      const pl = postLogData(p);
+      const st = postPeakStats(p);
+      const sc = stageCtx();
+      const DAY = 86400000;
+      const d1 = p.planEnd ? new Date(p.planEnd + 'T00:00:00') : null;
+      const hasDates = d1 && !isNaN(d1.getTime());
+      const dateLabel = d => {
+        if (!hasDates) return '';
+        return new Date(d1.getTime() + d * DAY).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
+      };
+      let h = '';
+      const hist = p.peakHistory || [];
+      if (hist.length) {
+        const avg = Math.round(hist.reduce((a, x) => a + x.peakDay, 0) / hist.length);
+        h += '<div class="rec-item" style="border-left-color:var(--ok); margin-bottom:8px;"><p style="margin:0; font-size:0.74rem; line-height:1.5;">';
+        if (hist.length === 1) h += 'Ton stage précédent : pic de forme à <strong>J+' + hist[0].peakDay + '</strong>';
+        else h += 'Tes ' + hist.length + ' derniers stages : pic de forme en moyenne à <strong>J+' + avg + '</strong>';
+        h += ' — vise cette fenêtre pour placer tes prochaines courses clés.</p>';
+        h += '<div style="margin-top:6px; display:flex; flex-direction:column; gap:4px;">';
+        hist.forEach((x, i) => {
+          h += '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:0.72rem;">'
+            + '<span>' + x.label + ' : <strong>J+' + x.peakDay + '</strong> (fenêtre J+' + x.winA + ' → J+' + x.winB + ', sensations ' + x.score + '/10)</span>'
+            + '<button type="button" class="btn-outline" style="padding:1px 8px; font-size:0.68rem;" onclick="deletePostPeak(' + i + ')">✕</button></div>';
+        });
+        h += '</div></div>';
+      }
+      if (st.peak) {
+        h += '<div class="rec-item" style="border-left-color:var(--accent); margin-bottom:8px;"><p style="margin:0; font-size:0.74rem; line-height:1.5;">Pic de forme estimé ce stage : <strong>J+' + st.peak + '</strong> — fenêtre favorable <strong>J+' + st.win[0] + ' → J+' + st.win[1] + '</strong> (meilleures sensations ' + st.score + '/10, sur ' + st.nDays + ' jour(s) saisi(s)).</p></div>';
+      } else if (st.nDays > 0) {
+        h += '<p style="font-size:0.72rem; color:var(--muted); margin:0 0 8px; line-height:1.5;">Remplis au moins <strong>3 jours</strong> (forme + jambes) pour que l\'app estime ton pic de forme.</p>';
+      }
+      if (st.nDays) {
+        h += '<div style="display:flex; align-items:flex-end; gap:2px; height:44px; margin:4px 0 2px;">';
+        for (let d = 1; d <= POST_PEAK_DAYS; d++) {
+          const v = (st.smooth && st.smooth[d] != null) ? st.smooth[d] : st.raw[d];
+          if (v == null) { h += '<div style="flex:1; height:3px; background:var(--border); border-radius:2px;"></div>'; continue; }
+          const pct = Math.max(8, Math.round((v / 10) * 100));
+          const isPeak = st.peak === d;
+          h += '<div title="J+' + d + '"' + (isPeak ? ' style="flex:1; height:' + pct + '%; border-radius:2px 2px 0 0; background:var(--ok);"' : ' style="flex:1; height:' + pct + '%; border-radius:2px 2px 0 0; background:var(--accent); opacity:0.55;"') + '></div>';
+        }
+        h += '</div>';
+        h += '<div style="display:flex; justify-content:space-between; font-size:0.62rem; color:var(--muted); margin-bottom:10px;"><span>J+1</span><span>J+10</span><span>J+21</span></div>';
+      }
+      h += '<div style="display:flex; flex-direction:column; gap:4px; max-height:264px; overflow-y:auto; padding-right:2px;">';
+      for (let d = 1; d <= POST_PEAK_DAYS; d++) {
+        const e = (pl.days && pl.days[d]) || {};
+        const isToday = !!(sc && sc.set && sc.phase === 'post' && sc.day === d);
+        h += '<div style="display:grid; grid-template-columns:46px 50px 1fr 1fr; gap:6px; align-items:center;' + (isToday ? ' background:var(--accent-soft); border-radius:8px; padding:3px 5px; margin:0 -5px;' : '') + '">'
+          + '<span style="font-size:0.7rem; font-weight:700; color:' + (isToday ? 'var(--accent)' : 'var(--text-secondary)') + ';">J+' + d + '</span>'
+          + '<span style="font-size:0.64rem; color:var(--muted);">' + dateLabel(d) + '</span>'
+          + '<select onchange="setPostSens(' + d + ',\'f\',this.value)" aria-label="Forme J+' + d + '" style="font-size:0.68rem; padding:3px 4px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text);">'
+          + '<option value=""' + (e.f == null ? ' selected' : '') + '>Forme</option>';
+        for (let v = 1; v <= 5; v++) h += '<option value="' + v + '"' + (e.f == v ? ' selected' : '') + '>' + v + '</option>';
+        h += '</select>'
+          + '<select onchange="setPostSens(' + d + ',\'j\',this.value)" aria-label="Jambes J+' + d + '" style="font-size:0.68rem; padding:3px 4px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text);">'
+          + '<option value=""' + (e.j == null ? ' selected' : '') + '>Jambes</option>';
+        for (let v = 1; v <= 5; v++) h += '<option value="' + v + '"' + (e.j == v ? ' selected' : '') + '>' + v + '</option>';
+        h += '</select></div>';
+      }
+      h += '</div>';
+      h += '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">';
+      if (st.peak) h += '<button type="button" class="btn btn-secondary" style="padding:6px 12px; font-size:0.72rem;" onclick="memorizePostPeak()">📌 Mémoriser ce pic pour les prochains stages</button>';
+      if (st.nDays) h += '<button type="button" class="btn-outline" style="padding:6px 12px; font-size:0.72rem;" onclick="clearPostLog()">Effacer les saisies</button>';
+      h += '</div>';
+      if (!hasDates) h += '<p style="font-size:0.66rem; color:var(--muted); margin:8px 0 0;">Astuce : renseigne les dates du stage (onglet Profil) pour afficher les dates réelles de chaque jour.</p>';
+      box.innerHTML = h;
+    }
     function updateStageBadge() {
       const b = document.getElementById('stageDayBadge');
       if (!b) return;
@@ -339,6 +483,7 @@
       indicator.style.background = TAB_ACCENTS[idx];
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (idx === 2) renderChart(getCur().logs || []);
+      if (idx === 3) renderPostPeak();
     }
 
     function initSwipeNavigation() {
@@ -1458,6 +1603,7 @@
       document.getElementById('currentProfileName').title = displayName;
       renderProfileAvatar();
       updateStageBadge();
+      renderPostPeak();
       applyPhaseFromStage(false);
       document.getElementById('heroAthleteTitle').textContent = displayName;
 
@@ -1943,7 +2089,13 @@
         saveAndCompute();
       });
       ['planStart', 'planEnd'].forEach(id => document.getElementById(id).addEventListener('change', e => {
-        getCur()[id] = e.target.value; saveAndCompute();
+        const p = getCur();
+        p[id] = e.target.value;
+        if (p.postLog && p.postLog.anchor && p.postLog.anchor !== p.planEnd && Object.keys(p.postLog.days || {}).length) {
+          if (confirm('Les dates du stage ont changé : effacer les sensations post-stage saisies ?')) p.postLog = { anchor: p.planEnd || '', days: {} };
+          else p.postLog.anchor = p.planEnd || '';
+        }
+        saveAndCompute();
         applyPhaseFromStage(false);
         updateStageBadge();
         renderNutrition(getCur());
@@ -2925,7 +3077,8 @@
       comparatif: { t: 'Comparatif Acclimatation — Plaine vs Altitude', h: 'Cette carte compare tes séances réalisées en plaine et en altitude. Le chiffre clé : le coût cardiaque (FC moyenne ÷ RPE). En début de stage, ta FC est plus élevée qu\'en plaine à effort égal : c\'est le surcoût hypoxique. Au fil des jours, s\'il redescend, c\'est le signe que tu acclimates. Il faut des séances des deux milieux (saisies ou importées en FIT) pour l\'activer.' },
       indicateurs: { t: 'Indicateurs Stage & Alertes Terrain', h: 'Tes KPI du stage : SpO2 moyenne, évolution de la FC de repos, VFC, poids et symptômes Lake Louise, avec des alertes automatiques (fatigue autonome, mal aigu, perte de poids, inflammation). Une alerte n\'est pas un diagnostic : c\'est un signal pour lever le pied ou en parler à un encadrant.' },
       dose: { t: 'Dose Hypoxique (Garvican-Lewis)', h: 'La dose hypoxique cumule tes heures passées en altitude (km·h). La littérature (Garvican-Lewis) montre que le gain d\'hémoglobine devient notable à partir d\'environ 400 km·h, avec une cible optimale de 600 à 1000 km·h sur un stage. Cette valeur reste une estimation.' },
-      surcomp: { t: 'Surcompensation Retour Plaine', h: 'Le retour en plaine est la phase la plus intéressante : pendant ~14 jours, ta masse d\'hémoglobine reste élevée alors que le coût de l\'effort chute. C\'est la fenêtre pour viser tes performances (courses, records, compétitions). L\'app t\'indique les moments clés de cette fenêtre.' },
+      surcomp: { t: 'Surcompensation Retour Plaine', h: 'Le retour en plaine est la phase la plus intéressante : pendant ~14 jours, ta masse d\'hémoglobine reste élevée alors que le coût de l\'effort chute. C\'est la fenêtre pour viser tes performances (courses, records, compétitions). L\'app t\'indique les moments clés de cette fenêtre. En dessous, le suivi post-stage te laisse noter tes sensations chaque jour après le retour : l\'app en déduit ton pic de forme personnel et le mémorise pour tes prochains stages.' },
+      postPeak: { t: 'Suivi post-stage — pic de forme', h: 'La surcompensation après l\'altitude varie beaucoup d\'un athlète à l\'autre (en général entre J+7 et J+21 après le retour). Chaque jour, note ta forme et tes jambes de 1 à 5 : l\'app lisse ces sensations sur 3 jours, repère ta meilleure période et l\'estime comme ton pic de forme personnel. Mémorise-le à la fin du suivi : il ressortira lors de tes prochains stages pour t\'aider à placer tes courses clés. C\'est un ressenti subjectif, pas une mesure physiologique — croise-le avec tes performances réelles.' },
       bilanPre: { t: 'Bilan avant départ (résumé)', h: 'Résumé compact de ton bilan avant le départ : verdict global et points bloquants ou de vigilance. Le détail complet (sang, questionnaires, conseils par palier d\'altitude) est dans l\'onglet Pré-stage : le bouton de la carte y mène directement.' },
       planning: { t: 'Planning du stage', h: 'Le déroulé type de ton stage semaine par semaine : arrivée et acclimatation (Z1–Z2 uniquement), montée de charge, affûtage et retour. Un repère de structure, à adapter à ton plan d\'entraînement.' },
       charge7: { t: 'Charge & Risque (7–28 j)', h: 'La charge d\'entraînement (durée × RPE) des 7 derniers jours, compar\u00e9e \u00e0 la semaine pr\u00e9c\u00e9dente, avec deux indicateurs de risque : la monotonie de Foster (charges 7 j trop uniformes = risque de surcharge, vigilant au-dessus de 2) et l\'ACWR (charge aiguë 7 j / chronique 28 j, zone s\u00fbre 0,8\u20131,3 ; au-dessus de 1,5 le risque de blessure augmente). En altitude, r\u00e9duis la charge de 20 \u00e0 30 % les premiers jours.' },
@@ -3391,7 +3544,8 @@
         label: 'Stage du ' + new Date().toLocaleDateString('fr-FR'),
         closedAt: new Date().toISOString(),
         site: (p.sleepAlt || 0) + ' / ' + (p.trainAlt || 0) + ' m',
-        logs: logs
+        logs: logs,
+        postLog: p.postLog || null
       });
       p.logs = [];
       p.demoLogs = false;
