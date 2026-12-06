@@ -1613,3 +1613,17 @@
     .sport-hero-art { background: var(--input-bg); border: 1px solid var(--border-strong); box-shadow: 0 6px 16px rgba(4, 7, 12, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
     [data-theme="sun"] .sport-hero-art { background: var(--input-bg); }
     .sport-hero-art img { border-radius: 11px; }
+
+    /* Bandeau d'échec de démarrage (app.js non chargé ou cache cassé) */
+    #bootFail {
+      display: none; position: fixed; left: 16px; right: 16px; bottom: 96px; z-index: 10001;
+      flex-direction: column; gap: 10px; padding: 16px;
+      background: var(--surface-elevated); border: 1px solid var(--border-strong);
+      border-radius: 16px; box-shadow: 0 12px 32px rgba(2, 6, 23, 0.3);
+      font-size: 0.9rem; line-height: 1.45;
+    }
+    #bootFail.show { display: flex; }
+    #bootFail button {
+      align-self: flex-start; padding: 10px 16px; border: 0; border-radius: 12px;
+      background: var(--accent); color: #fff; font-weight: 700; cursor: pointer;
+    }

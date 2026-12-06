@@ -1,9 +1,12 @@
-const CACHE_NAME = 'passeport-altitude-v83';
+const CACHE_NAME = 'passeport-altitude-v84';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './calc.js', './style.css', './app.js', './fit.js', './vendor/chart.umd-4.4.4.min.js', './assets/mascot-3d.png', './assets/hero-3d.png', './assets/badge-flame-3d.png', './assets/icons3d/user-check.png', './assets/icons3d/sliders-horizontal.png', './assets/icons3d/mountain.png', './assets/icons3d/droplet.png', './assets/icons3d/pen-line.png', './assets/icons3d/badge-check.png', './assets/icons3d/circle-check.png', './assets/icons3d/watch.png', './assets/icons3d/activity.png', './assets/icons3d/heart-pulse.png', './assets/avatars3d/sommet.png', './assets/avatars3d/cycliste.png', './assets/avatars3d/coureur.png', './assets/avatars3d/nageur.png', './assets/avatars3d/coeur.png', './assets/avatars3d/flocon.png', './assets/avatars3d/boussole.png', './assets/avatars3d/nuit.png', './assets/heroes3d/cyclisme-h.png', './assets/heroes3d/cyclisme-f.png', './assets/heroes3d/course-h.png', './assets/heroes3d/course-f.png', './assets/grain.png', './assets/rock.webp', './assets/stars.webp', './assets/heroes/cycling.png', './assets/heroes/running.png', ];
 
 self.addEventListener('install', event => {
   self.skipWaiting();
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await Promise.allSettled(ASSETS.map(url => cache.add(url)));
+  })());
 });
 
 self.addEventListener('activate', event => {
@@ -18,7 +21,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-cache' })
       .then(response => {
         const cacheable = response && response.ok &&
           (response.type === 'basic' || response.type === 'cors');

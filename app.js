@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v74';
+    const APP_VERSION = 'v84';
 
     /* Buffer d'erreurs global : facilite le diagnostic utilisateur (Réglages → À propos). */
     const errorLog = [];
@@ -3030,43 +3030,50 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       document.body.classList.add('booting');
-      loadDB();
-      updateInputWarnings();
-      renderArchives();
-      renderCalendar();
-      fillCompareSelects();
-      const ld = document.getElementById('logDate');
-      if (ld && !ld.value) ld.value = new Date().toISOString().slice(0, 10);
-      document.addEventListener('input', e => {
-        if (e.target && LOG_RANGES.some(r => r.id === e.target.id)) updateInputWarnings();
-      });
-      document.addEventListener('click', e => {
-        const b = e.target.closest('.info-dot');
-        if (b) { if (b.dataset.scoresec) openScoreSheet(b.dataset.scoresec); else showSectionInfo(b.dataset.sec); }
-      });
-      const vEl = document.getElementById('appVersion');
-      if (vEl) vEl.textContent = 'Version ' + APP_VERSION;
-      const subEl = document.getElementById('brandSub');
-      if (subEl) subEl.textContent = 'Hypoxic Telemetry Lab · ' + APP_VERSION;
-      if (detectForceDark()) {
-        document.getElementById('brandSub').textContent += ' ⚠';
-        if (!sessionStorage.getItem('fdBannerDismissed')) {
-          document.getElementById('fdBanner').classList.add('show');
+      try {
+        loadDB();
+        updateInputWarnings();
+        renderArchives();
+        renderCalendar();
+        fillCompareSelects();
+        const ld = document.getElementById('logDate');
+        if (ld && !ld.value) ld.value = new Date().toISOString().slice(0, 10);
+        document.addEventListener('input', e => {
+          if (e.target && LOG_RANGES.some(r => r.id === e.target.id)) updateInputWarnings();
+        });
+        document.addEventListener('click', e => {
+          const b = e.target.closest('.info-dot');
+          if (b) { if (b.dataset.scoresec) openScoreSheet(b.dataset.scoresec); else showSectionInfo(b.dataset.sec); }
+        });
+        const vEl = document.getElementById('appVersion');
+        if (vEl) vEl.textContent = 'Version ' + APP_VERSION;
+        const subEl = document.getElementById('brandSub');
+        if (subEl) subEl.textContent = 'Hypoxic Telemetry Lab · ' + APP_VERSION;
+        if (detectForceDark()) {
+          document.getElementById('brandSub').textContent += ' ⚠';
+          if (!sessionStorage.getItem('fdBannerDismissed')) {
+            document.getElementById('fdBanner').classList.add('show');
+          }
         }
+        const swEl = document.getElementById('swStatus');
+        if (swEl && 'serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistrations().then(regs => {
+            const c = regs.length && regs[0].active ? 'actif' : 'aucun';
+            swEl.textContent = 'Service worker : ' + c;
+          }).catch(() => { swEl.textContent = 'Service worker : inconnu'; });
+        }
+        initUx();
+      } catch (bootErr) {
+        errorLog.push({ t: new Date().toISOString(), msg: 'boot: ' + String(bootErr && bootErr.message || bootErr || 'erreur inconnue'), src: 'app.js' });
+        if (errorLog.length > 50) errorLog.shift();
+        try { console.error('Erreur au démarrage', bootErr); } catch (_) {}
+      } finally {
+        requestAnimationFrame(() => setTimeout(() => {
+          document.body.classList.remove('booting');
+          const splash = document.getElementById('splashScreen');
+          if (splash) splash.classList.add('hidden');
+        }, 500));
       }
-      const swEl = document.getElementById('swStatus');
-      if (swEl && 'serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then(regs => {
-          const c = regs.length && regs[0].active ? 'actif' : 'aucun';
-          swEl.textContent = 'Service worker : ' + c;
-        }).catch(() => { swEl.textContent = 'Service worker : inconnu'; });
-      }
-      initUx();
-      requestAnimationFrame(() => setTimeout(() => {
-        document.body.classList.remove('booting');
-        const splash = document.getElementById('splashScreen');
-        if (splash) splash.classList.add('hidden');
-      }, 500));
       /* Ripple au clic sur les boutons .btn */
       document.addEventListener('click', e => {
         const btn = e.target.closest && e.target.closest('.btn');
