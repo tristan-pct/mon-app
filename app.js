@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v125';
+    const APP_VERSION = 'v126';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
       { v: 'v125', t: "Badges « données manquantes » permanents aussi sur Zones en plaine et Sites de référence ; altitudes des sites à 0 par défaut (= non renseigné)" },
