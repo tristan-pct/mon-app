@@ -241,6 +241,7 @@
         cur.wSum += w; cur.altSum += alt * w; cur.hasKnown = true;
         if (alt > cur.maxAlt) cur.maxAlt = alt;
       }
+      if ((s.maxAlt || 0) > cur.maxAlt) cur.maxAlt = s.maxAlt;
       cur.n += 1;
       byDay.set(k, cur);
     });

@@ -25,3 +25,5 @@ jobs:
         run: node tests/session-optional-check.js
       - name: Scores unifiés (acclimatation + indice global)
         run: node tests/unified-scores.test.js
+      - name: Parcours athlète (plaine → import FIT → stage détecté → acclimatation)
+        run: node tests/athlete-journey.js
