@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v117';
+    const APP_VERSION = 'v118';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
       { v: 'v117', t: 'Guidage par phase : planning en rouge tant que les dates ne sont pas remplies, badges oranges sur les blocs incomplets selon la phase (pré-stage / stage / post-stage), signal vert ou rouge sur les alertes d\'analyse quand un seuil change' },
