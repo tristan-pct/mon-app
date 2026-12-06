@@ -1194,6 +1194,18 @@
     .card.is-collapsed .card-chev svg { transform: rotate(-90deg); }
     .card.is-collapsed > *:not(h2):not(.card-chev) { display: none !important; }
 
+    /* v117 : guidage par phase — badges de données manquantes / corrections */
+    .card-nudge {
+      min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800; color: #fff; flex-shrink: 0;
+      margin-left: auto; letter-spacing: 0; text-transform: none;
+    }
+    .nudge-orange { background: var(--warn); }
+    .nudge-red { background: var(--danger); }
+    .nudge-green { background: var(--ok); }
+    .card-nudge-crit { border: 1.5px solid var(--danger) !important; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14); }
+
     /* Anneau de progression autour de la pastille Aptitude */
     .header-score-container {
       border: 2px solid transparent;

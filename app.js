@@ -1,7 +1,8 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v116';
+    const APP_VERSION = 'v117';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
+      { v: 'v117', t: 'Guidage par phase : planning en rouge tant que les dates ne sont pas remplies, badges oranges sur les blocs incomplets selon la phase (pré-stage / stage / post-stage), signal vert ou rouge sur les alertes d\'analyse quand un seuil change' },
       { v: 'v115', t: 'Cartes repliées par défaut : seuls les titres s\'affichent, clic sur le titre ou la flèche pour déplier (état mémorisé)' },
       { v: 'v113', t: 'Suivi post-stage compact : saisie par date précise (comme pour les séances), échelles 1 à 5 avec libellés textuels (très mauvaise → très bonne)' },
       { v: 'v111', t: 'Suivi post-stage jour par jour (forme, jambes) dans Surcompensation Retour Plaine : pic de forme personnel détecté, mémorisé d\'un stage à l\'autre pour bien placer tes prochaines courses' },
@@ -417,10 +418,73 @@
       if (!hasDates) h += '<p style="font-size:0.66rem; color:var(--muted); margin:8px 0 0;">Astuce : renseigne les dates du stage (onglet Profil) pour situer chaque sensation par rapport au retour (J+1 → J+21).</p>';
       box.innerHTML = h;
     }
+    /* ===== v117 : guidage par phase — badges sur les cartes (données manquantes / corrections) ===== */
+    function setCardNudge(id, n, level, tip) {
+      const card = document.getElementById(id);
+      if (!card) return;
+      const h2 = card.querySelector('h2');
+      if (!h2) return;
+      let b = h2.querySelector('.card-nudge');
+      if (!n || !level) { if (b) b.remove(); return; }
+      if (!b) {
+        b = document.createElement('span');
+        const dot = h2.querySelector('.info-dot');
+        h2.insertBefore(b, dot);
+      }
+      b.className = 'card-nudge nudge-' + level;
+      b.textContent = String(n);
+      if (tip) b.title = tip;
+    }
+
+    function renderPhaseNudges() {
+      const p = getCur() || {};
+      const sc = stageCtx();
+      const planning = document.getElementById('cardPlanning');
+      if (planning) planning.classList.toggle('card-nudge-crit', !sc.set);
+      ['cardIdentite', 'cardZonesPlaine', 'cardSitesRef', 'cardQuest', 'bloodCard', 'cardMatin', 'trainCard', 'cardSurcomp', 'cardIndicateurs'].forEach(id => setCardNudge(id, 0));
+      if (!sc.set) return;
+      const logs = p.logs || [];
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const sameDay = t => {
+        if (t == null) return false;
+        const d = new Date(t);
+        return d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth() && d.getDate() === today.getDate();
+      };
+      const todayLog = logs.find(l => sameDay(logDateMs(l)))
+        || (sc.phase === 'during' ? logs.find(l => l.day === sc.day) : null);
+      if (sc.phase === 'pre') {
+        const nIdent = ['athleteName', 'sport', 'sex', 'refPerf', 'weight', 'rhrBase', 'hrvBase'].filter(f => !p[f]).length;
+        if (nIdent) setCardNudge('cardIdentite', nIdent, 'orange', 'Données manquantes dans Identité & Profil');
+        const nz = [0, 1, 2, 3, 4].filter(i => !plainRange(p, p.sport || 'W', i)).length;
+        if (nz) setCardNudge('cardZonesPlaine', nz, 'orange', 'Zones en plaine non calibrées (ou performance de référence manquante)');
+        const nSites = ['sleepAlt', 'trainAlt'].filter(f => !p[f]).length;
+        if (nSites) setCardNudge('cardSitesRef', nSites, 'orange', 'Sites de référence (altitudes) à renseigner');
+        if (p.bloodEnabled !== false && !p.bloodDone && !(p.ferritin && p.hb && p.cst)) setCardNudge('bloodCard', 1, 'orange', 'Bilan sanguin à renseigner (ou à désactiver si non fait)');
+        const q = p.q || {};
+        const qDone = ['h1', 'h2', 'h3', 'h4', 's1', 's2', 's3', 's4', 'a1', 'a2', 'a3'].some(k => q[k] !== undefined && q[k] !== '');
+        if (!qDone) setCardNudge('cardQuest', 1, 'orange', 'Questionnaires pré-stage à remplir');
+      } else if (sc.phase === 'during') {
+        const morningDone = !!(todayLog && (todayLog.spo2 != null || todayLog.rhr != null || todayLog.hrv != null || todayLog.wt != null));
+        if (!morningDone) setCardNudge('cardMatin', 1, 'orange', 'Relevé matinal du jour à saisir (SpO2, FCR, VFC, poids)');
+        const sessionDone = !!(todayLog && (todayLog.dur || (todayLog.sessions && todayLog.sessions.length)));
+        if (!sessionDone) setCardNudge('trainCard', 1, 'orange', 'Séance du jour à enregistrer (ou import FIT)');
+        const cross = (typeof Calc !== 'undefined' && Calc.crossInsights ? Calc.crossInsights(p, logs) : []) || [];
+        const worst = cross.some(c => c.sev === 'bad') ? 'bad' : cross.some(c => c.sev === 'warn') ? 'warn' : 'ok';
+        if (worst === 'bad') setCardNudge('cardIndicateurs', 1, 'red', 'Correction nécessaire : signal négatif dans les analyses');
+        else if (worst === 'warn') setCardNudge('cardIndicateurs', 1, 'orange', 'Vigilance : signal à surveiller dans les analyses');
+        else if (p.nudgeSev && p.nudgeSev !== 'ok') setCardNudge('cardIndicateurs', 1, 'green', 'Amélioration : retour au bon zone (seuil repassé en positif)');
+        if (p.nudgeSev !== worst) { p.nudgeSev = worst; saveDB(); }
+      } else if (sc.phase === 'post') {
+        const pl = postLogData(p);
+        if (!pl.byDate || !Object.keys(pl.byDate).length) setCardNudge('cardSurcomp', 1, 'orange', 'Saisis tes sensations post-stage pour détecter ton pic de forme');
+      }
+    }
+
     function updateStageBadge() {
       const b = document.getElementById('stageDayBadge');
       if (!b) return;
       renderDailyMission();
+      renderPhaseNudges();
       const c = stageCtx();
       const txt = document.getElementById('stageDayBadgeTxt');
       if (!c.set) { b.style.display = 'none'; return; }
@@ -4172,6 +4236,7 @@
           }).catch(() => { swEl.textContent = 'Service worker : inconnu'; });
         }
         initUx();
+        updateStageBadge();
         /* v110 : raccourcis PWA — #t0..#t5 ouvre directement l'onglet correspondant */
         const hMatch = (location.hash || '').match(/^#t([0-5])$/);
         if (hMatch) switchTabByIndex(parseInt(hMatch[1], 10));

@@ -45,6 +45,7 @@ assert(/const APP_VERSION = 'v\d+';/.test(src), 'APP_VERSION versionnée');
 const appV = src.match(/const APP_VERSION = 'v(\d+)';/)[1];
 const cacheV = sw.match(/passeport-altitude-v(\d+)/)[1];
 assert(appV === cacheV, 'APP_VERSION et CACHE_NAME synchronisés (v' + appV + ')');
-assert(src.includes("{ v: 'v" + appV + "', t: 'Cartes repliées"), 'CHANGELOG : entrée v' + appV + ' présente');
+assert(src.includes("{ v: 'v" + appV + "', t: '") || src.includes("{ v: 'v" + appV + "', t: \""), 'CHANGELOG : entrée v' + appV + ' présente');
+assert(src.includes("t: 'Cartes repliées"), 'CHANGELOG : entrée cartes repliables présente');
 
 console.log('=== TOUS LES TESTS CARTES-REPLIABLES PASSENT ===');
