@@ -36,7 +36,16 @@ assert(setNudge.includes("querySelector('.card-nudge')") && setNudge.includes("b
 assert(setNudge.includes("insertBefore(b, dot)") && setNudge.includes("querySelector('.info-dot')"), 'le badge s\u2019insère entre le titre et la pastille info');
 
 assert(nudge.includes("planning.classList.toggle('card-nudge-crit', !sc.set)"), 'planning du stage en rouge tant que les dates ne sont pas renseignées');
-assert(nudge.includes("sc.phase === 'pre'") && nudge.includes("'cardZonesPlaine'") && nudge.includes("'cardSitesRef'"), 'phase pré-stage : badges sur zones en plaine et sites de référence');
+assert(nudge.includes("sc.phase === 'pre'") && nudge.includes("'bloodCard'") && nudge.includes("'cardQuest'"), 'phase pré-stage : badges sur bilan sanguin et questionnaires');
+
+/* v124 : zones en plaine et sites de référence, comme le profil, guident quelle que soit la phase */
+assert(nudge.indexOf("setCardNudge('cardZonesPlaine'") < nudge.indexOf("if (!sc.set)") && nudge.indexOf("setCardNudge('cardSitesRef'") < nudge.indexOf("if (!sc.set)"), 'badges zones en plaine et sites de référence posés avant les branches de phase (permanents)');
+assert(nudge.includes("!(pzArr[i] && pzArr[i][0] > 0 && pzArr[i][1] > 0)"), 'zones en plaine : badge tant que les zones ne sont pas saisies manuellement (pas de zones fabriquées depuis la perf de référence)');
+assert(nudge.includes("['sleepAlt', 'trainAlt'].filter(f => !(p[f] > 0))"), 'sites de référence : altitude à 0 ou absente = non renseignée');
+assert(src.includes('sleepAlt: 0, trainAlt: 0'), 'defaultProfile : altitudes de sommeil et d’entraînement à 0 (non renseignées)');
+assert(src.includes('altTouched'), 'migration : anciens profils restés sur le site par défaut (1850 m) remis à 0, sauf site déjà choisi volontairement');
+assert(/id="sleepAlt"[^>]*min="0"[^>]*value="0"/.test(html), 'curseur altitude de sommeil : position 0 par défaut (= non renseigné)');
+assert(/id="trainAlt"[^>]*value="0"/.test(html), 'curseur altitude d’entraînement : position 0 par défaut (= non renseigné)');
 
 /* v123 : le badge profil s'affiche quelle que soit la phase */
 assert(nudge.indexOf("nIdent") < nudge.indexOf("if (!sc.set)"), 'badge profil posé avant les branches de phase (permanent)');

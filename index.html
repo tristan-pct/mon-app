@@ -211,16 +211,16 @@
           <div class="field">
             <div style="display:flex; justify-content:space-between;">
               <label>Altitude de Sommeil / Vie (Stimulus EPO)</label>
-              <strong class="num" style="color:var(--accent); font-size:0.83rem;" id="sleepAltVal">1850 m</strong>
+              <strong class="num" style="color:var(--accent); font-size:0.83rem;" id="sleepAltVal">—</strong>
             </div>
-            <input type="range" id="sleepAlt" min="1000" max="3000" step="50" value="1850" oninput="saveAndCompute()">
+            <input type="range" id="sleepAlt" min="0" max="3000" step="50" value="0" oninput="saveAndCompute()">
           </div>
           <div class="field" style="margin-bottom:8px;">
             <div style="display:flex; justify-content:space-between;">
               <label>Altitude d'Entraînement (Zones)</label>
-              <strong class="num" style="color:var(--text); font-size:0.83rem;" id="trainAltVal">1850 m</strong>
+              <strong class="num" style="color:var(--text); font-size:0.83rem;" id="trainAltVal">—</strong>
             </div>
-            <input type="range" id="trainAlt" min="0" max="2800" step="50" value="1850" oninput="saveAndCompute()">
+            <input type="range" id="trainAlt" min="0" max="2800" step="50" value="0" oninput="saveAndCompute()">
           </div>
           <div id="protocolModeTag" style="font-size:0.75rem; color:var(--text-secondary); margin-bottom:10px;"></div>
 
