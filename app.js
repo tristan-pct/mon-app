@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v109';
+    const APP_VERSION = 'v110';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
       { v: 'v110', t: 'Import d\u2019une archive de stage (le pendant de l\u2019export), sommeil dans la courbe d\u2019acclimatation, tuto 11 étapes, alerte nuit courte dans la mission, saveDB robuste (stockage plein signalé), raccourcis PWA' },
