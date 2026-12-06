@@ -719,8 +719,38 @@
               </div>
               <button class="info-dot" data-sec="postPeak" aria-label="Explications : Suivi post-stage et pic de forme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button>
             </div>
-            <p style="font-size:0.72rem; color:var(--muted); margin:0 0 10px; line-height:1.5;">Détermine ton pic de forme personnel pour les prochains stages en traquant tes sensations : chaque jour après le retour en plaine (J+1 → J+21), note ta forme et tes jambes de 1 à 5. L'app repère la période où tu te sens au top et la mémorise pour tes prochaines fenêtres de compétition.</p>
+            <p style="font-size:0.72rem; color:var(--muted); margin:0 0 10px; line-height:1.5;">Détermine ton pic de forme personnel pour les prochains stages : saisis la date du jour, note ta forme et tes jambes, puis « + Enregistrer la sensation ». L'app situe chaque date par rapport au retour (J+1 → J+21), repère la période où tu te sens au top et la mémorise pour tes prochaines fenêtres de compétition.</p>
             <div id="postPeakBox"></div>
+            <div class="grid-2" style="margin-top:10px;">
+              <div class="field" style="margin-bottom:0;">
+                <label>Date de la sensation</label>
+                <input type="date" id="postDate">
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label>Forme générale</label>
+                <select id="postForme">
+                  <option value="">—</option>
+                  <option value="1">1 — Très mauvaise</option>
+                  <option value="2">2 — Mauvaise</option>
+                  <option value="3">3 — Moyenne</option>
+                  <option value="4">4 — Bonne</option>
+                  <option value="5">5 — Très bonne</option>
+                </select>
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label>Jambes</label>
+                <select id="postJambes">
+                  <option value="">—</option>
+                  <option value="1">1 — Très lourdes</option>
+                  <option value="2">2 — Lourdes</option>
+                  <option value="3">3 — Normales</option>
+                  <option value="4">4 — Fraîches</option>
+                  <option value="5">5 — Très fraîches</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn" onclick="savePostSens()" style="margin-top:10px;">+ Enregistrer la sensation</button>
+            <p style="font-size:0.68rem; color:var(--muted); margin:8px 0 0; line-height:1.5;">Répète pour chaque jour après le retour (J+1 → J+21), comme pour ajouter des séances. Tu peux corriger ou supprimer une saisie dans la liste ci-dessus.</p>
           </div>
         </div>
 

@@ -1,7 +1,8 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v112';
+    const APP_VERSION = 'v113';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
+      { v: 'v113', t: 'Suivi post-stage compact : saisie par date précise (comme pour les séances), échelles 1 à 5 avec libellés textuels (très mauvaise → très bonne)' },
       { v: 'v111', t: 'Suivi post-stage jour par jour (forme, jambes) dans Surcompensation Retour Plaine : pic de forme personnel détecté, mémorisé d\'un stage à l\'autre pour bien placer tes prochaines courses' },
       { v: 'v110', t: 'Import d\u2019une archive de stage (le pendant de l\u2019export), sommeil dans la courbe d\u2019acclimatation, tuto 11 étapes, alerte nuit courte dans la mission, saveDB robuste (stockage plein signalé), raccourcis PWA' },
       { v: 'v109', t: 'Mission du jour (copilote quotidien), lexique des sigles, récap de la journée dans le Journal, groupes thématiques dans Analyse, export d\u2019un stage archivé en JSON' },
@@ -228,18 +229,46 @@
       return { set: true, phase: 'during', phaseNum, phaseName, phaseShort, day, total, daysLeft: total ? total - day + 1 : null, label: 'J' + day };
     }
 
-    /* ===== v111 : suivi post-stage — pic de forme personnel ===== */
+    /* ===== Suivi post-stage — pic de forme personnel (saisie par date) ===== */
     const POST_PEAK_DAYS = 21;
+    const POST_PEAK_LABELS = {
+      f: ['Très mauvaise', 'Mauvaise', 'Moyenne', 'Bonne', 'Très bonne'],
+      j: ['Très lourdes', 'Lourdes', 'Normales', 'Fraîches', 'Très fraîches']
+    };
     function postLogData(p) {
-      return (p.postLog && p.postLog.days) ? p.postLog : { anchor: '', days: {} };
+      const pl = (p.postLog && (p.postLog.byDate || p.postLog.days)) ? p.postLog : { anchor: '', byDate: {} };
+      if (!pl.byDate) {
+        pl.byDate = {};
+        const d1 = pl.anchor ? new Date(pl.anchor + 'T00:00:00') : null;
+        if (d1 && !isNaN(d1.getTime()) && pl.days) {
+          Object.keys(pl.days).forEach(k => {
+            const off = parseInt(k, 10);
+            if (off >= 1 && off <= POST_PEAK_DAYS) {
+              pl.byDate[new Date(d1.getTime() + off * 86400000).toISOString().slice(0, 10)] = pl.days[k];
+            }
+          });
+        }
+        delete pl.days;
+      }
+      return pl;
+    }
+    function postPeakOffsets(p) {
+      const pl = postLogData(p);
+      const d1 = p.planEnd ? new Date(p.planEnd + 'T00:00:00') : null;
+      const raw = [];
+      if (d1 && !isNaN(d1.getTime())) {
+        Object.keys(pl.byDate).forEach(iso => {
+          const dt = new Date(iso + 'T00:00:00');
+          const e = pl.byDate[iso];
+          if (isNaN(dt.getTime()) || !e || e.f == null || e.j == null) return;
+          const d = Math.round((dt - d1) / 86400000);
+          if (d >= 1 && d <= POST_PEAK_DAYS) raw[d] = e.f + e.j;
+        });
+      }
+      return raw;
     }
     function postPeakStats(p) {
-      const pl = postLogData(p);
-      const raw = [];
-      for (let d = 1; d <= POST_PEAK_DAYS; d++) {
-        const e = pl.days && pl.days[d];
-        raw[d] = (e && e.f != null && e.j != null) ? (e.f + e.j) : null;
-      }
+      const raw = postPeakOffsets(p);
       const nDays = raw.filter(v => v != null).length;
       let peak = null, score = null, smooth = null, win = null;
       if (nDays >= 3) {
@@ -258,15 +287,28 @@
       }
       return { raw, smooth, nDays, peak, score, win };
     }
-    function setPostSens(day, field, val) {
+    function savePostSens() {
+      const p = getCur();
+      const date = document.getElementById('postDate').value;
+      const f = parseInt(document.getElementById('postForme').value, 10);
+      const j = parseInt(document.getElementById('postJambes').value, 10);
+      if (!date) { showToast('Choisis d\'abord la date de la sensation', 'warn'); return; }
+      if (!f || !j) { showToast('Renseigne ta forme et tes jambes (1 à 5)', 'warn'); return; }
+      const pl = postLogData(p);
+      pl.byDate[date] = { f: f, j: j };
+      pl.anchor = p.planEnd || '';
+      p.postLog = pl;
+      saveDB();
+      document.getElementById('postForme').value = '';
+      document.getElementById('postJambes').value = '';
+      renderPostPeak();
+      showToast('Sensation enregistrée le ' + new Date(date + 'T00:00:00').toLocaleDateString('fr-FR'), 'ok');
+    }
+    function deletePostDay(iso) {
       const p = getCur();
       const pl = postLogData(p);
-      pl.days = pl.days || {};
-      pl.days[day] = pl.days[day] || {};
-      const v = parseInt(val, 10);
-      if (!v) delete pl.days[day][field]; else pl.days[day][field] = v;
-      if (!Object.keys(pl.days[day]).length) delete pl.days[day];
-      pl.anchor = p.planEnd || '';
+      if (!pl.byDate || !pl.byDate[iso]) return;
+      delete pl.byDate[iso];
       p.postLog = pl;
       saveDB();
       renderPostPeak();
@@ -294,9 +336,9 @@
       renderPostPeak();
     }
     function clearPostLog() {
-      if (!confirm('Effacer les sensations post-stage saisies pour ce stage ?')) return;
+      if (!confirm('Effacer les sensations post-stage saisies ?')) return;
       const p = getCur();
-      p.postLog = { anchor: p.planEnd || '', days: {} };
+      p.postLog = { anchor: p.planEnd || '', byDate: {} };
       saveDB();
       renderPostPeak();
     }
@@ -306,14 +348,18 @@
       const p = getCur() || {};
       const pl = postLogData(p);
       const st = postPeakStats(p);
-      const sc = stageCtx();
       const DAY = 86400000;
       const d1 = p.planEnd ? new Date(p.planEnd + 'T00:00:00') : null;
       const hasDates = d1 && !isNaN(d1.getTime());
-      const dateLabel = d => {
-        if (!hasDates) return '';
-        return new Date(d1.getTime() + d * DAY).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
+      const offsetOf = iso => {
+        if (!hasDates) return null;
+        const dt = new Date(iso + 'T00:00:00');
+        return isNaN(dt.getTime()) ? null : Math.round((dt - d1) / DAY);
       };
+      const now = new Date();
+      const todayISO = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      const dateEl = document.getElementById('postDate');
+      if (dateEl && !dateEl.value) dateEl.value = todayISO;
       let h = '';
       const hist = p.peakHistory || [];
       if (hist.length) {
@@ -333,7 +379,7 @@
       if (st.peak) {
         h += '<div class="rec-item" style="border-left-color:var(--accent); margin-bottom:8px;"><p style="margin:0; font-size:0.74rem; line-height:1.5;">Pic de forme estimé ce stage : <strong>J+' + st.peak + '</strong> — fenêtre favorable <strong>J+' + st.win[0] + ' → J+' + st.win[1] + '</strong> (meilleures sensations ' + st.score + '/10, sur ' + st.nDays + ' jour(s) saisi(s)).</p></div>';
       } else if (st.nDays > 0) {
-        h += '<p style="font-size:0.72rem; color:var(--muted); margin:0 0 8px; line-height:1.5;">Remplis au moins <strong>3 jours</strong> (forme + jambes) pour que l\'app estime ton pic de forme.</p>';
+        h += '<p style="font-size:0.72rem; color:var(--muted); margin:0 0 8px; line-height:1.5;">Enregistre au moins <strong>3 jours</strong> (forme + jambes) pour que l\'app estime ton pic de forme.</p>';
       }
       if (st.nDays) {
         h += '<div style="display:flex; align-items:flex-end; gap:2px; height:44px; margin:4px 0 2px;">';
@@ -347,28 +393,27 @@
         h += '</div>';
         h += '<div style="display:flex; justify-content:space-between; font-size:0.62rem; color:var(--muted); margin-bottom:10px;"><span>J+1</span><span>J+10</span><span>J+21</span></div>';
       }
-      h += '<div style="display:flex; flex-direction:column; gap:4px; max-height:264px; overflow-y:auto; padding-right:2px;">';
-      for (let d = 1; d <= POST_PEAK_DAYS; d++) {
-        const e = (pl.days && pl.days[d]) || {};
-        const isToday = !!(sc && sc.set && sc.phase === 'post' && sc.day === d);
-        h += '<div style="display:grid; grid-template-columns:46px 50px 1fr 1fr; gap:6px; align-items:center;' + (isToday ? ' background:var(--accent-soft); border-radius:8px; padding:3px 5px; margin:0 -5px;' : '') + '">'
-          + '<span style="font-size:0.7rem; font-weight:700; color:' + (isToday ? 'var(--accent)' : 'var(--text-secondary)') + ';">J+' + d + '</span>'
-          + '<span style="font-size:0.64rem; color:var(--muted);">' + dateLabel(d) + '</span>'
-          + '<select onchange="setPostSens(' + d + ',\'f\',this.value)" aria-label="Forme J+' + d + '" style="font-size:0.68rem; padding:3px 4px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text);">'
-          + '<option value=""' + (e.f == null ? ' selected' : '') + '>Forme</option>';
-        for (let v = 1; v <= 5; v++) h += '<option value="' + v + '"' + (e.f == v ? ' selected' : '') + '>' + v + '</option>';
-        h += '</select>'
-          + '<select onchange="setPostSens(' + d + ',\'j\',this.value)" aria-label="Jambes J+' + d + '" style="font-size:0.68rem; padding:3px 4px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text);">'
-          + '<option value=""' + (e.j == null ? ' selected' : '') + '>Jambes</option>';
-        for (let v = 1; v <= 5; v++) h += '<option value="' + v + '"' + (e.j == v ? ' selected' : '') + '>' + v + '</option>';
-        h += '</select></div>';
+      const keys = Object.keys(pl.byDate || {}).sort();
+      if (keys.length) {
+        h += '<div style="display:flex; flex-direction:column; gap:4px; margin-top:2px;">';
+        keys.forEach(iso => {
+          const e = pl.byDate[iso];
+          const off = offsetOf(iso);
+          const inWin = off != null && off >= 1 && off <= POST_PEAK_DAYS;
+          const lbl = new Date(iso + 'T00:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+          h += '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:0.72rem;' + (iso === todayISO ? ' background:var(--accent-soft); border-radius:8px; padding:3px 6px; margin:0 -6px;' : '') + '">'
+            + '<span><strong>' + lbl + '</strong>' + (inWin ? ' <span style="color:var(--accent); font-weight:700;">J+' + off + '</span>' : ' <span style="color:var(--muted);">(hors fenêtre J+1 → J+21)</span>')
+            + ' · Forme ' + e.f + '/5' + (POST_PEAK_LABELS.f[e.f - 1] ? ' (' + POST_PEAK_LABELS.f[e.f - 1] + ')' : '')
+            + ' · Jambes ' + e.j + '/5' + (POST_PEAK_LABELS.j[e.j - 1] ? ' (' + POST_PEAK_LABELS.j[e.j - 1] + ')' : '') + '</span>'
+            + '<button type="button" class="btn-outline" style="padding:1px 8px; font-size:0.68rem;" onclick="deletePostDay(\'' + iso + '\')">✕</button></div>';
+        });
+        h += '</div>';
       }
-      h += '</div>';
       h += '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">';
       if (st.peak) h += '<button type="button" class="btn btn-secondary" style="padding:6px 12px; font-size:0.72rem;" onclick="memorizePostPeak()">📌 Mémoriser ce pic pour les prochains stages</button>';
-      if (st.nDays) h += '<button type="button" class="btn-outline" style="padding:6px 12px; font-size:0.72rem;" onclick="clearPostLog()">Effacer les saisies</button>';
+      if (keys.length) h += '<button type="button" class="btn-outline" style="padding:6px 12px; font-size:0.72rem;" onclick="clearPostLog()">Effacer les saisies</button>';
       h += '</div>';
-      if (!hasDates) h += '<p style="font-size:0.66rem; color:var(--muted); margin:8px 0 0;">Astuce : renseigne les dates du stage (onglet Profil) pour afficher les dates réelles de chaque jour.</p>';
+      if (!hasDates) h += '<p style="font-size:0.66rem; color:var(--muted); margin:8px 0 0;">Astuce : renseigne les dates du stage (onglet Profil) pour situer chaque sensation par rapport au retour (J+1 → J+21).</p>';
       box.innerHTML = h;
     }
     function updateStageBadge() {
@@ -2089,13 +2134,7 @@
         saveAndCompute();
       });
       ['planStart', 'planEnd'].forEach(id => document.getElementById(id).addEventListener('change', e => {
-        const p = getCur();
-        p[id] = e.target.value;
-        if (p.postLog && p.postLog.anchor && p.postLog.anchor !== p.planEnd && Object.keys(p.postLog.days || {}).length) {
-          if (confirm('Les dates du stage ont changé : effacer les sensations post-stage saisies ?')) p.postLog = { anchor: p.planEnd || '', days: {} };
-          else p.postLog.anchor = p.planEnd || '';
-        }
-        saveAndCompute();
+        getCur()[id] = e.target.value; saveAndCompute();
         applyPhaseFromStage(false);
         updateStageBadge();
         renderNutrition(getCur());
