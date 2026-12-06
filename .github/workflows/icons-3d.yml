@@ -31,6 +31,9 @@ jobs:
           for n in user-check sliders-horizontal mountain droplet pen-line badge-check circle-check watch activity heart-pulse; do
             cat assets/branding/icons-src/v3-icons-$n.b64.* | tr -d '\n' | base64 -d > /tmp/ic-$n.jpg
           done
+          for n in cyclisme-h cyclisme-f course-h course-f; do
+            cat assets/branding/icons-src/v3-hero-$n.b64.* | tr -d '\n' | base64 -d > /tmp/hero-$n.jpg
+          done
       - name: Installer Pillow
         run: pip install pillow
       - name: Générer les PNG
@@ -58,6 +61,7 @@ jobs:
           os.makedirs("assets/branding", exist_ok=True)
           os.makedirs("assets/icons3d", exist_ok=True)
           os.makedirs("assets/avatars3d", exist_ok=True)
+          os.makedirs("assets/heroes3d", exist_ok=True)
 
           square("/tmp/icon.jpg", 512, "icon-512.png")
           square("/tmp/icon.jpg", 192, "icon-192.png")
@@ -76,6 +80,9 @@ jobs:
           for n in ["user-check", "sliders-horizontal", "mountain", "droplet", "pen-line",
                     "badge-check", "circle-check", "watch", "activity", "heart-pulse"]:
               square(f"/tmp/ic-{n}.jpg", 256, f"assets/icons3d/{n}.png")
+
+          for n in ["cyclisme-h", "cyclisme-f", "course-h", "course-f"]:
+              fit(f"/tmp/hero-{n}.jpg", f"assets/heroes3d/{n}.png", 900)
           PY
       - name: Commit des PNG
         run: |
@@ -83,7 +90,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add icon-180.png icon-192.png icon-512.png \
             assets/icon-variants assets/mascot-3d.png assets/hero-3d.png assets/badge-flame-3d.png \
-            assets/icons3d assets/avatars3d
+            assets/icons3d assets/avatars3d assets/heroes3d
           git diff --cached --quiet && echo "rien à committer" && exit 0
           git commit -m "restyling sobre: icônes 3D sections, nav et avatars en PNG"
           git push

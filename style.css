@@ -1607,3 +1607,9 @@
     .splash-logo img { width: 120px; height: auto; }
     .onboard-mascot { width: 100px; }
 
+
+
+    /* PATCH v4.3 — personnage 3D du profil */
+    .sport-hero-art { background: var(--input-bg); border: 1px solid var(--border-strong); box-shadow: 0 6px 16px rgba(4, 7, 12, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+    [data-theme="sun"] .sport-hero-art { background: var(--input-bg); }
+    .sport-hero-art img { border-radius: 11px; }
