@@ -128,6 +128,21 @@ try {
   check('J12 : bilan de phase', d12 && /Bilan de phase/.test(d12.reco));
   check('J21 : bilan de phase', d21 && /Bilan de phase/.test(d21.reco));
 
+  console.log('--- IA & micro-UX');
+  const htmlSrc = require('fs').readFileSync('index.html', 'utf8');
+  const posOf = id => htmlSrc.indexOf('id="' + id + '"');
+  const tabsPos = ['tab-profil','tab-zones','tab-suivi','tab-dash','tab-nutrition','tab-reglages'].map(posOf);
+  check('IA : ordre des 6 onglets préservé', tabsPos.every((v, i) => v > 0 && (i === 0 || v > tabsPos[i - 1])));
+  check('IA : Planning (dates) dans Pré-stage', posOf('planStart') > posOf('tab-zones') && posOf('planStart') < posOf('tab-suivi'));
+  check('IA : Timeline dans Analyse', posOf('stageTimelineBox') > posOf('tab-dash') && posOf('stageTimelineBox') < posOf('tab-nutrition'));
+  check('IA : Historique des stages dans Analyse', htmlSrc.indexOf('Historique des stages') > posOf('tab-dash') && htmlSrc.indexOf('Historique des stages') < posOf('tab-nutrition'));
+  check('IA : Zones & Calibration dans Analyse', htmlSrc.indexOf('data-sec="zonesPhase"') > posOf('tab-dash') && htmlSrc.indexOf('data-sec="zonesPhase"') < posOf('tab-nutrition'));
+  check('IA : Bilan sanguin dans Pré-stage', posOf('bloodCard') > posOf('tab-zones') && posOf('bloodCard') < posOf('tab-suivi'));
+  check('IA : menu hamburger Réglages pointe sur index 5', htmlSrc.includes('switchTabByIndex(5);">Réglages'));
+  check('IA : onglet Analyse libellé dans la nav', htmlSrc.includes('<span>Analyse</span>'));
+  check('FAB : présent avec relevé + séance', htmlSrc.includes('id="fabMain"') && htmlSrc.includes("fabGo('quick')") && htmlSrc.includes("fabGo('session')"));
+  check('FAB : carte séance adressable', posOf('trainCard') > posOf('tab-suivi') && posOf('trainCard') < posOf('tab-dash'));
+
 } catch (e) {
   failures.push('exception: ' + (e && e.stack || e));
 }

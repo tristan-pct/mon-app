@@ -1400,7 +1400,7 @@
       background: var(--surface);
     }
     .ev-halo { position: absolute; border-radius: 50%; filter: blur(18px); }
-    .ev-halo-1 { width: 90px; height: 90px; background: rgba(99,102,241,0.35); top: -30px; left: -20px; }
+    .ev-halo-1 { width: 90px; height: 90px; background: rgba(125,211,252,0.30); top: -30px; left: -20px; }
     .ev-halo-2 { width: 80px; height: 80px; background: rgba(56,189,248,0.28); bottom: -30px; right: -15px; }
     .ev-grid {
       position: absolute; inset: 0;
@@ -1502,3 +1502,189 @@
       width: 22px; height: 22px; border-radius: 7px; display: block; object-fit: cover;
       opacity: 0.75; transition: opacity 0.2s, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    nav button.active img.nav-img { opacity: 1; transform: scale(1.08); filter: drop-shadow(0 2px 8px rgba(125, 211, 252, 0.35)); }
+    nav button svg { opacity: 0.6; }
+    nav button.active svg { opacity: 1; }
+
+    /* Cartes : verre sobre, liseré glacier fin */
+    .card, .aptitude-banner {
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(125, 211, 252, 0.04), transparent 40%), linear-gradient(180deg, var(--surface-elevated), var(--surface) 55%);
+    }
+    .card::before {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.55) 35%, rgba(148, 163, 184, 0.3) 65%, transparent);
+    }
+
+    /* Boutons : relief 3D discret, sans excès de glow */
+    .btn {
+      border-radius: 14px;
+      box-shadow: 0 6px 16px rgba(4, 7, 12, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -3px 6px rgba(0, 0, 0, 0.22);
+    }
+    .btn:active { transform: scale(0.97) translateY(1px); }
+
+    /* Score : halo discret */
+    .circle-score { box-shadow: 0 0 0 1px var(--border), 0 10px 24px rgba(4, 7, 12, 0.45); }
+
+    /* Nav : pilule sobre */
+    .nav-indicator { background: var(--grad-btn); box-shadow: 0 0 10px rgba(125, 211, 252, 0.25); }
+    nav button.active {
+      background: linear-gradient(180deg, rgba(125, 211, 252, 0.12), rgba(148, 163, 184, 0.06));
+      box-shadow: 0 0 0 1px var(--border-strong), 0 4px 14px rgba(4, 7, 12, 0.35);
+    }
+
+    /* Splash & onboarding : mascot sobre */
+    #splashScreen { background: linear-gradient(rgba(9, 12, 18, 0.78), rgba(9, 12, 18, 0.94)), url("assets/hero-3d.jpg") center 25% / cover no-repeat, #0b0f15; }
+    .splash-logo { filter: drop-shadow(0 14px 26px rgba(4, 7, 12, 0.5)); }
+    .splash-title span, .brand-title span { background: var(--grad-brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .onboard-mascot { filter: drop-shadow(0 10px 20px rgba(4, 7, 12, 0.45)); }
+
+    /* États vides : badge 3D sobre */
+    .empty-visual { background: rgba(148, 163, 184, 0.05); }
+    .empty-visual .ev-halo, .empty-visual .ev-grid, .empty-visual .ev-card { display: none; }
+    .empty-visual::after { content: ""; width: 80px; height: 80px; background: url("assets/badge-flame-3d.png") center / contain no-repeat; opacity: 0.9; }
+
+    /* Avatars 3D */
+    .avatar-btn { overflow: hidden; padding: 3px; }
+    .avatar-btn.active { border-color: var(--accent-solid); box-shadow: 0 0 0 2px var(--accent-soft); }
+
+    /* Divers */
+    .kpi-box::before { background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.5), transparent); }
+    ::selection { background: #0369a1; }
+    [data-theme="dark"] .field-overlay { background: linear-gradient(rgba(9, 12, 18, 0.88), rgba(9, 12, 18, 0.95)), url("assets/hero-3d.jpg") center / cover no-repeat, #0b0f15; }
+    [data-theme="sun"] body::before { background: radial-gradient(ellipse 95% 50% at 50% -10%, rgba(3, 105, 161, 0.08), transparent 62%); }
+
+
+
+    /* ==========================================================
+       PATCH v4.1 — icônes 3D plus petites, zéro violet résiduel
+       ========================================================== */
+    [data-theme="dark"] { --tab-3: #7dd3fc; }
+
+    /* Tailles réduites : logo en-tête, icônes de sections, nav */
+    .brand-logo { width: 34px; height: 34px; border-radius: 11px; }
+    .brand-logo img { width: 26px; height: 26px; border-radius: 8px; }
+    .h2-icon { width: 26px; height: 26px; padding: 3px; border-radius: 8px; color: var(--accent); box-shadow: inset 0 0 0 1px var(--border), 0 3px 8px rgba(4, 7, 12, 0.3); }
+    .h2-icon img { width: 20px; height: 20px; border-radius: 5px; }
+    nav button img.nav-img { width: 18px; height: 18px; border-radius: 6px; }
+    .splash-logo img { width: 104px; height: auto; }
+    .onboard-mascot { width: 92px; }
+    .avatar-btn { padding: 3px; }
+
+    /* Violets résiduels neutralisés */
+    [data-theme="dark"] .h2-icon { color: #7dd3fc; }
+    [data-theme="dark"] .ev-halo-1 { background: rgba(125, 211, 252, 0.22); }
+    [data-theme="dark"] .ev-halo-2 { background: rgba(148, 163, 184, 0.18); }
+    [data-theme="dark"] body::before { filter: saturate(0.35) brightness(0.9); }
+    [data-theme="dark"] #splashScreen { background: linear-gradient(rgba(9, 12, 18, 0.82), rgba(9, 12, 18, 0.95)), url("assets/hero-3d.jpg") center 25% / cover no-repeat, #0b0f15; }
+    [data-theme="dark"] #splashScreen .splash-logo img { filter: saturate(0.5); }
+    [data-theme="dark"] .onboard-mascot { filter: saturate(0.55) drop-shadow(0 10px 20px rgba(4, 7, 12, 0.45)); }
+    [data-theme="dark"] .splash-logo img { filter: saturate(0.55); }
+    [data-theme="dark"] .onboard-backdrop {
+      background: linear-gradient(rgba(9, 12, 18, 0.62), rgba(9, 12, 18, 0.82)), url("assets/stars.webp") center / cover no-repeat, rgba(9, 12, 18, 0.9);
+    }
+    [data-theme="dark"] .field-overlay { filter: none; }
+
+
+
+    /* ==========================================================
+       PATCH v4.2 — logos 3D de retour, tailles rééquilibrées
+       ========================================================== */
+    /* En-tête : vraie icône 3D, assagie en attendant la version sobre */
+    .brand-logo { width: 38px; height: 38px; border-radius: 12px; }
+    .brand-logo img { width: 30px; height: 30px; border-radius: 9px; }
+    [data-theme="dark"] .brand-logo img { filter: saturate(0.45); }
+    [data-theme="sun"] .brand-logo img { filter: saturate(0.7); }
+
+    /* Sections : icônes 3D bien visibles */
+    .h2-icon { width: 30px; height: 30px; padding: 3px; border-radius: 9px; }
+    .h2-icon img { width: 24px; height: 24px; border-radius: 6px; }
+
+    /* Onglets */
+    nav button img.nav-img { width: 20px; height: 20px; border-radius: 6px; }
+
+    /* Splash / onboarding */
+    .splash-logo img { width: 120px; height: auto; }
+    .onboard-mascot { width: 100px; }
+
+
+
+    /* PATCH v4.3 — personnage 3D du profil */
+    .sport-hero-art { background: var(--input-bg); border: 1px solid var(--border-strong); box-shadow: 0 6px 16px rgba(4, 7, 12, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+    [data-theme="sun"] .sport-hero-art { background: var(--input-bg); }
+    .sport-hero-art img { border-radius: 11px; }
+
+    /* Bandeau d'échec de démarrage (app.js non chargé ou cache cassé) */
+    #bootFail {
+      display: none; position: fixed; left: 16px; right: 16px; bottom: 96px; z-index: 10001;
+      flex-direction: column; gap: 10px; padding: 16px;
+      background: var(--surface-elevated); border: 1px solid var(--border-strong);
+      border-radius: 16px; box-shadow: 0 12px 32px rgba(2, 6, 23, 0.3);
+      font-size: 0.9rem; line-height: 1.45;
+    }
+    #bootFail.show { display: flex; }
+    #bootFail button {
+      align-self: flex-start; padding: 10px 16px; border: 0; border-radius: 12px;
+      background: var(--accent); color: #fff; font-weight: 700; cursor: pointer;
+    }
+
+/* ===== v4.4 : chronologie du stage — badge jour global ===== */
+.stage-day-badge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border-strong);
+  color: var(--accent);
+  padding: 0 12px;
+  height: 38px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.stage-day-badge svg { flex-shrink: 0; }
+
+/* ===== v4.5 : timeline du stage ===== */
+.stl { display:flex; gap:2px; overflow-x:auto; padding:2px 0; }
+.stl-cell { flex:1 1 0; min-width:13px; height:34px; border-radius:4px; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; }
+.stl-p1 { background: rgba(125,211,252,.16); }
+.stl-p2 { background: rgba(125,211,252,.34); }
+.stl-p3 { background: rgba(56,189,139,.28); }
+.stl-logged { box-shadow: inset 0 -3px 0 rgba(255,255,255,.35); }
+.stl-now { outline:2px solid var(--accent); outline-offset:1px; }
+.stl-n { font-size:.55rem; font-weight:800; color:var(--accent); position:absolute; top:1px; }
+.stl-marks { display:flex; gap:1px; margin-bottom:2px; }
+.stl-dot { width:5px; height:5px; border-radius:50%; display:inline-block; }
+.stl-ses { background: var(--text); }
+.stl-gut { background: var(--accent); }
+.stl-alert { background: var(--danger); }
+.stl-legend { display:flex; gap:12px; font-size:.64rem; color:var(--muted); margin-top:6px; flex-wrap:wrap; }
+.stl-legend span { display:inline-flex; align-items:center; gap:4px; }
+
+
+/* ===== v98 : FAB, états vides illustrés, focus visible, anneaux animés ===== */
+.fab-wrap { position: fixed; right: 16px; bottom: 86px; z-index: 60; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.fab { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--border-strong); background: linear-gradient(145deg, #131a26, #0b0f15); color: var(--accent); box-shadow: 0 8px 24px rgba(0,0,0,0.5), inset 0 1px 0 var(--border-highlight); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform .18s ease; }
+.fab:active { transform: scale(0.92); }
+.fab.open { transform: rotate(45deg); }
+.fab-menu { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .18s ease, transform .18s ease; }
+.fab-menu.open { opacity: 1; transform: none; pointer-events: auto; }
+.fab-item { display: flex; align-items: center; gap: 8px; background: var(--surface-elevated); border: 1px solid var(--border-strong); color: var(--text); border-radius: 12px; padding: 10px 14px; font-size: 0.78rem; font-weight: 700; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
+.fab-item svg { color: var(--accent); }
+body.report-mode .fab-wrap { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .fab, .fab-menu { transition: none; } }
+
+.empty-state::before { content: ""; display: block; width: 58px; height: 58px; margin: 0 auto 4px; border-radius: 14px; background: url("assets/mascot-3d.png") center / contain no-repeat; opacity: 0.95; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.info-dot { position: relative; }
+.info-dot::after { content: ""; position: absolute; inset: -8px; }
+
+@keyframes popIn { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
+#qkDone { animation: popIn .35s ease; }
+
+@property --score-pct { syntax: '<number>'; inherits: false; initial-value: 0; }
+.circle-score { transition: background .4s ease, --score-pct .9s cubic-bezier(.25,.7,.3,1); }

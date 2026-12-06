@@ -483,7 +483,7 @@
           </div>
         </div>
 
-        <div class="card">
+        <div class="card" id="trainCard">
           <h2>
             <span class="h2-title">
               <span class="h2-icon"><img src="assets/icons3d/activity.png" alt=""></span>
@@ -880,3 +880,530 @@
     <!-- ONGLET 5 : NUTRITION -->
     <div id="tab-nutrition" class="tab-content"><!-- PLAN NUTRITION PERSONNALISÉ -->
     <!-- HABITUDES ALIMENTAIRES -->
+    <div class="card span-full" id="nutriHabitsCard">
+      <h2>
+        <span class="h2-title">
+          <span class="h2-icon"><img src="assets/icons3d/circle-check.png" alt=""></span>
+          Tes habitudes actuelles — le point de départ
+        
+            <button class="info-dot" data-sec="nutriHabits" aria-label="Explications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></span>
+      </h2>
+      <p style="font-size:0.74rem; color:var(--muted); margin:0 0 12px; line-height:1.5;">Réponds une fois : tes réponses sont gardées dans le profil. L'app compare ton état habituel à la cible idéale en altitude, priorise les écarts et alimente le gut training.</p>
+      <div class="grid-2">
+        <div class="field">
+          <label>Verres d'eau / jour (250 ml, hors effort)</label>
+          <input type="number" id="nhEau" min="0" max="20" inputmode="numeric" placeholder="6" oninput="saveNutriHabits()">
+        </div>
+        <div class="field">
+          <label>Glucides à l'heure en séance longue (g/h)</label>
+          <input type="number" id="nhGh" min="0" max="120" step="5" inputmode="numeric" placeholder="30" oninput="saveNutriHabits()">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Repas / collations par jour</label>
+          <select id="nhRepas" onchange="saveNutriHabits()">
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
+            <option value="4-5">4–5</option>
+            <option value="5-6">5–6</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Petit-déjeuner</label>
+          <select id="nhPdj" onchange="saveNutriHabits()">
+            <option value="complet">Complet, systématique</option>
+            <option value="rapide">Rapide / irrégulier</option>
+            <option value="saute">Souvent sauté</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Boisson pendant l'effort</label>
+          <select id="nhBoisson" onchange="saveNutriHabits()">
+            <option value="eau">Eau seule</option>
+            <option value="glucidique">Boisson glucidique du commerce</option>
+            <option value="mix">Mix maison (sucre + sodium)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Protéines après séance</label>
+          <select id="nhProt" onchange="saveNutriHabits()">
+            <option value="non">Non</option>
+            <option value="parfois">Parfois</option>
+            <option value="oui">Systématique</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Viande rouge / sources de fer</label>
+          <select id="nhFer" onchange="saveNutriHabits()">
+            <option value="rare">Rare</option>
+            <option value="23x">2–3 / semaine</option>
+            <option value="quotidien">Quotidien</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Thé / café</label>
+          <select id="nhCafe" onchange="saveNutriHabits()">
+            <option value="horsRepas">Hors des repas</option>
+            <option value="auxRepas">Pendant les repas</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Alcool pendant un stage</label>
+          <select id="nhAlcool" onchange="saveNutriHabits()">
+            <option value="jamais">Jamais</option>
+            <option value="occasionnel">Occasionnel</option>
+            <option value="frequent">Fréquent</option>
+          </select>
+        </div>
+        <div class="field" style="display:flex; align-items:flex-end;">
+          <button class="btn" style="width:100%;" onclick="applyHabitsToGut()">Régler le gut training sur mes habitudes</button>
+        </div>
+      </div>
+      <div id="nhResult" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="card span-full" id="nutriPlanCard">
+      <h2>
+        <span class="h2-title">
+          <span class="h2-icon"><img src="assets/icons3d/activity.png" alt=""></span>
+          Plan Nutrition du Jour — personnalisé altitude
+        
+            <button class="info-dot" data-sec="nutriPlan" aria-label="Explications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></span>
+        <span id="npAltBadge" class="badge badge-accent"></span>
+      </h2>
+      <div class="grid-2">
+        <div class="field">
+          <label>Durée de séance prévue (min)</label>
+          <input type="number" id="npDur" min="0" max="600" step="15" inputmode="numeric" placeholder="60" oninput="renderNutriPlan()">
+        </div>
+        <div class="field">
+          <label>Intensité prévue</label>
+          <div class="phase-pills" id="npIntPills">
+            <button type="button" class="phase-btn" data-np="low" onclick="setNpIntensity('low')">Faible</button>
+            <button type="button" class="phase-btn active" data-np="mod" onclick="setNpIntensity('mod')">Modérée</button>
+            <button type="button" class="phase-btn" data-np="high" onclick="setNpIntensity('high')">Élevée</button>
+          </div>
+        </div>
+      </div>
+      <label class="check-item" style="margin-bottom:10px;">
+        <input type="checkbox" id="npHot" onchange="renderNutriPlan()">
+        <span>Chaleur / forte sudation</span>
+      </label>
+      <div id="npResult"></div>
+      <p style="font-size:0.68rem; color:var(--muted); margin:10px 0 0; line-height:1.5;">Estimations éducatives recalculées sur votre profil (poids, sexe, altitude de sommeil, ferritine). Repères de discussion avec votre médecin du sport, pas des prescriptions.</p>
+    </div>
+      <div class="desktop-grid">
+
+        <div class="card span-full" id="nutriHydraCard">
+          <h2>
+            <span class="h2-title">
+              <span class="h2-icon"><img src="assets/icons3d/droplet.png" alt=""></span>
+              Repères de base — hydratation & énergie
+            </span>
+            <button class="info-dot" data-sec="nutriPlan" aria-label="Explications : Plan personnalisé"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button>
+          </h2>
+          <p style="font-size:0.74rem; color:var(--muted); margin:0 0 10px; line-height:1.5;">Ces repères s'appliquent à tous : le <strong>Plan du Jour</strong> ci-dessus les personnalise avec ton poids, ton altitude et ta ferritine.</p>
+          <div class="grid-2">
+            <div class="rec-item" style="border-left-color:var(--accent);">
+              <h3>Hydratation <button class="info-dot" data-sec="nutriHydratation" aria-label="Explications : Hydratation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h3>
+              <p>2 à 3 L/j en stage (≈ +0,5 à 1 L vs plaine), gorgées régulières, sodium 300–600 mg/L dans l'effort long, urines paille claire. Alcool à suspendre : double frein (diurèse + sommeil).</p>
+            </div>
+            <div class="rec-item" style="border-left-color:var(--accent);">
+              <h3>Glucides <button class="info-dot" data-sec="nutriGlucides" aria-label="Explications : Glucides"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h3>
+              <p>6–8 g/kg/j (8–10 en grosse charge), petit-déjeuner jamais sauté, collation glucides + 20–25 g protéines dans l'heure post-séance, 30–60 g/h au-delà de 2 h d'effort.</p>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="card span-full">
+          <h2>
+            <span class="h2-title">
+              <span class="h2-icon"><i data-lucide="calendar" style="width:14px;height:14px;"></i></span>
+              Glucides à l'effort &amp; gut training
+            </span>
+          <button class="info-dot" data-sec="nutriGut" aria-label="Explications : Gut training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <div class="rec-item" style="border-left-color:var(--accent);">
+            <h3>L'intestin est entraînable <button class="info-dot" data-sec="nutriGut" aria-label="Explications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h3>
+            <p>2 séances/sem. avec tes produits du jour J, départ à ton g/h actuel puis +10 g/h par semaine : on passe de 30–45 à 60–90 g/h sans troubles digestifs. Symptômes légers au début = signal d'adaptation.</p>
+          </div>
+          <div style="font-size:0.82rem; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-secondary); margin:12px 0 8px;">Ta séance type <button class="info-dot" data-sec="nutriCarbsCalc" aria-label="Explications : Glucides à l'effort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="carbDur">Durée de l'effort (min)</label>
+              <input type="number" id="carbDur" min="5" step="5" inputmode="numeric" placeholder="—" oninput="renderCarbCalc()">
+            </div>
+            <div class="field">
+              <label>Intensité prévue</label>
+              <div class="phase-pills" id="carbIntPills">
+                <button type="button" class="phase-btn" data-int="low" onclick="setCarbIntensity('low')">Faible</button>
+                <button type="button" class="phase-btn active" data-int="mod" onclick="setCarbIntensity('mod')">Modérée</button>
+                <button type="button" class="phase-btn" data-int="high" onclick="setCarbIntensity('high')">Élevée</button>
+              </div>
+            </div>
+          </div>
+          <label class="check-item" style="cursor:default; margin-bottom:10px;">
+            <input type="checkbox" id="carbHot" onchange="renderCarbCalc()">
+            <span>Chaleur / forte sudation (majorer boisson et sodium)</span>
+          </label>
+          <div id="carbResult"></div>
+          <div style="font-size:0.82rem; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-secondary); margin:14px 0 8px; padding-top:12px; border-top:1px solid var(--border);">Ton protocole intestinal <button class="info-dot" data-sec="nutriGut" aria-label="Explications : Protocole gut training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="gutStart">Départ (g/h)</label>
+              <input type="number" id="gutStart" min="10" max="120" step="5" inputmode="numeric" placeholder="30">
+            </div>
+            <div class="field">
+              <label for="gutGoal">Objectif (g/h)</label>
+              <input type="number" id="gutGoal" min="10" max="120" step="5" inputmode="numeric" placeholder="90">
+            </div>
+            <div class="field">
+              <label for="gutSpw">Séances/sem.</label>
+              <input type="number" id="gutSpw" min="1" max="4" step="1" inputmode="numeric" placeholder="2">
+            </div>
+          </div>
+          <button class="btn" type="button" onclick="startGutPlan()">Démarrer le protocole</button>
+          <div id="gutPlanBox" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="card span-full">
+          <h2>
+            <span class="h2-title">
+              <span class="h2-icon"><img src="assets/icons3d/droplet.png" alt=""></span>
+              Fer — adapté à votre bilan sanguin
+            </span>
+          <button class="info-dot" data-sec="nutriFer" aria-label="Explications : Fer & bilan sanguin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <div id="nutriFerBox"></div>
+          <div class="rec-item" style="border-left-color:var(--accent);">
+            <h3>Le fer, matière première de l'acclimatation <button class="info-dot" data-sec="nutriFer" aria-label="Explications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h3>
+            <p>Un stage mobilise 1 à 2 g de fer en plus ; une ferritine basse plafonne les gains d'Hbmass et de VO2max. Vitamine C aux repas, thé/café à distance des repas, jamais d'auto-supplémentation sans bilan.</p>
+          </div>
+        </div>
+
+        <div class="card span-full" id="nutriComplementsCard">
+          <h2>
+            <span class="h2-title">
+              <span class="h2-icon"><i data-lucide="pill" style="width:14px;height:14px;"></i></span>
+              Intérêt des compléments en altitude
+            </span>
+          <button class="info-dot" data-sec="nutriComplements" aria-label="Explications : Intérêt des compléments en altitude"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <p style="font-size:0.74rem; color:var(--muted); margin:0 0 10px; line-height:1.5;">Ce que dit la littérature scientifique sur le fer, la vitamine C et le sodium en altitude — toujours à discuter avec ton médecin.</p>
+          <div class="rec-item" style="border-left-color:var(--accent);">
+            <h3>Fer — la matière première des globules rouges</h3>
+            <p>L'altitude stimule l'EPO et la fabrication de globules rouges, ce qui augmente les besoins en fer. Une ferritine basse plafonne la réponse : chez les athlètes carencés, la supplémentation améliore l'augmentation d'hémoglobine en altitude (Stray-Gundersen et al. 1992 ; Garvican-Lewis et al. 2013). C'est l'objet de l'item J-14 de la checklist — à décider selon ta prise de sang, jamais sans avis médical (risque de surcharge, effets digestifs). Le schéma décrit dans la littérature : 50–100 mg de fer élémentaire un jour sur deux (espacer les doses limite l'hepcidine et améliore l'absorption — Stoffel et al., Blood 2017), avec de la vitamine C aux repas, loin du café, du thé et des laitages.</p>
+          </div>
+
+          <div class="rec-item" style="border-left-color:var(--accent);">
+            <h3>Vitamine C — en soutien, pas en mégadoses</h3>
+            <p>Elle améliore l'absorption du fer non héminique et participe à la défense antioxydante en hypoxie. En revanche, des doses élevées au long cours peuvent atténuer les adaptations à l'entraînement (Paulsen et al. 2014) : des doses modérées, idéalement via l'alimentation, suffisent.</p>
+          </div>
+
+          <div class="rec-item" style="border-left-color:var(--accent);">
+            <h3>Sodium — l'hyperhydratation de la veille (J-1)</h3>
+            <p>Boire environ 750 mL d'une boisson sodée la veille du départ aide à stocker de l'eau : le sodium retient l'eau, alors que l'eau pure est rapidement éliminée (Castellani & Young, ACSM 2016). C'est précieux car l'altitude déshydrate (air sec, hyperventilation, diurèse d'altitude). La preuve d'un effet direct sur le mal aigu des montagnes reste limitée (Imray et al. 2005), et un excès d'eau sans sodium expose à l'hyponatrémie.</p>
+          </div>
+
+          <div class="rec-item" style="border-left-color:var(--warn);">
+            <h3>Avis médical</h3>
+            <p>Décide de toute supplémentation à partir de ta prise de sang et avec ton médecin. Jamais de fer au long cours sans contrôle biologique. Avant une hyperhydratation sodée, demande un avis médical en cas d'hypertension, de pathologie rénale ou de régime pauvre en sel. Ces contenus sont éducatifs et ne remplacent pas un avis médical personnalisé.</p>
+          </div>
+        </div>
+
+        <div class="card span-full">
+          <h2>
+            <span class="h2-title">
+              <span class="h2-icon"><img src="assets/icons3d/badge-check.png" alt=""></span>
+              Repères & précautions
+            </span>
+          <button class="info-dot" data-sec="nutriReperes" aria-label="Explications : Repères & précautions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <div class="rec-item" style="border-left-color:var(--ok);">
+            <h3>Seuils ferritine utilisés par l'app</h3>
+            <p>Carence : &lt; 30 ng/mL (ou CST &lt; 20 %). Cible : ≥ 50 ng/mL (homme), ≥ 40 ng/mL (femme). CRP &gt; 5 mg/L : bilan à refaire après l'épisode inflammatoire. Détail et saisie dans l'onglet Pré-stage.</p>
+          </div>
+          <div class="rec-item" style="border-left-color:var(--warn);">
+            <h3>Précautions</h3>
+            <p>Pas d'auto-supplémentation à forte dose sans bilan ni avis médical (risque en cas d'hémochromatose latente). Conseils éducatifs issus de la littérature scientifique, pas un avis médical personnalisé.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ONGLET 6 : RÉGLAGES -->
+    <div id="tab-reglages" class="tab-content">
+      <div class="desktop-grid">
+        <div class="card">
+          <h2>
+            <span class="h2-title">
+              <span class="h2-icon"><img src="assets/icons3d/sliders-horizontal.png" alt=""></span>
+              Réglages & Données
+            </span>
+          <button class="info-dot" data-sec="reglages" aria-label="Explications : Réglages & Données"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <div style="display:flex; flex-direction:column; gap:9px; font-size:0.94rem;">
+            <button class="btn btn-secondary" onclick="openSheet('profileSheet')">Dossiers Athlètes &amp; avatars</button>
+            <button class="btn btn-secondary" onclick="openSheet('exportSheet')">Partage &amp; Exports (lien, CSV, PDF, JSON)</button>
+            <button class="btn btn-secondary" onclick="openFieldMode()">Vue Séance plein écran</button>
+            <button class="btn btn-secondary" onclick="toggleTheme()">Thème Soleil / Nuit</button>
+            <button class="btn btn-secondary" onclick="startOnboarding()">Revoir l'écran d'accueil (3 étapes)</button>
+            <button class="btn btn-secondary" onclick="repairAppCache()" style="border-color: var(--warn); color: var(--warn);">L'app affiche une ancienne version ? Réparer ici</button>
+          </div>
+          <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+            <div style="font-size:0.82rem; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-secondary); margin-bottom:8px;">Suivi & alertes</div>
+            <label class="check-item">
+              <input type="checkbox" id="stageBaseline" onchange="toggleStageBaseline(this.checked)">
+              <span style="color:var(--text); font-size:0.88rem; line-height:1.45;">Baseline adaptative — alertes fatigue calculées sur vos 3 premiers jours de stage (J1–J3) au lieu des valeurs de plaine</span>
+            </label>
+          </div>
+          <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+            <div style="font-size:0.82rem; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-secondary); margin-bottom:8px;">Rappel quotidien</div>
+            <label class="check-item" style="margin-bottom:8px;">
+              <input type="checkbox" id="reminderToggle" onchange="toggleReminder(this.checked)">
+              <span style="color:var(--text); font-size:0.88rem;">Me rappeler chaque jour de noter mon relevé</span>
+            </label>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <label style="margin:0; color:var(--text); font-size:0.85rem; font-weight:700;">Heure</label>
+              <input type="time" id="reminderTime" value="08:00" onchange="setReminderTime(this.value)" style="width:auto;">
+            </div>
+            <div id="reminderStatus" style="font-size:0.84rem; color:var(--text-secondary); margin-top:6px; line-height:1.5;"></div>
+          </div>
+          <button class="btn btn-secondary" id="installBtn" style="display:none; margin-top:12px;" onclick="installApp()">Installer l'application sur cet appareil</button>
+          <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); font-size:0.88rem; color:var(--text-secondary); line-height:1.55;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+              <span style="font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--text); font-size:0.82rem;">Données locales</span>
+              <span id="appVersion" style="font-size:0.78rem; font-weight:800; color:var(--accent); background:var(--accent-soft); border:1px solid var(--border-strong); border-radius:999px; padding:3px 10px;"></span>
+            </div>
+            <div id="swStatus" style="font-size:0.72rem; color:var(--muted); margin-top:2px;"></div>
+            Toutes vos données restent sur cet appareil (stockage local du navigateur). Aucun compte, aucun serveur.
+            Pensez à télécharger une sauvegarde .JSON depuis « Partage & Exports » avant de changer de téléphone ou de vider le navigateur.
+          </div>
+        </div>
+
+<div class="card">
+          <h2>
+            <span class="h2-title">
+              <span class="h2-icon"><img src="assets/icons3d/circle-check.png" alt=""></span>
+              À propos & Limites
+            </span>
+          <button class="info-dot" data-sec="aPropos" aria-label="Explications : À propos & Limites"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>          <div style="font-size:0.88rem; color:var(--text-secondary); line-height:1.55;">
+            <p style="margin:0 0 10px;"><strong style="color:var(--text);">Ce que calcule l'app.</strong>
+            Les zones en altitude, la perte aérobie par phase, la dose hypoxique (km·h), l'indice d'aptitude biologique,
+            les questionnaires pré-stage et le suivi Lake Louise sont des <strong>estimations</strong> issues de modèles publiés, recalculées sur votre appareil.</p>
+            <p style="margin:0 0 10px;"><strong style="color:var(--text);">Ce que l'app n'est pas.</strong>
+            Ce n'est pas un dispositif médical et ce n'est pas une prescription. Les repères de supplémentation en fer
+            (dosages usuels cités) sont à discuter avec votre médecin, idéalement avec un bilan sanguin récent.</p>
+            <p style="margin:0;"><strong style="color:var(--text);">Références.</strong>
+            Score Lake Louise 2018 (consensus : total des 4 symptômes 0–12, sommeil suivi à part),
+            indice de Hooper (fatigue, 4 items), PSS-4 (stress perçu),
+            Roels et al. pour la perte de performance en hypoxie aiguë, modèle de dose hypoxique km·h (alt × heures/n).</p>
+            <p style="margin:10px 0 0; font-size:0.8rem; color:var(--text-secondary); line-height:1.55;">Crédits graphiques : pictogrammes sport, logos cycliste/coureur, montagnes et avatars game-icons.net — Lorc, Delapouite, Carl Olsen, Caro Asercion (CC BY 3.0) ;
+            icônes d'interface inspirées de Tabler Icons (MIT) et Phosphor Icons (MIT) ; textures ambientCG (CC0) et NASA (domaine public) ; héros cycliste/coureur par Freepik et Magnific via Flaticon (licence gratuite, attribution requise).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIROIR COULISSANT : GESTION PROFILS ATHLÈTES -->
+  <div id="profileSheetBackdrop" class="sheet-backdrop" onclick="closeSheets()"></div>
+  <div id="profileSheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-label="Dossiers Athlètes">
+    <div class="sheet-handle"></div>
+    <h2 style="margin:0 0 12px; font-size:0.88rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--accent);">Dossiers Athlètes</h2>
+    <div id="profileListContainer" style="margin-bottom:14px;"></div>
+    <div style="font-size:0.74rem; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--muted); margin-bottom:8px;">Avatar du profil actif</div>
+    <div id="avatarPicker" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;"></div>
+    <div style="display:flex; gap:8px; margin-bottom:10px;">
+      <input type="text" id="newProfileNameInput" placeholder="Nom du nouvel athlète...">
+      <button class="btn" style="width:auto; padding:0 16px;" onclick="createNewProfileFromSheet()">Créer</button>
+    </div>
+    <button id="deleteProfileBtn" class="btn btn-danger" onclick="handleDeleteProfile()">Supprimer le profil actif</button>
+  </div>
+
+  <!-- TIROIR COULISSANT : PARTAGE & EXPORTS -->
+  <!-- OVERLAY : RAPPORT DE STAGE (PDF) -->
+  <div id="reportOverlay" class="field-overlay" role="dialog" aria-modal="true" aria-label="Rapport de stage">
+    <div class="field-overlay-inner">
+      <div class="no-print" style="display:flex; gap:8px; margin-bottom:12px;">
+        <button class="btn" style="flex:1;" onclick="window.print()">Imprimer / Enregistrer en PDF</button>
+        <button class="btn btn-secondary" style="flex:0 0 auto;" onclick="closeStageReport()">Fermer</button>
+      </div>
+      <div id="reportContent"></div>
+    </div>
+  </div>
+
+  <div id="exportSheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-label="Partage et Exports">
+    <div class="sheet-handle"></div>
+    <h2 style="margin:0 0 12px; font-size:0.88rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--accent);">Partage Coach & Exports</h2>
+    <div id="backupReminder" style="font-size:0.74rem; font-weight:600; padding:9px 11px; border-radius:10px; background:var(--input-bg); border:1px solid var(--border); line-height:1.4;"></div>
+    <div style="display:flex; flex-direction:column; gap:9px;">
+      <button class="btn" onclick="copyShareUrl(); closeSheets();">Copier le lien direct du passeport</button>
+      <button class="btn btn-secondary" onclick="exportCSV(); closeSheets();">Exporter le suivi quotidien (.CSV)</button>
+      <button class="btn btn-secondary" onclick="exportLastFit(); closeSheets();">Exporter la dernière séance (.FIT)</button>
+      <button class="btn btn-secondary" onclick="openStageReport();">Rapport de stage (PDF)</button>
+      <button class="btn btn-secondary" onclick="closeSheets(); setTimeout(()=>window.print(), 250);">Imprimer / Enregistrer en PDF</button>
+      <button class="btn btn-secondary" onclick="exportBackup(); closeSheets();">Télécharger sauvegarde complète (.JSON)</button>
+      <label class="btn btn-outline" style="display:block; text-align:center; padding:10px;">
+        Restaurer une sauvegarde (.JSON)
+        <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)">
+      </label>
+    </div>
+  </div>
+
+  <!-- TIROIR : FICHE INFO GÉNÉRIQUE (KPI, zones) -->
+  <div id="infoSheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-label="Explication">
+    <div class="sheet-handle"></div>
+    <h2 id="infoSheetTitle" style="margin:0 0 10px; font-size:0.88rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--accent);">Info</h2>
+    <div id="infoSheetBody" style="font-size:0.8rem; line-height:1.55; color:var(--text-secondary);"></div>
+    <button class="btn btn-secondary" style="margin-top:14px;" onclick="closeSheets()">Fermer</button>
+  </div>
+
+  <!-- ONBOARDING PREMIER LANCEMENT -->
+  <div id="onboardBackdrop" class="onboard-backdrop"></div>
+  <div id="onboardCard" class="onboard-card">
+    <div class="onboard-step active">
+      <div style="font-size:1.02rem; font-weight:800; color:var(--text); margin-bottom:8px;">Bienvenue sur Passeport Altitude</div>
+      <img class="onboard-mascot" src="assets/mascot-3d.png" alt="Mascotte Passeport Altitude">
+      <p style="margin:0 0 14px; font-size:0.8rem; color:var(--text-secondary); line-height:1.5;">
+        Votre carnet de bord pour un stage en altitude ou en hypoxie : profil, préparation avant départ, suivi quotidien et analyse.
+        Tout reste sur votre appareil. Au quotidien : un relevé le matin (2 min), vos zones avant la séance,
+        votre progression dans l'onglet Analyse le soir. Chaque jour noté fait grandir votre série de suivi —
+        un jour sauté et la série repart de zéro.
+      </p>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary" style="width:auto; padding:10px 14px; font-size:0.78rem;" onclick="endOnboarding(false)">Passer</button>
+        <button class="btn" onclick="showOnboardStep(1)">Suivant</button>
+      </div>
+    </div>
+    <div class="onboard-step">
+      <div style="font-size:1.02rem; font-weight:800; color:var(--text); margin-bottom:8px;">1. Votre nom</div>
+      <p style="margin:0 0 10px; font-size:0.8rem; color:var(--text-secondary); line-height:1.5;">
+        Comment vous appelez-vous ? Vous pourrez ensuite compléter votre profil, vos zones de plaine, puis votre bilan sanguin (ferritine, hémoglobine)
+        dans l'onglet Pré-stage : l'app en déduira votre aptitude au départ.
+      </p>
+      <input type="text" id="onboardNameInput" placeholder="Votre nom…" maxlength="40" style="margin-bottom:10px;">
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary" style="width:auto; padding:10px 14px; font-size:0.78rem;" onclick="endOnboarding(false)">Plus tard</button>
+        <button class="btn" onclick="saveOnboardName()">Valider et compléter mon profil</button>
+      </div>
+    </div>
+    <div class="onboard-step">
+      <div style="font-size:1.02rem; font-weight:800; color:var(--text); margin-bottom:8px;">2. Sites références & zones</div>
+      <p style="margin:0 0 10px; font-size:0.8rem; color:var(--text-secondary); line-height:1.5;">
+        Onglet <strong>Profil</strong> : un preset (Prémanon, Font-Romeu, Tignes, LHTL Sierra…) calibre les altitudes sommeil / séance
+        et affiche les zones ajustées. L'onglet <strong>Pré-stage</strong> guide ensuite la préparation : planning du stage, bilan sanguin, questionnaires, checklist.
+      </p>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary" style="width:auto; padding:10px 14px; font-size:0.78rem;" onclick="endOnboarding(false)">Passer</button>
+        <button class="btn" onclick="endOnboarding(true); switchTabByIndex(0);">Voir mes zones</button>
+      </div>
+    </div>
+    <div class="onboard-step">
+      <div style="font-size:1.02rem; font-weight:800; color:var(--text); margin-bottom:8px;">3. Relevé matinal</div>
+      <p style="margin:0 0 14px; font-size:0.8rem; color:var(--text-secondary); line-height:1.5;">
+        Chaque matin, notez SpO2, FC repos, VFC (RMSSD en ms), poids et score Lake Louise dans <strong>Journal</strong>.
+        L'onglet Analyse suit votre acclimatation jour après jour, et chaque journée consécutive alimente votre
+        <strong>série de suivi</strong> — elle s'arrête dès qu'un jour passe sans relevé.
+      </p>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary" style="width:auto; padding:10px 14px; font-size:0.78rem;" onclick="endOnboarding(false)">Passer</button>
+        <button class="btn" onclick="endOnboarding(true); switchTabByIndex(2);">Commencer le suivi</button>
+      </div>
+    </div>
+    <div class="onboard-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+  </div>
+
+  <!-- VUE TERRAIN GRAND FORMAT -->
+  <div id="fieldModeOverlay" class="field-overlay">
+    <div class="field-overlay-inner">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <div>
+          <h2 style="margin:0; font-size:1.12rem; color:var(--text);" id="fieldModeTitle">Zones Séance</h2>
+          <div style="font-size:0.78rem; color:var(--accent); font-weight:600; margin-top:2px;" id="fieldModeSub"></div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-secondary" style="width:auto; padding:8px 15px;" onclick="toggleFieldInvert()" aria-label="Inverser les couleurs pour une lisibilité plein soleil">Inverser</button>
+          <button class="btn" style="width:auto; padding:8px 15px;" onclick="closeFieldMode()">Fermer</button>
+        </div>
+      </div>
+      <div class="zview-toggle" role="group" aria-label="Cibles affichées"><button type="button" class="zview-btn active" data-zv="alt" onclick="setZoneView('alt')">Cibles Altitude</button><button type="button" class="zview-btn" data-zv="plaine" onclick="setZoneView('plaine')">Cibles Plaine</button></div>
+      <div id="fieldZonesContainer"></div>
+    </div>
+  </div>
+
+  <button id="toTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Revenir en haut de page">↑</button>
+
+    <div class="fab-wrap" id="fabWrap">
+    <div id="fabMenu" class="fab-menu" aria-hidden="true">
+      <button class="fab-item" type="button" onclick="fabGo('quick')"><i data-lucide="sunrise"></i><span>Relevé du matin</span></button>
+      <button class="fab-item" type="button" onclick="fabGo('session')"><i data-lucide="watch"></i><span>Séance</span></button>
+    </div>
+    <button id="fabMain" class="fab" type="button" onclick="fabToggle()" aria-label="Ajouter une entrée" aria-expanded="false"><i data-lucide="plus"></i></button>
+  </div>
+
+<nav class="no-print">
+    <div class="nav-inner">
+      <div class="nav-indicator" id="navIndicator"></div>
+      <button class="active" data-tab="0" onclick="switchTabByIndex(0)">
+        <i data-lucide="user" style="color:var(--tab-0);"></i>
+        <span>Profil</span>
+      </button>
+      <button data-tab="1" onclick="switchTabByIndex(1)">
+        <img class="nav-img" src="assets/icons3d/mountain.png" alt="">
+        <span>Pré-stage</span>
+      </button>
+      <button data-tab="2" onclick="switchTabByIndex(2)">
+        <img class="nav-img" src="assets/icons3d/activity.png" alt="">
+        <span>Journal</span>
+      </button>
+      <button data-tab="3" onclick="switchTabByIndex(3)">
+        <img class="nav-img" src="assets/icons3d/heart-pulse.png" alt="">
+        <span>Analyse</span>
+      </button>
+      <button data-tab="4" onclick="switchTabByIndex(4)">
+        <i data-lucide="utensils" style="color:var(--tab-5);"></i>
+        <span>Nutrition</span>
+      </button>
+      <button data-tab="5" onclick="switchTabByIndex(5)">
+        <img class="nav-img" src="assets/icons3d/sliders-horizontal.png" alt="">
+        <span>Réglages</span>
+      </button>
+    </div>
+  </nav>
+
+  <script src="fit.js"></script>
+  <script src="app.js"></script>
+  <script>
+    /* Filet de sécurité : si app.js ne démarre pas (cache/service worker cassé),
+       on masque le splash après 7 s et on propose la réparation du cache local. */
+    setTimeout(function () {
+      var splash = document.getElementById('splashScreen');
+      if (!splash || splash.classList.contains('hidden')) return;
+      splash.classList.add('hidden');
+      document.body.classList.remove('booting');
+      var el = document.getElementById('bootFail');
+      if (el) el.classList.add('show');
+    }, 7000);
+    window.paRepairCache = function () {
+      var go = function () { location.reload(); };
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        navigator.serviceWorker.getRegistrations().then(function (rs) {
+          rs.forEach(function (r) { r.unregister(); });
+        }).catch(function () {});
+      }
+      if (window.caches && caches.keys) {
+        caches.keys().then(function (ks) {
+          return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+        }).then(go).catch(go);
+      } else { go(); }
+    };
+  </script>
+</body>
+</html>
+
+
