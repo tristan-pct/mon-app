@@ -1,0 +1,46 @@
+name: minify
+
+on:
+  push:
+    branches: [main]
+    paths: ['app.js', 'calc.js', 'fit.js', 'style.css', 'index.html', 'sw.js', '.github/workflows/minify.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  minify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Minification (terser + csso)
+        run: |
+          set -e
+          npx -y terser@5 app.js  -c -m --ecma 2021 -o app.min.js
+          npx -y terser@5 calc.js -c -m --ecma 2021 -o calc.min.js
+          npx -y terser@5 fit.js  -c -m --ecma 2021 -o fit.min.js
+          npx -y csso-cli@4 style.css --no-restructure -o style.min.css
+      - name: Vérification : scénario complet sur les fichiers minifiés
+        run: |
+          set -e
+          mkdir -p /tmp/verify
+          cp app.min.js  /tmp/verify/app.js
+          cp calc.min.js /tmp/verify/calc.js
+          cp fit.min.js  /tmp/verify/fit.js
+          cp style.min.css /tmp/verify/style.css
+          cp index.html sw.js /tmp/verify/
+          cp -r tests /tmp/verify/
+          cd /tmp/verify && node tests/scenario.js
+      - name: Commit des fichiers minifiés
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main
+          git add app.min.js calc.min.js fit.min.js style.min.css
+          git diff --cached --quiet && echo "rien à committer" && exit 0
+          git commit -m "min: build minifié [skip ci]"
+          git push
