@@ -55,6 +55,22 @@ assert(/initUx\(\);[\s\S]{0,80}updateStageBadge\(\);/.test(src), 'les badges son
 assert(css.includes('.card-nudge') && css.includes('.nudge-orange') && css.includes('.nudge-red') && css.includes('.nudge-green'), 'CSS : badge orange / rouge / vert stylé');
 assert(css.includes('.card-nudge-crit') && css.includes('var(--danger)'), 'CSS : cadre rouge du planning non renseigné');
 
+/* v118 : badges reportés sur la barre d'onglets */
+assert(src.includes('function renderTabNudges') && src.includes('TAB_NUDGE_CARDS'), 'les badges sont reportés sur la barre d\'onglets (renderTabNudges)');
+assert(src.includes("[0, ['cardIdentite', 'cardZonesPlaine', 'cardSitesRef']") && src.includes("[2, ['cardMatin', 'trainCard', 'cardIndicateurs']"), 'association onglets → cartes couvre Profil, Pré-stage, Journal et Analyse');
+assert(/renderTabNudges\(sc\.set\)/.test(nudge), 'les badges d\'onglets se rafraîchissent avec les badges de cartes');
+assert(css.includes('.tab-nudge') && css.includes('position: absolute'), 'CSS : badge d\'onglet positionné sur le bouton');
+
+/* v118 : bilan sanguin vide par défaut (plus de valeurs indicatives) */
+assert(src.includes("ferritin: '', hb: '', cst: '', crp: '', retic: '', stfr: ''"), 'defaultProfile : bilan sanguin vide par défaut');
+assert(/\['ferritin', 'hb', 'cst', 'crp', 'retic', 'stfr'\]\.forEach\(f => \{[\s\S]*?el\.value === ''[\s\S]*?p\[f\] = null/.test(src), 'saisie : champ du bilan vide enregistré comme valeur absente (pas 0)');
+assert(src.includes('const bloodFilled = bloodEnabled && p.ferritin > 0 && p.hb > 0 && p.cst > 0'), 'bilan vide : indice de départ non fabriqué sur des valeurs à 0 (bloodFilled)');
+assert(src.includes("!bloodEnabled || !bloodFilled"), 'bilan vide : indice global basé sur les questionnaires comme quand le bilan est désactivé');
+assert(src.includes("OLD_BLOOD_DEFAULTS") && src.includes("!pr.bloodDone"), 'migration : les anciens profils avec les valeurs indicatives d\'origine passent en vide');
+assert(src.includes("badge.textContent = 'À compléter'"), 'bilan vide : jauge ferritine affiche « À compléter » au lieu d\'une carence');
+assert(src.includes("'Bilan sanguin non renseigné', 'Le conseil fer"), 'nutrition : conseil fer générique + rappel de saisie quand le bilan est vide');
+assert(/if \(fer != null && fer < minF\)/.test(src), 'pré-stage : pas d\'alerte de carence calculée sur des valeurs vides');
+
 const appV = (src.match(/const APP_VERSION = 'v(\d+)';/) || [])[1];
 const cacheV = (sw.match(/passeport-altitude-v(\d+)/) || [])[1];
 assert(!!appV && appV === cacheV, 'APP_VERSION et CACHE_NAME synchronisés (v' + appV + ')');

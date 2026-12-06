@@ -1,7 +1,8 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v118';
+    const APP_VERSION = 'v119';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
+      { v: 'v119', t: "Badges aussi sur la barre d'onglets ; bilan sanguin vide par défaut (plus de valeurs indicatives) pour afficher le badge « données manquantes » tant que la prise de sang n'est pas saisie" },
       { v: 'v117', t: 'Guidage par phase : planning en rouge tant que les dates ne sont pas remplies, badges oranges sur les blocs incomplets selon la phase (pré-stage / stage / post-stage), signal vert ou rouge sur les alertes d\'analyse quand un seuil change' },
       { v: 'v115', t: 'Cartes repliées par défaut : seuls les titres s\'affichent, clic sur le titre ou la flèche pour déplier (état mémorisé)' },
       { v: 'v113', t: 'Suivi post-stage compact : saisie par date précise (comme pour les séances), échelles 1 à 5 avec libellés textuels (très mauvaise → très bonne)' },
@@ -152,7 +153,7 @@
     function defaultProfile(name = 'Athlète 1') {
       return {
         athleteName: name, sex: 'M', sport: 'W', refPerf: 380, weight: 72,
-        rhrBase: 48, hrvBase: 4.4, ferritin: 65, hb: 14.8, cst: 28, crp: 1.2, retic: 1.1, stfr: 1.4,
+        rhrBase: 48, hrvBase: 4.4, ferritin: '', hb: '', cst: '', crp: '', retic: '', stfr: '',
         sleepAlt: 1850, trainAlt: 1850, phase: 1, calActive: false, calSpo2: 90, calHrDrift: 8,
         checklist: {}, logs: [], pz: {}, q: {}, bloodEnabled: true, bloodDone: false, planStart: '', planEnd: '', avatar: 'sommet'
       };
@@ -173,6 +174,16 @@
         db = { theme: 'dark', currentId: id, profiles: { [id]: defaultProfile('Tristan P.') } };
       }
       if (!db.profiles[db.currentId]) db.currentId = Object.keys(db.profiles)[0];
+
+      /* v118 : plus de valeurs indicatives dans le bilan sanguin — les profils qui
+         n'avaient jamais saisi leur bilan (bloodDone false + valeurs d'origine) passent en vide */
+      const OLD_BLOOD_DEFAULTS = { ferritin: 65, hb: 14.8, cst: 28, crp: 1.2, retic: 1.1, stfr: 1.4 };
+      Object.values(db.profiles).forEach(pr => {
+        if (pr && typeof pr === 'object' && !pr.bloodDone
+          && Object.keys(OLD_BLOOD_DEFAULTS).every(k => pr[k] === OLD_BLOOD_DEFAULTS[k])) {
+          Object.keys(OLD_BLOOD_DEFAULTS).forEach(k => { pr[k] = ''; });
+        }
+      });
 
       const params = new URLSearchParams(window.location.search);
       const shared = params.get('p');
@@ -419,7 +430,9 @@
       box.innerHTML = h;
     }
     /* ===== v117 : guidage par phase — badges sur les cartes (données manquantes / corrections) ===== */
+    let NUDGE_STATE = {};
     function setCardNudge(id, n, level, tip) {
+      NUDGE_STATE[id] = (n && level) ? { n: n, level: level } : null;
       const card = document.getElementById(id);
       if (!card) return;
       const h2 = card.querySelector('h2');
@@ -434,6 +447,32 @@
       b.className = 'card-nudge nudge-' + level;
       b.textContent = String(n);
       if (tip) b.title = tip;
+    }
+
+    /* v118 : reporte les badges des cartes sur les boutons de la barre d'onglets */
+    const TAB_NUDGE_CARDS = [
+      [0, ['cardIdentite', 'cardZonesPlaine', 'cardSitesRef']],
+      [1, ['cardPlanning', 'bloodCard', 'cardQuest']],
+      [2, ['cardMatin', 'trainCard', 'cardIndicateurs']],
+      [3, ['cardSurcomp']]
+    ];
+    function renderTabNudges(scSet) {
+      document.querySelectorAll('nav button[data-tab]').forEach(btn => {
+        const idx = parseInt(btn.dataset.tab, 10);
+        const conf = TAB_NUDGE_CARDS.find(c => c[0] === idx);
+        let b = btn.querySelector('.tab-nudge');
+        if (!conf) { if (b) b.remove(); return; }
+        let n = 0, red = false, green = false;
+        conf[1].forEach(id => {
+          if (id === 'cardPlanning') { if (!scSet) n++; return; }
+          const st = NUDGE_STATE[id];
+          if (st) { n += st.n; if (st.level === 'red') red = true; if (st.level === 'green') green = true; }
+        });
+        if (!n) { if (b) b.remove(); return; }
+        if (!b) { b = document.createElement('span'); btn.appendChild(b); }
+        b.className = 'tab-nudge' + (red ? ' nudge-red' : (green && n === 1 ? ' nudge-green' : ' nudge-orange'));
+        b.textContent = String(n);
+      });
     }
 
     function renderPhaseNudges() {
@@ -478,6 +517,7 @@
         const pl = postLogData(p);
         if (!pl.byDate || !Object.keys(pl.byDate).length) setCardNudge('cardSurcomp', 1, 'orange', 'Saisis tes sensations post-stage pour détecter ton pic de forme');
       }
+      renderTabNudges(sc.set);
     }
 
     function updateStageBadge() {
@@ -1703,6 +1743,11 @@
         const el = document.getElementById(f);
         if (el) p[f] = (el.type === 'number' || el.type === 'range') ? (parseFloat(el.value) || 0) : el.value;
       });
+      /* v118 : bilan sanguin — champ vide = valeur absente (pas 0), pour garder le badge « données manquantes */
+      ['ferritin', 'hb', 'cst', 'crp', 'retic', 'stfr'].forEach(f => {
+        const el = document.getElementById(f);
+        if (el && el.value === '') p[f] = null;
+      });
       const hrvBaseMs = parseFloat(document.getElementById('hrvBase').value);
       if (hrvBaseMs > 0) p.hrvBase = msToLn(hrvBaseMs);
       p.calActive = document.getElementById('calActive').checked;
@@ -1864,7 +1909,9 @@
       const effectiveFerritin = crpHigh ? (p.ferritin * 0.7) : p.ferritin;
       const minOp = p.sex === 'M' ? 50 : 40;
 
-      const bioScore = bloodEnabled ? Calc.bloodAptitudeScore({
+      /* v118 : bilan sanguin vide = pas de note fabriquée sur des valeurs à 0 */
+      const bloodFilled = bloodEnabled && p.ferritin > 0 && p.hb > 0 && p.cst > 0;
+      const bioScore = bloodFilled ? Calc.bloodAptitudeScore({
         sex: p.sex, ferritin: effectiveFerritin, cst: p.cst, hb: p.hb, crpHigh
       }) : null;
       const hasMorning = logs.some(l => l.spo2 != null || l.rhr != null || l.hrv != null || l.wt != null);
@@ -1961,12 +2008,12 @@
       }
 
       /* Indice affiché = indice global unifié si disponible, sinon fallback sur l'ancien calcul */
-      const aptScore = globalScore !== null ? globalScore : (!bloodEnabled
+      const aptScore = globalScore !== null ? globalScore : (!bloodEnabled || !bloodFilled
         ? (questAnswered ? Math.max(0, Math.min(100, questScore)) : null)
         : Math.max(0, Math.min(100, bioScore - questPenalty)));
 
       scoreBreakdowns = {
-        bio: bloodEnabled ? Calc.bloodScoreBreakdown({ sex: p.sex, ferritin: effectiveFerritin, cst: p.cst, hb: p.hb, crpHigh: crpHigh }) : null,
+        bio: bloodFilled ? Calc.bloodScoreBreakdown({ sex: p.sex, ferritin: effectiveFerritin, cst: p.cst, hb: p.hb, crpHigh: crpHigh }) : null,
         day: dayScore !== null ? Calc.dayScoreBreakdown({ spo2: lastSpo2, rhrDiff, hrv: lastHrv, hrvBase: baseHrvEff, lls: lastLls, weightDiffPct, sleepH: lastSleepH, acwr: acwrNow, monotony: monoNow }) : null,
         quest: Calc.questScoreBreakdown({ hoop: hoopQ, pss: pssQ, mamHistory: qv('a1') === 1, infection: qv('a2') === 1, sleepDebt: qv('a3') === 1 }),
         acclim: acclimResult,
@@ -2044,8 +2091,13 @@
       const gauge = document.getElementById('ferritinGauge');
       const summary = document.getElementById('ferritinSummary');
       const verdictBox = document.getElementById('bloodVerdictBox');
-      gauge.style.width = Math.min(100, Math.round((effectiveFerritin / 120) * 100)) + '%';
+      gauge.style.width = bloodFilled ? Math.min(100, Math.round((effectiveFerritin / 120) * 100)) + '%' : '0%';
 
+      if (!bloodFilled) {
+        badge.className = 'badge badge-warn'; badge.textContent = 'À compléter';
+        verdictBox.style.borderLeftColor = 'var(--muted)';
+        summary.innerHTML = 'Bilan sanguin non renseigné : saisissez vos valeurs (ferritine, Hb, CST, CRP) pour adapter les conseils fer — ou désactivez le bilan si non réalisé.';
+      } else {
       if (crpHigh) {
         recs.push({ title: 'Inflammation Détectée (CRP > 5 mg/L)', text: `CRP à ${p.crp} mg/L : la ferritine (${p.ferritin} ng/mL) est faussement élevée par la phase aiguë inflammatoire.` });
       }
@@ -2064,6 +2116,7 @@
         verdictBox.style.borderLeftColor = 'var(--ok)';
         summary.innerHTML = `Ferritine <strong>${p.ferritin} ng/mL</strong>, Hb ${p.hb} g/dL, CST ${p.cst}%, Réticulocytes ${p.retic}% : réserves optimales pour l'érythropoïèse en altitude.`;
         recs.push({ title: 'Feu Vert Hématologique', text: 'Maintenir les apports en fer héminique (soutien léger 30–40 mg/j uniquement si exposition > 14 jours au-dessus de 2000 m).' });
+      }
       }
       }
 
@@ -2218,10 +2271,10 @@
       const minF = M ? 50 : 40, minHb = M ? 13 : 12;
       const fails = [];
       if (bloodEnabled) {
-        if (fer < minF) fails.push(`ferritine ${Math.round(fer)} < ${minF} ng/mL`);
-        if (p.cst < 20) fails.push(`saturation transferrine ${p.cst}% < 20%`);
-        if (p.hb < minHb) fails.push(`hémoglobine ${p.hb} < ${minHb} g/dL`);
-        if (p.stfr > 1.8) fails.push(`sTfR ${p.stfr} > 1,8 mg/L`);
+        if (fer != null && fer < minF) fails.push(`ferritine ${Math.round(fer)} < ${minF} ng/mL`);
+        if (p.cst != null && p.cst < 20) fails.push(`saturation transferrine ${p.cst}% < 20%`);
+        if (p.hb != null && p.hb < minHb) fails.push(`hémoglobine ${p.hb} < ${minHb} g/dL`);
+        if (p.stfr != null && p.stfr > 1.8) fails.push(`sTfR ${p.stfr} > 1,8 mg/L`);
         if (crpHigh) fails.push('CRP > 5 mg/L (inflammation : ferritine faussée)');
       }
 
@@ -3005,6 +3058,8 @@
       const items = [];
       if (!bloodEnabled) {
         items.push(['muted', 'Bilan sanguin désactivé', 'Statut martial indisponible. Socle générique raisonnable : 40–60 mg de bisglycinate de fer le matin à jeun avec vitamine C dès J-14, à valider avec votre médecin.']);
+      } else if (p.ferritin == null || p.ferritin === '' || p.cst == null || p.cst === '' || p.hb == null || p.hb === '') {
+        items.push(['muted', 'Bilan sanguin non renseigné', 'Le conseil fer ci-dessous reste générique tant que la prise de sang n\'est pas saisie dans l\'onglet Pré-stage (ferritine, Hb, CST, CRP) — à ajuster avec votre médecin.']);
       } else if (crpHigh) {
         items.push(['warn', 'Inflammation détectée (CRP ' + p.crp + ' mg/L) : bilan à refaire', 'La CRP fausse la ferritine — votre valeur corrigée (' + Math.round(effectiveFerritin) + ' ng/mL) est peu fiable. Refaites la prise de sang 2–3 semaines après la fin de l\'épisode avant d\'ajuster la supplémentation.']);
       } else if (effectiveFerritin < 30 || cst < 20) {
@@ -3013,9 +3068,6 @@
         items.push(['warn', 'Réserves limites (ferritine ' + Math.round(effectiveFerritin) + ' < ' + minOp + ' ng/mL)', '40–60 mg de bisglycinate de fer le matin à jeun avec vitamine C : à démarrer dès J-14 avant le départ et à tenir tout le stage. Éviter café, thé et calcium dans les 2 h autour de la prise.']);
       } else {
         items.push(['ok', 'Réserves optimales (ferritine ' + p.ferritin + ' ng/mL)', 'Maintenir : fer héminique (viande rouge maigre, boudin, foie, poisson) + vitamine C aux repas. Si le stage dépasse 14 jours au-dessus de 2000 m, un soutien léger de 30–40 mg/j se discute avec votre médecin.']);
-      }
-      if (bloodEnabled && !p.bloodDone && !crpHigh && effectiveFerritin >= 30 && cst >= 20) {
-        items.push(['muted', 'Bilan non renseigné', 'Statut calculé sur des valeurs indicatives — saisissez votre prise de sang dans l\'onglet Pré-stage pour un conseil réellement adapté.']);
       }
       box.innerHTML = items.map(i => '<div class="rec-item" style="border-left-color:' + col[i[0]] + ';"><h3>' + i[1] + '</h3><p>' + i[2] + '</p></div>').join('');
       renderCarbCalc();

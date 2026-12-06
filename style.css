@@ -1206,6 +1206,15 @@
     .nudge-green { background: var(--ok); }
     .card-nudge-crit { border: 1.5px solid var(--danger) !important; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14); }
 
+    /* v118 : mêmes badges reportés sur la barre d'onglets */
+    .tab-nudge {
+      position: absolute; top: 3px; right: calc(50% - 26px);
+      min-width: 15px; height: 15px; padding: 0 4px; border-radius: 8px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 800; color: #fff; line-height: 1;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+
     /* Anneau de progression autour de la pastille Aptitude */
     .header-score-container {
       border: 2px solid transparent;
