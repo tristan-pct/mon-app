@@ -13,6 +13,7 @@ function check(name, cond, detail) {
 
 try {
   run('calc.js');
+  run('fit.js');
   run('app.js');
 
   const vmDriver = `
@@ -149,6 +150,20 @@ try {
   check('Tuto : rejouable depuis Réglages', htmlSrc.includes('id="btnReplayTuto"') && htmlSrc.includes('startTour(true)'));
   check('Tuto : chaque cible existe dans index.html', ['cardIdentite', 'cardPlanning', 'cardScores', 'quickLogCard', 'trainCard', 'bloodCard', 'stageTimelineBox', 'nutriHabitsCard', 'btnReplayTuto'].every(id => posOf(id) > 0));
   check('Tuto : lancé après onboarding + 1re ouverture', /window\.startTour\((false|!1)\),\s*900/.test(appSrc) && /window\.startTour\((false|!1)\),\s*1600/.test(appSrc));
+
+  console.log('--- Import FIT massif & détection altitude');
+  const t0 = 1730000000000, DAYMS = 86400000;
+  const synth = [];
+  for (let i = 0; i < 12; i++) synth.push({ date: t0 + i * DAYMS, avgAlt: 1750 + (i % 3) * 120, durMin: 100 });
+  synth[5].date = t0 + 6 * DAYMS; /* un jour sans activité : toléré */
+  const stDet = sandbox.fitDetectStages(synth, {});
+  check('FIT : stage détecté (12 séances à ≥1500 m sur 11 jours, 1 jour de repos)', stDet.length === 1 && stDet[0].days === 11 && stDet[0].sessions === 12);
+  check('FIT : rien sous le seuil d\'altitude', sandbox.fitDetectStages(synth, { minAlt: 3000 }).length === 0);
+  check('FIT : 2 jours isolés ne font pas un stage', sandbox.fitDetectStages([{ date: t0, avgAlt: 2000, durMin: 60 }, { date: t0 + DAYMS, avgAlt: 2100, durMin: 60 }]).length === 0);
+  check('FIT : progression d\'import (compteur + annulation)', appSrc.includes('Analyse des fichiers FIT') && appSrc.includes('fitCancelImport'));
+  check('FIT : file pilotable (tout intégrer / vider / replier / retirer)', appSrc.includes('addAllFitSessions') && appSrc.includes('fitClearQueue') && appSrc.includes('fitShowMore') && appSrc.includes('fitRemoveItem'));
+  check('FIT : jours suggérés + détection de doublons', appSrc.includes('fitSuggestDay') && appSrc.includes('fitAlreadyImported'));
+  check('FIT : détection de stage branchée dans l\'UI', htmlSrc.includes('fitAltHint') && appSrc.includes('fitApplyDetectedStage') && appSrc.includes('renderFitAltHints'));
 
 } catch (e) {
   failures.push('exception: ' + (e && e.stack || e));

@@ -1712,3 +1712,10 @@ body.report-mode .fab-wrap { display: none !important; }
 .tuto-next { background: var(--accent); border: 1px solid var(--accent); color: #061220; }
 body.report-mode #tutoOverlay { display: none !important; }
 @media (prefers-reduced-motion: reduce) { #tutoSpot, #tutoBubble { transition: none; animation: none; } }
+
+    /* ===== v102 : import FIT — progression, file pilotable, détection altitude ===== */
+    .fit-progress { height: 8px; background: var(--input-bg); border: 1px solid var(--border); border-radius: 99px; overflow: hidden; }
+    .fit-progress-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, var(--accent)); border-radius: 99px; transition: width .25s ease; }
+    .fit-rm { position: absolute; top: 6px; right: 8px; width: 24px; height: 24px; border-radius: 8px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text-secondary); font-size: 0.72rem; line-height: 1; cursor: pointer; }
+    .fit-rm:hover { color: var(--warn); border-color: var(--warn); }
+    @media (prefers-reduced-motion: reduce) { .fit-progress-fill { transition: none; } }

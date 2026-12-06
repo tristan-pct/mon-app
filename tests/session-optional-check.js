@@ -21,7 +21,7 @@ function grabFn(name) {
   return m[0].replace(/^    /gm, '');
 }
 
-const addFitSession = grabFn('addFitSession');
+const addFitSession = grabFn('fitAddOne');
 
 assert(!addFitSession.includes('spo2: 95'), 'aucune SpO2 fictive dans addFitSession');
 assert(!addFitSession.includes('rhr: p.rhrBase'), 'aucun FCR fictif dans addFitSession');

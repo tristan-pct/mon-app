@@ -218,7 +218,47 @@
     return file;
   }
 
+  /* Détecte des séjours en altitude dans une liste de séances ({ date, avgAlt, durMin, maxAlt? }).
+     Retourne les regroupements d'au moins minDays jours distincts à ≥ minAlt,
+     en tolérant jusqu'à gapDays jour(s) de repos sans activité enregistrée. */
+  function fitDetectStages(sessions, opts) {
+    opts = opts || {};
+    const minAlt = opts.minAlt != null ? opts.minAlt : 1500;
+    const minDays = opts.minDays != null ? opts.minDays : 3;
+    const gapDays = opts.gapDays != null ? opts.gapDays : 1;
+    const DAY = 86400000;
+    const byDay = new Map();
+    (sessions || []).forEach(s => {
+      if (!s || s.date == null) return;
+      const alt = s.avgAlt != null ? s.avgAlt : (s.fit && s.fit.alt != null ? s.fit.alt : null);
+      if (alt == null || alt < minAlt) return;
+      const d = new Date(s.date); d.setHours(0, 0, 0, 0);
+      const k = d.getTime();
+      const w = Math.max(1, s.durMin || 60);
+      const cur = byDay.get(k) || { ts: k, wSum: 0, altSum: 0, n: 0, maxAlt: alt };
+      cur.wSum += w; cur.altSum += alt * w; cur.n += 1;
+      if ((s.maxAlt || 0) > cur.maxAlt) cur.maxAlt = s.maxAlt;
+      byDay.set(k, cur);
+    });
+    const days = Array.from(byDay.values()).sort((a, b) => a.ts - b.ts);
+    const clusters = [];
+    days.forEach(d => {
+      const last = clusters[clusters.length - 1];
+      if (last && (d.ts - last.endTs) / DAY <= gapDays + 1) {
+        last.endTs = d.ts; last.days += 1; last.sessions += d.n;
+        last.wSum += d.wSum; last.altSum += d.altSum;
+        if (d.maxAlt > last.maxAlt) last.maxAlt = d.maxAlt;
+      } else {
+        clusters.push({ startTs: d.ts, endTs: d.ts, days: 1, sessions: d.n, wSum: d.wSum, altSum: d.altSum, maxAlt: d.maxAlt });
+      }
+    });
+    return clusters.filter(c => c.days >= minDays).map(c => ({
+      startTs: c.startTs, endTs: c.endTs, days: c.days, sessions: c.sessions,
+      avgAlt: Math.round(c.altSum / Math.max(1, c.wSum)), maxAlt: Math.round(c.maxAlt)
+    }));
+  }
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { FIT_EPOCH, FIT_BASE_SIZE, fitReadNum, fitInvalid, fitParse,
-    fitReadData, fitCollect, fitDefaultRpe, fitDateStr, fitTzStr, fitCrc, fitBuildSession };
+    fitReadData, fitCollect, fitDefaultRpe, fitDateStr, fitTzStr, fitCrc, fitBuildSession, fitDetectStages };
 }

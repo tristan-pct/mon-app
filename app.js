@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v101';
+    const APP_VERSION = 'v102';
 
     /* Buffer d'erreurs global : facilite le diagnostic utilisateur (Réglages → À propos). */
     const errorLog = [];
@@ -2210,41 +2210,123 @@
         const maxHr = s.maxHr != null ? s.maxHr : (hrs.length ? Math.max.apply(null, hrs) : null);
         const avgPwr = s.avgPwr != null ? s.avgPwr : (pwrs.length ? Math.round(pwrs.reduce((a, b) => a + b, 0) / pwrs.length) : null);
         const avgAlt = alts.length ? Math.round(alts.reduce((a, b) => a + b, 0) / alts.length) : null;
+        const maxAlt = alts.length ? Math.round(Math.max.apply(null, alts)) : null;
         const tz = fitTimeInZones(inS, pwrs.length > 0, spds.length > 0);
-        return { fname, date, durMin, avgHr, maxHr, avgPwr, avgAlt, kcal: s.kcal, dist: s.dist, tz, env: avgAlt != null ? (avgAlt >= 1200 ? 'alt' : 'plaine') : null };
+        return { fname, date, durMin, avgHr, maxHr, avgPwr, avgAlt, maxAlt, kcal: s.kcal, dist: s.dist, tz, env: avgAlt != null ? (avgAlt >= 1200 ? 'alt' : 'plaine') : null };
       });
     }
 
     let FIT_QUEUE = [];
+    let FIT_VISIBLE = 8;
+    let FIT_IMPORT = { active: false, cancel: false, total: 0, done: 0, okCount: 0, errCount: 0 };
 
     function fitDefaultDay() {
       return (getCur().logs || []).reduce((m, l) => Math.max(m, l.day), 0) + 1;
     }
 
+    /* Jour suggéré pour une séance importée : fusion si un relevé existe déjà à cette date,
+       sinon position dans le stage si les dates de planning sont connues, sinon prochain jour libre. */
+    function fitSuggestDay(s) {
+      const md = fitMatchedDay(s);
+      if (md) return md;
+      const p = getCur();
+      if (p.planStart) {
+        const DAY = 86400000;
+        const d0 = new Date(p.planStart + 'T00:00:00').getTime();
+        const d1 = p.planEnd ? new Date(p.planEnd + 'T00:00:00').getTime() : d0 + 59 * DAY;
+        const t = s && s.date;
+        if (t != null && t >= d0 && t <= d1) return Math.min(60, Math.max(1, Math.round((t - d0) / DAY) + 1));
+      }
+      return fitDefaultDay();
+    }
+
+    /* Séance probablement déjà importée ? (même jour + même durée à ±2 min) — utile en réimport massif. */
+    function fitAlreadyImported(s) {
+      if (!s || s.date == null) return false;
+      const key = ts => { const d = new Date(ts); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); };
+      return (getCur().logs || []).some(l => l.fit && l.fit.date != null && key(l.fit.date) === key(s.date) && l.dur != null && Math.abs(l.dur - s.durMin) <= 2);
+    }
+
+    /* ===== v102 : progression d'import (compteur fichier par fichier, annulation possible) ===== */
+    function renderFitImportProgress(fname) {
+      const box = document.getElementById('fitQueue');
+      if (!box) return;
+      const n = FIT_IMPORT.total, done = FIT_IMPORT.done;
+      const pct = n ? Math.round(done * 100 / n) : 0;
+      box.style.display = 'block';
+      box.innerHTML =
+        '<div style="background:var(--input-bg); border:1px solid var(--border); border-radius:11px; padding:12px;">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
+            '<div style="font-size:0.78rem; font-weight:700;">Analyse des fichiers FIT… ' + done + '/' + n + '</div>' +
+            '<button type="button" class="btn-outline" style="padding:5px 10px; font-size:0.7rem;" onclick="fitCancelImport()">Annuler</button>' +
+          '</div>' +
+          '<div style="font-size:0.68rem; color:var(--muted); margin:6px 0 8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + (fname || '…') + '</div>' +
+          '<div class="fit-progress"><div class="fit-progress-fill" style="width:' + pct + '%;"></div></div>' +
+          '<div style="font-size:0.66rem; color:var(--muted); margin-top:6px;">' + FIT_IMPORT.okCount + ' séance(s) analysée(s) • ' + FIT_IMPORT.errCount + ' fichier(s) en erreur</div>' +
+        '</div>';
+    }
+
+    function fitCancelImport() {
+      if (FIT_IMPORT.active) {
+        FIT_IMPORT.cancel = true;
+        showToast('Import interrompu — les fichiers déjà analysés sont conservés', 'warn');
+      }
+    }
+
     function handleFitFiles(ev) {
       const files = Array.from(ev.target.files || []);
       if (!files.length) return;
-      let pend = files.length;
+      const input = ev.target;
+      input.disabled = true;
+      FIT_IMPORT = { active: true, cancel: false, total: files.length, done: 0, okCount: 0, errCount: 0 };
       const ok = [];
-      files.forEach(f => {
+      let idx = 0;
+      renderFitImportProgress(files[0] ? files[0].name : '');
+      const finish = () => {
+        FIT_IMPORT.active = false;
+        input.disabled = false;
+        ok.sort((a, b) => (a.date || 0) - (b.date || 0));
+        FIT_QUEUE = FIT_QUEUE.concat(ok);
+        FIT_VISIBLE = 8;
+        renderFitQueue();
+        if (ok.length) showToast(ok.length + ' séance(s) FIT analysée(s)' + (FIT_IMPORT.cancel ? ' (import interrompu)' : ''), 'ok');
+        else if (FIT_IMPORT.cancel) showToast('Import annulé : aucune séance récupérée', 'warn');
+      };
+      const step = () => {
+        if (FIT_IMPORT.cancel || idx >= files.length) { finish(); return; }
+        const f = files[idx++];
+        renderFitImportProgress(f.name);
         const r = new FileReader();
         r.onload = e => {
-          const res = fitParse(e.target.result);
-          if (!res.ok) showToast(f.name + ' : lecture FIT impossible (' + res.error + ')', 'warn');
-          else {
-            const ss = fitBuildSessions(res, f.name);
-            if (!ss.length) showToast(f.name + ' : aucune séance détectée', 'warn');
-            else ok.push(...ss);
-          }
-          if (--pend === 0) {
-            FIT_QUEUE = FIT_QUEUE.concat(ok);
-            renderFitQueue();
-            if (ok.length) showToast(ok.length + ' séance(s) FIT analysée(s)', 'ok');
-          }
+          const buf = e.target.result;
+          setTimeout(() => {
+            try {
+              const res = fitParse(buf);
+              if (!res.ok) { FIT_IMPORT.errCount++; showToast(f.name + ' : lecture FIT impossible (' + res.error + ')', 'warn'); }
+              else {
+                const ss = fitBuildSessions(res, f.name);
+                if (!ss.length) { FIT_IMPORT.errCount++; showToast(f.name + ' : aucune séance détectée', 'warn'); }
+                else { ok.push(...ss); FIT_IMPORT.okCount += ss.length; }
+              }
+            } catch (err) {
+              FIT_IMPORT.errCount++;
+              try { errorLog.push({ t: new Date().toISOString(), msg: 'fit import: ' + String(err && err.message || err) }); } catch (_) {}
+            }
+            FIT_IMPORT.done++;
+            renderFitImportProgress(f.name);
+            setTimeout(step, 0);
+          }, 0);
         };
-        r.onerror = () => { if (--pend === 0) renderFitQueue(); showToast(f.name + ' : fichier illisible', 'warn'); };
+        r.onerror = () => {
+          FIT_IMPORT.errCount++;
+          FIT_IMPORT.done++;
+          renderFitImportProgress(f.name);
+          showToast(f.name + ' : fichier illisible', 'warn');
+          setTimeout(step, 0);
+        };
         r.readAsArrayBuffer(f);
-      });
+      };
+      step();
       ev.target.value = '';
     }
 
@@ -2255,23 +2337,56 @@
       return hit ? hit.day : null;
     }
 
+    function fitRemoveItem(i) {
+      if (FIT_IMPORT.active) return;
+      FIT_QUEUE.splice(i, 1);
+      renderFitQueue();
+    }
+
+    function fitShowMore() {
+      FIT_VISIBLE = FIT_QUEUE.length;
+      renderFitQueue();
+    }
+
+    function fitClearQueue() {
+      if (FIT_IMPORT.active) return;
+      FIT_QUEUE = [];
+      FIT_VISIBLE = 8;
+      renderFitQueue();
+    }
+
     function renderFitQueue() {
       const box = document.getElementById('fitQueue');
       if (!box) return;
+      renderFitAltHints();
+      if (FIT_IMPORT.active) return;
       if (!FIT_QUEUE.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
-      box.innerHTML = FIT_QUEUE.map((s, i) => { const md = fitMatchedDay(s); return `
-        <div style="background:var(--input-bg); border:1px solid var(--border); border-radius:11px; padding:10px 12px; margin-bottom:8px;">
+      const vis = Math.min(FIT_VISIBLE, FIT_QUEUE.length);
+      const rest = FIT_QUEUE.length - vis;
+      const head =
+        '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">' +
+          '<div style="font-size:0.76rem; font-weight:700;">File d\'intégration : ' + FIT_QUEUE.length + ' séance(s)</div>' +
+          '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+            '<button type="button" class="btn" style="padding:6px 10px; font-size:0.7rem;" onclick="addAllFitSessions()">Tout intégrer (' + FIT_QUEUE.length + ')</button>' +
+            '<button type="button" class="btn-outline" style="padding:6px 10px; font-size:0.7rem;" onclick="fitClearQueue()">Vider la file</button>' +
+          '</div>' +
+        '</div>';
+      const items = FIT_QUEUE.slice(0, vis).map((s, i) => { const md = fitMatchedDay(s); const dup = fitAlreadyImported(s); return `
+        <div style="background:var(--input-bg); border:1px solid var(--border); border-radius:11px; padding:10px 12px; margin-bottom:8px; position:relative;">
+          <button type="button" class="fit-rm" onclick="fitRemoveItem(${i})" aria-label="Retirer de la file" title="Retirer de la file">✕</button>
           <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
             <div style="font-size:0.78rem; font-weight:700;">${fitDateStr(s.date)}</div>
-            <div style="font-size:0.66rem; color:var(--muted); text-align:right;">${s.fname}</div>
+            <div style="font-size:0.66rem; color:var(--muted); text-align:right; max-width:45%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${s.fname}</div>
             ${md ? `<div class="badge badge-ok" style="flex-basis:100%; text-align:center;">Relevé matinal existant ce jour — fusion avec J${md}</div>` : ''}
+            ${dup ? `<div class="badge badge-warn" style="flex-basis:100%; text-align:center;">Probablement déjà importée ce jour-là — vérifie avant d'ajouter</div>` : ''}
+            ${s.avgAlt != null && s.avgAlt >= 1200 ? `<div class="badge" style="flex-basis:100%; text-align:center; background:rgba(125,211,252,0.14); color:var(--accent);">⛰ Altitude détectée : ${s.avgAlt} m moyen${s.maxAlt ? ' (max ' + s.maxAlt + ' m)' : ''}</div>` : ''}
           </div>
           <div style="font-size:0.73rem; color:var(--text-secondary); margin:4px 0 8px; line-height:1.55;">
             ${s.durMin} min${s.avgHr ? ' • FC moy ' + s.avgHr + ' bpm' : ''}${s.maxHr ? ' (max ' + s.maxHr + ')' : ''}${s.avgPwr ? ' • ' + s.avgPwr + ' W moy' : ''}${s.dist ? ' • ' + (s.dist / 1000).toFixed(1) + ' km' : ''}${s.kcal ? ' • ' + s.kcal + ' kcal' : ''}${s.avgAlt != null ? ' • alt. moy ' + s.avgAlt + ' m' : ''}
             <br>${fitTzStr(s)}
           </div>
           <div style="display:grid; grid-template-columns:0.8fr 0.8fr 1.1fr 1.6fr; gap:6px; align-items:end;">
-            <div class="field" style="margin:0;"><label>Jour</label><input type="number" id="fitDay${i}" value="${md || fitDefaultDay()}" min="1" max="60"></div>
+            <div class="field" style="margin:0;"><label>Jour</label><input type="number" id="fitDay${i}" value="${fitSuggestDay(s)}" min="1" max="60"></div>
             <div class="field" style="margin:0;"><label>RPE</label><input type="number" id="fitRpe${i}" value="${fitDefaultRpe(s)}" min="0" max="10"></div>
             <div class="field" style="margin:0;"><label>Milieu</label>
               <select id="fitEnv${i}">
@@ -2282,16 +2397,15 @@
             <button type="button" class="btn" style="padding:9px 10px; font-size:0.74rem;" onclick="addFitSession(${i})">+ Ajouter au journal</button>
           </div>
         </div>`; }).join('');
+      box.innerHTML = head + items +
+        (rest > 0 ? '<button type="button" class="btn-outline" style="width:100%; padding:8px; font-size:0.72rem;" onclick="fitShowMore()">Afficher les ' + rest + ' autre(s) séance(s)</button>' : '');
       box.style.display = 'block';
     }
 
-    function addFitSession(i) {
-      const s = FIT_QUEUE[i];
-      if (!s) return;
+    /* Ajoute une séance FIT au journal (cœur partagé entre ajout unitaire et « Tout intégrer »).
+       defer = true : pas de sauvegarde/rendu (mode batch, appelant qui finit le travail). */
+    function fitAddOne(s, day, rpe, env, defer) {
       const p = getCur();
-      const day = parseInt(document.getElementById('fitDay' + i).value, 10) || 1;
-      const rpe = Math.min(10, Math.max(0, parseInt(document.getElementById('fitRpe' + i).value, 10) || 0));
-      const env = document.getElementById('fitEnv' + i).value;
       p.logs = p.logs || [];
       const prev = p.logs.find(l => l.day === day);
       const entry = prev ? Object.assign({}, prev) : { day, hypHours: 0 };
@@ -2312,15 +2426,89 @@
       p.logs = p.logs.filter(l => l.day !== day);
       p.logs.push(entry);
       p.logs.sort((a, b) => a.day - b.day);
-      FIT_QUEUE.splice(i, 1);
+      if (defer) return true;
       saveDB();
-      renderFitQueue();
       renderLogs();
       saveAndCompute();
       const hadMorning = !!(prev && (prev.spo2 != null || prev.rhr != null || prev.hrv != null || prev.wt != null));
       showToast(hadMorning
         ? 'Séance FIT associée au relevé matinal de J' + day + ' (' + s.durMin + ' min • ' + (s.durMin * rpe) + ' UA)'
         : 'Séance FIT ajoutée à J' + day + ' (' + s.durMin + ' min • ' + (s.durMin * rpe) + ' UA)', 'ok');
+      return true;
+    }
+
+    function addFitSession(i) {
+      const s = FIT_QUEUE[i];
+      if (!s) return;
+      const day = parseInt(document.getElementById('fitDay' + i).value, 10) || 1;
+      const rpe = Math.min(10, Math.max(0, parseInt(document.getElementById('fitRpe' + i).value, 10) || 0));
+      const env = document.getElementById('fitEnv' + i).value;
+      fitAddOne(s, day, rpe, env, false);
+      FIT_QUEUE.splice(i, 1);
+      renderFitQueue();
+    }
+
+    function addAllFitSessions() {
+      if (FIT_IMPORT.active || !FIT_QUEUE.length) return;
+      const list = FIT_QUEUE.slice();
+      let added = 0, skipped = 0;
+      list.forEach(s => {
+        if (fitAlreadyImported(s)) { skipped++; return; }
+        fitAddOne(s, fitSuggestDay(s), fitDefaultRpe(s), s.env === 'plaine' ? 'plaine' : 'alt', true);
+        added++;
+      });
+      FIT_QUEUE = [];
+      FIT_VISIBLE = 8;
+      saveDB();
+      renderLogs();
+      saveAndCompute();
+      renderFitQueue();
+      showToast(added + ' séance(s) intégrée(s) au journal' + (skipped ? ' • ' + skipped + ' doublon(s) ignoré(s)' : ''), 'ok');
+    }
+
+    /* ===== v102 : détection de stages en altitude à partir des activités ===== */
+    function fitCollectAltSessions() {
+      const out = [];
+      (getCur().logs || []).forEach(l => { if (l.fit && l.fit.date != null && l.fit.alt != null) out.push({ date: l.fit.date, avgAlt: l.fit.alt, durMin: l.dur || 60 }); });
+      FIT_QUEUE.forEach(s => { if (s.avgAlt != null) out.push({ date: s.date, avgAlt: s.avgAlt, durMin: s.durMin || 60, maxAlt: s.maxAlt }); });
+      return out;
+    }
+
+    function renderFitAltHints() {
+      const box = document.getElementById('fitAltHint');
+      if (!box) return;
+      const stages = fitDetectStages(fitCollectAltSessions());
+      if (!stages.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+      const p = getCur();
+      const fmtD = ts => { try { return new Date(ts).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); } catch (e) { return ''; } };
+      box.innerHTML = stages.map((st, i) => {
+        const aligned = !!(p.planStart && Math.abs(new Date(p.planStart + 'T00:00:00').getTime() - st.startTs) <= 2 * 86400000);
+        return '<div style="background:rgba(125,211,252,0.07); border:1px solid rgba(125,211,252,0.25); border-left:3px solid var(--accent); border-radius:11px; padding:10px 12px; margin-bottom:8px;">' +
+          '<div style="font-size:0.78rem; font-weight:700;">⛰ Stage en altitude détecté : ' + fmtD(st.startTs) + ' → ' + fmtD(st.endTs) + '</div>' +
+          '<div style="font-size:0.72rem; color:var(--text-secondary); margin:4px 0 0; line-height:1.5;">' + st.days + ' jour(s) d\'activité à ~' + st.avgAlt + ' m d\'altitude moyenne (' + st.sessions + ' séance(s), sommet ' + st.maxAlt + ' m). Seuil : 3 jours ou plus à ≥ 1500 m, un jour de repos toléré.</div>' +
+          (aligned
+            ? '<div class="badge badge-ok" style="margin-top:8px;">Conforme à ton planning actuel</div>'
+            : '<button type="button" class="btn" style="padding:7px 10px; font-size:0.72rem; margin-top:8px;" onclick="fitApplyDetectedStage(' + i + ')">Utiliser comme dates de stage</button>') +
+          '</div>';
+      }).join('');
+      box.style.display = 'block';
+    }
+
+    function fitApplyDetectedStage(i) {
+      const stages = fitDetectStages(fitCollectAltSessions());
+      const st = stages[i];
+      if (!st) return;
+      const p = getCur();
+      const iso = ts => { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+      p.planStart = iso(st.startTs);
+      p.planEnd = iso(st.endTs);
+      loadPreFields();
+      saveAndCompute();
+      applyPhaseFromStage(false);
+      updateStageBadge();
+      renderNutrition(getCur());
+      renderFitQueue();
+      showToast('Stage appliqué : ' + p.planStart + ' → ' + p.planEnd + ' (' + st.days + ' j à ~' + st.avgAlt + ' m)', 'ok');
     }
 
     let logEnv = '';
@@ -2602,7 +2790,7 @@
       bilanDepart: { t: 'Bilan avant départ', h: 'Synthèse automatique de ta préparation : score d\'aptitude global, réserves de fer, questionnaires et conseils d\'altitude par paliers (déconseillée, modérée, classique, haute). C\'est la photo à regarder avant de réserver ton stage.' },
       releve: { t: 'Relevé Matinal', h: 'Le geste quotidien : chaque matin, note ta SpO2, ta FC de repos, ta VFC, ton poids, les heures d\'hypoxie, l\'altitude de sommeil et tes symptômes (Lake Louise). Ta série de suivi grandit d\'un jour à chaque relevé et retombe à zéro si tu sautes un jour. La séance du jour se saisit dans la carte Entraînement.' },
       entrainement: { t: 'Entraînement du jour', h: 'Choisis d\'abord la date de la séance, puis la durée en minutes, le RPE (ressenti de l\'effort de 0 à 10) et le milieu réel (plaine ou altitude ; Auto le déduit de ton altitude de sommeil). Touche « Ajouter la séance » : tu peux ajouter plusieurs séances le même jour (elles s\'additionnent dans la charge du jour) et les retirer depuis la liste. La charge sRPE = durée × RPE (Foster) alimente le suivi de charge et les alertes de surmenage.' },
-      fit: { t: 'Import Séances FIT', h: 'Si ta montre ou ton compteur (Garmin, Wahoo, Polar, Coros…) exporte des fichiers .fit, importe-les ici : l\'app lit la durée, la FC moyenne et max, la puissance, la distance et l\'altitude, et calcule ton temps dans chaque zone. La séance se place sur le jour de ton choix avec son milieu (plaine ou altitude). Tout est lu localement sur ton téléphone, rien n\'est envoyé sur Internet. Astuce : dans Garmin Connect, activité → roue dentée → « Exporter au format FIT ».' },
+      fit: { t: 'Import Séances FIT', h: 'Si ta montre ou ton compteur (Garmin, Wahoo, Polar, Coros…) exporte des fichiers .fit, importe-les ici : l\'app lit la durée, la FC moyenne et max, la puissance, la distance et l\'altitude, et calcule ton temps dans chaque zone. En import massif, une barre de progression suit l\'analyse fichier par fichier (annulable à tout moment), la file reste pilotable (tout intégrer, replier, vider, retirer une séance) et les doublons sont signalés. Chaque séance place le jour suggéré selon ton planning. Si au moins 3 jours d\'activité à ≥ 1500 m sont détectés, l\'app te propose même ces dates comme stage. Tout est lu localement sur ton téléphone, rien n\'est envoyé sur Internet. Astuce : dans Garmin Connect, activité → roue dentée → « Exporter au format FIT ».' },
       courbe: { t: 'Courbe Tactile d\'Acclimatation', h: 'Le graphique de ton acclimatation : SpO2 (qui monte), FC de repos (qui descend) et charge d\'entraînement jour par jour. Touche la courbe pour inspecter une journée, tape une légende pour masquer/afficher une série. Une SpO2 qui remonte et une FC qui se stabilise = ton corps s\'adapte.' },
       acclimProgress: { t: 'Progression du Score d\'Acclimatation', h: 'Cette courbe retrace le score d\'acclimatation (0–100) recalculé jour par jour à partir de toutes tes métriques croisées (SpO2, FC repos, VFC, Lake Louise, poids, dose hypoxique, régularité). Une courbe qui monte = ton corps s\'adapte progressivement à l\'altitude. La pastille indique la variation entre le premier et le dernier point.' },
       compareProfiles: { t: 'Comparaison Inter-Profils', h: 'Sélectionne deux athlètes pour comparer leurs scores unifiés côte à côte : indice global d\'aptitude (qui relie biologie, forme, signaux du jour et acclimatation), score d\'acclimatation, et chaque composante détaillée. Idéal pour un coach qui suit plusieurs sportifs.' },
