@@ -37,6 +37,9 @@ jobs:
           for n in flag trending-up zap trophy; do
             cat assets/branding/icons-src/v4-icons-$n.b64.* | tr -d '\n' | base64 -d > /tmp/v4-$n.jpg
           done
+          for n in map bar-chart-3 arrow-left-right gauge calendar users pill utensils; do
+            cat assets/branding/icons-src/v5-icons-$n.b64.* | tr -d '\n' | base64 -d > /tmp/v5-$n.jpg
+          done
       - name: Installer Pillow
         run: pip install pillow
       - name: Générer les PNG
@@ -88,6 +91,9 @@ jobs:
 
           for n in ["flag", "trending-up", "zap", "trophy"]:
               square(f"/tmp/v4-{n}.jpg", 256, f"assets/icons3d/{n}.png")
+
+          for n in ["map", "bar-chart-3", "arrow-left-right", "gauge", "calendar", "users", "pill", "utensils"]:
+              square(f"/tmp/v5-{n}.jpg", 256, f"assets/icons3d/{n}.png")
           PY
       - name: Commit des PNG
         run: |
@@ -99,6 +105,5 @@ jobs:
             assets/icons3d assets/avatars3d assets/heroes3d
           git add -A assets/
           git diff --cached --quiet && echo "rien à committer" && exit 0
-          git commit -m "assets: icônes 3D v4, hero JPG compressé, purge assets legacy"
+          git commit -m "assets: icônes 3D v5"
           git push
-
