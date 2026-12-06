@@ -106,8 +106,10 @@ assert(src.includes("postPeak: { t: 'Suivi post-stage"), 'fiche d\'explication p
 assert(src.includes("En dessous, le suivi post-stage te laisse noter tes sensations"), 'fiche surcompensation renvoie vers le suivi');
 
 /* --- Version & cache --- */
-assert(src.includes("const APP_VERSION = 'v113';"), 'APP_VERSION bumpé en v113');
+const appV = (src.match(/const APP_VERSION = 'v(\d+)';/) || [])[1];
+const cacheV = (sw.match(/passeport-altitude-v(\d+)/) || [])[1];
+assert(!!appV, 'APP_VERSION versionnée');
+assert(appV === cacheV, 'APP_VERSION et CACHE_NAME synchronisés (v' + appV + ')');
 assert(src.includes("{ v: 'v113', t: 'Suivi post-stage compact"), 'changelog v113 renseigné');
-assert(sw.includes("const CACHE_NAME = 'passeport-altitude-v113';"), 'cache service worker bumpé en v113');
 
 console.log('=== TOUS LES TESTS POST-PEAK PASSENT ===');

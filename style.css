@@ -353,6 +353,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      pointer-events: auto;
+      cursor: pointer;
+      user-select: none;
     }
     .h2-title { display: flex; align-items: center; gap: 9px; }
     .h2-icon {
