@@ -1687,6 +1687,8 @@
 
       if (lastLls >= 3) {
         recs.unshift({ title: `Alerte Mal Aigu des Montagnes (Lake Louise ${lastLls}/12)`, text: 'Symptômes d\'intolérance hypoxique : suspendre toute intensité, hydrater et surveiller la SpO2 toutes les 6h.' });
+      } else if (lastLls === 2) {
+        recs.unshift({ title: `Symptômes MAM naissants (Lake Louise ${lastLls}/12)`, text: 'Premiers signes dès maintenant, sans attendre une série de relevés : hydratation sérieuse aujourd\'hui, aucune intensité, redescendre dormir plus bas si possible ce soir. Si le score atteint 3/12 ou plus, c\'est l\'alerte Mal Aigu ci-dessus.' });
       }
       if (weightDiffPct <= -1.5) {
         recs.unshift({ title: `Alerte Perte de Poids (${weightDiffPct.toFixed(1)}%)`, text: 'Contraction plasmatique (déshydratation) ou déficit énergétique (RED-S) : l\'hypoxie augmente le métabolisme de repos de 10–15%. Augmenter l\'hydratation et les glucides.' });
@@ -1856,16 +1858,29 @@
         + items.map(i => `<div class="rec-item" style="border-left-color:${col[i[0]]};"><h3>${i[1]}</h3><p>${i[2]}</p></div>`).join('');
       document.getElementById('bilanBox').innerHTML = html;
       const dvCol = col[verdict[1]];
+      const sc = stageCtx();
+      let dTitle = verdict[0];
+      let dSub = `${bad} point(s) bloquant(s) · ${warn} point(s) de vigilance. Estimation indicative, pas un avis médical.`;
+      let dBtn = 'Ouvrir le bilan complet (Pré-stage)';
+      let dTab = 1;
+      if (sc.set && sc.phase === 'during') {
+        dTitle = bad ? 'Point(s) bloquant(s) à traiter pendant le stage' : warn > 1 ? 'Vigilance à suivre pendant le stage' : `Conditions favorables — stage en cours (${sc.label}${sc.total ? '/' + sc.total : ''})`;
+        dSub = `${bad} point(s) bloquant(s) · ${warn} point(s) de vigilance` + (bad ? ' — un point bloquant non résolu (ex. carence en fer) plafonne les gains d\'altitude : traitez-le dès cette semaine.' : ' — estimation indicative, pas un avis médical.');
+      } else if (sc.set && sc.phase === 'post') {
+        dTitle = 'Stage terminé — pense à archiver';
+        dSub = `${bad} point(s) bloquant(s) · ${warn} point(s) de vigilance sur ce stage. Archive-le (Réglages → Historique des stages) pour le comparer au suivant.`;
+        dBtn = 'Archiver le stage (Réglages)';
+        dTab = 5;
+      }
       document.getElementById('dashBilan').innerHTML =
-        `<div class="rec-item" style="border-left-color:${dvCol};"><h3 style="color:${dvCol};">${verdict[0]}</h3><p>${bad} point(s) bloquant(s) · ${warn} point(s) de vigilance. Estimation indicative, pas un avis médical.</p></div>`
-        + `<button type="button" class="btn-outline" style="margin-top:10px; display:block; width:100%;" onclick="switchTabByIndex(1)">Ouvrir le bilan complet (Pré-stage)</button>`;
+        `<div class="rec-item" style="border-left-color:${dvCol};"><h3 style="color:${dvCol};">${dTitle}</h3><p>${dSub}</p></div>`
+        + `<button type="button" class="btn-outline" style="margin-top:10px; display:block; width:100%;" onclick="switchTabByIndex(${dTab})">${dBtn}</button>`;
 
       // Planning
       const plan = document.getElementById('planInfo'), d0 = p.planStart ? new Date(p.planStart) : null, d1 = p.planEnd ? new Date(p.planEnd) : null;
       const fmt = d => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }), DAY = 86400000;
       const add = (d, n) => new Date(d.getTime() + n * DAY);
       let t = 'Renseignez vos dates pour voir le compte à rebours.';
-      const sc = stageCtx();
       if (sc.set) {
         if (sc.phase === 'pre') t = `Départ dans <strong>${sc.day} j</strong> (J-${sc.day}) — phase aiguë (J1–J5) dès l'arrivée.`;
         else if (sc.phase === 'post') t = `Stage terminé. <strong>Fenêtre optimale de compétition : J+12 à J+21 après le retour.</strong>`;
@@ -2470,11 +2485,19 @@
     function renderGutPlan() {
       const box = document.getElementById('gutPlanBox');
       if (!box) return;
-      const gp = (getCur() || {}).gutPlan;
+      const p = getCur() || {};
+      const gp = p.gutPlan;
       if (!gp) { box.innerHTML = ''; return; }
       const plan = Calc.gutTrainingPlan({ startGh: gp.startGh, goalGh: gp.goalGh, sessionsPerWeek: gp.sessionsPerWeek });
       if (!plan) { box.innerHTML = ''; return; }
-      const currentWeek = Math.floor((Date.now() - (gp.startedAt || Date.now())) / 604800000) + 1;
+      let startRef = gp.startedAt || Date.now();
+      const sc = stageCtx();
+      let stageAligned = false;
+      if (sc.set && sc.phase === 'during' && p.planStart) {
+        const ps = new Date(p.planStart + 'T00:00:00').getTime();
+        if (startRef < ps) { startRef = ps; stageAligned = true; }
+      }
+      const currentWeek = Math.max(1, Math.min(plan.weeks.length, Math.floor((Date.now() - startRef) / 604800000) + 1));
       const focusTxt = { adaptation: 'Adaptation', progression: 'Progression', simulation: 'Simulation (allure course)' };
       const rows = plan.weeks.map(w => {
         const isNow = w.week === currentWeek;
@@ -2484,7 +2507,7 @@
           '<div style="color:var(--text); font-weight:700;">' + w.targetGh + ' g/h</div></div>';
       }).join('');
       box.innerHTML =
-        '<div class="rec-item" style="border-left-color:var(--ok);"><h3>Protocole actif : ' + plan.startGh + ' → ' + plan.goalGh + ' g/h, ' + plan.sessionsPerWeek + ' séance(s)/sem.</h3><p>Semaine courante : S' + Math.min(currentWeek, plan.weeks.length) + '. Utilisez les produits exacts de course à l\'allure prévue ; des symptômes digestifs légers font partie de l\'entraînement, réduisez d\'un cran s\'ils deviennent invalidants.</p></div>' +
+        '<div class="rec-item" style="border-left-color:var(--ok);"><h3>Protocole actif : ' + plan.startGh + ' → ' + plan.goalGh + ' g/h, ' + plan.sessionsPerWeek + ' séance(s)/sem.</h3><p>Semaine courante : S' + currentWeek + (stageAligned ? ' (progression alignée sur le calendrier du stage, démarrée à J1)' : '') + '. Utilisez les produits exacts de course à l\'allure prévue ; des symptômes digestifs légers font partie de l\'entraînement, réduisez d\'un cran s\'ils deviennent invalidants.</p></div>' +
         '<div style="margin-top:8px;">' + rows + '</div>' +
         '<button class="btn btn-danger" type="button" style="margin-top:10px;" onclick="stopGutPlan()">Arrêter le protocole</button>';
     }
