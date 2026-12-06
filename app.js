@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v121';
+    const APP_VERSION = 'v122';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
       { v: 'v121', t: "Correctif : pendant le stage, le badge « données manquantes » s'affiche bien sur Quick-Log matin et Relevé Matinal (les données de démonstration et les anciens stages ne masquent plus le manque du jour)" },
