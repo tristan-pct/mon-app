@@ -1,7 +1,8 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v120';
+    const APP_VERSION = 'v121';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
+      { v: 'v121', t: "Correctif : pendant le stage, le badge « données manquantes » s'affiche bien sur Quick-Log matin et Relevé Matinal (les données de démonstration et les anciens stages ne masquent plus le manque du jour)" },
       { v: 'v119', t: "Badges aussi sur la barre d'onglets ; bilan sanguin vide par défaut (plus de valeurs indicatives) pour afficher le badge « données manquantes » tant que la prise de sang n'est pas saisie" },
       { v: 'v117', t: 'Guidage par phase : planning en rouge tant que les dates ne sont pas remplies, badges oranges sur les blocs incomplets selon la phase (pré-stage / stage / post-stage), signal vert ou rouge sur les alertes d\'analyse quand un seuil change' },
       { v: 'v115', t: 'Cartes repliées par défaut : seuls les titres s\'affichent, clic sur le titre ou la flèche pour déplier (état mémorisé)' },
@@ -449,11 +450,13 @@
       if (tip) b.title = tip;
     }
 
-    /* v118 : reporte les badges des cartes sur les boutons de la barre d'onglets */
+    /* v118 : reporte les badges des cartes sur les boutons de la barre d'onglets.
+       Un élément tableau imbriqué = un seul bloc (ex. Quick-Log et Relevé Matinal
+       signalent la même donnée) ; l'onglet compte des blocs, pas des champs. */
     const TAB_NUDGE_CARDS = [
       [0, ['cardIdentite', 'cardZonesPlaine', 'cardSitesRef']],
       [1, ['cardPlanning', 'bloodCard', 'cardQuest']],
-      [2, ['cardMatin', 'trainCard', 'cardIndicateurs']],
+      [2, [['quickLogCard', 'cardMatin'], 'trainCard', 'cardIndicateurs']],
       [3, ['cardSurcomp']]
     ];
     function renderTabNudges(scSet) {
@@ -462,15 +465,24 @@
         const conf = TAB_NUDGE_CARDS.find(c => c[0] === idx);
         let b = btn.querySelector('.tab-nudge');
         if (!conf) { if (b) b.remove(); return; }
-        let n = 0, red = false, green = false;
-        conf[1].forEach(id => {
-          if (id === 'cardPlanning') { if (!scSet) n++; return; }
-          const st = NUDGE_STATE[id];
-          if (st) { n += st.n; if (st.level === 'red') red = true; if (st.level === 'green') green = true; }
+        let n = 0, red = false, orange = false, green = false;
+        conf[1].forEach(item => {
+          const ids = Array.isArray(item) ? item : [item];
+          let sev = null;
+          ids.forEach(id => {
+            if (id === 'cardPlanning') { if (!scSet && !sev) sev = 'orange'; return; }
+            const st = NUDGE_STATE[id];
+            if (!st) return;
+            if (st.level === 'red' || !sev || (st.level === 'orange' && sev === 'green')) sev = st.level;
+          });
+          if (sev) {
+            n++;
+            if (sev === 'red') red = true; else if (sev === 'orange') orange = true; else green = true;
+          }
         });
         if (!n) { if (b) b.remove(); return; }
         if (!b) { b = document.createElement('span'); btn.appendChild(b); }
-        b.className = 'tab-nudge' + (red ? ' nudge-red' : (green && n === 1 ? ' nudge-green' : ' nudge-orange'));
+        b.className = 'tab-nudge nudge-' + (red ? 'red' : orange ? 'orange' : 'green');
         b.textContent = String(n);
       });
     }
@@ -480,17 +492,20 @@
       const sc = stageCtx();
       const planning = document.getElementById('cardPlanning');
       if (planning) planning.classList.toggle('card-nudge-crit', !sc.set);
-      ['cardIdentite', 'cardZonesPlaine', 'cardSitesRef', 'cardQuest', 'bloodCard', 'cardMatin', 'trainCard', 'cardSurcomp', 'cardIndicateurs'].forEach(id => setCardNudge(id, 0));
+      ['cardIdentite', 'cardZonesPlaine', 'cardSitesRef', 'cardQuest', 'bloodCard', 'quickLogCard', 'cardMatin', 'trainCard', 'cardSurcomp', 'cardIndicateurs'].forEach(id => setCardNudge(id, 0));
       if (!sc.set) return;
       const logs = p.logs || [];
       const today = new Date(); today.setHours(0, 0, 0, 0);
       const sameDay = t => {
         if (t == null) return false;
-        const d = new Date(t);
+        const d = (typeof t === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t)) ? new Date(t + 'T12:00:00') : new Date(t);
         return d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth() && d.getDate() === today.getDate();
       };
-      const todayLog = logs.find(l => sameDay(logDateMs(l)))
-        || (sc.phase === 'during' ? logs.find(l => l.day === sc.day) : null);
+      /* v121 : le relevé « du jour » se juge sur la date — jamais sur les logs de démo
+         ni sur ceux d'un ancien stage qui porteraient le même numéro de jour */
+      const realLogs = logs.filter(l => l && l.demo !== true);
+      const todayLog = realLogs.find(l => sameDay(logDateMs(l)))
+        || (sc.phase === 'during' ? realLogs.find(l => !logDateMs(l) && l.day === sc.day) : null);
       if (sc.phase === 'pre') {
         const nIdent = ['athleteName', 'sport', 'sex', 'refPerf', 'weight', 'rhrBase', 'hrvBase'].filter(f => !p[f]).length;
         if (nIdent) setCardNudge('cardIdentite', nIdent, 'orange', 'Données manquantes dans Identité & Profil');
@@ -504,6 +519,7 @@
         if (!qDone) setCardNudge('cardQuest', 1, 'orange', 'Questionnaires pré-stage à remplir');
       } else if (sc.phase === 'during') {
         const morningDone = !!(todayLog && (todayLog.spo2 != null || todayLog.rhr != null || todayLog.hrv != null || todayLog.wt != null));
+        if (!morningDone) setCardNudge('quickLogCard', 1, 'orange', 'Relevé matinal du jour à saisir (SpO2, FCR, VFC, poids, sommeil)');
         if (!morningDone) setCardNudge('cardMatin', 1, 'orange', 'Relevé matinal du jour à saisir (SpO2, FCR, VFC, poids)');
         const sessionDone = !!(todayLog && (todayLog.dur || (todayLog.sessions && todayLog.sessions.length)));
         if (!sessionDone) setCardNudge('trainCard', 1, 'orange', 'Séance du jour à enregistrer (ou import FIT)');

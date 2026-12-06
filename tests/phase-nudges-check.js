@@ -37,6 +37,12 @@ assert(setNudge.includes("insertBefore(b, dot)") && setNudge.includes("querySele
 
 assert(nudge.includes("planning.classList.toggle('card-nudge-crit', !sc.set)"), 'planning du stage en rouge tant que les dates ne sont pas renseignées');
 assert(nudge.includes("sc.phase === 'pre'") && nudge.includes("'cardIdentite'") && nudge.includes("'cardZonesPlaine'") && nudge.includes("'cardSitesRef'"), 'phase pré-stage : badges sur profil, zones en plaine et sites de référence');
+
+/* v121 : Quick-Log matin badge lui aussi, et le relevé du jour se juge sur la date */
+assert(nudge.includes("'quickLogCard'") && /setCardNudge\('quickLogCard', 1, 'orange'/.test(nudge), 'phase stage : badge aussi sur Quick-Log matin');
+assert(nudge.includes("l.demo !== true"), 'les données de démonstration ne masquent plus le manque du jour');
+assert(nudge.includes("!logDateMs(l) && l.day === sc.day"), 'le numéro de jour ne sert de repli que pour les relevés sans date (pas les anciens stages)');
+assert(nudge.includes("T12:00:00"), 'les dates au format texte sont comparées sans décalage de fuseau');
 assert(nudge.includes("'bloodCard'") && nudge.includes("p.bloodEnabled !== false"), 'phase pré-stage : badge sur le bilan sanguin (seulement s\u2019il est activé et vide)');
 assert(nudge.includes("'cardQuest'"), 'phase pré-stage : badge sur les questionnaires non remplis');
 assert(nudge.includes("'cardMatin'") && nudge.includes("'trainCard'"), 'phase stage : badges sur relevé matinal et entraînement du jour');
@@ -57,7 +63,7 @@ assert(css.includes('.card-nudge-crit') && css.includes('var(--danger)'), 'CSS :
 
 /* v118 : badges reportés sur la barre d'onglets */
 assert(src.includes('function renderTabNudges') && src.includes('TAB_NUDGE_CARDS'), 'les badges sont reportés sur la barre d\'onglets (renderTabNudges)');
-assert(src.includes("[0, ['cardIdentite', 'cardZonesPlaine', 'cardSitesRef']") && src.includes("[2, ['cardMatin', 'trainCard', 'cardIndicateurs']"), 'association onglets → cartes couvre Profil, Pré-stage, Journal et Analyse');
+assert(src.includes("[0, ['cardIdentite', 'cardZonesPlaine', 'cardSitesRef']") && src.includes("[['quickLogCard', 'cardMatin'], 'trainCard', 'cardIndicateurs']"), 'association onglets → cartes couvre Profil, Pré-stage, Journal et Analyse (Quick-Log et Relevé comptent pour un seul bloc)');
 assert(/renderTabNudges\(sc\.set\)/.test(nudge), 'les badges d\'onglets se rafraîchissent avec les badges de cartes');
 assert(css.includes('.tab-nudge') && css.includes('position: absolute'), 'CSS : badge d\'onglet positionné sur le bouton');
 
