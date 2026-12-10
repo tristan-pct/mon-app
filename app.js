@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v128';
+    const APP_VERSION = 'v129';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
       { v: 'v129', t: "Dates du stage affichées dans la Mission du jour et le Planning (fini le « pourquoi J7 ? »), bouton « ce n'est pas mon stage » pour effacer les dates en un clic et revenir au mode hors stage" },
