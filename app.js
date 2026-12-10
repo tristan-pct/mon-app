@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v131';
+    const APP_VERSION = 'v132';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
       { v: 'v132', t: "Polish visuel : Mission du jour mise en avant (carte héros, bordure glacier), icônes 3D à la place des emojis-icônes, échelle typo unifiée, mode soleil plus contrasté" },
