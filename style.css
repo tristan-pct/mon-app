@@ -1829,7 +1829,7 @@ body.report-mode #tutoOverlay { display: none !important; }
 .analyse-group-title img.grp-icon { margin-right: 2px; }
 @media (max-width: 640px) { .card-hero .h2-title { font-size: 0.92rem; } }
 
-/* ===== v133 : couleur sémantique ===== */
+/* ===== v133 : couleur sémantique (phase aiguë ambre, transition glacier, acclimatée verte ; haute altitude corail) ===== */
 .phase-dot {
   border-radius: 999px;
   display: inline-block;

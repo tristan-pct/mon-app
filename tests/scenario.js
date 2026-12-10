@@ -238,7 +238,7 @@ try {
   console.log('--- v133 : couleur sémantique');
   check('Palette : tokens phases (ambre/glacier/vert) et étages altitude (gris/glacier/corail)', cssSrc.includes('--phase-acute') && cssSrc.includes('--phase-accli') && cssSrc.includes('--alt-high') && cssSrc.includes('.phase-dot'));
   check('Mission & Planning : point de couleur de phase + conseils teintés par phase', appSrc.includes('phase-dot phase-') && appSrc.includes('mission-advice p'));
-  check('Altitude : bande > 2500 m en corail (profil) et badge corail sur les imports', appSrc.includes('rgba(251, 146, 56, 0.17)') && appSrc.includes('avgAlt >= 2500'));
+  check('Altitude : bande > 2500 m en corail (profil) et badge corail sur les imports', appSrc.includes('251, 146, 56, 0.17') && appSrc.includes('251,146,56,0.16') && appSrc.includes('alt-high'));
 
 } catch (e) {
   failures.push('exception: ' + (e && e.stack || e));
