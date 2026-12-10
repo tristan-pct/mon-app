@@ -250,8 +250,9 @@ try {
   check('Cartes : pastilles de famille colorées derrière les icônes d’en-tête', cssSrc.includes('#tab-nutrition .h2-icon') && cssSrc.includes('#tab-suivi .h2-icon'));
 
   console.log('--- v136 : une couleur unique par page');
-  check('Sections : 6 familles toutes distinctes (glacier, ambre, vert, framboise, corail, ardoise)', cssSrc.includes('--fam-analyse: #ec4899') && cssSrc.includes('--fam-profil: #38bdf8') && cssSrc.includes('--fam-pre: #f59e0b') && cssSrc.includes('--fam-journal: #10b981') && cssSrc.includes('--fam-nutrition: #fb9238') && cssSrc.includes('--fam-reglages: #94a3b8'));
-  check('Analyse : liserés, pastilles et onglet actif teintés framboise', cssSrc.includes('rgba(236, 72, 153, 0.13)') && cssSrc.includes('#tab-dash .h2-icon'));
+  const cssFlat = cssSrc.replace(/\s+/g, '');
+  check('Sections : 6 familles toutes distinctes (glacier, ambre, vert, framboise, corail, ardoise)', cssFlat.includes('--fam-analyse:#ec4899') && cssFlat.includes('--fam-profil:#38bdf8') && cssFlat.includes('--fam-pre:#f59e0b') && cssFlat.includes('--fam-journal:#10b981') && cssFlat.includes('--fam-nutrition:#fb9238') && cssFlat.includes('--fam-reglages:#94a3b8'));
+  check('Analyse : liserés, pastilles et onglet actif teintés framboise', cssFlat.includes('rgba(236,72,153') && cssFlat.includes('#tab-dash.h2-icon'));
 
 } catch (e) {
   failures.push('exception: ' + (e && e.stack || e));

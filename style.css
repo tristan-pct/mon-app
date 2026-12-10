@@ -1853,7 +1853,7 @@ body.report-mode #tutoOverlay { display: none !important; }
 .mission-advice.p2 { background: var(--accent-soft); border-left-color: var(--phase-trans); }
 .mission-advice.p3 { background: var(--ok-soft); border-left-color: var(--phase-accli); }
 
-/* ===== v134 : identification rapide des sections ===== */
+/* ===== v134/v136 : identification rapide des sections (6 couleurs uniques, min-proof) ===== */
 /* Liseré coloré en haut des cartes de chaque section */
 #tab-profil .card:not(.card-hero) { border-top: 2px solid var(--fam-profil); }
 #tab-zones .card:not(.card-hero) { border-top: 2px solid var(--fam-pre); }
