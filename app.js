@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v136';
+    const APP_VERSION = 'v137';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
       { v: 'v137', t: "Pré-stage passe de l'ambre à l'or doré : plus aucune confusion possible avec le corail de Nutrition, chaque page garde sa couleur dédiée" },
