@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v135';
+    const APP_VERSION = 'v136';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
       { v: 'v136', t: "Une couleur dédiée par page : Analyse passe en framboise, chaque section (glacier, ambre, vert, framboise, corail, ardoise) est unique et reconnaissable d'un coup d'œil" },
