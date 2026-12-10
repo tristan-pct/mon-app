@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v133';
+    const APP_VERSION = 'v134';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
       { v: 'v134', t: "Couleurs de famille pour identifier les sections en un clin d'œil : liseré ambre sur Pré-stage, vert sur Journal, glacier sur Analyse, corail sur Nutrition, ardoise sur Réglages — et l'onglet actif se teinte de sa couleur" },
