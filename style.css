@@ -1869,3 +1869,11 @@ nav button.active[data-tab="2"] { color: var(--fam-journal); background: var(--o
 nav button.active[data-tab="3"] { color: var(--fam-analyse); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--border-strong), 0 4px 16px var(--accent-glow); }
 nav button.active[data-tab="4"] { color: var(--fam-nutrition); background: rgba(251, 146, 56, 0.13); box-shadow: 0 0 0 1px rgba(251, 146, 56, 0.35), 0 4px 16px rgba(251, 146, 56, 0.16); }
 nav button.active[data-tab="5"] { color: var(--fam-reglages); background: rgba(148, 163, 184, 0.13); box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.3), 0 4px 16px rgba(148, 163, 184, 0.14); }
+
+/* ===== v135 : pastilles de famille derrière les icônes de cartes ===== */
+#tab-profil .h2-icon { background: linear-gradient(180deg, rgba(56,189,248,0.16), rgba(56,189,248,0.04)); border-color: rgba(56,189,248,0.30); }
+#tab-zones .h2-icon { background: linear-gradient(180deg, rgba(245,158,11,0.16), rgba(245,158,11,0.04)); border-color: rgba(245,158,11,0.30); }
+#tab-suivi .h2-icon { background: linear-gradient(180deg, rgba(16,185,129,0.16), rgba(16,185,129,0.04)); border-color: rgba(16,185,129,0.30); }
+#tab-dash .h2-icon { background: linear-gradient(180deg, rgba(56,189,248,0.16), rgba(56,189,248,0.04)); border-color: rgba(56,189,248,0.30); }
+#tab-nutrition .h2-icon { background: linear-gradient(180deg, rgba(251,146,56,0.16), rgba(251,146,56,0.04)); border-color: rgba(251,146,56,0.30); }
+#tab-reglages .h2-icon { background: linear-gradient(180deg, rgba(148,163,184,0.16), rgba(148,163,184,0.04)); border-color: rgba(148,163,184,0.28); }

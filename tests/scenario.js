@@ -245,6 +245,10 @@ try {
   check('Sections : liseré coloré sur les cartes de chaque onglet', cssSrc.includes('#tab-zones .card:not(.card-hero)') && cssSrc.includes('#tab-suivi .card:not(.card-hero)') && cssSrc.includes('#tab-nutrition .card:not(.card-hero)'));
 
   check('Navigation : onglet actif teint\u00e9 de sa couleur de famille', cssSrc.includes("nav button.active[data-tab=" + String.fromCharCode(34) + "1" + String.fromCharCode(34) + "]") && cssSrc.includes("nav button.active[data-tab=" + String.fromCharCode(34) + "4" + String.fromCharCode(34) + "]"));
+  console.log('--- v135 : touches de couleur finales');
+  check('Courbes : série Sommeil en corail, thèmes sombre et clair', appSrc.includes('#ea580c') && appSrc.includes('#fb9238'));
+  check('Cartes : pastilles de famille colorées derrière les icônes d’en-tête', cssSrc.includes('#tab-nutrition .h2-icon') && cssSrc.includes('#tab-suivi .h2-icon'));
+
 } catch (e) {
   failures.push('exception: ' + (e && e.stack || e));
 }
