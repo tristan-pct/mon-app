@@ -259,6 +259,20 @@ const driver = `
   S.importOk = !!(impRes && impRes.ok === true && getCur().archives.length === archN + 1);
   S.importDup = !!(importArchiveData({ archive: exportedArch }).ok === false);
   S.importBad = !!(importArchiveData({ foo: 1 }).ok === false);
+
+  /* ---- 12. v129 : dates visibles dans la Mission + sortie en un clic ---- */
+  const pX = getCur();
+  const isoX = ts => { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  pX.planStart = isoX(Date.now() - 6 * 86400000);
+  pX.planEnd = isoX(Date.now() + 7 * 86400000);
+  saveAndCompute();
+  const mBefore = el('dailyMission').innerHTML || '';
+  S.datesShown = mBefore.indexOf('J7') >= 0 && mBefore.indexOf('→') >= 0;
+  S.clearBtn = mBefore.indexOf('Ce n') >= 0 && mBefore.indexOf('clearStageDates') >= 0;
+  clearStageDates();
+  const mAfter = el('dailyMission').innerHTML || '';
+  S.cleared = mAfter.indexOf('Aucun stage planifié') >= 0;
+  S.ctxOff = stageCtx().set === false && !getCur().planStart;
 `;
 vm.runInContext(driver, sandbox, { filename: 'athlete-journey-driver.js' });
 
@@ -330,6 +344,9 @@ ok(J.missionSleep, 'mission du jour : alerte nuit courte (5 h) intégrée au con
 ok(J.planBlock, 'plan du jour : « Séance légère en Z1 » affiché (sommeil 5 h = fatigue modérée)');
 ok(J.planWhy, 'plan du jour : justifications « Pourquoi cette recommandation ? » visibles');
 ok(J.planSleepNote, 'plan du jour : altitude de sommeil conseillée pour ce soir');
+ok(J.datesShown, 'mission du jour : « J7 » accompagné des dates du stage (début → fin)');
+ok(J.clearBtn, 'mission du jour : bouton « ce n’est pas mon stage » visible quand un stage est actif');
+ok(J.cleared && J.ctxOff, 'bouton « ce n’est pas mon stage » : dates effacées, retour au mode hors stage');
 ok(J.dayRecapShown, 'Journal : récap « déjà enregistré » sur la journée sélectionnée');
 ok(J.exportBtn, 'archives : bouton d\u2019export JSON sur chaque stage archivé');
 

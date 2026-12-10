@@ -1767,3 +1767,19 @@ body.report-mode #tutoOverlay { display: none !important; }
     .plan-why summary { cursor: pointer; font-size: 0.72rem; font-weight: 700; color: var(--muted); margin-top: 7px; }
     .plan-why summary:hover { color: var(--accent); }
     .plan-ref { font-size: 0.72rem; color: var(--text-secondary); line-height: 1.5; margin-top: 5px; padding-left: 8px; border-left: 2px solid var(--border-strong); }
+
+/* ===== v129 : bouton « ce n'est pas mon stage » dans la Mission du jour ===== */
+.plan-clear {
+  background: transparent;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  border-radius: 9px;
+  color: var(--warn, #f59e0b);
+  cursor: pointer;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.plan-clear:hover {
+  background: rgba(245, 158, 11, 0.12);
+}

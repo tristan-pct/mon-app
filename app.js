@@ -2,6 +2,7 @@
     const APP_VERSION = 'v128';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
+      { v: 'v129', t: "Dates du stage affichées dans la Mission du jour et le Planning (fini le « pourquoi J7 ? »), bouton « ce n'est pas mon stage » pour effacer les dates en un clic et revenir au mode hors stage" },
       { v: 'v127', t: "Conseil du jour scientifique dans la Mission : séance + altitude de sommeil recommandées selon tes données (MAM Lake Louise → pas d'ascension, fatigue FCR/VFC/sommeil → repos, ACWR Gabbett 2016 → réduire, monotonie Foster → varier, règles d'ascension WMS 2019), avec justifications visibles" },
       { v: 'v125', t: "Badges « données manquantes » permanents aussi sur Zones en plaine et Sites de référence ; altitudes des sites à 0 par défaut (= non renseigné)" },
       { v: 'v123', t: "Le badge « données manquantes » du profil s'affiche en permanence (pré-stage, stage, post-stage, même sans stage planifié)" },
@@ -2369,7 +2370,7 @@
         if (sc.phase === 'pre') t = `Départ dans <strong>${sc.day} j</strong> (J-${sc.day}) — phase aiguë (J1–J5) dès l'arrivée.<br>Avant de partir : importe tes séances FIT de plaine (Journal → Entraînement) pour activer le comparatif Acclimatation.`;
         else if (sc.phase === 'post') t = `Stage terminé. <strong>Fenêtre optimale de compétition : ${fmt(add(d1, 12))} → ${fmt(add(d1, 21))}</strong> (J+12 à J+21 après le retour).`;
         else {
-          t = `Jour de stage <strong>${sc.label}${sc.total ? ' / ' + sc.total : ''}</strong> — ${sc.phaseName}.`;
+          t = `Jour de stage <strong>${sc.label}${sc.total ? ' / ' + sc.total : ''}</strong> — ${sc.phaseName}.<br>Dates : <strong>${fmt(d0)}${d1 ? ' → ' + fmt(d1) : ''}</strong>.`;
           if (sc.daysLeft != null) t += ` <strong>${sc.daysLeft} j</strong> restant(s).`;
           if (d1) t += `<br>Fenêtre optimale de compétition (J+12 à J+21 après le retour) : <strong>${fmt(add(d1, 12))} → ${fmt(add(d1, 21))}</strong>`;
         }
@@ -3553,8 +3554,15 @@
       if (!sc.set) head = 'Aucun stage planifié. Prochaine étape : renseigner les dates dans Pré-stage → Planning.';
       else if (sc.phase === 'pre') head = 'Départ dans ' + sc.day + ' jour' + (sc.day > 1 ? 's' : '') + ' — bonne préparation !';
       else if (sc.phase === 'post') head = 'Stage terminé — pense à archiver ton journal dans Analyse → Historique des stages.';
-      else head = sc.label + (sc.total ? '/' + sc.total : '') + ' · ' + sc.phaseName + ' — ton programme aujourd\u2019hui :';
+      else {
+        const fmtPD = iso => { try { return new Date(iso + 'T00:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); } catch (e) { return ''; } };
+        head = sc.label + (sc.total ? '/' + sc.total : '') + ' · ' + sc.phaseName
+          + (p.planStart ? ' (' + fmtPD(p.planStart) + (p.planEnd ? ' → ' + fmtPD(p.planEnd) : '') + ')' : '')
+          + ' — ton programme aujourd\u2019hui :';
+      }
       let html = planHtml + '<div class="mission-head">' + head + '</div>';
+      /* v129 : sortie de confusion « pourquoi J7 ? » — dates du stage visibles + sortie en 1 clic */
+      if (sc.set) html += '<div style="margin:-6px 0 8px;"><button type="button" class="plan-clear" onclick="clearStageDates()">✕ Ce n\u2019est pas mon stage — effacer ces dates</button></div>';
       html += row(morningDone, 'Relevé matinal' + (morningDone ? ' : fait' : ' (SpO2, FCR, VFC, poids) — 2 minutes dans Journal'));
       html += row(sessionDone, sessionDone ? 'Séance du jour saisie' : 'Séance du jour à saisir (ou import FIT)');
       if (FIT_QUEUE.length) html += row(false, FIT_QUEUE.length + ' séance(s) FIT en attente (Journal → Import FIT)');
@@ -3575,6 +3583,16 @@
         + (arch.length ? '<button class="btn btn-secondary" onclick="switchTabByIndex(3)">' + arch.length + ' stage(s) archivé(s) — revoir l\u2019historique</button>' : '')
         + '</div>';
       box.innerHTML = html;
+    }
+
+    /* ===== v129 : effacer les dates de stage depuis la Mission (bouton « ce n'est pas mon stage ») ===== */
+    function clearStageDates() {
+      const p = getCur(); if (!p) return;
+      p.planStart = ''; p.planEnd = '';
+      loadPreFields();
+      saveAndCompute();
+      renderDailyMission();
+      showToast('Dates de stage effacées — retour au mode « hors stage »', 'ok');
     }
 
     /* ===== v109 : récap de la journée sélectionnée dans le Journal ===== */

@@ -217,6 +217,12 @@ try {
   const planPre = CalcObj ? CalcObj.computeDailyPlan({ rhrBase: 50, sleepAlt: 1000 }, [], null) : null;
   check('Plan : hors stage → entretien plaine, pas de faux conseil d\'altitude', !!(planPre && planPre.action === 'z2' && !planPre.noAscent));
 
+  console.log('--- v129 : dates de stage visibles + sortie en un clic');
+  const cssSrc = require('fs').readFileSync('style.css', 'utf8');
+  check('Mission : dates du stage affichées en clair, fini le « pourquoi J7 ? »', appSrc.includes('fmtPD') && appSrc.includes('Ce n\\u2019est pas mon stage'));
+  check('Mission : bouton « ce n\u2019est pas mon stage » branché sur clearStageDates', appSrc.includes('clearStageDates') && appSrc.includes('plan-clear') && cssSrc.includes('.plan-clear'));
+  check('Planning : dates rappelées sous « Jour de stage »', appSrc.includes('Dates : <strong>'));
+
 } catch (e) {
   failures.push('exception: ' + (e && e.stack || e));
 }
