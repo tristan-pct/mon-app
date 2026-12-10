@@ -35,6 +35,14 @@
       --fs-md: 0.78rem;
       --fs-base: 0.85rem;
       --fs-lg: 1.05rem;
+
+      /* v133 : palette sémantique — phases et étages d'altitude */
+      --phase-acute: #f59e0b;
+      --phase-trans: #38bdf8;
+      --phase-accli: #10b981;
+      --alt-plaine: #94a3b8;
+      --alt-mid: #38bdf8;
+      --alt-high: #fb9238;
     }
 
     [data-theme="sun"] {
@@ -1820,3 +1828,19 @@ body.report-mode #tutoOverlay { display: none !important; }
 .grp-icon { height: 16px; vertical-align: -3px; width: auto; }
 .analyse-group-title img.grp-icon { margin-right: 2px; }
 @media (max-width: 640px) { .card-hero .h2-title { font-size: 0.92rem; } }
+
+/* ===== v133 : couleur sémantique ===== */
+.phase-dot {
+  border-radius: 999px;
+  display: inline-block;
+  height: 8px;
+  margin-right: 4px;
+  vertical-align: 1px;
+  width: 8px;
+}
+.phase-dot.phase-1 { background: var(--phase-acute); }
+.phase-dot.phase-2 { background: var(--phase-trans); }
+.phase-dot.phase-3 { background: var(--phase-accli); }
+.mission-advice.p1 { background: var(--warn-soft); border-left-color: var(--phase-acute); }
+.mission-advice.p2 { background: var(--accent-soft); border-left-color: var(--phase-trans); }
+.mission-advice.p3 { background: var(--ok-soft); border-left-color: var(--phase-accli); }

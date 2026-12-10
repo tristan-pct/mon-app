@@ -2,6 +2,7 @@
     const APP_VERSION = 'v132';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
+      { v: 'v133', t: "Couleur sémantique : phase aiguë ambre / transition glacier / acclimatée vert (points de phase dans Mission et Planning, conseils teintés, bandes de courbes), étage haute altitude > 2500 m en corail (profil d'altitude et badges d'import)" },
       { v: 'v132', t: "Polish visuel : Mission du jour mise en avant (carte héros, bordure glacier), icônes 3D à la place des emojis-icônes, échelle typo unifiée, mode soleil plus contrasté" },
       { v: 'v131', t: "Correctif zip Garmin Connect : les archives contiennent des .fit.gz imbriqués, désormais décompressés en deux temps (zip puis gzip)" },
       { v: 'v130', t: "Import universel : GPX et TCX en plus du FIT, archives .zip et .gz décompressées dans le navigateur, glisser-déposer sur la zone d'import — tout reste 100 % local" },
@@ -1471,7 +1472,7 @@
       }
 
       /* v103 : bandes de phase en arrière-plan — aiguë (J1-5), transition (J6-12), acclimatée (J13+) */
-      const phaseColor = d => d == null ? null : (d <= 5 ? 'rgba(248,113,113,0.06)' : d <= 12 ? 'rgba(148,163,184,0.05)' : 'rgba(16,185,129,0.06)');
+      const phaseColor = d => d == null ? null : (d <= 5 ? 'rgba(245,158,11,0.07)' : d <= 12 ? 'rgba(56,189,248,0.05)' : 'rgba(16,185,129,0.07)');
       const phaseBands = {
         id: 'phaseBands',
         beforeDraw(chart) {
@@ -2373,7 +2374,7 @@
         if (sc.phase === 'pre') t = `Départ dans <strong>${sc.day} j</strong> (J-${sc.day}) — phase aiguë (J1–J5) dès l'arrivée.<br>Avant de partir : importe tes séances FIT de plaine (Journal → Entraînement) pour activer le comparatif Acclimatation.`;
         else if (sc.phase === 'post') t = `Stage terminé. <strong>Fenêtre optimale de compétition : ${fmt(add(d1, 12))} → ${fmt(add(d1, 21))}</strong> (J+12 à J+21 après le retour).`;
         else {
-          t = `Jour de stage <strong>${sc.label}${sc.total ? ' / ' + sc.total : ''}</strong> — ${sc.phaseName}.<br>Dates : <strong>${fmt(d0)}${d1 ? ' → ' + fmt(d1) : ''}</strong>.`;
+          t = `Jour de stage <strong>${sc.label}${sc.total ? ' / ' + sc.total : ''}</strong> — <span class="phase-dot phase-${sc.phaseNum}"></span>${sc.phaseName}.<br>Dates : <strong>${fmt(d0)}${d1 ? ' → ' + fmt(d1) : ''}</strong>.`;
           if (sc.daysLeft != null) t += ` <strong>${sc.daysLeft} j</strong> restant(s).`;
           if (d1) t += `<br>Fenêtre optimale de compétition (J+12 à J+21 après le retour) : <strong>${fmt(add(d1, 12))} → ${fmt(add(d1, 21))}</strong>`;
         }
@@ -2881,7 +2882,7 @@
             <div style="font-size:0.66rem; color:var(--muted); text-align:right; max-width:45%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${s.fname}</div>
             ${md ? `<div class="badge badge-ok" style="flex-basis:100%; text-align:center;">Relevé matinal existant ce jour — fusion avec J${md}</div>` : ''}
             ${dup ? `<div class="badge badge-warn" style="flex-basis:100%; text-align:center;">Probablement déjà importée ce jour-là — vérifie avant d'ajouter</div>` : ''}
-            ${s.avgAlt != null && s.avgAlt >= 1200 ? `<div class="badge" style="flex-basis:100%; text-align:center; background:rgba(125,211,252,0.14); color:var(--accent);">Altitude détectée : ${s.avgAlt} m moyen${s.maxAlt ? ' (max ' + s.maxAlt + ' m)' : ''}</div>` : ''}
+            ${s.avgAlt != null && s.avgAlt >= 1200 ? `<div class="badge" style="flex-basis:100%; text-align:center; background:${s.avgAlt >= 2500 ? 'rgba(251,146,56,0.16)' : 'rgba(125,211,252,0.14)'}; color:${s.avgAlt >= 2500 ? 'var(--alt-high)' : 'var(--accent)'};">Altitude détectée : ${s.avgAlt} m moyen${s.maxAlt ? ' (max ' + s.maxAlt + ' m)' : ''}</div>` : ''}
           </div>
           <div style="font-size:0.73rem; color:var(--text-secondary); margin:4px 0 8px; line-height:1.55;">
             ${s.durMin} min${s.avgHr ? ' • FC moy ' + s.avgHr + ' bpm' : ''}${s.maxHr ? ' (max ' + s.maxHr + ')' : ''}${s.minHr && s.minHr < s.avgHr ? ' • FC mini ' + s.minHr + ' bpm' : ''}${s.avgPwr ? ' • ' + s.avgPwr + ' W moy' : ''}${s.dist ? ' • ' + (s.dist / 1000).toFixed(1) + ' km' : ''}${s.kcal ? ' • ' + s.kcal + ' kcal' : ''}${s.avgAlt != null ? ' • alt. moy ' + s.avgAlt + ' m' : ''}
@@ -3620,7 +3621,7 @@
       else if (sc.phase === 'post') head = 'Stage terminé — pense à archiver ton journal dans Analyse → Historique des stages.';
       else {
         const fmtPD = iso => { try { return new Date(iso + 'T00:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); } catch (e) { return ''; } };
-        head = sc.label + (sc.total ? '/' + sc.total : '') + ' · ' + sc.phaseName
+        head = sc.label + (sc.total ? '/' + sc.total : '') + ' · <span class="phase-dot phase-' + sc.phaseNum + '"></span>' + sc.phaseName
           + (p.planStart ? ' (' + fmtPD(p.planStart) + (p.planEnd ? ' → ' + fmtPD(p.planEnd) : '') + ')' : '')
           + ' — ton programme aujourd\u2019hui :';
       }
@@ -3639,7 +3640,7 @@
           : sc.phaseNum === 2
             ? 'Phase transition : le fueling monte (glucides 6 à 8 g/kg/j), tu peux remettre de l\u2019intensité en séance.'
             : 'Phase acclimatée : ton corps a assimilé l\u2019altitude, profite des séances de qualité avant le retour.';
-        html += '<div class="mission-advice">' + advice + '</div>';
+        html += '<div class="mission-advice p' + sc.phaseNum + '">' + advice + '</div>';
       }
       const arch = p.archives || [];
       html += '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">'
@@ -3805,7 +3806,7 @@
             altBands: { bands: [
               { from: 0, to: 1500, color: 'rgba(148, 163, 184, 0.10)' },
               { from: 1500, to: 2500, color: 'rgba(125, 211, 252, 0.10)' },
-              { from: 2500, to: 4200, color: 'rgba(56, 189, 248, 0.18)' }
+              { from: 2500, to: 4200, color: 'rgba(251, 146, 56, 0.17)' }
             ] }
           },
           scales: {

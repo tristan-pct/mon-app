@@ -235,6 +235,11 @@ try {
   check('UI : icônes 3D à la place des emojis-icônes (groupes Analyse, dépôt d\u2019import)', htmlSrc.includes('grp-icon') && htmlSrc.includes('trending-up.png') && htmlSrc.includes('gauge.png') && htmlSrc.includes('bar-chart-3.png'));
   check('UI : mode soleil plus contrasté (surface élevée et ombres renforcées)', cssSrc.includes('#eef3fa') && cssSrc.includes('0 10px 30px rgba(15, 23, 42, 0.10)'));
 
+  console.log('--- v133 : couleur sémantique');
+  check('Palette : tokens phases (ambre/glacier/vert) et étages altitude (gris/glacier/corail)', cssSrc.includes('--phase-acute') && cssSrc.includes('--phase-accli') && cssSrc.includes('--alt-high') && cssSrc.includes('.phase-dot'));
+  check('Mission & Planning : point de couleur de phase + conseils teintés par phase', appSrc.includes('phase-dot phase-') && appSrc.includes('mission-advice p'));
+  check('Altitude : bande > 2500 m en corail (profil) et badge corail sur les imports', appSrc.includes('rgba(251, 146, 56, 0.17)') && appSrc.includes('avgAlt >= 2500'));
+
 } catch (e) {
   failures.push('exception: ' + (e && e.stack || e));
 }

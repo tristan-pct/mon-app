@@ -206,6 +206,7 @@ const driver = `
   S.planBlock = S.missionDuring.indexOf('Conseil du jour') >= 0 && S.missionDuring.indexOf('Séance légère en Z1') >= 0;
   S.planWhy = S.missionDuring.indexOf('Pourquoi cette recommandation ?') >= 0;
   S.planSleepNote = S.missionDuring.indexOf('Altitude de sommeil') >= 0;
+  S.planDot = S.missionDuring.indexOf('phase-dot phase-2') >= 0;
 
   /* ---- 8. Réimport du même fichier : anti-doublons ---- */
   const dupFile = window.__FITFILES[window.__FITFILES.length - 1]; /* stage-j1.fit = aujourd'hui */
@@ -344,6 +345,7 @@ ok(J.missionSleep, 'mission du jour : alerte nuit courte (5 h) intégrée au con
 ok(J.planBlock, 'plan du jour : « Séance légère en Z1 » affiché (sommeil 5 h = fatigue modérée)');
 ok(J.planWhy, 'plan du jour : justifications « Pourquoi cette recommandation ? » visibles');
 ok(J.planSleepNote, 'plan du jour : altitude de sommeil conseillée pour ce soir');
+ok(J.planDot, 'mission du jour : point glacier de phase transition (J11)');
 ok(J.datesShown, 'mission du jour : « J7 » accompagné des dates du stage (début → fin)');
 ok(J.clearBtn, 'mission du jour : bouton « ce n’est pas mon stage » visible quand un stage est actif');
 ok(J.cleared && J.ctxOff, 'bouton « ce n’est pas mon stage » : dates effacées, retour au mode hors stage');
