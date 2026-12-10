@@ -223,6 +223,13 @@ try {
   check('Mission : bouton « ce n\u2019est pas mon stage » branché sur clearStageDates', appSrc.includes('clearStageDates') && appSrc.includes('plan-clear') && cssSrc.includes('.plan-clear'));
   check('Planning : dates rappelées sous « Jour de stage »', appSrc.includes('Dates : <strong>'));
 
+  console.log('--- v130 : import GPX / TCX / zip / gz + glisser-déposer');
+  const fitSrc = require('fs').readFileSync('fit.js', 'utf8');
+  check('GPX/TCX : parseurs natifs dans fit.js, même format de sortie que FIT', fitSrc.includes('gpxParse') && fitSrc.includes('tcxParse') && fitSrc.includes('xmlDistM'));
+  check('Archives : gunzip natif + lecture zip minimale (stocké + deflate)', fitSrc.includes('fitGunzip') && fitSrc.includes('fitZipEntries') && fitSrc.includes('deflate-raw'));
+  check('Import : routage par extension et glisser-déposer branchés', appSrc.includes('fitProcessFiles') && appSrc.includes('handleFitDrop') && appSrc.includes('fitDropOver'));
+  check('UI : sélecteur et zone de dépôt acceptent .fit/.gpx/.tcx/.zip/.gz', htmlSrc.includes('.gpx,.tcx,.zip,.gz') && htmlSrc.includes('fitDrop') && cssSrc.includes('.fit-drop'));
+
 } catch (e) {
   failures.push('exception: ' + (e && e.stack || e));
 }

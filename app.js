@@ -2,6 +2,7 @@
     const APP_VERSION = 'v129';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
+      { v: 'v130', t: "Import universel : GPX et TCX en plus du FIT, archives .zip et .gz décompressées dans le navigateur, glisser-déposer sur la zone d'import — tout reste 100 % local" },
       { v: 'v129', t: "Dates du stage affichées dans la Mission du jour et le Planning (fini le « pourquoi J7 ? »), bouton « ce n'est pas mon stage » pour effacer les dates en un clic et revenir au mode hors stage" },
       { v: 'v127', t: "Conseil du jour scientifique dans la Mission : séance + altitude de sommeil recommandées selon tes données (MAM Lake Louise → pas d'ascension, fatigue FCR/VFC/sommeil → repos, ACWR Gabbett 2016 → réduire, monotonie Foster → varier, règles d'ascension WMS 2019), avec justifications visibles" },
       { v: 'v125', t: "Badges « données manquantes » permanents aussi sur Zones en plaine et Sites de référence ; altitudes des sites à 0 par défaut (= non renseigné)" },
@@ -2711,24 +2712,40 @@
       }
     }
 
-    function handleFitFiles(ev) {
-      const files = Array.from(ev.target.files || []);
-      if (!files.length) return;
-      const input = ev.target;
-      input.disabled = true;
+    /* ===== v130 : import FIT / GPX / TCX (+ archives .zip/.gz), glisser-d\u00e9poser accept\u00e9 ===== */
+    function fitExtOf(n) {
+      const m = String(n).match(/\.([a-z0-9]+)$/i);
+      return m ? m[1].toLowerCase() : '';
+    }
+
+    function fitProcessFiles(files, input) {
+      files = Array.from(files || []).filter(f => f);
+      if (!files.length || FIT_IMPORT.active) return;
+      if (input) input.disabled = true;
       FIT_IMPORT = { active: true, cancel: false, total: files.length, done: 0, okCount: 0, errCount: 0 };
       const ok = [];
       let idx = 0;
       renderFitImportProgress(files[0] ? files[0].name : '');
       const finish = () => {
         FIT_IMPORT.active = false;
-        input.disabled = false;
+        if (input) input.disabled = false;
         ok.sort((a, b) => (a.date || 0) - (b.date || 0));
         FIT_QUEUE = FIT_QUEUE.concat(ok);
         FIT_VISIBLE = 8;
         renderFitQueue();
-        if (ok.length) showToast(ok.length + ' séance(s) FIT analysée(s)' + (FIT_IMPORT.cancel ? ' (import interrompu)' : ''), 'ok');
-        else if (FIT_IMPORT.cancel) showToast('Import annulé : aucune séance récupérée', 'warn');
+        if (ok.length) showToast(ok.length + ' s\u00e9ance(s) analys\u00e9e(s)' + (FIT_IMPORT.cancel ? ' (import interrompu)' : ''), 'ok');
+        else if (FIT_IMPORT.cancel) showToast('Import annul\u00e9 : aucune s\u00e9ance r\u00e9cup\u00e9r\u00e9e', 'warn');
+        else showToast('Aucune s\u00e9ance r\u00e9cup\u00e9r\u00e9e \u2014 formats accept\u00e9s : .fit, .gpx, .tcx, .zip, .gz', 'warn');
+      };
+      /* analyse un contenu d\u00e9j\u00e0 extrait (binaire fit ou texte gpx/tcx) */
+      const analyze = (res, fname) => {
+        if (!res) return 0;
+        if (!res.ok) { FIT_IMPORT.errCount++; showToast(fname + ' : lecture impossible (' + res.error + ')', 'warn'); return 0; }
+        const ss = fitBuildSessions(res, fname);
+        if (!ss.length) { FIT_IMPORT.errCount++; showToast(fname + ' : aucune s\u00e9ance d\u00e9tect\u00e9e', 'warn'); return 0; }
+        ok.push(...ss);
+        FIT_IMPORT.okCount += ss.length;
+        return ss.length;
       };
       const step = () => {
         if (FIT_IMPORT.cancel || idx >= files.length) { finish(); return; }
@@ -2737,18 +2754,37 @@
         const r = new FileReader();
         r.onload = e => {
           const buf = e.target.result;
-          setTimeout(() => {
+          setTimeout(async () => {
             try {
-              const res = fitParse(buf);
-              if (!res.ok) { FIT_IMPORT.errCount++; showToast(f.name + ' : lecture FIT impossible (' + res.error + ')', 'warn'); }
-              else {
-                const ss = fitBuildSessions(res, f.name);
-                if (!ss.length) { FIT_IMPORT.errCount++; showToast(f.name + ' : aucune séance détectée', 'warn'); }
-                else { ok.push(...ss); FIT_IMPORT.okCount += ss.length; }
+              const ext = fitExtOf(f.name);
+              if (ext === 'gpx' || ext === 'tcx') {
+                analyze((ext === 'gpx' ? gpxParse : tcxParse)(new TextDecoder().decode(buf)), f.name);
+              } else if (ext === 'gz') {
+                const u8 = await fitGunzip(new Uint8Array(buf));
+                if (!u8) { FIT_IMPORT.errCount++; showToast(f.name + ' : d\u00e9compression impossible (navigateur trop ancien ?)', 'warn'); }
+                else {
+                  const inner = fitExtOf(f.name.slice(0, -3));
+                  if (inner === 'gpx' || inner === 'tcx') analyze((inner === 'gpx' ? gpxParse : tcxParse)(new TextDecoder().decode(u8)), f.name);
+                  else analyze(fitParse(fitU8ToBuf(u8)), f.name);
+                }
+              } else if (ext === 'zip') {
+                const entries = await fitZipEntries(new Uint8Array(buf));
+                if (!entries) { FIT_IMPORT.errCount++; showToast(f.name + ' : archive zip illisible', 'warn'); }
+                else {
+                  let cnt = 0;
+                  for (const en of entries) {
+                    const e2 = fitExtOf(en.name);
+                    if (e2 === 'fit') cnt += analyze(fitParse(fitU8ToBuf(en.u8)), f.name + ' \u203a ' + en.name);
+                    else if (e2 === 'gpx' || e2 === 'tcx') cnt += analyze((e2 === 'gpx' ? gpxParse : tcxParse)(new TextDecoder().decode(en.u8)), f.name + ' \u203a ' + en.name);
+                  }
+                  if (!cnt) { FIT_IMPORT.errCount++; showToast(f.name + ' : aucune s\u00e9ance exploitable dans l\u2019archive', 'warn'); }
+                }
+              } else {
+                analyze(fitParse(buf), f.name);
               }
             } catch (err) {
               FIT_IMPORT.errCount++;
-              try { errorLog.push({ t: new Date().toISOString(), msg: 'fit import: ' + String(err && err.message || err) }); } catch (_) {}
+              try { errorLog.push({ t: new Date().toISOString(), msg: 'import: ' + String(err && err.message || err) }); } catch (_) {}
             }
             FIT_IMPORT.done++;
             renderFitImportProgress(f.name);
@@ -2765,8 +2801,25 @@
         r.readAsArrayBuffer(f);
       };
       step();
-      ev.target.value = '';
     }
+
+    function handleFitFiles(ev) {
+      const files = Array.from(ev.target.files || []);
+      ev.target.value = '';
+      fitProcessFiles(files, ev.target);
+    }
+
+    /* v130 : glisser-d\u00e9poser sur la zone d'import */
+    function handleFitDrop(ev) {
+      if (ev) ev.preventDefault();
+      const dz = document.getElementById('fitDrop');
+      if (dz) dz.classList.remove('over');
+      const files = Array.from((ev && ev.dataTransfer && ev.dataTransfer.files) || []);
+      if (files.length) fitProcessFiles(files, null);
+    }
+
+    function fitDropOver(ev) { if (ev) ev.preventDefault(); const dz = document.getElementById('fitDrop'); if (dz) dz.classList.add('over'); }
+    function fitDropOut(ev) { if (ev) ev.preventDefault(); const dz = document.getElementById('fitDrop'); if (dz) dz.classList.remove('over'); }
 
     function fitMatchedDay(s) {
       if (!s || !s.date) return null;
@@ -3255,7 +3308,7 @@
       bilanDepart: { t: 'Bilan avant départ', h: 'Synthèse automatique de ta préparation : score d\'aptitude global, réserves de fer, questionnaires et conseils d\'altitude par paliers (déconseillée, modérée, classique, haute). C\'est la photo à regarder avant de réserver ton stage.' },
       releve: { t: 'Relevé Matinal', h: 'Le geste quotidien : chaque matin, note ta SpO2, ta FC de repos, ta VFC, ton poids, les heures d\'hypoxie, l\'altitude de sommeil et tes symptômes (Lake Louise). Ta série de suivi grandit d\'un jour à chaque relevé et retombe à zéro si tu sautes un jour. La séance du jour se saisit dans la carte Entraînement.' },
       entrainement: { t: 'Entraînement du jour', h: 'Choisis d\'abord la date de la séance, puis la durée en minutes, le RPE (ressenti de l\'effort de 0 à 10) et le milieu réel (plaine ou altitude ; Auto le déduit de ton altitude de sommeil). Touche « Ajouter la séance » : tu peux ajouter plusieurs séances le même jour (elles s\'additionnent dans la charge du jour) et les retirer depuis la liste. La charge sRPE = durée × RPE (Foster) alimente le suivi de charge et les alertes de surmenage.' },
-      fit: { t: 'Import Séances FIT', h: 'Si ta montre ou ton compteur (Garmin, Wahoo, Polar, Coros…) exporte des fichiers .fit, importe-les ici : l\'app lit la durée, la FC moyenne et max, la puissance, la distance et l\'altitude, et calcule ton temps dans chaque zone. En import massif, une barre de progression suit l\'analyse fichier par fichier (annulable à tout moment), la file reste pilotable (tout intégrer, replier, vider, retirer une séance) et les doublons sont signalés. Chaque séance place le jour suggéré selon ton planning. Si au moins 3 jours d\'activité à ≥ 1500 m sont détectés, l\'app te propose même ces dates comme stage. Tout est lu localement sur ton téléphone, rien n\'est envoyé sur Internet. Astuce : dans Garmin Connect, activité → roue dentée → « Exporter au format FIT ».' },
+      fit: { t: 'Import Séances FIT / GPX / TCX', h: 'Si ta montre ou ton compteur (Garmin, Wahoo, Polar, Coros…) exporte des fichiers .fit, .gpx ou .tcx (ou une archive .zip/.gz), importe-les ici : l\'app lit la durée, la FC moyenne et max, la puissance, la distance et l\'altitude, et calcule ton temps dans chaque zone. En import massif, une barre de progression suit l\'analyse fichier par fichier (annulable à tout moment), la file reste pilotable (tout intégrer, replier, vider, retirer une séance) et les doublons sont signalés. Chaque séance place le jour suggéré selon ton planning. Si au moins 3 jours d\'activité à ≥ 1500 m sont détectés, l\'app te propose même ces dates comme stage. Tout est lu localement sur ton téléphone, rien n\'est envoyé sur Internet. Astuce : dans Garmin Connect, activité → roue dentée → « Exporter au format FIT ».' },
       mission: { t: 'Mission du jour', h: 'Ton copilote quotidien. En tête, le conseil du jour : la séance recommandée et l\u2019altitude de sommeil à viser ce soir, calculées sur TES données du moment (sympt\u00f4mes Lake Louise, SpO2, fatigue FCR/VFC, sommeil, charge) et ancrées dans la littérature (consensus WMS 2019 sur l\u2019ascension et le MAM, ACWR de Gabbett 2016, monotonie de Foster). Tape « Pourquoi cette recommandation ? » pour voir les signaux qui ont déclenché le conseil. Dessous : les cases à cocher du jour et les accès rapides.' },
       lexique: { t: 'Lexique', h: 'Tous les sigles de l\u2019app traduits en langage courant : mesures du matin (SpO2, VFC, FCR), charge (RPE, sRPE), santé (Lake Louise, ferritine, CST) et protocoles (LHTL, PiO2, RED-S). À garder sous la main pour relire tes rapports sans dictionnaire.' },
       altProfile: { t: 'Profil d\'Altitude du Stage', h: 'Jour après jour, l\'altitude réelle de tes séances : celle des fichiers FIT importés ou celle saisie dans le relevé matinal. Les bandes de fond repèrent les étages (plaine, 1500-2500 m, au-delà de 2500 m) : tu vois d\'un coup d\'œil si tu respectes le protocole LHTL prévu — dormir haut, t\'entraîner bas — et comment tu montes progressivement.' },

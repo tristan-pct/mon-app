@@ -1783,3 +1783,20 @@ body.report-mode #tutoOverlay { display: none !important; }
 .plan-clear:hover {
   background: rgba(245, 158, 11, 0.12);
 }
+
+/* ===== v130 : zone de glisser-déposer pour l'import séances ===== */
+.fit-drop {
+  border: 1.5px dashed rgba(125, 211, 252, 0.35);
+  border-radius: 11px;
+  color: var(--muted);
+  font-size: 0.74rem;
+  margin-top: 8px;
+  padding: 14px 10px;
+  text-align: center;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.fit-drop.over {
+  background: rgba(125, 211, 252, 0.10);
+  border-color: var(--accent);
+  color: var(--text);
+}

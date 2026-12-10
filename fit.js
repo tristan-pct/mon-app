@@ -265,7 +265,193 @@
     }));
   }
 
+
+  /* ===== v130 : GPX & TCX \u2014 parseurs texte (Garmin, Polar, Coros, Strava\u2026), sans DOM ===== */
+
+  /* R\u00e9sultat au m\u00eame format que fitParse : { ok, sessions: [...], records: [...], timeCreated }. */
+  function xmlTagNums(block, tags) {
+    for (const t of tags) {
+      const m = block.match(new RegExp('<' + t + '>[^<]*?(-?[\\d.]+)\\s*</' + t + '>'));
+      if (m) { const v = parseFloat(m[1]); if (isFinite(v)) return v; }
+    }
+    return null;
+  }
+
+  function xmlTs(str) {
+    if (!str) return null;
+    const t = Date.parse(String(str).trim());
+    return isNaN(t) ? null : t;
+  }
+
+  /* Distance cumul\u00e9e (haversine, m\u00e8tres) \u2014 utilis\u00e9e quand le fichier ne fournit pas la distance. */
+  function xmlDistM(pts) {
+    let d = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i];
+      if (a.lat == null || a.lon == null || b.lat == null || b.lon == null) continue;
+      const R = 6371000, rad = x => x * Math.PI / 180;
+      const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
+      const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+      d += 2 * R * Math.asin(Math.sqrt(h));
+    }
+    return d;
+  }
+
+  function gpxParse(text) {
+    try {
+      if (!/<gpx[\s>]/i.test(String(text))) return { ok: false, error: 'balise GPX absente' };
+      const out = { ok: true, sessions: [], records: [], timeCreated: null };
+      const trks = String(text).split(/<trk[\s>]/).slice(1);
+      trks.forEach(trk => {
+        const pts = [];
+        const re = /<trkpt[^>]*?lat="(-?[\d.]+)"[^>]*?lon="(-?[\d.]+)"[^>]*?>([\s\S]*?)<\/trkpt>/g;
+        let m;
+        while ((m = re.exec(trk))) {
+          const inner = m[3];
+          const ts = xmlTs((inner.match(/<time>([^<]+)<\/time>/) || [])[1]);
+          const hrM = inner.match(/<(?:[A-Za-z0-9]+:)?hr>\s*(\d+)\s*<\/(?:[A-Za-z0-9]+:)?hr>/);
+          const pwrM = inner.match(/<(?:[A-Za-z0-9]+:)?power>\s*(\d+)\s*<\/(?:[A-Za-z0-9]+:)?power>/);
+          const spdM = inner.match(/<speed>\s*([\d.]+)\s*<\/speed>/);
+          pts.push({
+            lat: parseFloat(m[1]), lon: parseFloat(m[2]),
+            ts, hr: hrM ? parseInt(hrM[1], 10) : null,
+            pwr: pwrM ? parseInt(pwrM[1], 10) : null,
+            speed: spdM ? parseFloat(spdM[1]) : null,
+            alt: xmlTagNums(inner, ['ele'])
+          });
+        }
+        pts.forEach(p => out.records.push({ ts: p.ts, hr: p.hr, pwr: p.pwr, speed: p.speed, alt: p.alt, dist: null }));
+        if (pts.length) {
+          const withTs = pts.filter(p => p.ts != null);
+          const start = withTs.length ? withTs[0].ts : null;
+          const end = withTs.length ? withTs[withTs.length - 1].ts : null;
+          const elapsed = (start != null && end != null) ? Math.max(0, Math.round((end - start) / 1000)) : null;
+          const distM = xmlDistM(pts);
+          out.sessions.push({
+            start, elapsed, timer: elapsed,
+            dist: distM > 10 ? Math.round(distM) : null,
+            kcal: null, avgHr: null, maxHr: null, avgPwr: null, maxPwr: null
+          });
+          if (out.timeCreated == null) out.timeCreated = start;
+        }
+      });
+      if (!out.sessions.length) return { ok: false, error: 'aucun trac\\u00e9 GPX exploitable' };
+      return out;
+    } catch (e) {
+      return { ok: false, error: e.message };
+    }
+  }
+
+  function tcxParse(text) {
+    try {
+      if (!/<(TrainingCenterDatabase|tcx)[\s>]/i.test(String(text))) return { ok: false, error: 'balise TCX absente' };
+      const out = { ok: true, sessions: [], records: [], timeCreated: null };
+      const laps = String(text).split(/<Lap[\s>]/).slice(1);
+      laps.forEach(lap => {
+        const endTag = lap.indexOf('</Lap>');
+        const block = endTag >= 0 ? lap.slice(0, endTag) : lap;
+        const pts = [];
+        const re = /<Trackpoint[\s>]([\s\S]*?)<\/Trackpoint>/g;
+        let m;
+        while ((m = re.exec(block))) {
+          const inner = m[1];
+          const ts = xmlTs((inner.match(/<Time>([^<]+)<\/Time>/) || [])[1]);
+          const lat = xmlTagNums(inner, ['LatitudeDegrees']), lon = xmlTagNums(inner, ['LongitudeDegrees']);
+          pts.push({ ts, lat, lon, alt: xmlTagNums(inner, ['AltitudeMeters']), hr: xmlTagNums(inner, ['Value']), pwr: xmlTagNums(inner, ['Watts']), speed: null });
+        }
+        pts.forEach(p => out.records.push({ ts: p.ts, hr: p.hr, pwr: p.pwr, speed: p.speed, alt: p.alt, dist: null }));
+        const startTs = xmlTs((block.match(/<StartTime>([^<]+)<\/StartTime>/) || [])[1]);
+        const elapsed = xmlTagNums(block, ['TotalTimeSeconds']);
+        const dist = xmlTagNums(block, ['DistanceMeters']);
+        const kcal = xmlTagNums(block, ['Calories']);
+        const start = startTs != null ? startTs : (pts.length && pts[0].ts != null ? pts[0].ts : null);
+        out.sessions.push({
+          start,
+          elapsed: elapsed != null ? Math.round(elapsed) : null,
+          timer: elapsed != null ? Math.round(elapsed) : null,
+          dist: dist != null ? Math.round(dist) : (xmlDistM(pts) > 10 ? Math.round(xmlDistM(pts)) : null),
+          kcal: kcal != null ? Math.round(kcal) : null,
+          avgHr: null, maxHr: null, avgPwr: null, maxPwr: null
+        });
+        if (out.timeCreated == null) out.timeCreated = start;
+      });
+      if (!out.sessions.length) return { ok: false, error: 'aucun tour TCX exploitable' };
+      return out;
+    } catch (e) {
+      return { ok: false, error: e.message };
+    }
+  }
+
+  /* ===== v130 : archives \u2014 gunzip natif + lecture zip minimale (entr\u00e9es stock\u00e9es ou d\u00e9flat\u00e9es) ===== */
+
+  function fitU8ToBuf(u8) {
+    return u8.byteOffset === 0 && u8.byteLength === u8.buffer.byteLength ? u8.buffer : u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength);
+  }
+
+  async function fitGunzip(u8) {
+    try {
+      if (typeof DecompressionStream === 'undefined' || typeof Blob === 'undefined' || typeof Response === 'undefined') return null;
+      const stream = new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'));
+      const buf = await new Response(stream).arrayBuffer();
+      return new Uint8Array(buf);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function fitInflateRaw(u8) {
+    try {
+      if (typeof DecompressionStream === 'undefined' || typeof Blob === 'undefined' || typeof Response === 'undefined') return null;
+      const stream = new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      const buf = await new Response(stream).arrayBuffer();
+      return new Uint8Array(buf);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /* Lecture d'un zip : r\u00e9pertoire central depuis la fin (EOCD), entr\u00e9es m\u00e9thode 0 (stock\u00e9e) ou 8 (deflate). */
+  async function fitZipEntries(u8) {
+    try {
+      const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+      if (u8.length < 22) return null;
+      /* recherche EOCD (signature 0x06054b50) depuis la fin */
+      let eocd = -1;
+      for (let i = u8.length - 22; i >= 0 && i >= u8.length - 22 - 65536; i--) {
+        if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+      }
+      if (eocd < 0) return null;
+      const count = dv.getUint16(eocd + 10, true);
+      let pos = dv.getUint32(eocd + 16, true);
+      const entries = [];
+      for (let i = 0; i < count; i++) {
+        if (dv.getUint32(pos, true) !== 0x02014b50) break;
+        const method = dv.getUint16(pos + 10, true);
+        const csize = dv.getUint32(pos + 20, true);
+        const nameLen = dv.getUint16(pos + 28, true);
+        const extraLen = dv.getUint16(pos + 30, true);
+        const cmtLen = dv.getUint16(pos + 32, true);
+        const lho = dv.getUint32(pos + 42, true);
+        let name = '';
+        for (let k = 0; k < nameLen; k++) name += String.fromCharCode(u8[pos + 46 + k]);
+        if (!name) break;
+        /* en-t\u00eate local : nom + extra peuvent diff\u00e9rer du central \u2192 relire */
+        const lNameLen = dv.getUint16(lho + 26, true);
+        const lExtraLen = dv.getUint16(lho + 28, true);
+        const data = u8.subarray(lho + 30 + lNameLen + lExtraLen, lho + 30 + lNameLen + lExtraLen + csize);
+        let content = null;
+        if (method === 0) content = data.slice();
+        else if (method === 8) content = await fitInflateRaw(data);
+        if (content) entries.push({ name, u8: content });
+        pos += 46 + nameLen + extraLen + cmtLen;
+      }
+      return entries.length ? entries : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { FIT_EPOCH, FIT_BASE_SIZE, fitReadNum, fitInvalid, fitParse,
-    fitReadData, fitCollect, fitDefaultRpe, fitDateStr, fitTzStr, fitCrc, fitBuildSession, fitDetectStages };
+    fitReadData, fitCollect, fitDefaultRpe, fitDateStr, fitTzStr, fitCrc, fitBuildSession, fitDetectStages, gpxParse, tcxParse, xmlDistM, fitU8ToBuf, fitGunzip, fitZipEntries };
 }
