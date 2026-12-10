@@ -3561,7 +3561,7 @@
           + ' — ton programme aujourd\u2019hui :';
       }
       let html = planHtml + '<div class="mission-head">' + head + '</div>';
-      /* v129 : sortie de confusion « pourquoi J7 ? » — dates du stage visibles + sortie en 1 clic */
+      /* v129 : dates du stage visibles sous le jour J + sortie en 1 clic (relance minify) */
       if (sc.set) html += '<div style="margin:-6px 0 8px;"><button type="button" class="plan-clear" onclick="clearStageDates()">✕ Ce n\u2019est pas mon stage — effacer ces dates</button></div>';
       html += row(morningDone, 'Relevé matinal' + (morningDone ? ' : fait' : ' (SpO2, FCR, VFC, poids) — 2 minutes dans Journal'));
       html += row(sessionDone, sessionDone ? 'Séance du jour saisie' : 'Séance du jour à saisir (ou import FIT)');
