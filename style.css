@@ -48,7 +48,7 @@
       --fam-profil: #38bdf8;
       --fam-pre: #f59e0b;
       --fam-journal: #10b981;
-      --fam-analyse: #38bdf8;
+      --fam-analyse: #ec4899;
       --fam-nutrition: #fb9238;
       --fam-reglages: #94a3b8;
     }
@@ -1866,7 +1866,7 @@ body.report-mode #tutoOverlay { display: none !important; }
 nav button.active[data-tab="0"] { color: var(--fam-profil); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--border-strong), 0 4px 16px var(--accent-glow); }
 nav button.active[data-tab="1"] { color: var(--fam-pre); background: var(--warn-soft); box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35), 0 4px 16px rgba(245, 158, 11, 0.18); }
 nav button.active[data-tab="2"] { color: var(--fam-journal); background: var(--ok-soft); box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35), 0 4px 16px rgba(16, 185, 129, 0.18); }
-nav button.active[data-tab="3"] { color: var(--fam-analyse); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--border-strong), 0 4px 16px var(--accent-glow); }
+nav button.active[data-tab="3"] { color: var(--fam-analyse); background: rgba(236, 72, 153, 0.13); box-shadow: 0 0 0 1px rgba(236, 72, 153, 0.35), 0 4px 16px rgba(236, 72, 153, 0.16); }
 nav button.active[data-tab="4"] { color: var(--fam-nutrition); background: rgba(251, 146, 56, 0.13); box-shadow: 0 0 0 1px rgba(251, 146, 56, 0.35), 0 4px 16px rgba(251, 146, 56, 0.16); }
 nav button.active[data-tab="5"] { color: var(--fam-reglages); background: rgba(148, 163, 184, 0.13); box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.3), 0 4px 16px rgba(148, 163, 184, 0.14); }
 
@@ -1874,6 +1874,6 @@ nav button.active[data-tab="5"] { color: var(--fam-reglages); background: rgba(1
 #tab-profil .h2-icon { background: linear-gradient(180deg, rgba(56,189,248,0.16), rgba(56,189,248,0.04)); border-color: rgba(56,189,248,0.30); }
 #tab-zones .h2-icon { background: linear-gradient(180deg, rgba(245,158,11,0.16), rgba(245,158,11,0.04)); border-color: rgba(245,158,11,0.30); }
 #tab-suivi .h2-icon { background: linear-gradient(180deg, rgba(16,185,129,0.16), rgba(16,185,129,0.04)); border-color: rgba(16,185,129,0.30); }
-#tab-dash .h2-icon { background: linear-gradient(180deg, rgba(56,189,248,0.16), rgba(56,189,248,0.04)); border-color: rgba(56,189,248,0.30); }
+#tab-dash .h2-icon { background: linear-gradient(180deg, rgba(236,72,153,0.16), rgba(236,72,153,0.04)); border-color: rgba(236,72,153,0.30); }
 #tab-nutrition .h2-icon { background: linear-gradient(180deg, rgba(251,146,56,0.16), rgba(251,146,56,0.04)); border-color: rgba(251,146,56,0.30); }
 #tab-reglages .h2-icon { background: linear-gradient(180deg, rgba(148,163,184,0.16), rgba(148,163,184,0.04)); border-color: rgba(148,163,184,0.28); }
