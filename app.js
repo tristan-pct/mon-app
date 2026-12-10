@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v132';
+    const APP_VERSION = 'v133';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
       { v: 'v133', t: "Couleur sémantique : phase aiguë ambre / transition glacier / acclimatée vert (points de phase dans Mission et Planning, conseils teintés, bandes de courbes), étage haute altitude > 2500 m en corail (profil d'altitude et badges d'import)" },
