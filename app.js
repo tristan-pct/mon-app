@@ -2,6 +2,7 @@
     const APP_VERSION = 'v136';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
+      { v: 'v137', t: "Pré-stage passe de l'ambre à l'or doré : plus aucune confusion possible avec le corail de Nutrition, chaque page garde sa couleur dédiée" },
       { v: 'v136', t: "Une couleur dédiée par page : Analyse passe en framboise, chaque section (glacier, ambre, vert, framboise, corail, ardoise) est unique et reconnaissable d'un coup d'œil" },
       { v: 'v135', t: "Dernières touches : série Sommeil en corail dans les courbes d'acclimatation, pastilles colorées de famille derrière les icônes de cartes" },
       { v: 'v134', t: "Couleurs de famille pour identifier les sections en un clin d'œil : liseré ambre sur Pré-stage, vert sur Journal, glacier sur Analyse, corail sur Nutrition, ardoise sur Réglages — et l'onglet actif se teinte de sa couleur" },

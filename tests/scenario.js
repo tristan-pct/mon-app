@@ -241,7 +241,7 @@ try {
   check('Altitude : bande > 2500 m en corail (profil) et badge corail sur les imports', appSrc.includes('251, 146, 56, 0.17') && appSrc.includes('251,146,56,0.16') && appSrc.includes('alt-high'));
 
   console.log('--- v134 : couleurs de famille par section');
-  check('Sections : tokens de famille définis (ambre pré-stage, vert journal, glacier analyse, corail nutrition, ardoise réglages)', cssSrc.includes('--fam-pre') && cssSrc.includes('--fam-journal') && cssSrc.includes('--fam-nutrition') && cssSrc.includes('--fam-reglages'));
+  check('Sections : tokens de famille définis (or pré-stage, vert journal, glacier analyse, corail nutrition, ardoise réglages)', cssSrc.includes('--fam-pre') && cssSrc.includes('--fam-journal') && cssSrc.includes('--fam-nutrition') && cssSrc.includes('--fam-reglages'));
   check('Sections : liseré coloré sur les cartes de chaque onglet', cssSrc.includes('#tab-zones .card:not(.card-hero)') && cssSrc.includes('#tab-suivi .card:not(.card-hero)') && cssSrc.includes('#tab-nutrition .card:not(.card-hero)'));
 
   check('Navigation : onglet actif teint\u00e9 de sa couleur de famille', cssSrc.includes("nav button.active[data-tab=" + String.fromCharCode(34) + "1" + String.fromCharCode(34) + "]") && cssSrc.includes("nav button.active[data-tab=" + String.fromCharCode(34) + "4" + String.fromCharCode(34) + "]"));
@@ -251,7 +251,7 @@ try {
 
   console.log('--- v136 : une couleur unique par page');
   const cssFlat = cssSrc.replace(/\s+/g, '');
-  check('Sections : 6 familles toutes distinctes (glacier, ambre, vert, framboise, corail, ardoise)', cssFlat.includes('--fam-analyse:#ec4899') && cssFlat.includes('--fam-profil:#38bdf8') && cssFlat.includes('--fam-pre:#f59e0b') && cssFlat.includes('--fam-journal:#10b981') && cssFlat.includes('--fam-nutrition:#fb9238') && cssFlat.includes('--fam-reglages:#94a3b8'));
+  check('Sections : 6 familles toutes distinctes (glacier, ambre, vert, framboise, corail, ardoise)', cssFlat.includes('--fam-analyse:#ec4899') && cssFlat.includes('--fam-profil:#38bdf8') && cssFlat.includes('--fam-pre:#facc15') && cssFlat.includes('--fam-journal:#10b981') && cssFlat.includes('--fam-nutrition:#fb9238') && cssFlat.includes('--fam-reglages:#94a3b8'));
   check('Analyse : liserés, pastilles et onglet actif teintés framboise', cssFlat.includes('rgba(236,72,153') && cssFlat.includes('#tab-dash.h2-icon'));
 
 } catch (e) {
