@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v129';
+    const APP_VERSION = 'v130';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
       { v: 'v130', t: "Import universel : GPX et TCX en plus du FIT, archives .zip et .gz décompressées dans le navigateur, glisser-déposer sur la zone d'import — tout reste 100 % local" },
