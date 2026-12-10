@@ -2,6 +2,7 @@
     const APP_VERSION = 'v130';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
+      { v: 'v131', t: "Correctif zip Garmin Connect : les archives contiennent des .fit.gz imbriqués, désormais décompressés en deux temps (zip puis gzip)" },
       { v: 'v130', t: "Import universel : GPX et TCX en plus du FIT, archives .zip et .gz décompressées dans le navigateur, glisser-déposer sur la zone d'import — tout reste 100 % local" },
       { v: 'v129', t: "Dates du stage affichées dans la Mission du jour et le Planning (fini le « pourquoi J7 ? »), bouton « ce n'est pas mon stage » pour effacer les dates en un clic et revenir au mode hors stage" },
       { v: 'v127', t: "Conseil du jour scientifique dans la Mission : séance + altitude de sommeil recommandées selon tes données (MAM Lake Louise → pas d'ascension, fatigue FCR/VFC/sommeil → repos, ACWR Gabbett 2016 → réduire, monotonie Foster → varier, règles d'ascension WMS 2019), avec justifications visibles" },
@@ -2771,13 +2772,22 @@
                 const entries = await fitZipEntries(new Uint8Array(buf));
                 if (!entries) { FIT_IMPORT.errCount++; showToast(f.name + ' : archive zip illisible', 'warn'); }
                 else {
-                  let cnt = 0;
+                  let cnt = 0, skipped = [];
                   for (const en of entries) {
                     const e2 = fitExtOf(en.name);
-                    if (e2 === 'fit') cnt += analyze(fitParse(fitU8ToBuf(en.u8)), f.name + ' \u203a ' + en.name);
-                    else if (e2 === 'gpx' || e2 === 'tcx') cnt += analyze((e2 === 'gpx' ? gpxParse : tcxParse)(new TextDecoder().decode(en.u8)), f.name + ' \u203a ' + en.name);
+                    const label = f.name + ' \u203a ' + en.name;
+                    if (e2 === 'fit') cnt += analyze(fitParse(fitU8ToBuf(en.u8)), label);
+                    else if (e2 === 'gpx' || e2 === 'tcx') cnt += analyze((e2 === 'gpx' ? gpxParse : tcxParse)(new TextDecoder().decode(en.u8)), label);
+                    else if (e2 === 'gz') {
+                      /* v131 : Garmin Connect exporte ses archives en .fit.gz imbriqu\u00e9s \u2014 d\u00e9gonfler les deux couches */
+                      const u8 = await fitGunzip(en.u8);
+                      if (!u8) { skipped.push(en.name); continue; }
+                      const inner = fitExtOf(en.name.slice(0, -3));
+                      if (inner === 'gpx' || inner === 'tcx') cnt += analyze((inner === 'gpx' ? gpxParse : tcxParse)(new TextDecoder().decode(u8)), label);
+                      else cnt += analyze(fitParse(fitU8ToBuf(u8)), label);
+                    }
                   }
-                  if (!cnt) { FIT_IMPORT.errCount++; showToast(f.name + ' : aucune s\u00e9ance exploitable dans l\u2019archive', 'warn'); }
+                  if (!cnt) { FIT_IMPORT.errCount++; showToast(f.name + ' : aucune s\u00e9ance exploitable dans l\u2019archive' + (skipped.length ? ' (' + skipped.length + ' fichier(s) illisible(s))' : ''), 'warn'); }
                 }
               } else {
                 analyze(fitParse(buf), f.name);

@@ -87,6 +87,8 @@ const gz = zlib.gzipSync(payload);
   };
   pushLocal('sortie_a.fit', fileA, 0);
   pushLocal('sortie_b.gpx', defB, 8);
+  const fileC = zlib.gzipSync(Buffer.from('contenu C — fit.gz imbriqué comme Garmin Connect'));
+  pushLocal('Garmin/Activities/123456.fit.gz', zlib.deflateRawSync(fileC), 8);
   cdOffset = offset;
   locals.forEach(l => {
     const ch = Buffer.alloc(46);
@@ -104,10 +106,13 @@ const gz = zlib.gzipSync(payload);
   parts.push(eocd);
   const zip = Buffer.concat(parts);
   const entries = await F.fitZipEntries(new Uint8Array(zip));
-  check('zip : 2 entrées lues (stockée + deflate)', !!entries && entries.length === 2);
+  check('zip : 3 entrées lues (stockée + deflate, dont .fit.gz imbriqué)', !!entries && entries.length === 3);
   check('zip : contenu stocké intact', !!entries && Buffer.from(entries[0].u8).toString() === fileA.toString());
   check('zip : contenu deflate décompressé intact', !!entries && Buffer.from(entries[1].u8).toString() === fileB.toString());
   check('zip : noms des entrées corrects', !!entries && entries[0].name === 'sortie_a.fit' && entries[1].name === 'sortie_b.gpx');
+  const nested = entries && entries.find(e => e.name === 'Garmin/Activities/123456.fit.gz');
+  const nestedOut = nested ? await F.fitGunzip(nested.u8) : null;
+  check('zip : entrée .fit.gz (sous-dossier) lue puis dégonflée intacte', !!nested && !!nestedOut && Buffer.from(nestedOut).toString().includes('imbriqué'));
   const zipBad = await F.fitZipEntries(new Uint8Array([1, 2, 3]));
   check('zip : données non zip refusées sans exception', zipBad === null);
 
