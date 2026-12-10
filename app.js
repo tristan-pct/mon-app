@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v134';
+    const APP_VERSION = 'v135';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
       { v: 'v135', t: "Dernières touches : série Sommeil en corail dans les courbes d'acclimatation, pastilles colorées de famille derrière les icônes de cartes" },
