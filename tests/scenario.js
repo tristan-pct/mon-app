@@ -240,6 +240,11 @@ try {
   check('Mission & Planning : point de couleur de phase + conseils teintés par phase', appSrc.includes('phase-dot phase-') && appSrc.includes('mission-advice p'));
   check('Altitude : bande > 2500 m en corail (profil) et badge corail sur les imports', appSrc.includes('251, 146, 56, 0.17') && appSrc.includes('251,146,56,0.16') && appSrc.includes('alt-high'));
 
+  console.log('--- v134 : couleurs de famille par section');
+  check('Sections : tokens de famille définis (ambre pré-stage, vert journal, glacier analyse, corail nutrition, ardoise réglages)', cssSrc.includes('--fam-pre') && cssSrc.includes('--fam-journal') && cssSrc.includes('--fam-nutrition') && cssSrc.includes('--fam-reglages'));
+  check('Sections : liseré coloré sur les cartes de chaque onglet', cssSrc.includes('#tab-zones .card:not(.card-hero)') && cssSrc.includes('#tab-suivi .card:not(.card-hero)') && cssSrc.includes('#tab-nutrition .card:not(.card-hero)'));
+
+  check('Navigation : onglet actif teint\u00e9 de sa couleur de famille', cssSrc.includes("nav button.active[data-tab=" + String.fromCharCode(34) + "1" + String.fromCharCode(34) + "]") && cssSrc.includes("nav button.active[data-tab=" + String.fromCharCode(34) + "4" + String.fromCharCode(34) + "]"));
 } catch (e) {
   failures.push('exception: ' + (e && e.stack || e));
 }

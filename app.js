@@ -2,6 +2,7 @@
     const APP_VERSION = 'v133';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
+      { v: 'v134', t: "Couleurs de famille pour identifier les sections en un clin d'œil : liseré ambre sur Pré-stage, vert sur Journal, glacier sur Analyse, corail sur Nutrition, ardoise sur Réglages — et l'onglet actif se teinte de sa couleur" },
       { v: 'v133', t: "Couleur sémantique : phase aiguë ambre / transition glacier / acclimatée vert (points de phase dans Mission et Planning, conseils teintés, bandes de courbes), étage haute altitude > 2500 m en corail (profil d'altitude et badges d'import)" },
       { v: 'v132', t: "Polish visuel : Mission du jour mise en avant (carte héros, bordure glacier), icônes 3D à la place des emojis-icônes, échelle typo unifiée, mode soleil plus contrasté" },
       { v: 'v131', t: "Correctif zip Garmin Connect : les archives contiennent des .fit.gz imbriqués, désormais décompressés en deux temps (zip puis gzip)" },

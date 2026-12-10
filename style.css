@@ -43,6 +43,14 @@
       --alt-plaine: #94a3b8;
       --alt-mid: #38bdf8;
       --alt-high: #fb9238;
+
+      /* v134 : couleurs de famille par section */
+      --fam-profil: #38bdf8;
+      --fam-pre: #f59e0b;
+      --fam-journal: #10b981;
+      --fam-analyse: #38bdf8;
+      --fam-nutrition: #fb9238;
+      --fam-reglages: #94a3b8;
     }
 
     [data-theme="sun"] {
@@ -1844,3 +1852,20 @@ body.report-mode #tutoOverlay { display: none !important; }
 .mission-advice.p1 { background: var(--warn-soft); border-left-color: var(--phase-acute); }
 .mission-advice.p2 { background: var(--accent-soft); border-left-color: var(--phase-trans); }
 .mission-advice.p3 { background: var(--ok-soft); border-left-color: var(--phase-accli); }
+
+/* ===== v134 : identification rapide des sections ===== */
+/* Liseré coloré en haut des cartes de chaque section */
+#tab-profil .card:not(.card-hero) { border-top: 2px solid var(--fam-profil); }
+#tab-zones .card:not(.card-hero) { border-top: 2px solid var(--fam-pre); }
+#tab-suivi .card:not(.card-hero) { border-top: 2px solid var(--fam-journal); }
+#tab-dash .card:not(.card-hero) { border-top: 2px solid var(--fam-analyse); }
+#tab-nutrition .card:not(.card-hero) { border-top: 2px solid var(--fam-nutrition); }
+#tab-reglages .card:not(.card-hero) { border-top: 2px solid var(--fam-reglages); }
+
+/* Onglet actif teinté de la couleur de sa famille (icône + halo) */
+nav button.active[data-tab="0"] { color: var(--fam-profil); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--border-strong), 0 4px 16px var(--accent-glow); }
+nav button.active[data-tab="1"] { color: var(--fam-pre); background: var(--warn-soft); box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35), 0 4px 16px rgba(245, 158, 11, 0.18); }
+nav button.active[data-tab="2"] { color: var(--fam-journal); background: var(--ok-soft); box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35), 0 4px 16px rgba(16, 185, 129, 0.18); }
+nav button.active[data-tab="3"] { color: var(--fam-analyse); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--border-strong), 0 4px 16px var(--accent-glow); }
+nav button.active[data-tab="4"] { color: var(--fam-nutrition); background: rgba(251, 146, 56, 0.13); box-shadow: 0 0 0 1px rgba(251, 146, 56, 0.35), 0 4px 16px rgba(251, 146, 56, 0.16); }
+nav button.active[data-tab="5"] { color: var(--fam-reglages); background: rgba(148, 163, 184, 0.13); box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.3), 0 4px 16px rgba(148, 163, 184, 0.14); }
