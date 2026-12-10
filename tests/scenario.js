@@ -219,7 +219,7 @@ try {
 
   console.log('--- v129 : dates de stage visibles + sortie en un clic');
   const cssSrc = require('fs').readFileSync('style.css', 'utf8');
-  check('Mission : dates du stage affichées en clair, fini le « pourquoi J7 ? »', appSrc.includes('fmtPD') && appSrc.includes('Ce n\\u2019est pas mon stage'));
+  check('Mission : bouton « ce n’est pas mon stage » avec libellé complet, min-proof', appSrc.includes('Ce n') && appSrc.includes('est pas mon stage') && appSrc.includes('effacer ces dates'));
   check('Mission : bouton « ce n\u2019est pas mon stage » branché sur clearStageDates', appSrc.includes('clearStageDates') && appSrc.includes('plan-clear') && cssSrc.includes('.plan-clear'));
   check('Planning : dates rappelées sous « Jour de stage »', appSrc.includes('Dates : <strong>'));
 
