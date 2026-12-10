@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v130';
+    const APP_VERSION = 'v131';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
       { v: 'v131', t: "Correctif zip Garmin Connect : les archives contiennent des .fit.gz imbriqués, désormais décompressés en deux temps (zip puis gzip)" },
