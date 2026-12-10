@@ -230,6 +230,11 @@ try {
   check('Import : routage par extension et glisser-déposer branchés', appSrc.includes('fitProcessFiles') && appSrc.includes('handleFitDrop') && appSrc.includes('fitDropOver'));
   check('UI : sélecteur et zone de dépôt acceptent .fit/.gpx/.tcx/.zip/.gz', htmlSrc.includes('.gpx,.tcx,.zip,.gz') && htmlSrc.includes('fitDrop') && cssSrc.includes('.fit-drop'));
 
+  console.log('--- v132 : polish visuel');
+  check('UI : Mission du jour mise en avant (carte heros glacier)', htmlSrc.includes('card-hero') && cssSrc.includes('.card-hero') && cssSrc.includes('--fs-lg'));
+  check('UI : icônes 3D à la place des emojis-icônes (groupes Analyse, dépôt d\u2019import)', htmlSrc.includes('grp-icon') && htmlSrc.includes('trending-up.png') && htmlSrc.includes('gauge.png') && htmlSrc.includes('bar-chart-3.png'));
+  check('UI : mode soleil plus contrasté (surface élevée et ombres renforcées)', cssSrc.includes('#eef3fa') && cssSrc.includes('0 10px 30px rgba(15, 23, 42, 0.10)'));
+
 } catch (e) {
   failures.push('exception: ' + (e && e.stack || e));
 }

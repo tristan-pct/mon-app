@@ -27,6 +27,14 @@
       --danger-soft: rgba(239, 68, 68, 0.15);
 
       --shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+
+      /* v132 : echelle typo partagee */
+      --fs-xs: 0.66rem;
+      --fs-sm: 0.72rem;
+      --fs-sm2: 0.74rem;
+      --fs-md: 0.78rem;
+      --fs-base: 0.85rem;
+      --fs-lg: 1.05rem;
     }
 
     [data-theme="sun"] {
@@ -34,7 +42,7 @@
       --bg: #ffffff;
       --bg-glow: radial-gradient(ellipse 90% 45% at 50% -8%, rgba(2, 132, 199, 0.06), transparent 65%);
       --surface: #ffffff;
-      --surface-elevated: #f4f7fb;
+      --surface-elevated: #eef3fa;
       --glass: rgba(255, 255, 255, 0.96);
       --input-bg: #f6f8fb;
       --border: rgba(15, 23, 42, 0.1);
@@ -57,7 +65,7 @@
       --danger: #dc2626;
       --danger-soft: rgba(220, 38, 38, 0.13);
 
-      --shadow: 0 8px 26px rgba(15, 23, 42, 0.06);
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -941,7 +949,7 @@
       --font-display: 'Sora', 'Plus Jakarta Sans', sans-serif;
       --bg: #ffffff;
       --surface: #ffffff;
-      --surface-elevated: #f4f7fb;
+      --surface-elevated: #eef3fa;
       --border: rgba(15, 23, 42, 0.1);
       --border-strong: rgba(2, 132, 199, 0.35);
       --accent-glow: rgba(2, 132, 199, 0.2);
@@ -1800,3 +1808,15 @@ body.report-mode #tutoOverlay { display: none !important; }
   border-color: var(--accent);
   color: var(--text);
 }
+
+/* ===== v132 : hierarchie visuelle - Mission du jour en heros, icones 3D partout ===== */
+.card-hero {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.10), var(--shadow);
+}
+.card-hero .h2-title { font-size: var(--fs-lg); letter-spacing: 0.2px; }
+.card-hero .h2-icon img { width: 26px; height: 26px; }
+.grp-icon { height: 16px; vertical-align: -3px; width: auto; }
+.analyse-group-title img.grp-icon { margin-right: 2px; }
+@media (max-width: 640px) { .card-hero .h2-title { font-size: 0.92rem; } }

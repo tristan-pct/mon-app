@@ -2,6 +2,7 @@
     const APP_VERSION = 'v131';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
+      { v: 'v132', t: "Polish visuel : Mission du jour mise en avant (carte héros, bordure glacier), icônes 3D à la place des emojis-icônes, échelle typo unifiée, mode soleil plus contrasté" },
       { v: 'v131', t: "Correctif zip Garmin Connect : les archives contiennent des .fit.gz imbriqués, désormais décompressés en deux temps (zip puis gzip)" },
       { v: 'v130', t: "Import universel : GPX et TCX en plus du FIT, archives .zip et .gz décompressées dans le navigateur, glisser-déposer sur la zone d'import — tout reste 100 % local" },
       { v: 'v129', t: "Dates du stage affichées dans la Mission du jour et le Planning (fini le « pourquoi J7 ? »), bouton « ce n'est pas mon stage » pour effacer les dates en un clic et revenir au mode hors stage" },
@@ -2880,7 +2881,7 @@
             <div style="font-size:0.66rem; color:var(--muted); text-align:right; max-width:45%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${s.fname}</div>
             ${md ? `<div class="badge badge-ok" style="flex-basis:100%; text-align:center;">Relevé matinal existant ce jour — fusion avec J${md}</div>` : ''}
             ${dup ? `<div class="badge badge-warn" style="flex-basis:100%; text-align:center;">Probablement déjà importée ce jour-là — vérifie avant d'ajouter</div>` : ''}
-            ${s.avgAlt != null && s.avgAlt >= 1200 ? `<div class="badge" style="flex-basis:100%; text-align:center; background:rgba(125,211,252,0.14); color:var(--accent);">⛰ Altitude détectée : ${s.avgAlt} m moyen${s.maxAlt ? ' (max ' + s.maxAlt + ' m)' : ''}</div>` : ''}
+            ${s.avgAlt != null && s.avgAlt >= 1200 ? `<div class="badge" style="flex-basis:100%; text-align:center; background:rgba(125,211,252,0.14); color:var(--accent);">Altitude détectée : ${s.avgAlt} m moyen${s.maxAlt ? ' (max ' + s.maxAlt + ' m)' : ''}</div>` : ''}
           </div>
           <div style="font-size:0.73rem; color:var(--text-secondary); margin:4px 0 8px; line-height:1.55;">
             ${s.durMin} min${s.avgHr ? ' • FC moy ' + s.avgHr + ' bpm' : ''}${s.maxHr ? ' (max ' + s.maxHr + ')' : ''}${s.minHr && s.minHr < s.avgHr ? ' • FC mini ' + s.minHr + ' bpm' : ''}${s.avgPwr ? ' • ' + s.avgPwr + ' W moy' : ''}${s.dist ? ' • ' + (s.dist / 1000).toFixed(1) + ' km' : ''}${s.kcal ? ' • ' + s.kcal + ' kcal' : ''}${s.avgAlt != null ? ' • alt. moy ' + s.avgAlt + ' m' : ''}
@@ -2993,7 +2994,7 @@
       box.innerHTML = stages.map((st, i) => {
         const aligned = !!(p.planStart && Math.abs(new Date(p.planStart + 'T00:00:00').getTime() - st.startTs) <= 2 * 86400000);
         return '<div style="background:rgba(125,211,252,0.07); border:1px solid rgba(125,211,252,0.25); border-left:3px solid var(--accent); border-radius:11px; padding:10px 12px; margin-bottom:8px;">' +
-          '<div style="font-size:0.78rem; font-weight:700;">⛰ Stage en altitude détecté : ' + fmtD(st.startTs) + ' → ' + fmtD(st.endTs) + '</div>' +
+          '<div style="font-size:0.78rem; font-weight:700;">Stage en altitude détecté : ' + fmtD(st.startTs) + ' → ' + fmtD(st.endTs) + '</div>' +
           '<div style="font-size:0.72rem; color:var(--text-secondary); margin:4px 0 0; line-height:1.5;">' + st.days + ' jour(s) d\'altitude ' + (st.avgAlt != null ? 'à ~' + st.avgAlt + ' m moyen ' : '(milieu « Altitude ») ') + '(' + st.sessions + ' activité(s)' + (st.maxAlt != null ? ', sommet ' + st.maxAlt + ' m' : '') + '). Seuil : 3 jours ou plus à ≥ 1500 m, un jour de repos toléré.</div>' +
           (aligned
             ? '<div class="badge badge-ok" style="margin-top:8px;">Conforme à ton planning actuel</div>'
@@ -3033,7 +3034,7 @@
       if (aligned) { box.style.display = 'none'; box.innerHTML = ''; return; }
       const fmtD = ts => { try { return new Date(ts).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); } catch (e) { return ''; } };
       box.innerHTML = '<div style="background:rgba(125,211,252,0.07); border:1px solid rgba(125,211,252,0.25); border-left:3px solid var(--accent); border-radius:11px; padding:10px 12px;">' +
-        '<div style="font-size:0.76rem; font-weight:700;">⛰ Stage en altitude détecté dans tes données : ' + fmtD(st.startTs) + ' → ' + fmtD(st.endTs) + '</div>' +
+        '<div style="font-size:0.76rem; font-weight:700;">Stage en altitude détecté dans tes données : ' + fmtD(st.startTs) + ' → ' + fmtD(st.endTs) + '</div>' +
         '<div style="font-size:0.71rem; color:var(--text-secondary); margin:4px 0 0; line-height:1.5;">' + st.days + ' jour(s) d\'altitude ' + (st.avgAlt != null ? '(~' + st.avgAlt + ' m moyen) ' : '') + '— je peux régler ton planning sur ces dates pour aligner les phases, le compte à rebours et la nutrition.</div>' +
         '<button type="button" class="btn" style="padding:7px 10px; font-size:0.72rem; margin-top:8px;" onclick="fitApplyDetectedStage(' + (stages.length - 1) + ')">Utiliser comme dates de stage</button>' +
         '</div>';
