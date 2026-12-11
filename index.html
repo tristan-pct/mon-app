@@ -1374,6 +1374,18 @@
   </div>
 
   <!-- TIROIR : FICHE INFO GÉNÉRIQUE (KPI, zones) -->
+  <!-- v141 : notice première ouverture — la routine des missions journalières -->
+  <div id="noticeSheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-label="Ta routine quotidienne">
+    <div class="sheet-handle"></div>
+    <h2 style="margin:0 0 10px; font-size:0.88rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--accent);">Ta routine quotidienne</h2>
+    <div style="font-size:0.8rem; line-height:1.6; color:var(--text-secondary);">
+      <p style="margin:0 0 8px;">Chaque jour, ouvre la carte <b>« Missions journalières »</b> en tête du Tableau de bord : c'est elle qui te dit ce que tu as à faire aujourd'hui — et elle s'adapte toute seule à ta phase (pré-stage, stage, post-stage).</p>
+      <p style="margin:0 0 8px;">Relevé matinal, séance, bilan sanguin, sensations post-stage… : <b>touche une ligne non cochée</b> pour aller directement à la bonne carte, remplis-la, puis reviens cocher ta mission.</p>
+      <p style="margin:0;">Prends l'habitude : <b>un petit passage chaque jour</b> suffit pour garder un suivi complet.</p>
+    </div>
+    <button class="btn" style="width:100%; margin-top:14px;" onclick="dismissMissionsNotice()">J'ai compris</button>
+  </div>
+
   <div id="infoSheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-label="Explication">
     <div class="sheet-handle"></div>
     <h2 id="infoSheetTitle" style="margin:0 0 10px; font-size:0.88rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--accent);">Info</h2>

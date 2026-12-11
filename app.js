@@ -1,7 +1,8 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v141';
+    const APP_VERSION = 'v142';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
+      { v: 'v142', t: "Première ouverture : une notice explique la routine des missions journalières (consulter la check-list chaque jour) — fermée par « J'ai compris », affichée une seule fois" },
       { v: 'v140', t: "Lisibilité : missions journalières cliquables (chaque donnée à remplir envoie sur la bonne carte), badges « n à faire » parlants, titres de cartes reformulés en verbes d'action — le message d'ouverture devient la check-list du jour" },
       { v: 'v138', t: "Message de phase à l'ouverture : objectif et données à remplir selon que tu es en pré-stage, pendant ou après le stage (+ bloc objectif permanent sur la Mission du jour)" },
       { v: 'v137', t: "Pré-stage passe de l'ambre à l'or doré : plus aucune confusion possible avec le corail de Nutrition, chaque page garde sa couleur dédiée" },
@@ -715,6 +716,12 @@
 
     function closeSheets() {
       document.getElementById('profileSheetBackdrop').classList.remove('open');
+      /* v141 : la notice de première ouverture est considérée comme lue quelle que soit la façon de la fermer */
+      const notice = document.getElementById('noticeSheet');
+      if (notice && notice.classList.contains('open')) {
+        const cur = getCur();
+        if (cur && !cur.missionsNoticeOk) { cur.missionsNoticeOk = true; saveDB(); }
+      }
       document.querySelectorAll('.bottom-sheet').forEach(s => s.classList.remove('open'));
       resetDeleteBtn();
       if (lastFocusedElement && document.contains(lastFocusedElement)) {
@@ -3656,6 +3663,19 @@
       box.innerHTML = html;
     }
 
+    /* ===== v141 : notice de première ouverture — la routine des missions journalières ===== */
+    function showMissionsNotice() {
+      const p = getCur();
+      if (!p || p.missionsNoticeOk || p.onboardVersion !== ONBOARD_VERSION || !tutoDone()) return;
+      openSheet('noticeSheet');
+    }
+
+    function dismissMissionsNotice() {
+      const p = getCur();
+      if (p && !p.missionsNoticeOk) { p.missionsNoticeOk = true; saveDB(); }
+      closeSheets();
+    }
+
     function goToMission(tab, cardId) {
       switchTabByIndex(tab);
       const card = document.getElementById(cardId);
@@ -4532,6 +4552,8 @@
           if (splash) splash.classList.add('hidden');
         }, 500));
         if (!tutoDone()) setTimeout(() => window.startTour(false), 1600);
+        /* v141 : première ouverture — expliquer la routine des missions journalières (une seule fois) */
+        else setTimeout(showMissionsNotice, 1600);
       }
       /* Ripple au clic sur les boutons .btn */
       document.addEventListener('click', e => {
