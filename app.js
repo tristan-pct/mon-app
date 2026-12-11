@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v144';
+    const APP_VERSION = 'v145';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
       { v: 'v144', t: "Analyse : les 13 cartes sont regroupées en 3 sous-onglets — « Mon état » (scores, aptitude, charge, surcompensation), « Mon évolution » (fil du stage, profil d'altitude, courbes, calendrier), « Mon historique » (archives, comparaison de profils) — le sous-onglet choisi est mémorisé" },
