@@ -108,9 +108,13 @@
     <!-- ONGLET 1 : PROFIL -->
     <div id="tab-profil" class="tab-content active">
       <div class="desktop-grid">
+        <div class="card keep-open" id="cardMissions">
+          <h2><span class="h2-title"><span class="h2-icon"><img src="assets/icons3d/circle-check.png" alt=""></span>Missions journalières</span><button class="info-dot" data-sec="missions" aria-label="Explications : Missions journalières"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <div id="missionsBox" aria-live="polite"></div>
+        </div>
+
         <div class="card keep-open card-hero" id="dailyMissionCard">
           <h2><span class="h2-title"><span class="h2-icon"><img src="assets/icons3d/zap.png" alt=""></span>Mission du jour</span><button class="info-dot" data-sec="mission" aria-label="Explications : Mission du jour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
-          <div id="phaseGoalBox" aria-live="polite"></div>
           <div id="dailyMission" aria-live="polite"></div>
         </div>
 
@@ -118,9 +122,9 @@
           <h2>
             <span class="h2-title">
               <span class="h2-icon"><img src="assets/icons3d/user-check.png" alt=""></span>
-              Identité & Profil Aérobie
+              Compléter ton profil
             </span>
-          <button class="info-dot" data-sec="identite" aria-label="Explications : Identité & Profil Aérobie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <button class="info-dot" data-sec="identite" aria-label="Explications : Compléter ton profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
 
           <div class="sport-hero">
             <div id="sportHeroArt" class="sport-hero-art"></div>
@@ -177,9 +181,9 @@
           <h2>
             <span class="h2-title">
               <span class="h2-icon"><img src="assets/icons3d/sliders-horizontal.png" alt=""></span>
-              Mes zones en plaine
+              Calibrer tes zones en plaine
             </span>
-          <button class="info-dot" data-sec="zonesPlaine" aria-label="Explications : Mes zones en plaine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <button class="info-dot" data-sec="zonesPlaine" aria-label="Explications : Calibrer tes zones en plaine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <p style="font-size:.74rem;color:var(--muted);margin:0 0 10px;line-height:1.45;">Saisissez vos zones comme sur votre montre ou votre capteur, en puissance, fréquence cardiaque ou vitesse. Une zone vide est calculée en % de PMA/VMA.</p>
           <div class="phase-pills" id="pzModes">
             <button type="button" class="phase-btn active" data-m="W">Puissance</button>
@@ -194,9 +198,9 @@
           <h2>
             <span class="h2-title">
               <span class="h2-icon"><img src="assets/icons3d/mountain.png" alt=""></span>
-              Sites Références & Profil PiO2
+              Choisir ton site d'altitude
             </span>
-          <button class="info-dot" data-sec="sites" aria-label="Explications : Sites Références & Profil PiO2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <button class="info-dot" data-sec="sites" aria-label="Explications : Choisir ton site d'altitude"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div class="preset-row">
             <button class="preset-btn" data-sleep="1150" data-train="1150" onclick="applyPreset(1150, 1150)">Prémanon<span>1150 m</span></button>
             <button class="preset-btn" data-sleep="1850" data-train="1850" onclick="applyPreset(1850, 1850)">Font-Romeu<span>1850 m</span></button>
@@ -238,7 +242,7 @@
         </div>
 
         <div class="card" id="cardPlanning">
-          <h2><span class="h2-title"><span class="h2-icon"><img src="assets/icons3d/flag.png" alt=""></span>Planning du stage</span><button class="info-dot" data-sec="planning" aria-label="Explications : Planning du stage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <h2><span class="h2-title"><span class="h2-icon"><img src="assets/icons3d/flag.png" alt=""></span>Planifier ton stage</span><button class="info-dot" data-sec="planning" aria-label="Explications : Planifier ton stage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div class="grid-2">
             <div class="field"><label>Début</label><input type="date" id="planStart"></div>
             <div class="field"><label>Fin</label><input type="date" id="planEnd"></div>
@@ -253,13 +257,13 @@
           <h2>
             <span class="h2-title">
               <span class="h2-icon"><img src="assets/icons3d/droplet.png" alt=""></span>
-              Bilan Sanguin & Réserves en Fer
+              Remplir ton bilan sanguin
             </span>
             <label style="display:flex; align-items:center; gap:6px; font-size:0.72rem; font-weight:700; color:var(--text-secondary); cursor:pointer; white-space:nowrap;">
               <input type="checkbox" id="bloodEnabled" style="width:16px; height:16px; accent-color:var(--accent);" onchange="toggleBloodEnabled(this.checked)"> Bilan sanguin
             </label>
             <span id="ferritinBadge" class="badge badge-ok">Optimal</span>
-          <button class="info-dot" data-sec="sang" aria-label="Explications : Bilan Sanguin & Réserves en Fer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <button class="info-dot" data-sec="sang" aria-label="Explications : Remplir ton bilan sanguin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div id="bloodDisabledNote" style="display:none; font-size:0.77rem; color:var(--muted); line-height:1.45;">Bilan sanguin désactivé : cochez la case « Bilan sanguin » ci-dessus pour saisir vos valeurs (ferritine, Hb, CST, CRP) et rétablir l'indice d'aptitude biologique.</div>
           <div id="bloodCardBody">
           <div id="bloodMissing" class="demo-banner" style="display:none;"></div>
@@ -338,9 +342,9 @@
           <h2>
             <span class="h2-title">
               <span class="h2-icon"><img src="assets/icons3d/pen-line.png" alt=""></span>
-              Questionnaires pré-stage
+              Répondre aux questionnaires
             </span>
-          <button class="info-dot" data-sec="questionnaires" aria-label="Explications : Questionnaires pré-stage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <button class="info-dot" data-sec="questionnaires" aria-label="Explications : Répondre aux questionnaires"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div id="questContainer"></div>
         </div>
 
@@ -348,19 +352,19 @@
           <h2>
             <span class="h2-title">
               <span class="h2-icon"><img src="assets/icons3d/badge-check.png" alt=""></span>
-              Bilan avant départ
+              Vérifier ton aptitude au départ
             </span>
-          <button class="info-dot" data-sec="bilanDepart" aria-label="Explications : Bilan avant départ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <button class="info-dot" data-sec="bilanDepart" aria-label="Explications : Vérifier ton aptitude au départ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div id="bilanBox"></div>
         </div>
 
-          <div class="card">
+          <div class="card" id="cardChecklist">
             <h2>
               <span class="h2-title">
                 <span class="h2-icon"><img src="assets/icons3d/badge-check.png" alt=""></span>
-                Checklist Préparation Stage
+                Suivre ta checklist de préparation
               </span>
-            <button class="info-dot" data-sec="checklist" aria-label="Explications : Checklist Préparation Stage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+            <button class="info-dot" data-sec="checklist" aria-label="Explications : Suivre ta checklist de préparation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
             <div id="checklistContainer"></div>
           </div>
       </div>
@@ -395,9 +399,9 @@
           <h2>
             <span class="h2-title">
               <span class="h2-icon"><img src="assets/icons3d/pen-line.png" alt=""></span>
-              Relevé Matinal
+              Faire ton relevé matinal
             </span>
-          <button class="info-dot" data-sec="releve" aria-label="Explications : Relevé Matinal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <button class="info-dot" data-sec="releve" aria-label="Explications : Faire ton relevé matinal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div class="field">
             <label>Date réelle du jour (calendrier)</label>
             <input type="date" id="logDate">
@@ -486,7 +490,7 @@
           <div id="logWarn" role="status"></div>
           <button class="btn" onclick="addLog()">+ Enregistrer la journée</button>
           <div id="j2Prompt" style="display:none; margin-top:10px; padding:10px 12px; border-radius:11px; background:var(--accent-soft); border:1px solid var(--border-strong); font-size:0.75rem; line-height:1.45;">
-            <strong style="color:var(--accent);">Test terrain J2</strong> — renseignez SpO2 effort et dérive FC dans la carte « Zones & Calibration terrain » ci-dessous pour individualiser votre perte aérobie.
+            <strong style="color:var(--accent);">Test terrain J2</strong> — renseignez SpO2 effort et dérive FC dans la carte « Ajuster tes zones en altitude » ci-dessous pour individualiser votre perte aérobie.
             <button type="button" class="btn-outline" style="margin-top:6px; display:block;" onclick="document.getElementById('calSummary').scrollIntoView({behavior:'smooth', block:'center'})">Ouvrir la calibration J2</button>
           </div>
         </div>
@@ -495,9 +499,9 @@
           <h2>
             <span class="h2-title">
               <span class="h2-icon"><img src="assets/icons3d/activity.png" alt=""></span>
-              Entraînement du jour
+              Saisir ta séance du jour
             </span>
-          <button class="info-dot" data-sec="entrainement" aria-label="Explications : Entraînement du jour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <button class="info-dot" data-sec="entrainement" aria-label="Explications : Saisir ta séance du jour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
 
           <div class="field">
             <label>Date de la séance</label>
@@ -533,14 +537,14 @@
 
           <button class="btn" onclick="addSession()">+ Ajouter la séance</button>
           <div id="sessionsList" style="margin-top:12px;"></div>
-          <p style="font-size:0.72rem; color:var(--muted); margin:10px 0 0; line-height:1.5;">Champs facultatifs. Touche « Ajouter la séance » pour l'enregistrer à la date choisie — répète pour plusieurs séances le même jour. Si tu remplis une séance sans ajouter, elle est enregistrée avec la journée via « + Enregistrer la journée » du Relevé Matinal.</p>
+          <p style="font-size:0.72rem; color:var(--muted); margin:10px 0 0; line-height:1.5;">Champs facultatifs. Touche « Ajouter la séance » pour l'enregistrer à la date choisie — répète pour plusieurs séances le même jour. Si tu remplis une séance sans ajouter, elle est enregistrée avec la journée via « + Enregistrer la journée » du Faire ton relevé matinal.</p>
         </div>
 
         <div class="card">
           <h2>
             <span class="h2-title">
               <span class="h2-icon"><img src="assets/icons3d/watch.png" alt=""></span>
-              Import Séances (FIT / GPX / TCX)
+              Importer une séance (FIT / GPX / TCX)
             </span>
           <button class="info-dot" data-sec="fit" aria-label="Explications : Import Séances FIT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <p style="font-size:0.74rem; color:var(--muted); margin:0 0 10px; line-height:1.5;">Choisis ou <strong>glisse-dépose</strong> des fichiers <strong>.fit</strong>, <strong>.gpx</strong> ou <strong>.tcx</strong> exportés de Garmin, Wahoo, Polar, Coros… Archives <strong>.zip</strong> et <strong>.gz</strong> (export en masse Garmin Connect) acceptées. Durée, FC, puissance, distance et temps dans les zones sont extraits <strong>localement</strong> — rien n'est envoyé sur Internet.</p>
@@ -555,9 +559,9 @@
           <h2>
             <span class="h2-title">
               <span class="h2-icon"><img src="assets/icons3d/heart-pulse.png" alt=""></span>
-              Indicateurs Stage & Alertes Terrain
+              Surveiller tes alertes terrain
             </span>
-          <button class="info-dot" data-sec="indicateurs" aria-label="Explications : Indicateurs Stage & Alertes Terrain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <button class="info-dot" data-sec="indicateurs" aria-label="Explications : Surveiller tes alertes terrain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div class="grid-3" style="margin-bottom:8px;">
             <div class="kpi-box">
               <div class="kpi-val accent" id="kpiSpo2">-- %</div>
@@ -645,7 +649,7 @@
             <h2>
               <span class="h2-title">
                 <span class="h2-icon"><img src="assets/icons3d/trending-up.png" alt=""></span>
-                Progression du Score d'Acclimatation
+                Suivre ton acclimatation
               </span>
               <span class="badge badge-accent num" id="acclimTrendBadge">--</span>
             <button class="info-dot" data-sec="acclimProgress" aria-label="Explications : Progression du score d'acclimatation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
@@ -661,10 +665,10 @@
             <h2>
               <span class="h2-title">
                 <span class="h2-icon"><img src="assets/icons3d/zap.png" alt=""></span>
-                Dose Hypoxique (Garvican-Lewis)
+                Accumuler ta dose hypoxique
               </span>
               <span class="badge badge-accent num" id="kmhBadge">0 km·h</span>
-            <button class="info-dot" data-sec="dose" aria-label="Explications : Dose Hypoxique (Garvican-Lewis)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+            <button class="info-dot" data-sec="dose" aria-label="Explications : Accumuler ta dose hypoxique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
             <div class="gauge-bar">
               <div id="kmhGauge" class="gauge-fill" style="width:0%; background:var(--accent);"></div><span class="gauge-tick" style="left:60%;" title="Cible 600 km·h"></span><span class="gauge-tick" style="left:100%;" title="Cible 1000 km·h"></span>
             </div>
@@ -678,9 +682,9 @@
             <h2>
               <span class="h2-title">
                 <span class="h2-icon"><img src="assets/icons3d/trophy.png" alt=""></span>
-                Surcompensation Retour Plaine
+                Suivre ton retour en plaine
               </span>
-            <button class="info-dot" data-sec="surcomp" aria-label="Explications : Surcompensation Retour Plaine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+            <button class="info-dot" data-sec="surcomp" aria-label="Explications : Suivre ton retour en plaine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
             <div class="chart-box" style="padding:8px; margin-bottom:10px;">
               <svg viewBox="0 0 320 84" style="width:100%; height:84px; display:block; font-family:inherit;">
                 <defs>
@@ -758,18 +762,18 @@
 
         <div class="col-stack">
           <div class="card">
-            <h2><span class="h2-title"><span class="h2-icon"><img src="assets/icons3d/badge-check.png" alt=""></span>Bilan avant départ</span><button class="info-dot" data-sec="bilanPre" aria-label="Explications : Bilan avant départ (résumé)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+            <h2><span class="h2-title"><span class="h2-icon"><img src="assets/icons3d/badge-check.png" alt=""></span>Vérifier ton aptitude au départ</span><button class="info-dot" data-sec="bilanPre" aria-label="Explications : Vérifier ton aptitude au départ (résumé)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
             <div id="dashBilan"></div>
           </div>
 
 
           <div class="card">
-            <h2><span class="h2-title"><span class="h2-icon"><img src="assets/icons3d/map.png" alt=""></span>Fil du stage</span><button class="info-dot" data-sec="planning" aria-label="Explications : Planning du stage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+            <h2><span class="h2-title"><span class="h2-icon"><img src="assets/icons3d/map.png" alt=""></span>Fil du stage</span><button class="info-dot" data-sec="planning" aria-label="Explications : Planifier ton stage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
             <div id="stageTimelineBox" style="margin-top:10px;"></div>
           </div>
 
           <div class="card" id="altProfileCard">
-            <h2><span class="h2-title"><span class="h2-icon"><img src="assets/icons3d/mountain.png" alt=""></span>Profil d'Altitude du Stage</span><button class="info-dot" data-sec="altProfile" aria-label="Explications : Profil d'Altitude du Stage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+            <h2><span class="h2-title"><span class="h2-icon"><img src="assets/icons3d/mountain.png" alt=""></span>Voir ton profil d'altitude</span><button class="info-dot" data-sec="altProfile" aria-label="Explications : Voir ton profil d'altitude"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
             <p style="font-size:0.74rem; color:var(--muted); margin:0 0 10px; line-height:1.5;">Altitude de tes séances jour par jour, saisies ou importées en FIT. Les bandes de fond repèrent les étages : plaine, altitude moyenne (1500-2500 m) et haute altitude (> 2500 m).</p>
             <div class="chart-canvas-wrap" style="height:170px;"><canvas id="altProfileCanvas"></canvas></div>
             <div id="altProfileSummary" style="font-size:0.72rem; color:var(--muted); margin-top:6px; line-height:1.5;"></div>
@@ -780,9 +784,9 @@
           <h2>
             <span class="h2-title">
               <span class="h2-icon"><img src="assets/icons3d/bar-chart-3.png" alt=""></span>
-              Courbe Tactile d'Acclimatation
+              Suivre ta courbe d'acclimatation
             </span>
-          <button class="info-dot" data-sec="courbe" aria-label="Explications : Courbe Tactile d'Acclimatation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <button class="info-dot" data-sec="courbe" aria-label="Explications : Suivre ta courbe d'acclimatation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
 
           <div id="emptyLogsState" class="empty-state">
             <div class="empty-visual"><span class="ev-halo ev-halo-1"></span><span class="ev-halo ev-halo-2"></span><span class="ev-grid"></span><span class="ev-card"></span></div>
@@ -821,9 +825,9 @@
           <h2>
             <span class="h2-title">
               <span class="h2-icon"><img src="assets/icons3d/arrow-left-right.png" alt=""></span>
-              Comparatif Acclimatation — Plaine vs Altitude
+              Comparer plaine et altitude
             </span>
-          <button class="info-dot" data-sec="comparatif" aria-label="Explications : Comparatif Acclimatation — Plaine vs Altitude"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <button class="info-dot" data-sec="comparatif" aria-label="Explications : Comparer plaine et altitude"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div id="cmpEmpty" class="empty-state">
             <p>Aucun comparatif disponible. Enregistre des séances <strong>en plaine</strong> et <strong>en altitude</strong> (champ « Séance réalisée en » du relevé matinal, ou import FIT) pour comparer ta réponse physiologique : FC à effort perçu égal, puissance, temps dans les zones hautes.</p>
           </div>
@@ -842,9 +846,9 @@
           <h2>
             <span class="h2-title">
               <span class="h2-icon"><img src="assets/icons3d/sliders-horizontal.png" alt=""></span>
-              Zones & Calibration terrain
+              Ajuster tes zones en altitude
             </span>
-          <button class="info-dot" data-sec="zonesPhase" aria-label="Explications : Zones & Calibration terrain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <button class="info-dot" data-sec="zonesPhase" aria-label="Explications : Ajuster tes zones en altitude"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div class="zview-toggle" role="group" aria-label="Cibles affichées"><button type="button" class="zview-btn active" data-zv="alt" onclick="setZoneView('alt')">Cibles Altitude</button><button type="button" class="zview-btn" data-zv="plaine" onclick="setZoneView('plaine')">Cibles Plaine</button></div>
           <div class="phase-pills">
             <button class="phase-btn active" id="phase-1" onclick="setPhase(1)">J1–J5 (Aigu)</button>
@@ -883,7 +887,7 @@
         </div>
 
         <div class="card">
-          <h2><span class="h2-title"><span class="h2-icon"><img src="assets/icons3d/activity.png" alt=""></span>Charge &amp; Risque (7–28 j)</span><button class="info-dot" data-sec="charge7" aria-label="Explications : Charge &amp; Risque (7–28 j)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <h2><span class="h2-title"><span class="h2-icon"><img src="assets/icons3d/activity.png" alt=""></span>Surveiller ta charge (7–28 j)</span><button class="info-dot" data-sec="charge7" aria-label="Explications : Surveiller ta charge (7–28 j)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div id="loadInfo" style="font-size:.78rem;color:var(--text-secondary);line-height:1.5;"></div>
         </div>
 
@@ -893,9 +897,9 @@
           <h2>
             <span class="h2-title">
               <span class="h2-icon"><img src="assets/icons3d/calendar.png" alt=""></span>
-              Calendrier chronologique
+              Voir ton calendrier
             </span>
-          <button class="info-dot" data-sec="calendrier" aria-label="Explications : Calendrier chronologique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <button class="info-dot" data-sec="calendrier" aria-label="Explications : Voir ton calendrier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div class="cal-head">
             <div class="cal-nav">
               <button type="button" onclick="calShift(-1)" aria-label="Mois précédent">‹</button>
@@ -914,9 +918,9 @@
           <h2>
             <span class="h2-title">
               <span class="h2-icon"><img src="assets/icons3d/trophy.png" alt=""></span>
-              Historique des stages
+              Revoir tes stages archivés
             </span>
-          <button class="info-dot" data-sec="archives" aria-label="Explications : Historique des stages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <button class="info-dot" data-sec="archives" aria-label="Explications : Revoir tes stages archivés"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <p style="font-size:0.74rem; color:var(--muted); margin:0 0 10px; line-height:1.5;">À la fin d'un stage, archive-le : le journal est remis à zéro et toutes les journées du stage rejoignent l'historique, avec une comparaison automatique entre le stage en cours et le précédent.</p>
           <div id="archivesList"></div>
           <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
@@ -935,7 +939,7 @@
           <h2>
             <span class="h2-title">
               <span class="h2-icon"><img src="assets/icons3d/users.png" alt=""></span>
-              Comparaison Inter-Profils
+              Comparer tes profils
             </span>
           <button class="info-dot" data-sec="compareProfiles" aria-label="Explications : Comparaison inter-profils"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <p style="font-size:0.74rem; color:var(--muted); margin:0 0 10px; line-height:1.5;">Compare deux athlètes côte à côte sur leurs scores unifiés (aptitude globale, acclimatation, signaux du jour, forme, biologie). Utile pour un coach qui suit plusieurs sportifs.</p>
@@ -1079,7 +1083,7 @@
           <h2>
             <span class="h2-title">
               <span class="h2-icon"><img src="assets/icons3d/droplet.png" alt=""></span>
-              Repères de base — hydratation & énergie
+              Adopter les repères hydratation & énergie
             </span>
             <button class="info-dot" data-sec="nutriPlan" aria-label="Explications : Plan personnalisé"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button>
           </h2>
@@ -1101,7 +1105,7 @@
           <h2>
             <span class="h2-title">
               <span class="h2-icon"><i data-lucide="calendar" style="width:14px;height:14px;"></i></span>
-              Glucides à l'effort &amp; gut training
+              Calibrer tes glucides à l'effort
             </span>
           <button class="info-dot" data-sec="nutriGut" aria-label="Explications : Gut training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div class="rec-item" style="border-left-color:var(--accent);">
@@ -1151,7 +1155,7 @@
           <h2>
             <span class="h2-title">
               <span class="h2-icon"><img src="assets/icons3d/droplet.png" alt=""></span>
-              Fer — adapté à votre bilan sanguin
+              Ajuster ton fer selon ton bilan
             </span>
           <button class="info-dot" data-sec="nutriFer" aria-label="Explications : Fer & bilan sanguin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div id="nutriFerBox"></div>
@@ -1165,9 +1169,9 @@
           <h2>
             <span class="h2-title">
               <span class="h2-icon"><img src="assets/icons3d/pill.png" alt=""></span>
-              Intérêt des compléments en altitude
+              Choisir tes compléments
             </span>
-          <button class="info-dot" data-sec="nutriComplements" aria-label="Explications : Intérêt des compléments en altitude"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <button class="info-dot" data-sec="nutriComplements" aria-label="Explications : Choisir tes compléments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <p style="font-size:0.74rem; color:var(--muted); margin:0 0 10px; line-height:1.5;">Ce que dit la littérature scientifique sur le fer, la vitamine C et le sodium en altitude — toujours à discuter avec ton médecin.</p>
           <div class="rec-item" style="border-left-color:var(--accent);">
             <h3>Fer — la matière première des globules rouges</h3>
@@ -1194,9 +1198,9 @@
           <h2>
             <span class="h2-title">
               <span class="h2-icon"><img src="assets/icons3d/badge-check.png" alt=""></span>
-              Repères & précautions
+              Connaître les repères & précautions
             </span>
-          <button class="info-dot" data-sec="nutriReperes" aria-label="Explications : Repères & précautions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <button class="info-dot" data-sec="nutriReperes" aria-label="Explications : Connaître les repères & précautions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
           <div class="rec-item" style="border-left-color:var(--ok);">
             <h3>Seuils ferritine utilisés par l'app</h3>
             <p>Carence : &lt; 30 ng/mL (ou CST &lt; 20 %). Cible : ≥ 50 ng/mL (homme), ≥ 40 ng/mL (femme). CRP &gt; 5 mg/L : bilan à refaire après l'épisode inflammatoire. Détail et saisie dans l'onglet Pré-stage.</p>
@@ -1370,17 +1374,6 @@
   </div>
 
   <!-- TIROIR : FICHE INFO GÉNÉRIQUE (KPI, zones) -->
-  <!-- v138 : MESSAGE DE PHASE — objectif et données à remplir, affiché à l'ouverture -->
-  <div id="phaseSheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-label="Objectif de phase">
-    <div class="sheet-handle"></div>
-    <h2 id="phaseSheetTitle" style="margin:0 0 10px; font-size:0.88rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--accent);">Objectif</h2>
-    <div id="phaseSheetBody" style="font-size:0.8rem; line-height:1.6; color:var(--text-secondary);"></div>
-    <div style="display:flex; gap:8px; margin-top:14px;">
-      <button class="btn btn-secondary" style="width:auto; padding:10px 14px; font-size:0.78rem;" onclick="closeSheets()">Plus tard</button>
-      <button id="phaseSheetCta" class="btn" style="flex:1;" onclick="phaseSheetGo()">Y aller</button>
-    </div>
-  </div>
-
   <div id="infoSheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-label="Explication">
     <div class="sheet-handle"></div>
     <h2 id="infoSheetTitle" style="margin:0 0 10px; font-size:0.88rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--accent);">Info</h2>

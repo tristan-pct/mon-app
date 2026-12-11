@@ -2,7 +2,7 @@
  * Vérifie le suivi post-stage compact (pic de forme personnel) : saisie par
  * date précise + bouton Enregistrer, migration de l'ancien format par jour,
  * calcul du pic lissé sur 3 jours, garde-fous (≥ 3 jours), libellés textuels
- * des échelles, intégration dans la carte Surcompensation Retour Plaine —
+ * des échelles, intégration dans la carte Surcompensation Retour Plaine (titre : Suivre ton retour en plaine) —
  * exécution : node tests/post-peak-check.js
  */
 const fs = require('fs');
@@ -89,11 +89,11 @@ assert(/updateStageBadge\(\);\n      renderPostPeak\(\);/.test(src), 'renderPost
 assert(src.includes('postLog: p.postLog || null'), 'le suivi post-stage est joint à l\'archive du stage');
 
 /* --- HTML : section compacte dans la carte Surcompensation --- */
-const iCard = html.indexOf('Surcompensation Retour Plaine');
+const iCard = html.indexOf('Suivre ton retour en plaine');
 const iBox = html.indexOf('id="postPeakBox"');
 const iNext = html.indexOf('id="dashBilan"');
 assert(iCard !== -1 && iBox !== -1 && iNext !== -1, 'index.html : ancrages présents');
-assert(iBox > iCard && iBox < iNext, 'postPeakBox est dans la carte Surcompensation Retour Plaine');
+assert(iBox > iCard && iBox < iNext, 'postPeakBox est dans la carte Suivre ton retour en plaine (Surcompensation)');
 assert(html.includes('saisis la date du jour'), 'texte d\'introduction du suivi compact');
 assert(html.includes('id="postDate"'), 'champ date de la sensation');
 assert(html.includes('id="postForme"') && html.includes('id="postJambes"'), 'échelles forme et jambes');

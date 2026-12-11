@@ -136,7 +136,7 @@ try {
   check('IA : ordre des 6 onglets préservé', tabsPos.every((v, i) => v > 0 && (i === 0 || v > tabsPos[i - 1])));
   check('IA : Planning (dates) dans Pré-stage', posOf('planStart') > posOf('tab-zones') && posOf('planStart') < posOf('tab-suivi'));
   check('IA : Timeline dans Analyse', posOf('stageTimelineBox') > posOf('tab-dash') && posOf('stageTimelineBox') < posOf('tab-nutrition'));
-  check('IA : Historique des stages dans Analyse', htmlSrc.indexOf('Historique des stages') > posOf('tab-dash') && htmlSrc.indexOf('Historique des stages') < posOf('tab-nutrition'));
+  check('IA : Historique des stages dans Analyse', htmlSrc.indexOf('Revoir tes stages archivés') > posOf('tab-dash') && htmlSrc.indexOf('Revoir tes stages archivés') < posOf('tab-nutrition'));
   check('IA : Zones & Calibration dans Analyse', htmlSrc.indexOf('data-sec="zonesPhase"') > posOf('tab-dash') && htmlSrc.indexOf('data-sec="zonesPhase"') < posOf('tab-nutrition'));
   check('IA : Bilan sanguin dans Pré-stage', posOf('bloodCard') > posOf('tab-zones') && posOf('bloodCard') < posOf('tab-suivi'));
   check('IA : menu hamburger Réglages pointe sur index 5', htmlSrc.includes('switchTabByIndex(5);">Réglages'));

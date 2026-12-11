@@ -1,7 +1,8 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v139';
+    const APP_VERSION = 'v140';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
+      { v: 'v140', t: "Lisibilité : missions journalières cliquables (chaque donnée à remplir envoie sur la bonne carte), badges « n à faire » parlants, titres de cartes reformulés en verbes d'action — le message d'ouverture devient la check-list du jour" },
       { v: 'v138', t: "Message de phase à l'ouverture : objectif et données à remplir selon que tu es en pré-stage, pendant ou après le stage (+ bloc objectif permanent sur la Mission du jour)" },
       { v: 'v137', t: "Pré-stage passe de l'ambre à l'or doré : plus aucune confusion possible avec le corail de Nutrition, chaque page garde sa couleur dédiée" },
       { v: 'v136', t: "Une couleur dédiée par page : Analyse passe en framboise, chaque section (glacier, ambre, vert, framboise, corail, ardoise) est unique et reconnaissable d'un coup d'œil" },
@@ -464,7 +465,8 @@
         h2.insertBefore(b, dot);
       }
       b.className = 'card-nudge nudge-' + level;
-      b.textContent = String(n);
+      /* v140 : badge parlant — « 2 à faire » au lieu du chiffre seul ; vert = signal positif */
+      b.textContent = (level === 'green') ? '✓' : n + ' à faire';
       if (tip) b.title = tip;
     }
 
@@ -562,7 +564,7 @@
     function updateStageBadge() {
       const b = document.getElementById('stageDayBadge');
       if (!b) return;
-      renderPhaseGoal();
+      renderDailyMissions();
       renderDailyMission();
       renderPhaseNudges();
       const c = stageCtx();
@@ -3315,38 +3317,39 @@
       nutriHydratation: { t: 'Hydratation en altitude', h: 'En altitude, l\'air est sec et vous respirez beaucoup plus : les pertes d\'eau par la respiration peuvent approcher 2 L/j, sans compter la diurèse des premiers jours. Objectif : 2 à 3 L/j, urines claires. La déshydratation concentre le plasma : FC plus élevée, performance réduite, maux de tête pris à tort pour du mal aigu, et KPI du dashboard faussés.' },
       nutriGlucides: { t: 'Glucides & énergie', h: 'En hypoxie, le corps puise davantage dans les glucides et dépense plus au repos, alors que l\'appétit baisse (dérégulation leptine/ghréline). Visez 6–8 g/kg/j (jusqu\'à 8–10 en grosse charge), une collation glucides + protéines dans l\'heure post-séance, et 30–60 g/h sur les sorties longues. Le déficit énergétique est le principal frein nutritionnel à l\'acclimatation (RED-S).' },
       nutriFer: { t: 'Fer & bilan sanguin', h: 'La carte « Fer » s\'adapte automatiquement à votre dernière prise de sang saisie dans l\'onglet Pré-stage : carence (ferritine < 30 ou CST < 20 %), réserves limites (< 50 H / 40 F), ou réserves optimales. Le fer conditionne la synthèse d\'hémoglobine : c\'est LE facteur limitant des gains d\'altitude. Vitamine C booste son absorption, café/thé/calcium la bloquent pendant ~2 h. Toute supplémentation forte se fait avec avis médical.' },
-      nutriReperes: { t: 'Repères & précautions', h: 'Rappel des seuils utilisés par l\'app (ferritine, CST, CRP) et des précautions : jamais de supplémentation à forte dose sans bilan ni avis médical. Ces conseils sont éducatifs, basés sur la littérature (consensus Iron and the athlete, BJSM 2019 ; Stoffel et al., Blood 2017 ; ACSM), pas un avis médical personnalisé.' },
-      identite: { t: 'Identité & Profil Aérobie', h: 'C\'est ta fiche d\'identité sportive : nom, discipline (vélo ou course), performances de référence en plaine (PMA en watts ou VMA en km/h), poids, FC de repos et VFC de référence. Ces valeurs servent de base à tous les calculs de l\'app : elles sont en plaine, au repos, en forme. Renseigne-les soigneusement, elles conditionnent les zones et le score d\'aptitude.' },
-      zonesPlaine: { t: 'Mes zones en plaine', h: 'Ici tu peux saisir tes zones personnalisées en plaine : puissance (watts), vitesse (km/h) ou fréquence cardiaque (bpm) pour chaque zone Z1 à Z5. Si tu ne remplis rien, l\'app les estime automatiquement à partir de ta PMA ou VMA. Ces zones servent de référence pour les calculs en altitude et pour classer tes séances importées (FIT).' },
-      sites: { t: 'Sites Références & Profil PiO2', h: 'Choisis ton site d\'altitude parmi les presets (Prémanon, Font-Romeu, Tignes, Sierra Nevada LHTL…) : l\'app calcule la pression d\'oxygène inspiré (PiO2) correspondante et détecte automatiquement ton protocole (LHTH : tout en altitude, ou LHTL : dormir haut, s\'entraîner bas). Le profil de montagne montre où se situent ton sommeil et tes séances.' },
-      sang: { t: 'Bilan Sanguin & Réserves en Fer', h: 'Renseigne ta dernière prise de sang : ferritine (réserves de fer), hémoglobine, coefficient de saturation de la transferrine (CST), réticulocytes, sTfR et CRP (inflammation). L\'app calcule un statut martial : le fer est LA matière première des globules rouges qui transportent l\'O2. Des réserves insuffisantes = stage en altitude inefficace. Toute supplémentation se discute avec un médecin.' },
-      zonesPhase: { t: 'Zones & Calibration terrain', h: 'En altitude, ton endurance diminue : ces zones sont tes zones de plaine recalibrées pour l\'altitude et la phase du stage (aiguë, transition, acclimatée). Elles existent en 3 unités : vitesse ou puissance selon ta discipline, et fréquence cardiaque. Utilise-les pour calibrer tes séances sur le terrain.' },
+      nutriReperes: { t: 'Connaître les repères & précautions', h: 'Rappel des seuils utilisés par l\'app (ferritine, CST, CRP) et des précautions : jamais de supplémentation à forte dose sans bilan ni avis médical. Ces conseils sont éducatifs, basés sur la littérature (consensus Iron and the athlete, BJSM 2019 ; Stoffel et al., Blood 2017 ; ACSM), pas un avis médical personnalisé.' },
+      identite: { t: 'Compléter ton profil', h: 'C\'est ta fiche d\'identité sportive : nom, discipline (vélo ou course), performances de référence en plaine (PMA en watts ou VMA en km/h), poids, FC de repos et VFC de référence. Ces valeurs servent de base à tous les calculs de l\'app : elles sont en plaine, au repos, en forme. Renseigne-les soigneusement, elles conditionnent les zones et le score d\'aptitude.' },
+      zonesPlaine: { t: 'Calibrer tes zones en plaine', h: 'Ici tu peux saisir tes zones personnalisées en plaine : puissance (watts), vitesse (km/h) ou fréquence cardiaque (bpm) pour chaque zone Z1 à Z5. Si tu ne remplis rien, l\'app les estime automatiquement à partir de ta PMA ou VMA. Ces zones servent de référence pour les calculs en altitude et pour classer tes séances importées (FIT).' },
+      sites: { t: 'Choisir ton site d\'altitude', h: 'Choisis ton site d\'altitude parmi les presets (Prémanon, Font-Romeu, Tignes, Sierra Nevada LHTL…) : l\'app calcule la pression d\'oxygène inspiré (PiO2) correspondante et détecte automatiquement ton protocole (LHTH : tout en altitude, ou LHTL : dormir haut, s\'entraîner bas). Le profil de montagne montre où se situent ton sommeil et tes séances.' },
+      sang: { t: 'Remplir ton bilan sanguin', h: 'Renseigne ta dernière prise de sang : ferritine (réserves de fer), hémoglobine, coefficient de saturation de la transferrine (CST), réticulocytes, sTfR et CRP (inflammation). L\'app calcule un statut martial : le fer est LA matière première des globules rouges qui transportent l\'O2. Des réserves insuffisantes = stage en altitude inefficace. Toute supplémentation se discute avec un médecin.' },
+      zonesPhase: { t: 'Ajuster tes zones en altitude', h: 'En altitude, ton endurance diminue : ces zones sont tes zones de plaine recalibrées pour l\'altitude et la phase du stage (aiguë, transition, acclimatée). Elles existent en 3 unités : vitesse ou puissance selon ta discipline, et fréquence cardiaque. Utilise-les pour calibrer tes séances sur le terrain.' },
       calibration: { t: 'Calibration terrain (J2)', h: 'Le J2 du stage, fais 10 minutes à allure Z2 de plaine et note ta SpO2 à l\'effort et la dérive de ta FC par rapport à la plaine. Ces deux mesures personalisent le modèle : la perte aérobie devient la tienne, pas une moyenne théorique. Active la case pour appliquer la correction.' },
-      questionnaires: { t: 'Questionnaires pré-stage', h: 'Trois questionnaires courts : l\'indice de Hooper (sommeil, stress, fatigue, douleurs — sur 7), le PSS-4 (stress perçu de la semaine) et tes antécédents (mal aigu des montagnes, maladie récente, sommeil court). Ils alimentent le score d\'aptitude : un stress ou une fatigue élevés avant le départ augmentent le risque de malologie en altitude.' },
-      bilanDepart: { t: 'Bilan avant départ', h: 'Synthèse automatique de ta préparation : score d\'aptitude global, réserves de fer, questionnaires et conseils d\'altitude par paliers (déconseillée, modérée, classique, haute). C\'est la photo à regarder avant de réserver ton stage.' },
-      releve: { t: 'Relevé Matinal', h: 'Le geste quotidien : chaque matin, note ta SpO2, ta FC de repos, ta VFC, ton poids, les heures d\'hypoxie, l\'altitude de sommeil et tes symptômes (Lake Louise). Ta série de suivi grandit d\'un jour à chaque relevé et retombe à zéro si tu sautes un jour. La séance du jour se saisit dans la carte Entraînement.' },
-      entrainement: { t: 'Entraînement du jour', h: 'Choisis d\'abord la date de la séance, puis la durée en minutes, le RPE (ressenti de l\'effort de 0 à 10) et le milieu réel (plaine ou altitude ; Auto le déduit de ton altitude de sommeil). Touche « Ajouter la séance » : tu peux ajouter plusieurs séances le même jour (elles s\'additionnent dans la charge du jour) et les retirer depuis la liste. La charge sRPE = durée × RPE (Foster) alimente le suivi de charge et les alertes de surmenage.' },
-      fit: { t: 'Import Séances FIT / GPX / TCX', h: 'Si ta montre ou ton compteur (Garmin, Wahoo, Polar, Coros…) exporte des fichiers .fit, .gpx ou .tcx (ou une archive .zip/.gz), importe-les ici : l\'app lit la durée, la FC moyenne et max, la puissance, la distance et l\'altitude, et calcule ton temps dans chaque zone. En import massif, une barre de progression suit l\'analyse fichier par fichier (annulable à tout moment), la file reste pilotable (tout intégrer, replier, vider, retirer une séance) et les doublons sont signalés. Chaque séance place le jour suggéré selon ton planning. Si au moins 3 jours d\'activité à ≥ 1500 m sont détectés, l\'app te propose même ces dates comme stage. Tout est lu localement sur ton téléphone, rien n\'est envoyé sur Internet. Astuce : dans Garmin Connect, activité → roue dentée → « Exporter au format FIT ».' },
+      questionnaires: { t: 'Répondre aux questionnaires', h: 'Trois questionnaires courts : l\'indice de Hooper (sommeil, stress, fatigue, douleurs — sur 7), le PSS-4 (stress perçu de la semaine) et tes antécédents (mal aigu des montagnes, maladie récente, sommeil court). Ils alimentent le score d\'aptitude : un stress ou une fatigue élevés avant le départ augmentent le risque de malologie en altitude.' },
+      bilanDepart: { t: 'Vérifier ton aptitude au départ', h: 'Synthèse automatique de ta préparation : score d\'aptitude global, réserves de fer, questionnaires et conseils d\'altitude par paliers (déconseillée, modérée, classique, haute). C\'est la photo à regarder avant de réserver ton stage.' },
+      releve: { t: 'Faire ton relevé matinal', h: 'Le geste quotidien : chaque matin, note ta SpO2, ta FC de repos, ta VFC, ton poids, les heures d\'hypoxie, l\'altitude de sommeil et tes symptômes (Lake Louise). Ta série de suivi grandit d\'un jour à chaque relevé et retombe à zéro si tu sautes un jour. La séance du jour se saisit dans la carte Entraînement.' },
+      entrainement: { t: 'Saisir ta séance du jour', h: 'Choisis d\'abord la date de la séance, puis la durée en minutes, le RPE (ressenti de l\'effort de 0 à 10) et le milieu réel (plaine ou altitude ; Auto le déduit de ton altitude de sommeil). Touche « Ajouter la séance » : tu peux ajouter plusieurs séances le même jour (elles s\'additionnent dans la charge du jour) et les retirer depuis la liste. La charge sRPE = durée × RPE (Foster) alimente le suivi de charge et les alertes de surmenage.' },
+      fit: { t: 'Importer une séance (FIT / GPX / TCX)', h: 'Si ta montre ou ton compteur (Garmin, Wahoo, Polar, Coros…) exporte des fichiers .fit, .gpx ou .tcx (ou une archive .zip/.gz), importe-les ici : l\'app lit la durée, la FC moyenne et max, la puissance, la distance et l\'altitude, et calcule ton temps dans chaque zone. En import massif, une barre de progression suit l\'analyse fichier par fichier (annulable à tout moment), la file reste pilotable (tout intégrer, replier, vider, retirer une séance) et les doublons sont signalés. Chaque séance place le jour suggéré selon ton planning. Si au moins 3 jours d\'activité à ≥ 1500 m sont détectés, l\'app te propose même ces dates comme stage. Tout est lu localement sur ton téléphone, rien n\'est envoyé sur Internet. Astuce : dans Garmin Connect, activité → roue dentée → « Exporter au format FIT ».' },
+      missions: { t: 'Missions journalières', h: 'Ta check-list du moment : chaque ligne est une donnée à remplir selon ta phase (pré-stage, stage, post-stage). Touche une ligne non cochée : l\'app ouvre le bon onglet, déplie la carte concernée et te place dessus. Une ligne cochée = donnée à jour.' },
       mission: { t: 'Mission du jour', h: 'Ton copilote quotidien. En tête, le conseil du jour : la séance recommandée et l\u2019altitude de sommeil à viser ce soir, calculées sur TES données du moment (sympt\u00f4mes Lake Louise, SpO2, fatigue FCR/VFC, sommeil, charge) et ancrées dans la littérature (consensus WMS 2019 sur l\u2019ascension et le MAM, ACWR de Gabbett 2016, monotonie de Foster). Tape « Pourquoi cette recommandation ? » pour voir les signaux qui ont déclenché le conseil. Dessous : les cases à cocher du jour et les accès rapides.' },
       lexique: { t: 'Lexique', h: 'Tous les sigles de l\u2019app traduits en langage courant : mesures du matin (SpO2, VFC, FCR), charge (RPE, sRPE), santé (Lake Louise, ferritine, CST) et protocoles (LHTL, PiO2, RED-S). À garder sous la main pour relire tes rapports sans dictionnaire.' },
-      altProfile: { t: 'Profil d\'Altitude du Stage', h: 'Jour après jour, l\'altitude réelle de tes séances : celle des fichiers FIT importés ou celle saisie dans le relevé matinal. Les bandes de fond repèrent les étages (plaine, 1500-2500 m, au-delà de 2500 m) : tu vois d\'un coup d\'œil si tu respectes le protocole LHTL prévu — dormir haut, t\'entraîner bas — et comment tu montes progressivement.' },
-      courbe: { t: 'Courbe Tactile d\'Acclimatation', h: 'Le graphique de ton acclimatation : SpO2 (qui monte), FC de repos (qui descend) et charge d\'entraînement jour par jour. L\'échelle SpO2 s\'adapte à tes valeurs pour rendre chaque variation visible, et les bandes de fond repèrent les phases (aiguë J1-5, transition J6-12, acclimatée J13+). Touche la courbe pour inspecter une journée, tape une légende pour masquer/afficher une série. Une SpO2 qui remonte et une FC qui se stabilise = ton corps s\'adapte.' },
-      acclimProgress: { t: 'Progression du Score d\'Acclimatation', h: 'Cette courbe retrace le score d\'acclimatation (0–100) recalculé jour par jour à partir de toutes tes métriques croisées (SpO2, FC repos, VFC, Lake Louise, poids, dose hypoxique, régularité). Une courbe qui monte = ton corps s\'adapte progressivement à l\'altitude. La pastille indique la variation entre le premier et le dernier point.' },
-      compareProfiles: { t: 'Comparaison Inter-Profils', h: 'Sélectionne deux athlètes pour comparer leurs scores unifiés côte à côte : indice global d\'aptitude (qui relie biologie, forme, signaux du jour et acclimatation), score d\'acclimatation, et chaque composante détaillée. Idéal pour un coach qui suit plusieurs sportifs.' },
-      comparatif: { t: 'Comparatif Acclimatation — Plaine vs Altitude', h: 'Cette carte compare tes séances réalisées en plaine et en altitude. Le chiffre clé : le coût cardiaque (FC moyenne ÷ RPE). En début de stage, ta FC est plus élevée qu\'en plaine à effort égal : c\'est le surcoût hypoxique. Au fil des jours, s\'il redescend, c\'est le signe que tu acclimates. Il faut des séances des deux milieux (saisies ou importées en FIT) pour l\'activer.' },
-      indicateurs: { t: 'Indicateurs Stage & Alertes Terrain', h: 'Tes KPI du stage : SpO2 moyenne, évolution de la FC de repos, VFC, poids et symptômes Lake Louise, avec des alertes automatiques (fatigue autonome, mal aigu, perte de poids, inflammation). Une alerte n\'est pas un diagnostic : c\'est un signal pour lever le pied ou en parler à un encadrant.' },
-      dose: { t: 'Dose Hypoxique (Garvican-Lewis)', h: 'La dose hypoxique cumule tes heures passées en altitude (km·h). La littérature (Garvican-Lewis) montre que le gain d\'hémoglobine devient notable à partir d\'environ 400 km·h, avec une cible optimale de 600 à 1000 km·h sur un stage. Cette valeur reste une estimation.' },
-      surcomp: { t: 'Surcompensation Retour Plaine', h: 'Le retour en plaine est la phase la plus intéressante : pendant ~14 jours, ta masse d\'hémoglobine reste élevée alors que le coût de l\'effort chute. C\'est la fenêtre pour viser tes performances (courses, records, compétitions). L\'app t\'indique les moments clés de cette fenêtre. En dessous, le suivi post-stage te laisse noter tes sensations chaque jour après le retour : l\'app en déduit ton pic de forme personnel et le mémorise pour tes prochains stages.' },
+      altProfile: { t: 'Voir ton profil d\'altitude', h: 'Jour après jour, l\'altitude réelle de tes séances : celle des fichiers FIT importés ou celle saisie dans le relevé matinal. Les bandes de fond repèrent les étages (plaine, 1500-2500 m, au-delà de 2500 m) : tu vois d\'un coup d\'œil si tu respectes le protocole LHTL prévu — dormir haut, t\'entraîner bas — et comment tu montes progressivement.' },
+      courbe: { t: 'Suivre ta courbe d\'acclimatation', h: 'Le graphique de ton acclimatation : SpO2 (qui monte), FC de repos (qui descend) et charge d\'entraînement jour par jour. L\'échelle SpO2 s\'adapte à tes valeurs pour rendre chaque variation visible, et les bandes de fond repèrent les phases (aiguë J1-5, transition J6-12, acclimatée J13+). Touche la courbe pour inspecter une journée, tape une légende pour masquer/afficher une série. Une SpO2 qui remonte et une FC qui se stabilise = ton corps s\'adapte.' },
+      acclimProgress: { t: 'Suivre ton acclimatation', h: 'Cette courbe retrace le score d\'acclimatation (0–100) recalculé jour par jour à partir de toutes tes métriques croisées (SpO2, FC repos, VFC, Lake Louise, poids, dose hypoxique, régularité). Une courbe qui monte = ton corps s\'adapte progressivement à l\'altitude. La pastille indique la variation entre le premier et le dernier point.' },
+      compareProfiles: { t: 'Comparer tes profils', h: 'Sélectionne deux athlètes pour comparer leurs scores unifiés côte à côte : indice global d\'aptitude (qui relie biologie, forme, signaux du jour et acclimatation), score d\'acclimatation, et chaque composante détaillée. Idéal pour un coach qui suit plusieurs sportifs.' },
+      comparatif: { t: 'Comparer plaine et altitude', h: 'Cette carte compare tes séances réalisées en plaine et en altitude. Le chiffre clé : le coût cardiaque (FC moyenne ÷ RPE). En début de stage, ta FC est plus élevée qu\'en plaine à effort égal : c\'est le surcoût hypoxique. Au fil des jours, s\'il redescend, c\'est le signe que tu acclimates. Il faut des séances des deux milieux (saisies ou importées en FIT) pour l\'activer.' },
+      indicateurs: { t: 'Surveiller tes alertes terrain', h: 'Tes KPI du stage : SpO2 moyenne, évolution de la FC de repos, VFC, poids et symptômes Lake Louise, avec des alertes automatiques (fatigue autonome, mal aigu, perte de poids, inflammation). Une alerte n\'est pas un diagnostic : c\'est un signal pour lever le pied ou en parler à un encadrant.' },
+      dose: { t: 'Accumuler ta dose hypoxique', h: 'La dose hypoxique cumule tes heures passées en altitude (km·h). La littérature (Garvican-Lewis) montre que le gain d\'hémoglobine devient notable à partir d\'environ 400 km·h, avec une cible optimale de 600 à 1000 km·h sur un stage. Cette valeur reste une estimation.' },
+      surcomp: { t: 'Suivre ton retour en plaine', h: 'Le retour en plaine est la phase la plus intéressante : pendant ~14 jours, ta masse d\'hémoglobine reste élevée alors que le coût de l\'effort chute. C\'est la fenêtre pour viser tes performances (courses, records, compétitions). L\'app t\'indique les moments clés de cette fenêtre. En dessous, le suivi post-stage te laisse noter tes sensations chaque jour après le retour : l\'app en déduit ton pic de forme personnel et le mémorise pour tes prochains stages.' },
       postPeak: { t: 'Suivi post-stage — pic de forme', h: 'La surcompensation après l\'altitude varie beaucoup d\'un athlète à l\'autre (en général entre J+7 et J+21 après le retour). Chaque jour, note ta forme et tes jambes de 1 à 5 : l\'app lisse ces sensations sur 3 jours, repère ta meilleure période et l\'estime comme ton pic de forme personnel. Mémorise-le à la fin du suivi : il ressortira lors de tes prochains stages pour t\'aider à placer tes courses clés. C\'est un ressenti subjectif, pas une mesure physiologique — croise-le avec tes performances réelles.' },
       bilanPre: { t: 'Bilan avant départ (résumé)', h: 'Résumé compact de ton bilan avant le départ : verdict global et points bloquants ou de vigilance. Le détail complet (sang, questionnaires, conseils par palier d\'altitude) est dans l\'onglet Pré-stage : le bouton de la carte y mène directement.' },
-      planning: { t: 'Planning du stage', h: 'Le déroulé type de ton stage semaine par semaine : arrivée et acclimatation (Z1–Z2 uniquement), montée de charge, affûtage et retour. Un repère de structure, à adapter à ton plan d\'entraînement.' },
-      charge7: { t: 'Charge & Risque (7–28 j)', h: 'La charge d\'entraînement (durée × RPE) des 7 derniers jours, compar\u00e9e \u00e0 la semaine pr\u00e9c\u00e9dente, avec deux indicateurs de risque : la monotonie de Foster (charges 7 j trop uniformes = risque de surcharge, vigilant au-dessus de 2) et l\'ACWR (charge aiguë 7 j / chronique 28 j, zone s\u00fbre 0,8\u20131,3 ; au-dessus de 1,5 le risque de blessure augmente). En altitude, r\u00e9duis la charge de 20 \u00e0 30 % les premiers jours.' },
-      checklist: { t: 'Checklist Préparation Stage', h: 'Les tâches à ne pas oublier avant et pendant le stage : bilan sanguin, hyperhydratation, test J2, etc. Coche au fur et à mesure — l\'état est sauvegardé par profil. Les items marqués « Avis médical » (supplémentation J-14, hyperhydratation J-1) dépendent de ton bilan et de ton médecin : le bouton ⓘ détaille pourquoi et renvoie vers l\'onglet Nutrition.' },
+      planning: { t: 'Planifier ton stage', h: 'Le déroulé type de ton stage semaine par semaine : arrivée et acclimatation (Z1–Z2 uniquement), montée de charge, affûtage et retour. Un repère de structure, à adapter à ton plan d\'entraînement.' },
+      charge7: { t: 'Surveiller ta charge (7–28 j)', h: 'La charge d\'entraînement (durée × RPE) des 7 derniers jours, compar\u00e9e \u00e0 la semaine pr\u00e9c\u00e9dente, avec deux indicateurs de risque : la monotonie de Foster (charges 7 j trop uniformes = risque de surcharge, vigilant au-dessus de 2) et l\'ACWR (charge aiguë 7 j / chronique 28 j, zone s\u00fbre 0,8\u20131,3 ; au-dessus de 1,5 le risque de blessure augmente). En altitude, r\u00e9duis la charge de 20 \u00e0 30 % les premiers jours.' },
+      checklist: { t: 'Suivre ta checklist de préparation', h: 'Les tâches à ne pas oublier avant et pendant le stage : bilan sanguin, hyperhydratation, test J2, etc. Coche au fur et à mesure — l\'état est sauvegardé par profil. Les items marqués « Avis médical » (supplémentation J-14, hyperhydratation J-1) dépendent de ton bilan et de ton médecin : le bouton ⓘ détaille pourquoi et renvoie vers l\'onglet Nutrition.' },
       chkComplements: { t: 'J-14 : supplémentation martiale + Vitamine C', h: 'Item soumis à avis médical : il ne concerne que les athlètes dont la ferritine est basse ou limite, après avis médical. Le point de départ est ta prise de sang (J-21). Pour comprendre l\'intérêt du fer et de la vitamine C en altitude, ouvrez la section <button type="button" class="btn-outline" style="padding:2px 10px; font-size:0.72rem; vertical-align:middle;" onclick="goToNutrition(\'nutriComplementsCard\')">Intérêt des compléments en altitude</button> de l\'onglet Nutrition.' },
       chkHyperhydratation: { t: 'J-1 : Hyperhydratation bicarbonatée/sodée', h: 'Item soumis à avis médical : boire environ 750 mL d\'une boisson sodée la veille du départ aide à stocker de l\'eau (le sodium retient l\'eau, contrairement à l\'eau pure). Les preuves d\'un effet direct sur le mal aigu des montagnes sont limitées. Pour le détail, ouvrez la section <button type="button" class="btn-outline" style="padding:2px 10px; font-size:0.72rem; vertical-align:middle;" onclick="goToNutrition(\'nutriHydraCard\')">Hydratation & sodium</button> de l\'onglet Nutrition.' },
-      nutriComplements: { t: 'Intérêt des compléments en altitude', h: 'Fer, vitamine C et sodium : ce que dit la littérature, quand c\'est utile, et pourquoi tout cela se décide avec ton médecin à partir de ta prise de sang.' },
-      calendrier: { t: 'Calendrier chronologique', h: 'Ton suivi mois par mois sur les vraies dates : chaque case montre un point vert (relev\u00e9 matinal fait) et une pastille par s\u00e9ance \u2014 verte en altitude, bleue en plaine, en pointill\u00e9s quand les donn\u00e9es viennent d\'un fichier FIT (pos\u00e9 automatiquement \u00e0 sa date de r\u00e9alisation). Touche un jour pour voir le d\u00e9tail et corriger le milieu (altitude/plaine) d\'une s\u00e9ance si n\u00e9cessaire : le comparatif plaine/altitude se met \u00e0 jour.' },
-      archives: { t: 'Historique des stages', h: 'Quand un stage est termin\u00e9, archive-le : toutes ses journ\u00e9es sont sauvegard\u00e9es ici et le journal repart \u00e0 z\u00e9ro pour le stage suivant. L\'app compare automatiquement le stage en cours au pr\u00e9c\u00e9dent (jours relev\u00e9s, charge sRPE, SpO2 moyenne, dose hypoxique, sympt\u00f4mes) pour visualiser tes progr\u00e8s d\'un stage \u00e0 l\'autre. Les archives restent dans ce navigateur : pense \u00e0 la sauvegarde JSON.' },
+      nutriComplements: { t: 'Choisir tes compléments', h: 'Fer, vitamine C et sodium : ce que dit la littérature, quand c\'est utile, et pourquoi tout cela se décide avec ton médecin à partir de ta prise de sang.' },
+      calendrier: { t: 'Voir ton calendrier', h: 'Ton suivi mois par mois sur les vraies dates : chaque case montre un point vert (relev\u00e9 matinal fait) et une pastille par s\u00e9ance \u2014 verte en altitude, bleue en plaine, en pointill\u00e9s quand les donn\u00e9es viennent d\'un fichier FIT (pos\u00e9 automatiquement \u00e0 sa date de r\u00e9alisation). Touche un jour pour voir le d\u00e9tail et corriger le milieu (altitude/plaine) d\'une s\u00e9ance si n\u00e9cessaire : le comparatif plaine/altitude se met \u00e0 jour.' },
+      archives: { t: 'Revoir tes stages archivés', h: 'Quand un stage est termin\u00e9, archive-le : toutes ses journ\u00e9es sont sauvegard\u00e9es ici et le journal repart \u00e0 z\u00e9ro pour le stage suivant. L\'app compare automatiquement le stage en cours au pr\u00e9c\u00e9dent (jours relev\u00e9s, charge sRPE, SpO2 moyenne, dose hypoxique, sympt\u00f4mes) pour visualiser tes progr\u00e8s d\'un stage \u00e0 l\'autre. Les archives restent dans ce navigateur : pense \u00e0 la sauvegarde JSON.' },
       reglages: { t: 'Réglages & Données', h: 'Gestion des profils (créer, changer, supprimer), exports (CSV, sauvegarde JSON complète, lien de partage), thème clair/sombre et statut du service worker. En cas d\'affichage figé après une mise à jour, utilise « Réparer ici » : ça purge le cache et recharge l\'app. Pense à télécharger une sauvegarde JSON régulièrement : tes données ne vivent que dans ce navigateur.' },
       aPropos: { t: 'À propos & Limites', h: 'L\'app est un outil de suivi et de préparation, pas un dispositif médical : toutes les valeurs affichées (perte aérobie, gain d\'hémoglobine, score d\'aptitude…) sont des estimations issues de modèles publiés, recalculées sur ton appareil. Aucune donnée ne quitte ton téléphone. Pour toute décision de santé, parle-en à un médecin.' }
     };
@@ -3588,102 +3591,87 @@
     }
 
     /* ===== v109 : mission du jour — le copilote quotidien ===== */
-    /* ===== v138 : message de phase — objectif + données à remplir, affiché à l'ouverture =====
-       Pré-stage : préparer le départ · Stage : suivre et adapter chaque jour ·
-       Post-stage : capter le pic de forme · Sans stage : planifier. */
-    function phaseGoalData() {
+    /* ===== v140 : missions journalières — check-list cliquable des données à remplir =====
+       Remplace le message d'ouverture (v138) : la check-list se met à jour selon la phase
+       et chaque mission non faite envoie directement sur la carte à remplir. */
+    function dailyMissions() {
+      const p = getCur() || {};
       const sc = stageCtx();
-      if (!sc.set) {
-        return {
-          phaseKey: 'none',
-          kicker: 'Aucun stage planifié',
-          title: 'Objectif : planifier ton stage',
-          intro: 'Passeport Altitude t\'accompagne avant, pendant et après ton stage — tout part des dates que tu vas poser.',
-          items: [
-            '<b>Planifie ton stage</b> (Pré-stage → Planning) : dates de départ et de retour, lieu.',
-            '<b>Complète ton profil</b> (onglet Profil) : identité, performance de référence, poids, FC repos, VFC.',
-            '<b>Calibre tes repères</b> : zones en plaine, sites d\'altitude, bilan sanguin.'
-          ],
-          cta: 'Planifier mon stage', tab: 1
-        };
-      }
-      if (sc.phase === 'pre') {
-        return {
-          phaseKey: 'pre',
-          kicker: 'Pré-stage · J-' + sc.day,
-          title: 'Objectif : arriver au départ aussi prêt que possible',
-          intro: 'Départ dans ' + sc.day + ' jour' + (sc.day > 1 ? 's' : '') + ' — chaque donnée saisie maintenant rendra ton stage plus juste et plus utile.',
-          items: [
-            '<b>Remplis ton profil</b> (onglet Profil) : identité, performance de référence, poids, FC repos, VFC — toute l\'analyse se cale dessus.',
-            '<b>Planifie ton stage</b> (Pré-stage → Planning) : dates, lieu, site retenu (altitude de sommeil et d\'entraînement).',
-            '<b>Complète tes données pré-stage</b> (onglet Pré-stage) : zones en plaine, bilan sanguin, questionnaires — le maximum d\'informations pour calibrer ton aptitude au départ.',
-            '<b>Suis la checklist</b> : supplémentation martiale à J-14, hyperhydratation à J-1… chaque case cochée te rapproche d\'un départ serein.'
-          ],
-          cta: 'Ouvrir le pré-stage', tab: 1
-        };
-      }
-      if (sc.phase === 'during') {
-        return {
-          phaseKey: 'during' + sc.phaseNum,
-          kicker: 'Stage · ' + sc.label + (sc.total ? '/' + sc.total : '') + ' · ' + sc.phaseShort,
-          title: 'Objectif : maximiser les gains du stage sans te fatiguer',
-          intro: 'Suis correctement ton stage pour adapter ton entraînement, ton alimentation et ton sommeil au fil des jours.',
-          items: [
-            '<b>Chaque matin</b> : relevé matinal dans Journal — SpO2, FC repos, VFC, poids, sommeil (2 minutes).',
-            '<b>Chaque jour</b> : saisis tes séances (durée, ressenti, environnement) — plusieurs séances possibles le même jour.',
-            '<b>Surveille ton corps</b> : hydratation (2,5 à 3 L/j), glucides, symptômes Lake Louise dans Journal.',
-            '<b>Le soir</b> : réfère-toi à Analyse → Indicateurs & Alertes pour prendre tes décisions et ajuster le lendemain.'
-          ],
-          cta: 'Ouvrir le Journal', tab: 2
-        };
-      }
-      return {
-        phaseKey: 'post',
-        kicker: 'Post-stage · retour en plaine',
-        title: 'Objectif : transformer les gains du stage',
-        intro: 'Les adaptations se révèlent après le retour — suis-les de près pour frapper au bon moment.',
-        items: [
-          '<b>Note tes sensations chaque jour</b> (Tableau de bord → Surcompensation Retour Plaine) : forme, jambes, sommeil — l\'app détecte ton pic de forme personnel et le gardera en mémoire pour tes prochains stages.',
-          '<b>Continue le relevé matinal</b> : SpO2, FC repos et VFC montrent quand ton corps exprime les adaptations.',
-          '<b>Cale tes séances clés</b> sur ton pic de forme : c\'est là que tu performeras.',
-          '<b>Archive ton stage</b> (Analyse → Historique des stages) pour comparer d\'un stage à l\'autre.'
-        ],
-        cta: 'Voir mon pic de forme', tab: 3
+      const logs = p.logs || [];
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const sameDay = t => {
+        if (t == null) return false;
+        const d = new Date(t);
+        return d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth() && d.getDate() === today.getDate();
       };
+      const realLogs = logs.filter(l => l && l.demo !== true);
+      const todayLog = realLogs.find(l => sameDay(logDateMs(l)))
+        || (sc.set && sc.phase === 'during' ? realLogs.find(l => !logDateMs(l) && l.day === sc.day) : null);
+      const morningDone = !!(todayLog && (todayLog.spo2 != null || todayLog.rhr != null || todayLog.hrv != null || todayLog.wt != null));
+      const sessionDone = !!(todayLog && (todayLog.dur || (todayLog.sessions && todayLog.sessions.length)));
+      const nIdent = ['athleteName', 'sport', 'sex', 'refPerf', 'weight', 'rhrBase', 'hrvBase'].filter(f => !p[f]).length;
+      const pzArr = (p.pz && p.pz[p.sport || 'W']) || [];
+      const pzOk = [0, 1, 2, 3, 4].every(i => pzArr[i] && pzArr[i][0] > 0 && pzArr[i][1] > 0);
+      const sitesOk = p.sleepAlt > 0 && p.trainAlt > 0;
+      const bloodOk = p.bloodEnabled === false || p.bloodDone || (p.ferritin && p.hb && p.cst);
+      const q = p.q || {};
+      const qDone = ['h1', 'h2', 'h3', 'h4', 's1', 's2', 's3', 's4', 'a1', 'a2', 'a3'].some(k => q[k] !== undefined && q[k] !== '');
+      const pl = postLogData(p);
+      const postToday = !!(pl.byDate && pl.byDate[new Date().toISOString().slice(0, 10)] !== undefined);
+      const m = [
+        { done: !nIdent, label: 'Compléter ton profil', tab: 0, card: 'cardIdentite' },
+        { done: sc.set, label: 'Planifier ton stage', tab: 1, card: 'cardPlanning' },
+        { done: sitesOk, label: 'Choisir ton site d\'altitude', tab: 0, card: 'cardSitesRef' },
+        { done: pzOk, label: 'Calibrer tes zones en plaine', tab: 0, card: 'cardZonesPlaine' }
+      ];
+      if (sc.set && sc.phase === 'pre') {
+        m.push({ done: !!bloodOk, label: 'Remplir ton bilan sanguin', tab: 1, card: 'bloodCard' });
+        m.push({ done: qDone, label: 'Répondre aux questionnaires', tab: 1, card: 'cardQuest' });
+        m.push({ done: false, label: 'Cocher la checklist avant départ', tab: 1, card: 'cardChecklist' });
+      }
+      if (sc.set && sc.phase === 'during') {
+        m.push({ done: morningDone, label: 'Faire ton relevé matinal', tab: 2, card: 'quickLogCard' });
+        m.push({ done: sessionDone, label: 'Saisir ta séance du jour', tab: 2, card: 'trainCard' });
+      }
+      if (sc.set && sc.phase === 'post') {
+        m.push({ done: postToday, label: 'Noter tes sensations du jour', tab: 3, card: 'cardSurcomp' });
+        m.push({ done: morningDone, label: 'Faire ton relevé matinal', tab: 2, card: 'quickLogCard' });
+      }
+      return m;
     }
 
-    function renderPhaseGoal() {
-      const box = document.getElementById('phaseGoalBox');
+    function renderDailyMissions() {
+      const box = document.getElementById('missionsBox');
       if (!box) return;
-      const d = phaseGoalData();
-      box.innerHTML = '<div class="phase-goal pg-' + d.phaseKey + '">'
-        + '<div class="pg-kicker">' + d.kicker + '</div>'
-        + '<div class="pg-title">' + d.title + '</div>'
-        + '<ul class="pg-list">' + d.items.map(i => '<li>' + i + '</li>').join('') + '</ul>'
-        + '</div>';
+      const ms = dailyMissions();
+      const remaining = ms.filter(x => !x.done).length;
+      let html = remaining
+        ? '<div class="missions-count">' + remaining + ' mission' + (remaining > 1 ? 's' : '') + ' à accomplir — touche une ligne pour y aller</div>'
+        : '<div class="missions-count ok">Tout est à jour — bravo !</div>';
+      html += '<div class="missions-list">' + ms.map(x =>
+        '<div class="mission-item' + (x.done ? ' done' : '') + '" role="button" tabindex="0" onclick="goToMission(' + x.tab + ',\'' + x.card + '\')">'
+        + '<span class="mission-check">' + (x.done ? '✓' : '') + '</span>'
+        + '<span class="mission-label">' + x.label + '</span>'
+        + '<span class="mission-go">→</span></div>').join('') + '</div>';
+      box.innerHTML = html;
     }
 
-    function showPhaseWelcome() {
-      const p = getCur();
-      if (!p || p.onboardVersion !== ONBOARD_VERSION || !tutoDone()) return;
-      const t = document.getElementById('phaseSheetTitle');
-      const b = document.getElementById('phaseSheetBody');
-      const cta = document.getElementById('phaseSheetCta');
-      if (!t || !b || !cta) return;
-      const d = phaseGoalData();
-      t.textContent = d.title;
-      b.innerHTML = '<div style="font-size:0.66rem; font-weight:800; text-transform:uppercase; letter-spacing:0.8px; color:var(--muted); margin-bottom:4px;">' + d.kicker + '</div>'
-        + '<div style="margin-bottom:9px;">' + d.intro + '</div>'
-        + '<ul style="margin:0; padding-left:18px; display:grid; gap:7px;">' + d.items.map(i => '<li>' + i + '</li>').join('') + '</ul>';
-      cta.textContent = d.cta;
-      window.__phaseGoalTab = d.tab;
-      openSheet('phaseSheet');
-    }
-
-    function phaseSheetGo() {
-      const t = (window.__phaseGoalTab != null) ? window.__phaseGoalTab : 0;
-      closeSheets();
-      switchTabByIndex(t);
+    function goToMission(tab, cardId) {
+      switchTabByIndex(tab);
+      const card = document.getElementById(cardId);
+      if (!card) return;
+      if (card.classList.contains('is-collapsed')) {
+        const cards = Array.from(document.querySelectorAll('#swipeArea .card')).filter(c => !c.classList.contains('keep-open'));
+        const i = cards.indexOf(card);
+        card.classList.remove('is-collapsed');
+        if (i >= 0) {
+          const cur = getCur();
+          if (!Array.isArray(cur.uiCollapsed)) cur.uiCollapsed = [];
+          cur.uiCollapsed[i] = false;
+          saveDB();
+        }
+      }
+      setTimeout(() => { try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 150);
     }
 
     function renderDailyMission() {
@@ -4544,8 +4532,6 @@
           if (splash) splash.classList.add('hidden');
         }, 500));
         if (!tutoDone()) setTimeout(() => window.startTour(false), 1600);
-        /* v138 : message de phase à l'ouverture (après splash, si le tuto/onboarding ne prend pas la main) */
-        else setTimeout(showPhaseWelcome, 1600);
       }
       /* Ripple au clic sur les boutons .btn */
       document.addEventListener('click', e => {
