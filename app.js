@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v142';
+    const APP_VERSION = 'v143';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
       { v: 'v142', t: "Première ouverture : une notice explique la routine des missions journalières (consulter la check-list chaque jour) — fermée par « J'ai compris », affichée une seule fois" },
