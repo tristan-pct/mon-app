@@ -1,7 +1,8 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v137';
+    const APP_VERSION = 'v138';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
+      { v: 'v138', t: "Message de phase à l'ouverture : objectif et données à remplir selon que tu es en pré-stage, pendant ou après le stage (+ bloc objectif permanent sur la Mission du jour)" },
       { v: 'v137', t: "Pré-stage passe de l'ambre à l'or doré : plus aucune confusion possible avec le corail de Nutrition, chaque page garde sa couleur dédiée" },
       { v: 'v136', t: "Une couleur dédiée par page : Analyse passe en framboise, chaque section (glacier, ambre, vert, framboise, corail, ardoise) est unique et reconnaissable d'un coup d'œil" },
       { v: 'v135', t: "Dernières touches : série Sommeil en corail dans les courbes d'acclimatation, pastilles colorées de famille derrière les icônes de cartes" },
@@ -561,6 +562,7 @@
     function updateStageBadge() {
       const b = document.getElementById('stageDayBadge');
       if (!b) return;
+      renderPhaseGoal();
       renderDailyMission();
       renderPhaseNudges();
       const c = stageCtx();
@@ -3586,6 +3588,104 @@
     }
 
     /* ===== v109 : mission du jour — le copilote quotidien ===== */
+    /* ===== v138 : message de phase — objectif + données à remplir, affiché à l'ouverture =====
+       Pré-stage : préparer le départ · Stage : suivre et adapter chaque jour ·
+       Post-stage : capter le pic de forme · Sans stage : planifier. */
+    function phaseGoalData() {
+      const sc = stageCtx();
+      if (!sc.set) {
+        return {
+          phaseKey: 'none',
+          kicker: 'Aucun stage planifié',
+          title: 'Objectif : planifier ton stage',
+          intro: 'Passeport Altitude t\'accompagne avant, pendant et après ton stage — tout part des dates que tu vas poser.',
+          items: [
+            '<b>Planifie ton stage</b> (Pré-stage → Planning) : dates de départ et de retour, lieu.',
+            '<b>Complète ton profil</b> (onglet Profil) : identité, performance de référence, poids, FC repos, VFC.',
+            '<b>Calibre tes repères</b> : zones en plaine, sites d\'altitude, bilan sanguin.'
+          ],
+          cta: 'Planifier mon stage', tab: 1
+        };
+      }
+      if (sc.phase === 'pre') {
+        return {
+          phaseKey: 'pre',
+          kicker: 'Pré-stage · J-' + sc.day,
+          title: 'Objectif : arriver au départ aussi prêt que possible',
+          intro: 'Départ dans ' + sc.day + ' jour' + (sc.day > 1 ? 's' : '') + ' — chaque donnée saisie maintenant rendra ton stage plus juste et plus utile.',
+          items: [
+            '<b>Remplis ton profil</b> (onglet Profil) : identité, performance de référence, poids, FC repos, VFC — toute l\'analyse se cale dessus.',
+            '<b>Planifie ton stage</b> (Pré-stage → Planning) : dates, lieu, site retenu (altitude de sommeil et d\'entraînement).',
+            '<b>Complète tes données pré-stage</b> (onglet Pré-stage) : zones en plaine, bilan sanguin, questionnaires — le maximum d\'informations pour calibrer ton aptitude au départ.',
+            '<b>Suis la checklist</b> : supplémentation martiale à J-14, hyperhydratation à J-1… chaque case cochée te rapproche d\'un départ serein.'
+          ],
+          cta: 'Ouvrir le pré-stage', tab: 1
+        };
+      }
+      if (sc.phase === 'during') {
+        return {
+          phaseKey: 'during' + sc.phaseNum,
+          kicker: 'Stage · ' + sc.label + (sc.total ? '/' + sc.total : '') + ' · ' + sc.phaseShort,
+          title: 'Objectif : maximiser les gains du stage sans te fatiguer',
+          intro: 'Suis correctement ton stage pour adapter ton entraînement, ton alimentation et ton sommeil au fil des jours.',
+          items: [
+            '<b>Chaque matin</b> : relevé matinal dans Journal — SpO2, FC repos, VFC, poids, sommeil (2 minutes).',
+            '<b>Chaque jour</b> : saisis tes séances (durée, ressenti, environnement) — plusieurs séances possibles le même jour.',
+            '<b>Surveille ton corps</b> : hydratation (2,5 à 3 L/j), glucides, symptômes Lake Louise dans Journal.',
+            '<b>Le soir</b> : réfère-toi à Analyse → Indicateurs & Alertes pour prendre tes décisions et ajuster le lendemain.'
+          ],
+          cta: 'Ouvrir le Journal', tab: 2
+        };
+      }
+      return {
+        phaseKey: 'post',
+        kicker: 'Post-stage · retour en plaine',
+        title: 'Objectif : transformer les gains du stage',
+        intro: 'Les adaptations se révèlent après le retour — suis-les de près pour frapper au bon moment.',
+        items: [
+          '<b>Note tes sensations chaque jour</b> (Tableau de bord → Surcompensation Retour Plaine) : forme, jambes, sommeil — l\'app détecte ton pic de forme personnel et le gardera en mémoire pour tes prochains stages.',
+          '<b>Continue le relevé matinal</b> : SpO2, FC repos et VFC montrent quand ton corps exprime les adaptations.',
+          '<b>Cale tes séances clés</b> sur ton pic de forme : c\'est là que tu performeras.',
+          '<b>Archive ton stage</b> (Analyse → Historique des stages) pour comparer d\'un stage à l\'autre.'
+        ],
+        cta: 'Voir mon pic de forme', tab: 3
+      };
+    }
+
+    function renderPhaseGoal() {
+      const box = document.getElementById('phaseGoalBox');
+      if (!box) return;
+      const d = phaseGoalData();
+      box.innerHTML = '<div class="phase-goal pg-' + d.phaseKey + '">'
+        + '<div class="pg-kicker">' + d.kicker + '</div>'
+        + '<div class="pg-title">' + d.title + '</div>'
+        + '<ul class="pg-list">' + d.items.map(i => '<li>' + i + '</li>').join('') + '</ul>'
+        + '</div>';
+    }
+
+    function showPhaseWelcome() {
+      const p = getCur();
+      if (!p || p.onboardVersion !== ONBOARD_VERSION || !tutoDone()) return;
+      const t = document.getElementById('phaseSheetTitle');
+      const b = document.getElementById('phaseSheetBody');
+      const cta = document.getElementById('phaseSheetCta');
+      if (!t || !b || !cta) return;
+      const d = phaseGoalData();
+      t.textContent = d.title;
+      b.innerHTML = '<div style="font-size:0.66rem; font-weight:800; text-transform:uppercase; letter-spacing:0.8px; color:var(--muted); margin-bottom:4px;">' + d.kicker + '</div>'
+        + '<div style="margin-bottom:9px;">' + d.intro + '</div>'
+        + '<ul style="margin:0; padding-left:18px; display:grid; gap:7px;">' + d.items.map(i => '<li>' + i + '</li>').join('') + '</ul>';
+      cta.textContent = d.cta;
+      window.__phaseGoalTab = d.tab;
+      openSheet('phaseSheet');
+    }
+
+    function phaseSheetGo() {
+      const t = (window.__phaseGoalTab != null) ? window.__phaseGoalTab : 0;
+      closeSheets();
+      switchTabByIndex(t);
+    }
+
     function renderDailyMission() {
       const box = document.getElementById('dailyMission');
       if (!box) return;
@@ -4444,6 +4544,8 @@
           if (splash) splash.classList.add('hidden');
         }, 500));
         if (!tutoDone()) setTimeout(() => window.startTour(false), 1600);
+        /* v138 : message de phase à l'ouverture (après splash, si le tuto/onboarding ne prend pas la main) */
+        else setTimeout(showPhaseWelcome, 1600);
       }
       /* Ripple au clic sur les boutons .btn */
       document.addEventListener('click', e => {

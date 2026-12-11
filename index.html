@@ -110,6 +110,7 @@
       <div class="desktop-grid">
         <div class="card keep-open card-hero" id="dailyMissionCard">
           <h2><span class="h2-title"><span class="h2-icon"><img src="assets/icons3d/zap.png" alt=""></span>Mission du jour</span><button class="info-dot" data-sec="mission" aria-label="Explications : Mission du jour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px;" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.2"></line><circle cx="12" cy="7.9" r="0.4" fill="currentColor"></circle></svg></button></h2>
+          <div id="phaseGoalBox" aria-live="polite"></div>
           <div id="dailyMission" aria-live="polite"></div>
         </div>
 
@@ -1369,6 +1370,17 @@
   </div>
 
   <!-- TIROIR : FICHE INFO GÉNÉRIQUE (KPI, zones) -->
+  <!-- v138 : MESSAGE DE PHASE — objectif et données à remplir, affiché à l'ouverture -->
+  <div id="phaseSheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-label="Objectif de phase">
+    <div class="sheet-handle"></div>
+    <h2 id="phaseSheetTitle" style="margin:0 0 10px; font-size:0.88rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--accent);">Objectif</h2>
+    <div id="phaseSheetBody" style="font-size:0.8rem; line-height:1.6; color:var(--text-secondary);"></div>
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <button class="btn btn-secondary" style="width:auto; padding:10px 14px; font-size:0.78rem;" onclick="closeSheets()">Plus tard</button>
+      <button id="phaseSheetCta" class="btn" style="flex:1;" onclick="phaseSheetGo()">Y aller</button>
+    </div>
+  </div>
+
   <div id="infoSheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-label="Explication">
     <div class="sheet-handle"></div>
     <h2 id="infoSheetTitle" style="margin:0 0 10px; font-size:0.88rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--accent);">Info</h2>
