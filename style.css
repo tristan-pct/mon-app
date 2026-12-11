@@ -1799,6 +1799,13 @@ body.report-mode #tutoOverlay { display: none !important; }
     .mission-label { flex: 1; font-size: 0.78rem; font-weight: 700; color: var(--text); line-height: 1.35; }
     .mission-go { color: var(--accent); font-weight: 800; flex-shrink: 0; }
     .mission-item.done .mission-go { color: var(--muted); }
+
+    /* ===== v144 : sous-onglets de l'Analyse — pills Mon état / Mon évolution / Mon historique ===== */
+    .subtabs { display: flex; gap: 7px; margin-bottom: 12px; flex-wrap: wrap; }
+    .subtab-btn { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface, #fff); color: var(--text-secondary); font-weight: 700; font-size: 0.76rem; cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+    .subtab-btn:hover { border-color: var(--accent); color: var(--text); }
+    .subtab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .dash-pane.sub-hidden { display: none !important; }
     .lexique dt { font-weight: 700; color: var(--text); margin-top: 10px; font-size: 0.86rem; }
     .lexique dd { margin: 2px 0 0 0; font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5; }
     .lexique summary::-webkit-details-marker { color: var(--accent); }

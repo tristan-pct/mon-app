@@ -1,7 +1,8 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v143';
+    const APP_VERSION = 'v144';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
+      { v: 'v144', t: "Analyse : les 13 cartes sont regroupées en 3 sous-onglets — « Mon état » (scores, aptitude, charge, surcompensation), « Mon évolution » (fil du stage, profil d'altitude, courbes, calendrier), « Mon historique » (archives, comparaison de profils) — le sous-onglet choisi est mémorisé" },
       { v: 'v142', t: "Première ouverture : une notice explique la routine des missions journalières (consulter la check-list chaque jour) — fermée par « J'ai compris », affichée une seule fois" },
       { v: 'v140', t: "Lisibilité : missions journalières cliquables (chaque donnée à remplir envoie sur la bonne carte), badges « n à faire » parlants, titres de cartes reformulés en verbes d'action — le message d'ouverture devient la check-list du jour" },
       { v: 'v138', t: "Message de phase à l'ouverture : objectif et données à remplir selon que tu es en pré-stage, pendant ou après le stage (+ bloc objectif permanent sur la Mission du jour)" },
@@ -3676,8 +3677,28 @@
       closeSheets();
     }
 
+    /* ===== v144 : sous-onglets de l'Analyse — Mon état / Mon évolution / Mon historique ===== */
+    const DASH_SUBTABS = {
+      etat: ['cardScores', 'cardAptitudeDepart', 'cardAcclimProgress', 'cardDose', 'cardCharge', 'cardSurcomp'],
+      evo: ['cardFilStage', 'altProfileCard', 'cardCourbe', 'cardComparatif', 'cardZonesAlt', 'cardCalendrier'],
+      histo: ['cardArchives', 'cardCompareProfils']
+    };
+    const CARD_DASH_SUB = { cardScores: 'etat', cardAptitudeDepart: 'etat', cardAcclimProgress: 'etat', cardDose: 'etat', cardCharge: 'etat', cardSurcomp: 'etat', cardFilStage: 'evo', altProfileCard: 'evo', cardCourbe: 'evo', cardComparatif: 'evo', cardZonesAlt: 'evo', cardCalendrier: 'evo', cardArchives: 'histo', cardCompareProfils: 'histo' };
+
+    function switchDashSub(sub) {
+      const p = getCur();
+      if (p && p.dashSub !== sub) { p.dashSub = sub; saveDB(); }
+      const shown = DASH_SUBTABS[sub] || DASH_SUBTABS.etat;
+      [].concat(DASH_SUBTABS.etat, DASH_SUBTABS.evo, DASH_SUBTABS.histo).forEach(id => {
+        const c = document.getElementById(id);
+        if (c) c.style.display = shown.includes(id) ? '' : 'none';
+      });
+      document.querySelectorAll('#dashSubtabs .subtab-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === sub));
+    }
+
     function goToMission(tab, cardId) {
       switchTabByIndex(tab);
+      if (CARD_DASH_SUB[cardId]) switchDashSub(CARD_DASH_SUB[cardId]);
       const card = document.getElementById(cardId);
       if (!card) return;
       if (card.classList.contains('is-collapsed')) {
@@ -4527,6 +4548,7 @@
           }).catch(() => { swEl.textContent = 'Service worker : inconnu'; });
         }
         initUx();
+        switchDashSub((getCur() || {}).dashSub || 'etat');
         updateStageBadge();
         /* v110 : raccourcis PWA — #t0..#t5 ouvre directement l'onglet correspondant */
         const hMatch = (location.hash || '').match(/^#t([0-5])$/);
