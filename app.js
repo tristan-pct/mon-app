@@ -1,5 +1,5 @@
     const STORE_KEY = 'alt_passport_db_v10';
-    const APP_VERSION = 'v140';
+    const APP_VERSION = 'v141';
     /* v109 : changelog utilisateur, affiché dans Réglages → Données locales */
     const CHANGELOG = [
       { v: 'v140', t: "Lisibilité : missions journalières cliquables (chaque donnée à remplir envoie sur la bonne carte), badges « n à faire » parlants, titres de cartes reformulés en verbes d'action — le message d'ouverture devient la check-list du jour" },
