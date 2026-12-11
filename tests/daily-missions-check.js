@@ -91,6 +91,22 @@ assert(setNudge.includes("' à faire'") && setNudge.includes("(level === 'green'
 assert(src.includes("sites: { t: 'Choisir ton site d\\'altitude'") && src.includes("surcomp: { t: 'Suivre ton retour en plaine'"),
   'les fiches info (SECTION_INFO) reprennent les nouveaux titres');
 
+/* --- v141 : notice de première ouverture --- */
+assert(html.includes('id="noticeSheet"') && html.includes('dismissMissionsNotice()') && html.includes("J'ai compris"),
+  'index.html : notice de première ouverture avec bouton « J\'ai compris »');
+assert(html.includes('Missions journalières') && html.includes('chaque jour'),
+  'index.html : la notice explique de consulter la check-list chaque jour');
+const notice = grabFn('showMissionsNotice');
+const dismiss = grabFn('dismissMissionsNotice');
+assert(notice.includes('missionsNoticeOk') && notice.includes('openSheet(\'noticeSheet\')'),
+  'la notice ne s\'affiche qu\'une seule fois (drapeau mémorisé) puis s\'ouvre en panneau');
+assert(dismiss.includes('missionsNoticeOk = true') && dismiss.includes('saveDB()') && dismiss.includes('closeSheets()'),
+  '« J\'ai compris » ferme la notice et mémorise définitivement l\'acquittement');
+assert(/closeSheets\(\) \{[\s\S]*?noticeSheet[\s\S]*?missionsNoticeOk = true/.test(src),
+  'la notice est acquittée même si elle est fermée autrement (fond tactile)');
+assert(/else setTimeout\(showMissionsNotice, 1600\);/.test(src),
+  'la notice est proposée au démarrage (après le splash, si le tuto ne prend pas la main)');
+
 /* --- CSS --- */
 assert(css.includes('.mission-item') && css.includes('.missions-count') && css.includes('.mission-go'),
   'CSS : check-list des missions stylée');
@@ -99,6 +115,6 @@ assert(css.includes('.mission-item') && css.includes('.missions-count') && css.i
 const appV = (src.match(/const APP_VERSION = 'v(\d+)';/) || [])[1];
 const cacheV = (sw.match(/passeport-altitude-v(\d+)/) || [])[1];
 assert(!!appV && appV === cacheV, 'APP_VERSION et CACHE_NAME synchronisés (v' + appV + ')');
-assert(src.includes("{ v: 'v140', t: \"Lisibilité : missions journalières cliquables"), 'CHANGELOG : entrée v140 présente');
+assert(src.includes("{ v: 'v142', t: \"Première ouverture : une notice explique la routine"), 'CHANGELOG : entrée v142 présente');
 
 console.log('=== TOUS LES TESTS MISSIONS JOURNALIERES PASSENT ===');
