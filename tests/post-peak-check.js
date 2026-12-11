@@ -91,7 +91,9 @@ assert(src.includes('postLog: p.postLog || null'), 'le suivi post-stage est join
 /* --- HTML : section compacte dans la carte Surcompensation --- */
 const iCard = html.indexOf('Suivre ton retour en plaine');
 const iBox = html.indexOf('id="postPeakBox"');
-const iNext = html.indexOf('id="dashBilan"');
+/* v144 : l'Analyse est découpée en sous-onglets — la carte Surcompensation clôt « Mon état »,
+   on borne donc le contenant par la fin de l'onglet Analyse (tab-nutrition). */
+const iNext = html.indexOf('id="tab-nutrition"');
 assert(iCard !== -1 && iBox !== -1 && iNext !== -1, 'index.html : ancrages présents');
 assert(iBox > iCard && iBox < iNext, 'postPeakBox est dans la carte Suivre ton retour en plaine (Surcompensation)');
 assert(html.includes('saisis la date du jour'), 'texte d\'introduction du suivi compact');
